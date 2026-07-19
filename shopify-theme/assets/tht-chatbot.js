@@ -434,8 +434,8 @@ class ThtChatbot extends HTMLElement {
     mark.className = 'tht-chat-msg__mark';
     mark.innerHTML = ICON_MARK;
     const bubble = document.createElement('div');
-    bubble.className = 'tht-chat-bubble';
-    bubble.innerHTML = '<span class="tht-chat-typing"><span></span><span></span><span></span></span>';
+    bubble.className = 'tht-chat-typing-container';
+    bubble.innerHTML = '<div class="tht-chat-typing-dot"></div><div class="tht-chat-typing-dot"></div><div class="tht-chat-typing-dot"></div>';
     const sr = document.createElement('span');
     sr.className = 'tht-chat-sr';
     sr.textContent = 'Assistant is typing';
@@ -445,6 +445,23 @@ class ThtChatbot extends HTMLElement {
     this.log.appendChild(wrap);
     this.scroll();
     return wrap;
+  }
+
+  pushCard(card) {
+    if (!card || !card.image_url) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'tht-chat-card-container';
+    
+    wrap.innerHTML = \`
+      <div class="tht-chat-card-front">
+        <div class="tht-chat-card-image-wrapper">
+          <img src="\${card.image_url}" alt="\${card.name}" loading="lazy" decoding="async">
+        </div>
+        <div class="tht-chat-card-name">\${card.name}</div>
+      </div>
+    \`;
+    this.log.appendChild(wrap);
+    this.scroll();
   }
 
   scroll() {
@@ -528,6 +545,9 @@ class ThtChatbot extends HTMLElement {
       const reply = data && data.reply ? data.reply : '';
       if (!reply) throw new Error('empty_reply');
 
+      if (data.drawnCard) {
+        this.pushCard(data.drawnCard);
+      }
       this.pushBot(reply);
       this.history.push({ role: 'assistant', content: reply });
       this.saveHistory();
