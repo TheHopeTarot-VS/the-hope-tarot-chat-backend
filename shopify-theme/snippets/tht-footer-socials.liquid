@@ -1,0 +1,111 @@
+{%- comment -%}
+  Arguments:
+  - instagram_url
+  - youtube_url
+  - facebook_url
+  - whatsapp_url
+  - linkedin_url
+  - show_labels
+{%- endcomment -%}
+
+{%- if instagram_url != blank
+  or youtube_url != blank
+  or facebook_url != blank
+  or whatsapp_url != blank
+  or linkedin_url != blank
+-%}
+  <nav
+    class="tht-footer-socials{% if show_labels %} tht-footer-socials--labels{% endif %}"
+    aria-label="Social media"
+  >
+    {%- if instagram_url != blank -%}
+      <a
+        class="tht-footer-socials__link"
+        href="{{ instagram_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Instagram"
+      >
+        <span class="tht-footer-socials__icon">
+          {%- render 'tht-icons', icon: 'instagram' -%}
+        </span>
+
+        {%- if show_labels -%}
+          <span>Instagram</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+
+    {%- if youtube_url != blank -%}
+      <a
+        class="tht-footer-socials__link"
+        href="{{ youtube_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="YouTube"
+      >
+        <span class="tht-footer-socials__icon">
+          {%- render 'tht-icons', icon: 'youtube' -%}
+        </span>
+
+        {%- if show_labels -%}
+          <span>YouTube</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+
+    {%- if facebook_url != blank -%}
+      <a
+        class="tht-footer-socials__link"
+        href="{{ facebook_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Facebook"
+      >
+        <span class="tht-footer-socials__icon">
+          {%- render 'tht-icons', icon: 'facebook' -%}
+        </span>
+
+        {%- if show_labels -%}
+          <span>Facebook</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+
+    {%- if whatsapp_url != blank -%}
+      <a
+        class="tht-footer-socials__link"
+        href="{{ whatsapp_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="WhatsApp"
+      >
+        <span class="tht-footer-socials__icon">
+          {%- render 'tht-icons', icon: 'whatsapp' -%}
+        </span>
+
+        {%- if show_labels -%}
+          <span>WhatsApp</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+
+    {%- if linkedin_url != blank -%}
+      <a
+        class="tht-footer-socials__link"
+        href="{{ linkedin_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="LinkedIn"
+      >
+        <span class="tht-footer-socials__icon">
+          {%- render 'tht-icons', icon: 'linkedin' -%}
+        </span>
+
+        {%- if show_labels -%}
+          <span>LinkedIn</span>
+        {%- endif -%}
+      </a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}

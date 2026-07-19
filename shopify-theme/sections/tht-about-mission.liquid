@@ -1,0 +1,94 @@
+{%- comment -%}
+  The Hope Tarot — About Mission / Quote Section
+{%- endcomment -%}
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-about-page.css' | asset_url | stylesheet_tag }}
+
+<section id="tht-about-mission-{{ section.id }}" class="tht-about-section tht-bg-{{ section.settings.background_style }}">
+  <div class="tht-card-frame tht-reveal" data-tht-frame>
+    <div class="tht-corner tht-c-tl">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-tr">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-bl">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-br">{% render 'tht-icons', icon: 'corner' %}</div>
+    
+    <div class="tht-bio-box" style="text-align:center; align-items:center; max-width: 800px; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem);">
+      {%- if section.settings.icon != 'none' -%}
+        <div style="font-size:3rem; color:var(--tht-wine); margin-bottom:1.5rem; width: 48px; height: 48px;">
+          {% render 'tht-icons', icon: section.settings.icon %}
+        </div>
+      {%- endif -%}
+      
+      {%- if section.settings.heading != blank -%}
+        <h3 style="font-size:clamp(1.6rem, 3vw, 2.2rem); margin-bottom:1rem; font-family: var(--tht-font-display);">{{ section.settings.heading }}</h3>
+      {%- endif -%}
+      
+      {%- if section.settings.quote != blank -%}
+        <p style="font-size:1.1rem; max-width:600px; color: var(--tht-ink-on-light-soft); font-style: italic;">"{{ section.settings.quote }}"</p>
+      {%- endif -%}
+      
+      {%- if section.settings.btn_link != blank -%}
+        <a href="{{ section.settings.btn_link }}" class="tht-btn tht-btn-primary" style="margin-top:1.5rem;">{{ section.settings.btn_text }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Mission",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "parchment", "label": "Parchment" },
+        { "value": "dim", "label": "Dim" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "dim"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "sparkle", "label": "Sparkle" },
+        { "value": "star", "label": "Star" },
+        { "value": "book", "label": "Book" }
+      ],
+      "default": "sparkle"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Professionalizing the Occult"
+    },
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "Mission Statement / Quote",
+      "default": "My mission is to strip away the superstition and present Tarot as a strategic life management tool—training the next generation of ethical, highly skilled practitioners."
+    },
+    {
+      "type": "text",
+      "id": "btn_text",
+      "label": "Button Text",
+      "default": "Join the Academy"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Mission"
+    }
+  ]
+}
+{% endschema %}

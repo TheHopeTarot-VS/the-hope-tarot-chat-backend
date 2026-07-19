@@ -1,0 +1,147 @@
+{% comment %}
+  The Hope Tarot — floating chatbot widget.
+  Rendered globally via sections/footer-group.json so it appears on every
+  page and stays editable in the Theme Editor. Position defaults stack it
+  ABOVE the Shopify Inbox launcher so the two never overlap.
+{% endcomment %}
+
+{% render 'tht-chatbot-mount', mode: 'float', sec: section %}
+
+{% schema %}
+{
+  "name": "Chatbot widget",
+  "tag": "aside",
+  "class": "tht-chatbot-widget-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Connection"
+    },
+    {
+      "type": "text",
+      "id": "endpoint",
+      "label": "Backend endpoint",
+      "info": "Your deployed Vercel URL, with no trailing slash — for example https://the-hope-tarot-bot.vercel.app. Leave blank to switch the widget off."
+    },
+    {
+      "type": "header",
+      "content": "Identity"
+    },
+    {
+      "type": "text",
+      "id": "bot_name",
+      "label": "Assistant name",
+      "default": "The Hope Tarot Assistant"
+    },
+    {
+      "type": "text",
+      "id": "bot_role",
+      "label": "Assistant role",
+      "default": "AI Guide · Not Dr. Sneha"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar",
+      "label": "Avatar image",
+      "info": "Optional. A cherry-blossom mark is used when empty."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "greeting",
+      "label": "Opening message",
+      "default": "Welcome. I'm the AI assistant for The Hope Tarot — not Dr. Sneha herself, though I can put you in touch with her. What's weighing on your mind?"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Input placeholder",
+      "default": "Ask your question…"
+    },
+    {
+      "type": "text",
+      "id": "send_label",
+      "label": "Send button label",
+      "default": "Send"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Footer disclaimer",
+      "default": "AI assistant — not Dr. Sneha. For guidance only.",
+      "info": "Keep this visible. It tells visitors they are talking to an AI, not to Dr. Sneha."
+    },
+    {
+      "type": "textarea",
+      "id": "consent_text",
+      "label": "Consent request",
+      "default": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you."
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Launcher position",
+      "options": [
+        { "value": "right", "label": "Bottom right" },
+        { "value": "left", "label": "Bottom left" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "offset_bottom",
+      "label": "Distance from bottom",
+      "min": 16,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 96,
+      "info": "Shopify Inbox sits at roughly 24px. The 96px default stacks this widget above it. Lower it to ~24px if you turn Inbox off."
+    },
+    {
+      "type": "range",
+      "id": "offset_side",
+      "label": "Distance from side",
+      "min": 8,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_reply",
+      "name": "Quick reply",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Reply text",
+          "default": "How much is a reading?"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Chatbot widget",
+      "blocks": [
+        { "type": "quick_reply", "settings": { "label": "How much is a reading?" } },
+        { "type": "quick_reply", "settings": { "label": "Book a consultation" } },
+        { "type": "quick_reply", "settings": { "label": "What is face reading?" } }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": ["footer"]
+  }
+}
+{% endschema %}

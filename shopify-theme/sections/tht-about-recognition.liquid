@@ -1,0 +1,2484 @@
+{%- comment -%}
+  The Hope Tarot — About Recognition
+  Vertical text carousel with synchronized image transitions.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign recognition_count = section.blocks.size
+
+  case section.settings.background_style
+  when 'dark'
+    comment
+      The existing "dark" value is retained so saved section data
+      remains valid, but it now displays a soft blush background.
+    endcomment
+
+    assign section_background = '#fceef2'
+    assign heading_color = 'var(--tht-ink-on-light, #2b181d)'
+    assign body_color = 'var(--tht-ink-on-light-soft, #6b555b)'
+    assign item_background = 'rgba(255, 255, 255, 0.48)'
+    assign active_background = '#ffffff'
+    assign item_border = 'rgba(158, 66, 89, 0.16)'
+    assign fade_color = '#fceef2'
+    assign image_background = '#fff8fa'
+
+  when 'dim'
+    assign section_background = 'var(--tht-parchment-dim, #f8e8ec)'
+    assign heading_color = 'var(--tht-ink-on-light, #2b181d)'
+    assign body_color = 'var(--tht-ink-on-light-soft, #6b555b)'
+    assign item_background = 'rgba(255, 255, 255, 0.44)'
+    assign active_background = '#ffffff'
+    assign item_border = 'rgba(158, 66, 89, 0.14)'
+    assign fade_color = '#f8e8ec'
+    assign image_background = '#fff7f9'
+
+  else
+    assign section_background = 'var(--tht-parchment, #fff5f7)'
+    assign heading_color = 'var(--tht-ink-on-light, #2b181d)'
+    assign body_color = 'var(--tht-ink-on-light-soft, #6b555b)'
+    assign item_background = 'rgba(255, 255, 255, 0.46)'
+    assign active_background = '#ffffff'
+    assign item_border = 'rgba(158, 66, 89, 0.13)'
+    assign fade_color = '#fff5f7'
+    assign image_background = '#fdf0f3'
+endcase
+-%}
+
+<section
+  id="tht-about-recognition-{{ section.id }}"
+  class="tht-about-recognition"
+  data-tht-recognition-root
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-autoplay-seconds="{{ section.settings.autoplay_seconds }}"
+  data-pause-on-hover="{{ section.settings.pause_on_hover }}"
+  style="
+    --tht-recognition-background: {{ section_background }};
+    --tht-recognition-heading: {{ heading_color }};
+    --tht-recognition-body: {{ body_color }};
+    --tht-recognition-item-bg: {{ item_background }};
+    --tht-recognition-active-bg: {{ active_background }};
+    --tht-recognition-border: {{ item_border }};
+    --tht-recognition-fade: {{ fade_color }};
+    --tht-recognition-image-bg: {{ image_background }};
+    --tht-recognition-accent: {{ section.settings.accent_color }};
+    --tht-recognition-image-height: {{ section.settings.image_height }}px;
+    --tht-recognition-mobile-image-height: {{ section.settings.mobile_image_height }}px;
+    --tht-recognition-radius: {{ section.settings.card_radius }}px;
+    --tht-recognition-duration: {{ section.settings.autoplay_seconds }}s;
+    --tht-recognition-padding-top: {{ section.settings.padding_top }}px;
+    --tht-recognition-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --tht-recognition-mobile-padding-top: {{ section.settings.mobile_padding_top }}px;
+    --tht-recognition-mobile-padding-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  "
+>
+  {%- if section.settings.show_particles -%}
+    <div
+      class="tht-about-recognition__particles"
+      data-tht-recognition-particles
+      aria-hidden="true"
+    ></div>
+  {%- endif -%}
+
+  <div
+    class="tht-about-recognition__orb tht-about-recognition__orb--one"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="tht-about-recognition__orb tht-about-recognition__orb--two"
+    aria-hidden="true"
+  ></div>
+
+  <div class="tht-about-recognition__shell">
+
+    <div
+      class="tht-about-recognition__frame"
+      data-tht-recognition-reveal
+    >
+      {%- if section.settings.show_corner_details -%}
+        <span
+          class="tht-about-recognition__corner tht-about-recognition__corner--tl"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-about-recognition__corner tht-about-recognition__corner--tr"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-about-recognition__corner tht-about-recognition__corner--bl"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-about-recognition__corner tht-about-recognition__corner--br"
+          aria-hidden="true"
+        ></span>
+      {%- endif -%}
+
+      <header
+        class="tht-about-recognition__header"
+        data-tht-recognition-reveal
+      >
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-about-recognition__eyebrow">
+            <span aria-hidden="true">✦</span>
+            {{ section.settings.eyebrow }}
+            <span aria-hidden="true">✦</span>
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-about-recognition__heading">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.intro != blank -%}
+          <p class="tht-about-recognition__intro">
+            {{ section.settings.intro }}
+          </p>
+        {%- endif -%}
+      </header>
+
+      {%- if recognition_count > 0 -%}
+        <div
+          class="tht-recognition-showcase"
+          data-tht-recognition-showcase
+        >
+          {%- comment -%}
+            LEFT — vertically moving recognition text
+          {%- endcomment -%}
+
+          <div
+            class="tht-recognition-copy"
+            data-tht-recognition-reveal
+          >
+            <div
+              class="tht-recognition-copy__viewport"
+              data-tht-recognition-viewport
+            >
+              <div
+                class="tht-recognition-copy__track"
+                data-tht-recognition-track
+                role="tablist"
+                aria-label="Recognition items"
+              >
+                {%- for block in section.blocks -%}
+                  <button
+                    type="button"
+                    id="tht-recognition-tab-{{ section.id }}-{{ forloop.index0 }}"
+                    class="
+                      tht-recognition-copy__item
+                      {% if forloop.first %}is-active is-timing{% endif %}
+                    "
+                    data-tht-recognition-nav
+                    data-index="{{ forloop.index0 }}"
+                    data-block-id="{{ block.id }}"
+                    role="tab"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                    aria-controls="tht-recognition-slide-{{ section.id }}-{{ forloop.index0 }}"
+                    tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                    {{ block.shopify_attributes }}
+                  >
+                    <span class="tht-recognition-copy__line" aria-hidden="true"></span>
+
+                    <div class="tht-recognition-copy__inner">
+                      <div class="tht-recognition-copy__meta">
+                        <span class="tht-recognition-copy__number">
+                          {{ forloop.index | prepend: '0' | slice: -2, 2 }}
+                        </span>
+
+                        {%- if block.settings.badge != blank -%}
+                          <span class="tht-recognition-copy__badge">
+                            {{ block.settings.badge }}
+                          </span>
+                        {%- endif -%}
+
+                        {%- if block.settings.year != blank -%}
+                          <span class="tht-recognition-copy__year">
+                            {{ block.settings.year }}
+                          </span>
+                        {%- endif -%}
+                      </div>
+
+                      <div class="tht-recognition-copy__title-row">
+                        {%- if block.settings.icon != 'none' -%}
+                          <span
+                            class="tht-recognition-copy__icon"
+                            aria-hidden="true"
+                          >
+                            {%- render 'tht-icons', icon: block.settings.icon -%}
+                          </span>
+                        {%- endif -%}
+
+                        {%- if block.settings.title != blank -%}
+                          <h3 class="tht-recognition-copy__title">
+                            {{ block.settings.title }}
+                          </h3>
+                        {%- endif -%}
+                      </div>
+
+                      {%- if block.settings.subtitle != blank -%}
+                        <p class="tht-recognition-copy__subtitle">
+                          {{ block.settings.subtitle }}
+                        </p>
+                      {%- endif -%}
+
+                      {%- if block.settings.description != blank -%}
+                        <div class="tht-recognition-copy__description">
+                          {{ block.settings.description | escape | newline_to_br }}
+                        </div>
+                      {%- endif -%}
+
+                      {%- if block.settings.link != blank
+                        and block.settings.link_text != blank
+                      -%}
+                        <a
+                          class="tht-recognition-copy__link"
+                          href="{{ block.settings.link }}"
+                          {% if block.settings.open_new_tab %}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          {% endif %}
+                          tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                          data-tht-recognition-link
+                        >
+                          {{ block.settings.link_text }}
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      {%- endif -%}
+                    </div>
+
+                    <span
+                      class="tht-recognition-copy__progress"
+                      aria-hidden="true"
+                    >
+                      <span></span>
+                    </span>
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+
+            {%- if recognition_count > 1 -%}
+              <div class="tht-recognition-copy__controls">
+                <button
+                  type="button"
+                  class="tht-recognition-copy__arrow"
+                  data-tht-recognition-previous
+                  aria-label="Previous recognition"
+                >
+                  <span aria-hidden="true">←</span>
+                </button>
+
+                <div
+                  class="tht-recognition-copy__counter"
+                  aria-live="polite"
+                >
+                  <span data-tht-recognition-current>01</span>
+                  <span>/</span>
+                  <span>
+                    {{ recognition_count | prepend: '0' | slice: -2, 2 }}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="tht-recognition-copy__arrow"
+                  data-tht-recognition-next
+                  aria-label="Next recognition"
+                >
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- comment -%}
+            RIGHT — synchronized recognition images
+          {%- endcomment -%}
+
+          <div
+            class="tht-recognition-stage"
+            data-tht-recognition-reveal
+          >
+            <div
+              class="tht-recognition-stage__slides"
+              data-tht-recognition-stage
+            >
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  assign recognition_alt = block.settings.image.alt
+
+                  if recognition_alt == blank
+                    assign recognition_alt = block.settings.image_alt
+                  endif
+
+                  if recognition_alt == blank
+                    assign recognition_alt = block.settings.title
+                  endif
+                -%}
+
+                <article
+                  id="tht-recognition-slide-{{ section.id }}-{{ forloop.index0 }}"
+                  class="
+                    tht-recognition-slide
+                    {% if forloop.first %}is-active{% endif %}
+                  "
+                  data-tht-recognition-slide
+                  data-index="{{ forloop.index0 }}"
+                  data-block-id="{{ block.id }}"
+                  role="tabpanel"
+                  aria-labelledby="tht-recognition-tab-{{ section.id }}-{{ forloop.index0 }}"
+                  aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+                  style="
+                    --tht-slide-fit: {{ block.settings.image_fit }};
+                    --tht-slide-position: {{ block.settings.image_position }};
+                  "
+                >
+                  <div class="tht-recognition-slide__media">
+                    {%- if block.settings.image != blank -%}
+                      {{
+                        block.settings.image
+                        | image_url: width: 2000
+                        | image_tag:
+                          class: 'tht-recognition-slide__image',
+                          widths: '400, 600, 800, 1000, 1200, 1500, 1800, 2000',
+                          sizes: '(min-width: 1000px) 52vw, calc(100vw - 24px)',
+                          loading: 'lazy',
+                          alt: recognition_alt
+                      }}
+                    {%- else -%}
+                      <div
+                        class="tht-recognition-slide__placeholder"
+                        aria-hidden="true"
+                      >
+                        <svg
+                          viewBox="0 0 520 420"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <rect
+                            x="30"
+                            y="30"
+                            width="460"
+                            height="340"
+                            rx="14"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-dasharray="9 9"
+                          />
+
+                          <circle
+                            cx="260"
+                            cy="165"
+                            r="66"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
+
+                          <path
+                            d="m260 119 14 28 31 5-23 22 6 31-28-15-28 15 6-31-23-22 31-5 14-28Z"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linejoin="round"
+                          />
+
+                          <path
+                            d="M170 286h180"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                          />
+
+                          <path
+                            d="M205 315h110"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                          />
+
+                          <text
+                            x="260"
+                            y="402"
+                            text-anchor="middle"
+                            font-family="serif"
+                            font-size="15"
+                            letter-spacing="4"
+                            fill="currentColor"
+                          >
+                            UPLOAD RECOGNITION IMAGE
+                          </text>
+                        </svg>
+                      </div>
+                    {%- endif -%}
+
+                    <div
+                      class="tht-recognition-slide__overlay"
+                      aria-hidden="true"
+                    ></div>
+
+                    <div
+                      class="tht-recognition-slide__shine"
+                      aria-hidden="true"
+                    ></div>
+
+                    {%- if block.settings.image_label != blank -%}
+                      <span class="tht-recognition-slide__label">
+                        {{ block.settings.image_label }}
+                      </span>
+                    {%- endif -%}
+
+                    <span
+                      class="tht-recognition-slide__number"
+                      aria-hidden="true"
+                    >
+                      {{ forloop.index | prepend: '0' | slice: -2, 2 }}
+                    </span>
+
+                    {%- if block.settings.subtitle != blank -%}
+                      <div class="tht-recognition-slide__caption">
+                        <span>{{ block.settings.subtitle }}</span>
+                      </div>
+                    {%- endif -%}
+                  </div>
+                </article>
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      {%- else -%}
+        <div
+          class="tht-about-recognition__empty"
+          data-tht-recognition-reveal
+        >
+          <svg
+            viewBox="0 0 180 180"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <circle
+              cx="90"
+              cy="68"
+              r="42"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+
+            <path
+              d="m90 38 10 20 23 3-17 17 4 23-20-11-20 11 4-23-17-17 23-3 10-20Z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="m61 107-13 61 42-24 42 24-13-61"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+
+          <h3>Add recognition items</h3>
+
+          <p>
+            Add a Recognition item block and upload its image.
+          </p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-about-recognition-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    padding:
+      var(--tht-recognition-padding-top)
+      0
+      var(--tht-recognition-padding-bottom);
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 15% 0%,
+        rgba(255, 255, 255, 0.32),
+        transparent 48%
+      ),
+      var(--tht-recognition-background);
+    color: var(--tht-recognition-heading);
+  }
+
+  #tht-about-recognition-{{ section.id }} *,
+  #tht-about-recognition-{{ section.id }} *::before,
+  #tht-about-recognition-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  button,
+  #tht-about-recognition-{{ section.id }}
+  input,
+  #tht-about-recognition-{{ section.id }}
+  textarea,
+  #tht-about-recognition-{{ section.id }}
+  select {
+    font: inherit;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__shell {
+    position: relative;
+    z-index: 3;
+    width: min(
+      calc(100% - clamp(2rem, 6vw, 6rem)),
+      var(--tht-container, 1180px)
+    );
+    margin: 0 auto;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__frame {
+    position: relative;
+    padding: clamp(1rem, 3.2vw, 2.5rem);
+  }
+
+  /* =====================================================
+     Decorative corners
+     ===================================================== */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner {
+    position: absolute;
+    z-index: 6;
+    width: 62px;
+    height: 62px;
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner::before,
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner::after {
+    content: "";
+    position: absolute;
+    background: var(--tht-recognition-accent);
+    opacity: 0.52;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner::before {
+    width: 62px;
+    height: 1px;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner::after {
+    width: 1px;
+    height: 62px;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner--tl {
+    top: 0;
+    left: 0;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner--tr {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner--bl {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__corner--br {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1);
+  }
+
+  /* =====================================================
+     Header — all fonts use the existing theme variables
+     ===================================================== */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__header {
+    max-width: 850px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.72rem;
+    margin: 0 0 1rem;
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__eyebrow span {
+    font-size: 0.62rem;
+    animation:
+      tht-recognition-sparkle-{{ section.id }}
+      2.8s ease-in-out infinite;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__heading {
+    margin: 0;
+    color: var(--tht-recognition-heading);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.4rem, 4.7vw, 4.1rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__intro {
+    max-width: 64ch;
+    margin: 1.2rem auto 0;
+    color: var(--tht-recognition-body);
+    font-family: var(--tht-font-body);
+    font-size: 1.03rem;
+    font-weight: 400;
+    line-height: 1.75;
+  }
+
+  /* =====================================================
+     Main two-column showcase
+     ===================================================== */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-showcase {
+    display: grid;
+    grid-template-columns:
+      minmax(310px, 0.82fr)
+      minmax(0, 1.18fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    margin-top: clamp(2.8rem, 5vw, 4.5rem);
+  }
+
+  /* =====================================================
+     Left vertically scrolling text
+     ===================================================== */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy {
+    min-width: 0;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__viewport {
+    position: relative;
+    height: var(--tht-recognition-image-height);
+    overflow: hidden;
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 13%,
+        #000 87%,
+        transparent 100%
+      );
+    -webkit-mask-image:
+      linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 13%,
+        #000 87%,
+        transparent 100%
+      );
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__track {
+    width: 100%;
+    will-change: transform;
+    transition:
+      transform 820ms
+      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__item {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 1.35rem 1.3rem 1.45rem 1.65rem;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--tht-recognition-radius);
+    background: transparent;
+    color: var(--tht-recognition-heading);
+    text-align: left;
+    appearance: none;
+    cursor: pointer;
+    opacity: 0.2;
+    filter: blur(0.2px);
+    transform: scale(0.94);
+    transform-origin: left center;
+    transition:
+      opacity 500ms ease,
+      filter 500ms ease,
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 500ms ease,
+      border-color 500ms ease,
+      box-shadow 500ms ease;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__item:last-child {
+    margin-bottom: 0;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__item:hover {
+    opacity: 0.58;
+    filter: blur(0);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__item.is-active {
+    z-index: 2;
+    border-color: var(--tht-recognition-border);
+    background: var(--tht-recognition-active-bg);
+    box-shadow:
+      0 26px 65px -38px rgba(43, 24, 29, 0.48);
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__line {
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: 0;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--tht-recognition-accent);
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: center;
+    transition:
+      opacity 450ms ease,
+      transform 650ms
+      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__item.is-active
+  .tht-recognition-copy__line {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__inner {
+    min-width: 0;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__number {
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__badge {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid rgba(158, 66, 89, 0.18);
+    border-radius: 999px;
+    background: rgba(158, 66, 89, 0.08);
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.56rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__year {
+    margin-left: auto;
+    color: var(--tht-recognition-body);
+    font-family: var(--tht-font-label);
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__icon {
+    display: flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-top: 0.1rem;
+    color: var(--tht-recognition-accent);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__icon svg {
+    display: block;
+    width: 25px;
+    height: 25px;
+    fill: none;
+    stroke: currentColor;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__title {
+    margin: 0;
+    color: var(--tht-recognition-heading);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.55rem, 2.5vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__subtitle {
+    margin: 0.7rem 0 0;
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__description {
+    margin-top: 0.8rem;
+    color: var(--tht-recognition-body);
+    font-family: var(--tht-font-body);
+    font-size: 0.96rem;
+    font-weight: 400;
+    line-height: 1.67;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    padding-bottom: 3px;
+    border-bottom: 1px solid
+      rgba(158, 66, 89, 0.42);
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(158, 66, 89, 0.08);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--tht-recognition-accent);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__item.is-active.is-timing
+  .tht-recognition-copy__progress span {
+    animation:
+      tht-recognition-progress-{{ section.id }}
+      var(--tht-recognition-duration)
+      linear
+      forwards;
+  }
+
+  /* Controls */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--tht-recognition-border);
+    border-radius: 50%;
+    background: var(--tht-recognition-item-bg);
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 1rem;
+    cursor: pointer;
+    transition:
+      background 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease,
+      transform 250ms ease;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__arrow:hover {
+    border-color: var(--tht-recognition-accent);
+    background: var(--tht-recognition-accent);
+    color: #ffffff;
+    transform: translateY(-3px);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__counter {
+    display: flex;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 62px;
+    color: var(--tht-recognition-body);
+    font-family: var(--tht-font-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-copy__counter span:first-child {
+    color: var(--tht-recognition-accent);
+  }
+
+  /* =====================================================
+     Right image transitions
+     ===================================================== */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-stage {
+    min-width: 0;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-stage__slides {
+    position: relative;
+    min-height: var(--tht-recognition-image-height);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform:
+      translate3d(48px, 0, 0)
+      scale(0.975);
+    transition:
+      opacity 680ms ease,
+      visibility 680ms ease,
+      transform 850ms
+      cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide.is-active {
+    position: relative;
+    opacity: 1;
+    visibility: visible;
+    transform:
+      translate3d(0, 0, 0)
+      scale(1);
+    pointer-events: auto;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__media {
+    position: relative;
+    height: var(--tht-recognition-image-height);
+    overflow: hidden;
+    border: 1px solid var(--tht-recognition-border);
+    border-radius: var(--tht-recognition-radius);
+    background: var(--tht-recognition-image-bg);
+    box-shadow:
+      0 34px 85px -40px rgba(43, 24, 29, 0.48);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--tht-slide-fit);
+    object-position: var(--tht-slide-position);
+    transform: scale(1.075);
+    filter: saturate(0.92);
+    transition:
+      transform calc(var(--tht-recognition-duration) * 0.95)
+        ease,
+      filter 700ms ease;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide.is-active
+  .tht-recognition-slide__image {
+    transform: scale(1);
+    filter: saturate(1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 2rem;
+    color: rgba(158, 66, 89, 0.42);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__placeholder svg {
+    display: block;
+    width: min(70%, 440px);
+    height: auto;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        transparent 48%,
+        rgba(43, 24, 29, 0.26) 100%
+      );
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__shine {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -42%;
+    z-index: 2;
+    width: 28%;
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.68),
+        transparent
+      );
+    transform: skewX(-18deg);
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide.is-active
+  .tht-recognition-slide__shine {
+    animation:
+      tht-recognition-shine-{{ section.id }}
+      1.5s ease 420ms forwards;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__label {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 4;
+    padding: 0.52rem 0.8rem;
+    border: 1px solid rgba(158, 66, 89, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__number {
+    position: absolute;
+    right: 1rem;
+    bottom: -0.2em;
+    z-index: 3;
+    color: rgba(255, 255, 255, 0.52);
+    font-family: var(--tht-font-display);
+    font-size: clamp(5rem, 9vw, 8rem);
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-recognition-slide__caption {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 4;
+    max-width: calc(100% - 8rem);
+    padding: 0.62rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--tht-recognition-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+
+  /* =====================================================
+     Reveal and ambient animations
+     ===================================================== */
+
+  #tht-about-recognition-{{ section.id }}
+  [data-tht-recognition-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 700ms ease,
+      transform 850ms
+      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  [data-tht-recognition-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__particles span {
+    position: absolute;
+    width: 5px;
+    height: 9px;
+    border-radius: 60% 25% 60% 40%;
+    background: var(--tht-recognition-accent);
+    opacity: 0;
+    animation:
+      tht-recognition-petal-{{ section.id }}
+      10s linear infinite;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__orb {
+    position: absolute;
+    z-index: 1;
+    border: 1px solid rgba(158, 66, 89, 0.1);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__orb--one {
+    top: -210px;
+    right: -130px;
+    width: 480px;
+    height: 480px;
+    animation:
+      tht-recognition-orbit-one-{{ section.id }}
+      15s ease-in-out infinite;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__orb--two {
+    bottom: -260px;
+    left: -190px;
+    width: 550px;
+    height: 550px;
+    animation:
+      tht-recognition-orbit-two-{{ section.id }}
+      18s ease-in-out infinite;
+  }
+
+  /* Empty state */
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__empty {
+    max-width: 540px;
+    margin: 3rem auto 0;
+    padding: 2.5rem;
+    border: 1px dashed var(--tht-recognition-border);
+    border-radius: var(--tht-recognition-radius);
+    color: var(--tht-recognition-body);
+    text-align: center;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__empty svg {
+    display: block;
+    width: 100px;
+    height: auto;
+    margin: 0 auto 1rem;
+    color: var(--tht-recognition-accent);
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__empty h3 {
+    margin: 0;
+    color: var(--tht-recognition-heading);
+    font-family: var(--tht-font-display);
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+
+  #tht-about-recognition-{{ section.id }}
+  .tht-about-recognition__empty p {
+    margin: 0.7rem 0 0;
+    font-family: var(--tht-font-body);
+    line-height: 1.6;
+  }
+
+  /* Keyframes */
+
+  @keyframes tht-recognition-progress-{{ section.id }} {
+    from {
+      width: 0;
+    }
+
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes tht-recognition-shine-{{ section.id }} {
+    from {
+      left: -42%;
+    }
+
+    to {
+      left: 145%;
+    }
+  }
+
+  @keyframes tht-recognition-sparkle-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: scale(0.85) rotate(0deg);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.15) rotate(90deg);
+    }
+  }
+
+  @keyframes tht-recognition-petal-{{ section.id }} {
+    0% {
+      opacity: 0;
+      transform: translate(0, -20px) rotate(0deg);
+    }
+
+    16% {
+      opacity: 0.23;
+    }
+
+    82% {
+      opacity: 0.15;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(55px, 175px) rotate(230deg);
+    }
+  }
+
+  @keyframes tht-recognition-orbit-one-{{ section.id }} {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+
+    50% {
+      transform: translate(-38px, 28px);
+    }
+  }
+
+  @keyframes tht-recognition-orbit-two-{{ section.id }} {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+
+    50% {
+      transform: translate(48px, -30px);
+    }
+  }
+
+  /* =====================================================
+     Tablet
+     ===================================================== */
+
+  @media screen and (max-width: 999px) {
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-showcase {
+      grid-template-columns: 1fr;
+      gap: 1.6rem;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-stage {
+      order: 1;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy {
+      order: 2;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-stage__slides,
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-slide__media {
+      min-height: var(--tht-recognition-mobile-image-height);
+      height: var(--tht-recognition-mobile-image-height);
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__viewport {
+      height: 390px;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__controls {
+      justify-content: center;
+    }
+  }
+
+  /* =====================================================
+     Mobile
+     ===================================================== */
+
+  @media screen and (max-width: 749px) {
+    #tht-about-recognition-{{ section.id }} {
+      padding:
+        var(--tht-recognition-mobile-padding-top)
+        0
+        var(--tht-recognition-mobile-padding-bottom);
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__shell {
+      width: min(
+        calc(100% - 1.25rem),
+        var(--tht-container, 1180px)
+      );
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__frame {
+      padding: 0;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__corner {
+      display: none;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__heading {
+      font-size: clamp(2.15rem, 10vw, 3rem);
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__viewport {
+      height: 350px;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__item {
+      padding: 1.15rem 1rem 1.25rem 1.35rem;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__title {
+      font-size: clamp(1.4rem, 6vw, 1.85rem);
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__item.is-active {
+      transform: scale(1);
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-slide__media {
+      border-radius: min(
+        var(--tht-recognition-radius),
+        16px
+      );
+    }
+  }
+
+  /* =====================================================
+     Reduced motion
+     ===================================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-about-recognition-{{ section.id }}
+    [data-tht-recognition-reveal],
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__track,
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__item,
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-slide,
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-slide__image {
+      transition: none !important;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    [data-tht-recognition-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-slide:not(.is-active) {
+      display: none;
+    }
+
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-slide__shine,
+    #tht-about-recognition-{{ section.id }}
+    .tht-recognition-copy__progress span,
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__eyebrow span,
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__particles span,
+    #tht-about-recognition-{{ section.id }}
+    .tht-about-recognition__orb {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById(
+      'tht-about-recognition-{{ section.id }}'
+    );
+
+    if (
+      !root ||
+      root.dataset.recognitionInitialized === 'true'
+    ) {
+      return;
+    }
+
+    root.dataset.recognitionInitialized = 'true';
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const showcase = root.querySelector(
+      '[data-tht-recognition-showcase]'
+    );
+
+    const viewport = root.querySelector(
+      '[data-tht-recognition-viewport]'
+    );
+
+    const track = root.querySelector(
+      '[data-tht-recognition-track]'
+    );
+
+    const navigationItems = Array.from(
+      root.querySelectorAll(
+        '[data-tht-recognition-nav]'
+      )
+    );
+
+    const slides = Array.from(
+      root.querySelectorAll(
+        '[data-tht-recognition-slide]'
+      )
+    );
+
+    const previousButton = root.querySelector(
+      '[data-tht-recognition-previous]'
+    );
+
+    const nextButton = root.querySelector(
+      '[data-tht-recognition-next]'
+    );
+
+    const currentCounter = root.querySelector(
+      '[data-tht-recognition-current]'
+    );
+
+    const autoplay =
+      root.dataset.autoplay === 'true';
+
+    const pauseOnHover =
+      root.dataset.pauseOnHover === 'true';
+
+    const autoplaySeconds = Math.max(
+      Number.parseInt(
+        root.dataset.autoplaySeconds || '5',
+        10
+      ),
+      3
+    );
+
+    let activeIndex = 0;
+    let autoplayTimer = null;
+    let isPaused = false;
+    let resizeTimer = null;
+
+    function formatNumber(value) {
+      return String(value).padStart(2, '0');
+    }
+
+    /*
+      Moves the full text track vertically so the active text
+      sits in the centre of the visible left-side viewport.
+    */
+    function centreActiveText(animate = true) {
+      if (
+        !viewport ||
+        !track ||
+        !navigationItems[activeIndex]
+      ) {
+        return;
+      }
+
+      if (!animate) {
+        track.style.transition = 'none';
+      } else {
+        track.style.removeProperty('transition');
+      }
+
+      const activeItem =
+        navigationItems[activeIndex];
+
+      const viewportHeight =
+        viewport.clientHeight;
+
+      const itemCentre =
+        activeItem.offsetTop +
+        activeItem.offsetHeight / 2;
+
+      const viewportCentre =
+        viewportHeight / 2;
+
+      const translation =
+        viewportCentre - itemCentre;
+
+      track.style.transform =
+        `translate3d(0, ${translation}px, 0)`;
+
+      if (!animate) {
+        requestAnimationFrame(() => {
+          track.style.removeProperty('transition');
+        });
+      }
+    }
+
+    function restartProgress() {
+      navigationItems.forEach((item) => {
+        item.classList.remove('is-timing');
+
+        const progressBar = item.querySelector(
+          '.tht-recognition-copy__progress span'
+        );
+
+        if (progressBar) {
+          progressBar.style.animation = 'none';
+          progressBar.offsetHeight;
+          progressBar.style.animation = '';
+        }
+      });
+
+      if (
+        autoplay &&
+        !reduceMotion &&
+        navigationItems[activeIndex]
+      ) {
+        requestAnimationFrame(() => {
+          navigationItems[activeIndex]
+            .classList.add('is-timing');
+        });
+      }
+    }
+
+    function updateLinks() {
+      navigationItems.forEach((item, index) => {
+        item.querySelectorAll(
+          '[data-tht-recognition-link]'
+        ).forEach((link) => {
+          link.tabIndex =
+            index === activeIndex ? 0 : -1;
+        });
+      });
+    }
+
+    function showSlide(
+      requestedIndex,
+      options = {}
+    ) {
+      if (!slides.length) {
+        return;
+      }
+
+      let nextIndex = requestedIndex;
+
+      if (nextIndex < 0) {
+        nextIndex = slides.length - 1;
+      }
+
+      if (nextIndex >= slides.length) {
+        nextIndex = 0;
+      }
+
+      activeIndex = nextIndex;
+
+      slides.forEach((slide, index) => {
+        const isActive =
+          index === activeIndex;
+
+        slide.classList.toggle(
+          'is-active',
+          isActive
+        );
+
+        slide.setAttribute(
+          'aria-hidden',
+          isActive ? 'false' : 'true'
+        );
+      });
+
+      navigationItems.forEach((item, index) => {
+        const isActive =
+          index === activeIndex;
+
+        item.classList.toggle(
+          'is-active',
+          isActive
+        );
+
+        item.setAttribute(
+          'aria-selected',
+          isActive ? 'true' : 'false'
+        );
+
+        item.tabIndex =
+          isActive ? 0 : -1;
+      });
+
+      if (currentCounter) {
+        currentCounter.textContent =
+          formatNumber(activeIndex + 1);
+      }
+
+      updateLinks();
+      centreActiveText(
+        options.animate !== false
+      );
+      restartProgress();
+      startAutoplay();
+    }
+
+    function nextSlide() {
+      showSlide(activeIndex + 1);
+    }
+
+    function previousSlide() {
+      showSlide(activeIndex - 1);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        window.clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+
+      if (
+        !autoplay ||
+        reduceMotion ||
+        slides.length < 2 ||
+        isPaused
+      ) {
+        return;
+      }
+
+      autoplayTimer = window.setInterval(
+        nextSlide,
+        autoplaySeconds * 1000
+      );
+    }
+
+    navigationItems.forEach((item) => {
+      item.addEventListener('click', (event) => {
+        /*
+          Allow links inside the highlighted item to work
+          without treating their click as a tab change.
+        */
+        if (
+          event.target.closest(
+            '[data-tht-recognition-link]'
+          )
+        ) {
+          return;
+        }
+
+        const index = Number.parseInt(
+          item.dataset.index || '0',
+          10
+        );
+
+        showSlide(index);
+      });
+
+      item.addEventListener(
+        'keydown',
+        (event) => {
+          const supportedKeys = [
+            'ArrowDown',
+            'ArrowUp',
+            'ArrowRight',
+            'ArrowLeft',
+            'Home',
+            'End'
+          ];
+
+          if (
+            !supportedKeys.includes(event.key)
+          ) {
+            return;
+          }
+
+          event.preventDefault();
+
+          let nextIndex = activeIndex;
+
+          if (
+            event.key === 'ArrowDown' ||
+            event.key === 'ArrowRight'
+          ) {
+            nextIndex += 1;
+          }
+
+          if (
+            event.key === 'ArrowUp' ||
+            event.key === 'ArrowLeft'
+          ) {
+            nextIndex -= 1;
+          }
+
+          if (event.key === 'Home') {
+            nextIndex = 0;
+          }
+
+          if (event.key === 'End') {
+            nextIndex =
+              navigationItems.length - 1;
+          }
+
+          if (nextIndex < 0) {
+            nextIndex =
+              navigationItems.length - 1;
+          }
+
+          if (
+            nextIndex >=
+            navigationItems.length
+          ) {
+            nextIndex = 0;
+          }
+
+          showSlide(nextIndex);
+
+          navigationItems[nextIndex]?.focus();
+        }
+      );
+    });
+
+    previousButton?.addEventListener(
+      'click',
+      previousSlide
+    );
+
+    nextButton?.addEventListener(
+      'click',
+      nextSlide
+    );
+
+    if (pauseOnHover && showcase) {
+      showcase.addEventListener(
+        'mouseenter',
+        () => {
+          isPaused = true;
+          stopAutoplay();
+
+          navigationItems[activeIndex]
+            ?.classList.remove('is-timing');
+        }
+      );
+
+      showcase.addEventListener(
+        'mouseleave',
+        () => {
+          isPaused = false;
+          restartProgress();
+          startAutoplay();
+        }
+      );
+
+      showcase.addEventListener(
+        'focusin',
+        () => {
+          isPaused = true;
+          stopAutoplay();
+        }
+      );
+
+      showcase.addEventListener(
+        'focusout',
+        (event) => {
+          if (
+            showcase.contains(
+              event.relatedTarget
+            )
+          ) {
+            return;
+          }
+
+          isPaused = false;
+          restartProgress();
+          startAutoplay();
+        }
+      );
+    }
+
+    /*
+      Recalculate the vertical position after resize,
+      responsive changes or font loading.
+    */
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+
+      resizeTimer = window.setTimeout(() => {
+        centreActiveText(false);
+      }, 120);
+    });
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        centreActiveText(false);
+      });
+    }
+
+    /*
+      Reveal animation.
+    */
+    const revealElements = root.querySelectorAll(
+      '[data-tht-recognition-reveal]'
+    );
+
+    if (
+      reduceMotion ||
+      !('IntersectionObserver' in window)
+    ) {
+      revealElements.forEach((element) => {
+        element.classList.add('is-visible');
+      });
+    } else {
+      const revealObserver =
+        new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) {
+                return;
+              }
+
+              entry.target.classList.add(
+                'is-visible'
+              );
+
+              observer.unobserve(
+                entry.target
+              );
+            });
+          },
+          {
+            threshold: 0.14
+          }
+        );
+
+      revealElements.forEach((element) => {
+        revealObserver.observe(element);
+      });
+    }
+
+    /*
+      Floating background particles.
+    */
+    const particleContainer = root.querySelector(
+      '[data-tht-recognition-particles]'
+    );
+
+    if (
+      particleContainer &&
+      !reduceMotion &&
+      particleContainer.children.length === 0
+    ) {
+      const fragment =
+        document.createDocumentFragment();
+
+      for (
+        let index = 0;
+        index < 17;
+        index += 1
+      ) {
+        const particle =
+          document.createElement('span');
+
+        particle.style.left =
+          `${Math.random() * 100}%`;
+
+        particle.style.top =
+          `${Math.random() * 100}%`;
+
+        particle.style.animationDelay =
+          `${Math.random() * 10}s`;
+
+        particle.style.animationDuration =
+          `${8 + Math.random() * 6}s`;
+
+        fragment.appendChild(particle);
+      }
+
+      particleContainer.appendChild(
+        fragment
+      );
+    }
+
+    /*
+      In the Shopify Theme Editor, selecting a block
+      immediately shows that block's image and text.
+    */
+    document.addEventListener(
+      'shopify:block:select',
+      (event) => {
+        const selectedBlockId =
+          event.detail?.blockId;
+
+        if (!selectedBlockId) {
+          return;
+        }
+
+        const selectedItem =
+          navigationItems.find(
+            (item) =>
+              item.dataset.blockId ===
+              selectedBlockId
+          );
+
+        if (!selectedItem) {
+          return;
+        }
+
+        isPaused = true;
+        stopAutoplay();
+
+        showSlide(
+          Number.parseInt(
+            selectedItem.dataset.index || '0',
+            10
+          )
+        );
+      }
+    );
+
+    document.addEventListener(
+      'shopify:block:deselect',
+      () => {
+        isPaused = false;
+        restartProgress();
+        startAutoplay();
+      }
+    );
+
+    showSlide(0, {
+      animate: false
+    });
+
+    requestAnimationFrame(() => {
+      centreActiveText(false);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About Recognition",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        {
+          "value": "parchment",
+          "label": "Parchment"
+        },
+        {
+          "value": "dim",
+          "label": "Dim"
+        },
+        {
+          "value": "dark",
+          "label": "Soft blush"
+        }
+      ],
+      "default": "parchment"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Recognition"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Accolades & Recognition"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "A journey recognised through trusted guidance, professional excellence and meaningful contributions to spiritual wellness."
+    },
+    {
+      "type": "header",
+      "content": "Text and image animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Automatically switch items",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "label": "Switch every",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Image appearance"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Desktop image height",
+      "min": 360,
+      "max": 720,
+      "step": 20,
+      "unit": "px",
+      "default": 540
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "label": "Mobile image height",
+      "min": 240,
+      "max": 520,
+      "step": 20,
+      "unit": "px",
+      "default": 340
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "header",
+      "content": "Decorative effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating particles",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corner_details",
+      "label": "Show decorative corners",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 32,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 32,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 88
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "accolade",
+      "name": "Recognition item",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Recognition image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Upload recognition image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "default": "Dr. Sneha Jain recognition"
+        },
+        {
+          "type": "select",
+          "id": "image_fit",
+          "label": "Image fit",
+          "options": [
+            {
+              "value": "cover",
+              "label": "Fill the image area"
+            },
+            {
+              "value": "contain",
+              "label": "Show the complete image"
+            }
+          ],
+          "default": "cover"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image position",
+          "options": [
+            {
+              "value": "center center",
+              "label": "Centre"
+            },
+            {
+              "value": "center top",
+              "label": "Top"
+            },
+            {
+              "value": "center bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "left center",
+              "label": "Left"
+            },
+            {
+              "value": "right center",
+              "label": "Right"
+            }
+          ],
+          "default": "center center"
+        },
+        {
+          "type": "text",
+          "id": "image_label",
+          "label": "Image badge",
+          "default": "Recognition"
+        },
+        {
+          "type": "header",
+          "content": "Recognition content"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Small text icon",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "people",
+              "label": "People"
+            },
+            {
+              "value": "book",
+              "label": "Book"
+            }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Text badge",
+          "default": "Award Winner"
+        },
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year or label",
+          "default": "2023"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Best Tarot Reader & Spiritual Healer"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Award or publication name",
+          "default": "Millennium Business Award"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Nationally recognised for exceptional accuracy, ethical practice and meaningful client guidance."
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Optional link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open link in a new tab",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Recognition",
+      "blocks": [
+        {
+          "type": "accolade",
+          "settings": {
+            "icon": "shield",
+            "badge": "Award Winner",
+            "year": "2023",
+            "title": "Best Tarot Reader & Spiritual Healer",
+            "subtitle": "Millennium Business Award",
+            "description": "Nationally recognised for exceptional accuracy, ethical practice and meaningful client guidance.",
+            "image_label": "Millennium Award",
+            "image_fit": "cover"
+          }
+        },
+        {
+          "type": "accolade",
+          "settings": {
+            "icon": "people",
+            "badge": "Leadership Honour",
+            "year": "Recognition",
+            "title": "Women’s Icon Award",
+            "subtitle": "Leadership In Spiritual Wellness",
+            "description": "Honoured for pioneering female leadership and professional excellence in the spiritual wellness sector.",
+            "image_label": "Leadership Honour",
+            "image_fit": "cover"
+          }
+        },
+        {
+          "type": "accolade",
+          "settings": {
+            "icon": "star",
+            "badge": "Media Authority",
+            "year": "Featured",
+            "title": "Featured Across Leading Publications",
+            "subtitle": "Zee News, ABP News & Hindustan Times",
+            "description": "Recognised as a trusted expert across leading national media publications.",
+            "image_label": "Media Recognition",
+            "image_fit": "cover"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

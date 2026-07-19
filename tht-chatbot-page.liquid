@@ -1,0 +1,224 @@
+{% comment %}
+  The Hope Tarot — full-page chatbot.
+  Used by templates/page.chat.json. When this section is present the floating
+  widget hides itself (see reconcileMounts in assets/tht-chatbot.js), so a
+  visitor never sees the same assistant twice on one page.
+{% endcomment %}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-chatbot-page-{{ section.id }}"
+  class="tht-arcana-section tht-chatbot-page"
+  style="
+    --tht-chatbot-page-padding-top: {{ section.settings.padding_top }}px;
+    --tht-chatbot-page-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="tht-container tht-chatbot-page__inner">
+    <header class="tht-chatbot-page__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-eyebrow tht-chatbot-page__eyebrow">
+          <span aria-hidden="true">✿</span>
+          <span class="tht-divider" aria-hidden="true"></span>
+          <span>{{ section.settings.eyebrow }}</span>
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 class="tht-chatbot-page__heading">{{ section.settings.heading }}</h1>
+      {%- endif -%}
+
+      {%- if section.settings.dek != blank -%}
+        <p class="tht-chatbot-page__dek">{{ section.settings.dek }}</p>
+      {%- endif -%}
+    </header>
+
+    {% render 'tht-chatbot-mount', mode: 'page', sec: section %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .tht-chatbot-page {
+    padding-block-start: var(--tht-chatbot-page-padding-top, 64px);
+    padding-block-end: var(--tht-chatbot-page-padding-bottom, 80px);
+    background: radial-gradient(
+      circle at 50% 0%,
+      var(--tht-parchment, #fff5f7) 0%,
+      var(--tht-parchment-dim, #fce8ec) 100%
+    );
+  }
+
+  .tht-chatbot-page__header {
+    text-align: center;
+    max-inline-size: 42rem;
+    margin: 0 auto 2.5rem;
+  }
+
+  .tht-chatbot-page__eyebrow {
+    justify-content: center;
+    margin: 0 0 1rem;
+  }
+
+  .tht-chatbot-page__heading {
+    font-family: var(--tht-font-display, 'Cormorant Garamond', serif);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--tht-forest-950, #301722);
+    margin: 0 0 1rem;
+  }
+
+  .tht-chatbot-page__dek {
+    font-family: var(--tht-font-body, 'Lora', serif);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--tht-ink-on-light-soft, #4a4128);
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Chatbot page",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Connection"
+    },
+    {
+      "type": "text",
+      "id": "endpoint",
+      "label": "Backend endpoint",
+      "info": "Your deployed Vercel URL, with no trailing slash. Usually the same value as the Chatbot widget section."
+    },
+    {
+      "type": "header",
+      "content": "Page copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Ask Anything"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your question, answered"
+    },
+    {
+      "type": "textarea",
+      "id": "dek",
+      "label": "Intro text",
+      "default": "Ask the assistant anything about readings, formats, or what to expect. When you're ready for a real reading, it will connect you with Dr. Sneha."
+    },
+    {
+      "type": "header",
+      "content": "Identity"
+    },
+    {
+      "type": "text",
+      "id": "bot_name",
+      "label": "Assistant name",
+      "default": "The Hope Tarot Assistant"
+    },
+    {
+      "type": "text",
+      "id": "bot_role",
+      "label": "Assistant role",
+      "default": "AI Guide · Not Dr. Sneha"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar",
+      "label": "Avatar image"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "greeting",
+      "label": "Opening message",
+      "default": "Welcome. I'm the AI assistant for The Hope Tarot — not Dr. Sneha herself, though I can put you in touch with her. What's weighing on your mind?"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Input placeholder",
+      "default": "Ask your question…"
+    },
+    {
+      "type": "text",
+      "id": "send_label",
+      "label": "Send button label",
+      "default": "Send"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Footer disclaimer",
+      "default": "AI assistant — not Dr. Sneha. For guidance only."
+    },
+    {
+      "type": "textarea",
+      "id": "consent_text",
+      "label": "Consent request",
+      "default": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_reply",
+      "name": "Quick reply",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Reply text",
+          "default": "How much is a reading?"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Chatbot page",
+      "blocks": [
+        { "type": "quick_reply", "settings": { "label": "How much is a reading?" } },
+        { "type": "quick_reply", "settings": { "label": "Book a consultation" } },
+        { "type": "quick_reply", "settings": { "label": "What is face reading?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

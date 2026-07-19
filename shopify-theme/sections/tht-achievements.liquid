@@ -1,0 +1,1000 @@
+{%- comment -%}
+  The Hope Tarot — Achievements Section
+
+  Features:
+  - Premium editable eyebrow
+  - Animated achievement counters
+  - Responsive 4 / 2 column layout
+  - Floating particles
+  - Reduced-motion support
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign tht_achievement_columns = section.blocks.size
+  | at_most: 4
+  | at_least: 1
+-%}
+
+<section
+  id="tht-achievements-{{ section.id }}"
+  class="tht-arcana-section tht-bg-dark tht-achievements"
+  data-tht-achievements
+  style="
+    --tht-achievements-accent: {{ section.settings.accent_color }};
+    --tht-achievements-gold: {{ section.settings.gold_color }};
+    --tht-achievements-eyebrow-size: {{ section.settings.eyebrow_size }}px;
+    --tht-achievements-eyebrow-mobile-size: {{ section.settings.eyebrow_mobile_size }}px;
+  "
+>
+  {%- if section.settings.show_particles -%}
+    <div
+      class="tht-stars"
+      data-tht-stars="{{ section.id }}"
+      aria-hidden="true"
+    ></div>
+  {%- endif -%}
+
+  <div
+    class="tht-card-frame"
+    data-tht-frame="{{ section.id }}"
+  >
+    <div class="tht-corner tht-c-tl">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-tr">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-bl">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-br">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <header
+      class="tht-section-head tht-center tht-reveal tht-achievements-header"
+      data-tht-reveal="{{ section.id }}"
+    >
+      {%- if section.settings.eyebrow != blank -%}
+        <div class="tht-achievements-eyebrow">
+          {%- if section.settings.show_eyebrow_lines -%}
+            <span
+              class="tht-achievements-eyebrow__line"
+              aria-hidden="true"
+            ></span>
+          {%- endif -%}
+
+          <p class="tht-achievements-eyebrow__badge">
+            <span
+              class="tht-achievements-eyebrow__sparkle"
+              aria-hidden="true"
+            >
+              ✦
+            </span>
+
+            <span class="tht-achievements-eyebrow__text">
+              {{ section.settings.eyebrow }}
+            </span>
+
+            <span
+              class="tht-achievements-eyebrow__sparkle tht-achievements-eyebrow__sparkle--right"
+              aria-hidden="true"
+            >
+              ✦
+            </span>
+          </p>
+
+          {%- if section.settings.show_eyebrow_lines -%}
+            <span
+              class="tht-achievements-eyebrow__line tht-achievements-eyebrow__line--right"
+              aria-hidden="true"
+            ></span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2>{{ section.settings.heading }}</h2>
+      {%- endif -%}
+    </header>
+
+    {%- if section.blocks.size > 0 -%}
+      <div
+        class="tht-achieve-grid tht-stagger"
+        data-tht-reveal="{{ section.id }}"
+      >
+        {%- for block in section.blocks -%}
+          <article
+            class="tht-achieve-item"
+            style="--tht-achievement-index: {{ forloop.index0 }};"
+            {{ block.shopify_attributes }}
+          >
+            <div
+              class="tht-a-icon"
+              aria-hidden="true"
+            >
+              {%- render 'tht-icons', icon: block.settings.icon -%}
+            </div>
+
+            <div
+              class="tht-achieve-num"
+              data-tht-count="{{ block.settings.number }}"
+              data-tht-suffix="{{ block.settings.suffix | escape }}"
+              data-tht-section="{{ section.id }}"
+            >
+              0
+            </div>
+
+            {%- if block.settings.label != blank -%}
+              <div class="tht-achieve-label">
+                {{ block.settings.label }}
+              </div>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- elsif request.design_mode -%}
+      <div class="tht-achievements-empty">
+        <h3>Add achievement statistics</h3>
+        <p>Add Statistic blocks through the Theme Editor.</p>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  /* ============================================================
+     SECTION SPACING
+     ============================================================ */
+
+  #tht-achievements-{{ section.id }} {
+    position: relative;
+    min-height: 0 !important;
+    height: auto !important;
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
+    overflow: hidden;
+  }
+
+  #tht-achievements-{{ section.id }} *,
+  #tht-achievements-{{ section.id }} *::before,
+  #tht-achievements-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-achievements-{{ section.id }} .tht-card-frame {
+    min-height: 0 !important;
+    height: auto !important;
+    padding-top: 44px !important;
+    padding-bottom: 42px !important;
+  }
+
+  #tht-achievements-{{ section.id }} .tht-section-head {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-header {
+    max-width: 900px;
+    margin-right: auto !important;
+    margin-left: auto !important;
+  }
+
+  /* ============================================================
+     PREMIUM EYEBROW
+     ============================================================ */
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0 0 1.1rem;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__line {
+    display: block;
+    flex: 0 1 clamp(36px, 6vw, 76px);
+    width: clamp(36px, 6vw, 76px);
+    height: 1px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--tht-achievements-accent)
+      );
+    opacity: 0.52;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__line--right {
+    background:
+      linear-gradient(
+        90deg,
+        var(--tht-achievements-accent),
+        transparent
+      );
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.72rem 1.18rem;
+    overflow: hidden;
+    border: 1px solid var(--tht-achievements-accent);
+    border-radius: 999px;
+    background:
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.82),
+        rgba(255, 244, 247, 0.76)
+      );
+    box-shadow:
+      0 14px 34px -25px rgba(95, 34, 52, 0.58),
+      inset 0 1px rgba(255, 255, 255, 0.85);
+    color: var(--tht-achievements-accent);
+    isolation: isolate;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__badge::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.76) 48%,
+        transparent 72%
+      );
+    content: "";
+    transform: translateX(-140%);
+    animation:
+      tht-achievements-eyebrow-shine-{{ section.id }}
+      5.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--tht-font-label);
+    font-size: var(--tht-achievements-eyebrow-size);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__sparkle {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--tht-achievements-gold);
+    font-size: 0.9em;
+    line-height: 1;
+    animation:
+      tht-achievements-sparkle-{{ section.id }}
+      3.2s ease-in-out infinite;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-eyebrow__sparkle--right {
+    animation-delay: -1.6s;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-section-head h2 {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  /* ============================================================
+     ACHIEVEMENT GRID
+     ============================================================ */
+
+  #tht-achievements-{{ section.id }} .tht-achieve-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(
+        {{ tht_achievement_columns }},
+        minmax(0, 1fr)
+      );
+    align-items: start;
+    gap: 1.5rem;
+    margin-top: 1.65rem;
+    text-align: center;
+  }
+
+  #tht-achievements-{{ section.id }} .tht-achieve-item {
+    position: relative;
+    min-width: 0;
+    padding: 0.5rem;
+    transition:
+      transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achieve-item:hover {
+    transform: translateY(-5px);
+  }
+
+  #tht-achievements-{{ section.id }} .tht-a-icon {
+    width: 36px;
+    height: 36px;
+    margin: 0 auto 0.6rem;
+    color: var(--tht-achievements-accent);
+    transition:
+      transform 350ms ease,
+      color 350ms ease;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achieve-item:hover
+  .tht-a-icon {
+    color: var(--tht-achievements-gold);
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  #tht-achievements-{{ section.id }} .tht-a-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #tht-achievements-{{ section.id }} .tht-achieve-num {
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achieve-label {
+    margin-top: 0.42rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Empty state */
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-empty {
+    max-width: 520px;
+    margin: 2rem auto 0;
+    padding: 1.75rem;
+    border: 1px dashed rgba(158, 66, 89, 0.3);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-empty h3 {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.6rem;
+  }
+
+  #tht-achievements-{{ section.id }}
+  .tht-achievements-empty p {
+    margin: 0.5rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+  }
+
+  /* ============================================================
+     ANIMATIONS
+     ============================================================ */
+
+  @keyframes tht-achievements-eyebrow-shine-{{ section.id }} {
+    0%,
+    55% {
+      transform: translateX(-140%);
+    }
+
+    78%,
+    100% {
+      transform: translateX(140%);
+    }
+  }
+
+  @keyframes tht-achievements-sparkle-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: rotate(0deg) scale(0.9);
+    }
+
+    50% {
+      opacity: 1;
+      transform: rotate(45deg) scale(1.1);
+    }
+  }
+
+  /* ============================================================
+     TABLET
+     ============================================================ */
+
+  @media screen and (max-width: 1000px) {
+    #tht-achievements-{{ section.id }} {
+      padding-top: 20px !important;
+      padding-bottom: 20px !important;
+    }
+
+    #tht-achievements-{{ section.id }} .tht-card-frame {
+      padding-top: 40px !important;
+      padding-bottom: 38px !important;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achieve-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      column-gap: 1.25rem;
+      row-gap: 1.65rem;
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* ============================================================
+     MOBILE
+     ============================================================ */
+
+  @media screen and (max-width: 560px) {
+    #tht-achievements-{{ section.id }} {
+      padding-top: 12px !important;
+      padding-bottom: 12px !important;
+    }
+
+    #tht-achievements-{{ section.id }} .tht-card-frame {
+      padding-top: 32px !important;
+      padding-right: 16px !important;
+      padding-bottom: 30px !important;
+      padding-left: 16px !important;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow {
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__line {
+      flex-basis: clamp(18px, 7vw, 32px);
+      width: clamp(18px, 7vw, 32px);
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__badge {
+      gap: 0.48rem;
+      padding: 0.6rem 0.8rem;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__text {
+      font-size:
+        var(--tht-achievements-eyebrow-mobile-size);
+      letter-spacing: 0.1em;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__sparkle {
+      font-size: 0.72em;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achieve-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      column-gap: 0.75rem;
+      row-gap: 1.5rem;
+      margin-top: 1.3rem;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achieve-item {
+      padding: 0.2rem;
+    }
+
+    #tht-achievements-{{ section.id }} .tht-a-icon {
+      width: 30px;
+      height: 30px;
+      margin-bottom: 0.5rem;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achieve-num {
+      font-size: clamp(1.7rem, 8vw, 2.1rem);
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achieve-label {
+      font-size: 0.58rem;
+      line-height: 1.45;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  @media screen and (max-width: 370px) {
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__line {
+      display: none;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__badge {
+      max-width: 100%;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-achievements-eyebrow__text {
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
+  /* ============================================================
+     ACCESSIBILITY
+     ============================================================ */
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-achievements-{{ section.id }} *,
+    #tht-achievements-{{ section.id }} *::before,
+    #tht-achievements-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-achievements-{{ section.id }}
+    .tht-stars span {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = {{ section.id | json }};
+
+    const root = document.getElementById(
+      'tht-achievements-' + sectionId
+    );
+
+    if (
+      !root ||
+      root.dataset.achievementsInitialised === 'true'
+    ) {
+      return;
+    }
+
+    root.dataset.achievementsInitialised = 'true';
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    /* Reveal animations */
+
+    const revealElements = Array.from(
+      root.querySelectorAll(
+        '.tht-reveal, .tht-stagger'
+      )
+    );
+
+    if (
+      reduceMotion ||
+      !('IntersectionObserver' in window)
+    ) {
+      revealElements.forEach((element) => {
+        element.classList.add('tht-visible');
+      });
+    } else {
+      const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+
+            entry.target.classList.add('tht-visible');
+            observer.unobserve(entry.target);
+          });
+        },
+        {
+          threshold: 0.15
+        }
+      );
+
+      revealElements.forEach((element) => {
+        revealObserver.observe(element);
+      });
+    }
+
+    /* Frame corner animation */
+
+    const frame = root.querySelector(
+      '[data-tht-frame]'
+    );
+
+    if (frame) {
+      if (
+        reduceMotion ||
+        !('IntersectionObserver' in window)
+      ) {
+        frame.classList.add('tht-in-view');
+      } else {
+        const frameObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) {
+                return;
+              }
+
+              entry.target.classList.add('tht-in-view');
+              observer.unobserve(entry.target);
+            });
+          },
+          {
+            threshold: 0.2
+          }
+        );
+
+        frameObserver.observe(frame);
+      }
+    }
+
+    /* Floating particles */
+
+    const starsElement = root.querySelector(
+      '[data-tht-stars]'
+    );
+
+    if (
+      starsElement &&
+      !reduceMotion &&
+      starsElement.children.length === 0
+    ) {
+      const fragment =
+        document.createDocumentFragment();
+
+      for (
+        let index = 0;
+        index < 18;
+        index += 1
+      ) {
+        const particle =
+          document.createElement('span');
+
+        particle.style.left =
+          `${Math.random() * 100}%`;
+
+        particle.style.top =
+          `${Math.random() * 100}%`;
+
+        particle.style.animationDelay =
+          `${Math.random() * 8}s`;
+
+        fragment.appendChild(particle);
+      }
+
+      starsElement.appendChild(fragment);
+    }
+
+    /* Counters */
+
+    function getCounterData(element) {
+      const parsedTarget = parseInt(
+        element.getAttribute('data-tht-count'),
+        10
+      );
+
+      return {
+        target: Number.isNaN(parsedTarget)
+          ? 0
+          : parsedTarget,
+        suffix:
+          element.getAttribute('data-tht-suffix') ||
+          ''
+      };
+    }
+
+    function setFinalCounterValue(element) {
+      const counterData = getCounterData(element);
+
+      element.textContent =
+        counterData.target.toLocaleString() +
+        counterData.suffix;
+    }
+
+    function animateCounter(element) {
+      const counterData = getCounterData(element);
+
+      if (reduceMotion) {
+        setFinalCounterValue(element);
+        return;
+      }
+
+      const duration = 1400;
+      let startTime = null;
+
+      function updateCounter(timestamp) {
+        if (!startTime) {
+          startTime = timestamp;
+        }
+
+        const progress = Math.min(
+          (timestamp - startTime) / duration,
+          1
+        );
+
+        const easedProgress =
+          1 - Math.pow(1 - progress, 3);
+
+        element.textContent =
+          Math.floor(
+            easedProgress * counterData.target
+          ).toLocaleString() +
+          counterData.suffix;
+
+        if (progress < 1) {
+          window.requestAnimationFrame(
+            updateCounter
+          );
+        } else {
+          setFinalCounterValue(element);
+        }
+      }
+
+      window.requestAnimationFrame(
+        updateCounter
+      );
+    }
+
+    const counterElements = Array.from(
+      root.querySelectorAll(
+        '[data-tht-count][data-tht-section="' +
+          sectionId +
+          '"]'
+      )
+    );
+
+    if (
+      reduceMotion ||
+      !('IntersectionObserver' in window)
+    ) {
+      counterElements.forEach((element) => {
+        setFinalCounterValue(element);
+      });
+    } else {
+      const counterObserver =
+        new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) {
+                return;
+              }
+
+              animateCounter(entry.target);
+              observer.unobserve(entry.target);
+            });
+          },
+          {
+            threshold: 0.5
+          }
+        );
+
+      counterElements.forEach((element) => {
+        counterObserver.observe(element);
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Achievements",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our Achievements"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow desktop size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_mobile_size",
+      "label": "Eyebrow mobile size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow_lines",
+      "label": "Show decorative eyebrow lines",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Making a positive impact"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Sparkle colour",
+      "default": "#c9a657"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Statistic",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "people",
+              "label": "People"
+            },
+            {
+              "value": "globe",
+              "label": "Globe"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            }
+          ],
+          "default": "people"
+        },
+        {
+          "type": "range",
+          "id": "number",
+          "label": "Number",
+          "min": 0,
+          "max": 500,
+          "step": 5,
+          "default": 40
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Suffix",
+          "default": "K+",
+          "info": "Examples: K+, +, M+"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Happy Clients"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Achievements",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "people",
+            "number": 40,
+            "suffix": "K+",
+            "label": "Happy Clients"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "globe",
+            "number": 70,
+            "suffix": "+",
+            "label": "Countries Reached"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "clock",
+            "number": 20,
+            "suffix": "+",
+            "label": "Years Experience"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "icon": "star",
+            "number": 35,
+            "suffix": "K+",
+            "label": "Reviews"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

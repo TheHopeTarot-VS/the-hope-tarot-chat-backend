@@ -1,0 +1,8 @@
+.vercel
+.env
+.env.development.local
+.env.production.local
+.env.local
+node_modules
+shopify-theme/.shopify
+test-pipeline.mjs

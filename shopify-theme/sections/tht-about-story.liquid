@@ -1,0 +1,113 @@
+{%- comment -%}
+  The Hope Tarot — About Story Section
+{%- endcomment -%}
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-about-page.css' | asset_url | stylesheet_tag }}
+
+<section id="tht-about-story-{{ section.id }}" class="tht-about-section tht-bg-{{ section.settings.background_style }}">
+  <div class="tht-card-frame tht-reveal" data-tht-frame>
+    <div class="tht-corner tht-c-tl">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-tr">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-bl">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-br">{% render 'tht-icons', icon: 'corner' %}</div>
+
+    <div class="tht-bio-grid tht-stagger">
+      {%- for block in section.blocks -%}
+        <div class="tht-bio-box" {{ block.shopify_attributes }}>
+          {%- if block.settings.icon != 'none' -%}
+            <div class="tht-bio-icon">
+              {% render 'tht-icons', icon: block.settings.icon %}
+            </div>
+          {%- endif -%}
+          
+          {%- if block.settings.heading != blank -%}
+            <h3>{{ block.settings.heading }}</h3>
+          {%- endif -%}
+          
+          {%- if block.settings.text != blank -%}
+            <div class="tht-bio-text">{{ block.settings.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Story Grid",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "parchment", "label": "Parchment" },
+        { "value": "dim", "label": "Dim" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "parchment"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "story_card",
+      "name": "Story Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "star", "label": "Star" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "book", "label": "Book" },
+            { "value": "science", "label": "Science (Microscope)" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "clock", "label": "Clock" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Scientific Roots"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Starting her journey in Biotechnology, Dr. Jain brought a researcher’s meticulous scrutiny to the intuitive arts.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Story Grid",
+      "blocks": [
+        {
+          "type": "story_card",
+          "settings": {
+            "icon": "science",
+            "heading": "Scientific Roots",
+            "text": "<p>Starting her journey in Biotechnology, Dr. Jain brought a researcher’s meticulous scrutiny to the intuitive arts, ensuring every reading is grounded in rational methodology.</p>"
+          }
+        },
+        {
+          "type": "story_card",
+          "settings": {
+            "icon": "globe",
+            "heading": "India's Most Trusted",
+            "text": "<p>Over two decades of relentless practice, Dr. Jain has guided over 40,000 individuals across 70 countries, transcending cultural and geographical boundaries to deliver profound clarity.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

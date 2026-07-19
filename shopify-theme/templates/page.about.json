@@ -1,0 +1,226 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "tht-about-hero",
+      "settings": {
+        "background_style": "parchment",
+        "show_particles": true,
+        "eyebrow": "The Visionary Behind The Hope Tarot",
+        "show_eyebrow_ornament": false,
+        "heading": "Bridging Academic Rigor <br><em>&amp; Ancient Wisdom</em>",
+        "text": "Dr. Sneha Jain combines her profound analytical foundation—a Ph.D. in Spiritual Healing and an M.Sc. in Biotechnology—with deep esoteric knowledge, elevating the practice of Tarot to a profound science of the soul.",
+        "image": "shopify://shop_images/Dr._Sneha_Jain_hero_image_eaaf8021-3654-470d-962f-f8c99b619826.png",
+        "image_effect": false
+      }
+    },
+    "story": {
+      "type": "tht-about-story",
+      "blocks": {
+        "story_1": {
+          "type": "story_card",
+          "settings": {
+            "icon": "science",
+            "heading": "Scientific Roots",
+            "text": "<p>Starting her journey in Biotechnology, Dr. Jain brought a researcher’s meticulous scrutiny to the intuitive arts, ensuring every reading is grounded in rational methodology.</p>"
+          }
+        },
+        "story_2": {
+          "type": "story_card",
+          "settings": {
+            "icon": "globe",
+            "heading": "India's Most Trusted",
+            "text": "<p>Over two decades of relentless practice, Dr. Jain has guided over 40,000 individuals across 70 countries, transcending cultural and geographical boundaries to deliver profound clarity.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "story_1",
+        "story_2"
+      ],
+      "settings": {
+        "background_style": "parchment"
+      }
+    },
+    "impact": {
+      "type": "tht-about-impact",
+      "blocks": {
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "number": 20,
+            "suffix": "+",
+            "label": "Years"
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "number": 40,
+            "suffix": "k+",
+            "label": "Clients"
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "number": 70,
+            "suffix": "+",
+            "label": "Countries"
+          }
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3"
+      ],
+      "settings": {
+        "background_style": "parchment"
+      }
+    },
+    "timeline": {
+      "type": "tht-about-timeline",
+      "blocks": {
+        "milestone_1": {
+          "type": "milestone",
+          "settings": {
+            "year": "2004",
+            "title": "Academic Foundation",
+            "description": "Completed M.Sc. in Biotechnology, laying the groundwork for a deeply analytical approach to problem-solving."
+          }
+        },
+        "milestone_2": {
+          "type": "milestone",
+          "settings": {
+            "year": "2010",
+            "title": "Spiritual Awakening",
+            "description": "Began integrating ancient esoteric wisdom with modern counseling techniques, shifting focus entirely to spiritual healing."
+          }
+        }
+      },
+      "block_order": [
+        "milestone_1",
+        "milestone_2"
+      ],
+      "settings": {
+        "background_style": "dim",
+        "heading": "The Journey",
+        "description": ""
+      }
+    },
+    "recognition": {
+      "type": "tht-about-recognition",
+      "blocks": {
+        "accolade_1": {
+          "type": "accolade",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_48_25_PM.png",
+            "image_alt": "Dr. Sneha Jain recognition",
+            "image_fit": "cover",
+            "image_position": "center center",
+            "image_label": "Recognition",
+            "icon": "shield",
+            "badge": "",
+            "year": "2023",
+            "title": "Best Tarot Reader & Spiritual Healer",
+            "subtitle": "Millennium Business Award",
+            "description": "Nationally recognized for exceptional accuracy and ethical practice.",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "accolade_2": {
+          "type": "accolade",
+          "settings": {
+            "image": "shopify://shop_images/Best_Tarot_Reading_in_Delhi_2023.png",
+            "image_alt": "Dr. Sneha Jain recognition",
+            "image_fit": "cover",
+            "image_position": "center center",
+            "image_label": "Recognition",
+            "icon": "people",
+            "badge": "",
+            "year": "2023",
+            "title": "Women’s Icon Award",
+            "subtitle": "Millennium Business Award",
+            "description": "Honored for pioneering female leadership in the spiritual wellness sector.",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "accolade_3": {
+          "type": "accolade",
+          "settings": {
+            "image": "shopify://shop_images/Media_Milestone.png",
+            "image_alt": "Dr. Sneha Jain recognition",
+            "image_fit": "cover",
+            "image_position": "center center",
+            "image_label": "Recognition",
+            "icon": "star",
+            "badge": "",
+            "year": "2023",
+            "title": "Media Authority",
+            "subtitle": "Millennium Business Award",
+            "description": "Featured expert on Zee News, ABP News, and regular contributor to Hindustan Times.",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "accolade_1",
+        "accolade_2",
+        "accolade_3"
+      ],
+      "settings": {
+        "background_style": "dark",
+        "eyebrow": "Recognition",
+        "heading": "Accolades & Recognition",
+        "intro": "A journey recognised through trusted guidance, professional excellence and meaningful contributions to spiritual wellness.",
+        "autoplay": true,
+        "autoplay_seconds": 5,
+        "pause_on_hover": true,
+        "image_height": 540,
+        "mobile_image_height": 340,
+        "card_radius": 14,
+        "accent_color": "#9e4259",
+        "show_particles": true,
+        "show_corner_details": true,
+        "padding_top": 88,
+        "padding_bottom": 88,
+        "mobile_padding_top": 56,
+        "mobile_padding_bottom": 56
+      }
+    },
+    "mission": {
+      "type": "tht-about-mission",
+      "settings": {
+        "background_style": "dark",
+        "icon": "sparkle",
+        "heading": "Professionalizing the Occult",
+        "quote": "My mission is to strip away the superstition and present Tarot as a strategic life management tool—training the next generation of ethical, highly skilled practitioners.",
+        "btn_text": "Join the Academy",
+        "btn_link": ""
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "story",
+    "impact",
+    "timeline",
+    "recognition",
+    "mission"
+  ]
+}

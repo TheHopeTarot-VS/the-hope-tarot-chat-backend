@@ -1,0 +1,719 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "tht_hero": {
+      "type": "tht-hero",
+      "settings": {
+        "heading": "Dr. Sneha Jain",
+        "heading_highlight": "Every Answer You Seek Begins Here",
+        "heading_subline": "Through Tarot & Spiritual Wisdom",
+        "author_name": "",
+        "lede": "Get honest answers and real clarity from Dr. Sneha Jain — Ph.D. in Spiritual Healing, trusted by 50,000+ clients in 70+ countries.",
+        "widget_title": "One Free Question",
+        "widget_text": "What's on your mind?",
+        "widget_cta": "Ask Your Free Question",
+        "widget_link": "https://wa.me/917428474800",
+        "widget_open_new_tab": false,
+        "trust_line": "Experience the guidance trusted by over 500,000+ seekers. Ask your first Tarot question completely free.",
+        "portrait_image": "shopify://shop_images/Generated_image_1.png",
+        "portrait_alt": "Dr. Sneha Jain, founder of The Hope Tarot, Ph.D. in Spiritual Healing and Certified Reiki Grandmaster",
+        "portrait_label": "Founder",
+        "portrait_caption": "Dr. Sneha Jain",
+        "show_particles": true,
+        "show_scroll_indicator": true
+      }
+    },
+    "tht_trust_strip": {
+      "type": "tht-trust-strip",
+      "blocks": {
+        "trust_1": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "people",
+            "text": "Trusted by 50,000+ Clients"
+          }
+        },
+        "trust_2": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "shield",
+            "text": "100% Confidential"
+          }
+        },
+        "trust_3": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "star",
+            "text": "Honest, Accurate Guidance"
+          }
+        },
+        "trust_4": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Real, Lasting Transformation"
+          }
+        }
+      },
+      "block_order": [
+        "trust_1",
+        "trust_2",
+        "trust_3",
+        "trust_4"
+      ],
+      "settings": {
+        "background_color": "#f9e9ed",
+        "icon_color": "#9e4259",
+        "text_color": "#4f3c41",
+        "desktop_padding_top": 28,
+        "desktop_padding_bottom": 28,
+        "mobile_padding_top": 20,
+        "mobile_padding_bottom": 20
+      }
+    },
+    "tht_svc_home_demo_xYiEab": {
+      "type": "tht-svc-home-demo",
+      "blocks": {
+        "service_6YQtq6": {
+          "type": "service",
+          "settings": {
+            "icon": "cup",
+            "title": "Tarot & Oracle Reading",
+            "description": "Clear, honest guidance on love, career, and life's biggest questions.",
+            "accent_color": "#a5425b",
+            "card_tint": "#fcecf0",
+            "book_text": "Book Now",
+            "book_link": ""
+          }
+        },
+        "service_mqfUWx": {
+          "type": "service",
+          "settings": {
+            "icon": "cup",
+            "title": "Face Reading",
+            "description": "Understood the personality and relationships through the art of physiognomy.",
+            "accent_color": "#a5425b",
+            "card_tint": "#fcecf0",
+            "book_text": "Book Now",
+            "book_link": ""
+          }
+        },
+        "service_ygCRLP": {
+          "type": "service",
+          "settings": {
+            "icon": "cup",
+            "title": "Crystal Healing",
+            "description": "Restore balance and invite abundance with guided sessions.",
+            "accent_color": "#a5425b",
+            "card_tint": "#fcecf0",
+            "book_text": "Book Now",
+            "book_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "service_6YQtq6",
+        "service_mqfUWx",
+        "service_ygCRLP"
+      ],
+      "name": "THT Home Services",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Guidance for every chapter of your life",
+        "description": "Clarity and purpose through specialised tarot, face reading, and healing practices.",
+        "background_color": "#fff6f8",
+        "glow_color": "#dfa3b4",
+        "show_corners": true,
+        "card_gap": 20,
+        "card_min_height": 240,
+        "padding_top": 32,
+        "padding_bottom": 32,
+        "mobile_padding_top": 24,
+        "mobile_padding_bottom": 24,
+        "cta_text": "Explore All Services",
+        "cta_link": "shopify://pages/services"
+      }
+    },
+    "tht_awards": {
+      "type": "tht-awards",
+      "blocks": {
+        "award_1": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/Best_Tarot_Reading_in_Delhi_2023.png",
+            "image_alt": "Dr. Sneha Jain receiving the Millennium Award",
+            "image_position": "center center",
+            "year": "2023",
+            "title": "Best Tarot Reader in Delhi NCR",
+            "body": "Presented at the Millennium Business Awards for outstanding contribution to spiritual guidance — recognizing two decades of honest, life-changing readings.",
+            "badge": "Millennium Business Award 2023",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "press_1": {
+          "type": "press",
+          "settings": {
+            "image": "shopify://shop_images/In_the_Media.png",
+            "image_alt": "Dr. Sneha Jain featured in the news",
+            "image_position": "center center",
+            "publication": "ABP News",
+            "headline": "Delhi's most-trusted tarot reader on why clarity changes lives",
+            "excerpt": "Dr. Sneha Jain has quietly become one of India's most-sought spiritual counsellors, with clients across 70 countries seeking her guidance on love, career, and life's biggest questions.",
+            "link_text": "Read feature",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "award_1",
+        "press_1"
+      ],
+      "settings": {
+        "eyebrow": "Awards & Recognition",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "heading": "Honoured by peers, trusted by thousands",
+        "description": "",
+        "cta_text": "",
+        "cta_link": "https://wa.me/917428474800",
+        "background_color": "#fff2f5",
+        "card_background": "#ffffff",
+        "heading_color": "#2b181d",
+        "body_color": "#665157",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "card_radius": 12,
+        "image_height": 380,
+        "mobile_image_height": 240,
+        "mobile_autoplay": true,
+        "mobile_autoplay_speed": 5,
+        "show_particles": true,
+        "show_corners": true,
+        "padding_top": 76,
+        "padding_bottom": 76,
+        "mobile_padding_top": 48,
+        "mobile_padding_bottom": 48
+      }
+    },
+    "tht_about_R6Ygpy": {
+      "type": "tht-about",
+      "blocks": {
+        "credential_A3FdGM": {
+          "type": "credential",
+          "settings": {
+            "text": "Ph.D., Spiritual Healing"
+          }
+        },
+        "credential_piMXbh": {
+          "type": "credential",
+          "settings": {
+            "text": "Reiki Grandmaster"
+          }
+        }
+      },
+      "block_order": [
+        "credential_A3FdGM",
+        "credential_piMXbh"
+      ],
+      "name": "THT About",
+      "settings": {
+        "eyebrow": "The Reader Behind The Cards",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_lines": true,
+        "heading": "Meet Dr. Sneha Jain: Person Behind the Readings, Healing and Hope",
+        "body_text": "Dr. Sneha Jain holds a Ph.D. in Spiritual Healing. What began as a personal search for clarity has grown into two decades of practice, guiding more than 50,000 clients through love, career, and life's biggest questions with honesty and care.",
+        "quote": "“My purpose is not to decide your future for you, but to help you see your path more clearly and move forward with confidence.”",
+        "quote_author": "Dr. Sneha Jain",
+        "portrait": "shopify://shop_images/ChatGPT_Image_Jul_15_2026_03_29_21_PM.png",
+        "portrait_alt": "Dr. Sneha Jain at The Hope Tarot",
+        "desktop_padding_top": 28,
+        "desktop_padding_bottom": 28,
+        "mobile_padding_top": 20,
+        "mobile_padding_bottom": 20,
+        "cta_text": "Read Her Full Story",
+        "cta_link": "",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "show_particles": true
+      }
+    },
+    "tht_crystals": {
+      "type": "tht-crystals",
+      "blocks": {
+        "concern_link_wPnXyr": {
+          "type": "concern_link",
+          "settings": {
+            "label": "Love",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/love-marriage/",
+            "icon": "heart"
+          }
+        },
+        "concern_link_dnAqFe": {
+          "type": "concern_link",
+          "settings": {
+            "label": "Career",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/career-finance/",
+            "icon": "shield"
+          }
+        },
+        "concern_link_aXMRN6": {
+          "type": "concern_link",
+          "settings": {
+            "label": "helth",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/health-pregnancy/",
+            "icon": "health"
+          }
+        }
+      },
+      "block_order": [
+        "concern_link_wPnXyr",
+        "concern_link_dnAqFe",
+        "concern_link_aXMRN6"
+      ],
+      "settings": {
+        "eyebrow": "Crystals For Every Concers",
+        "eyebrow_size": 17,
+        "eyebrow_mobile_size": 12,
+        "show_eyebrow_line": false,
+        "heading": "Your Concern Is Personal. Your Crystal Should Be Too.",
+        "description": "Choose what you need support with.",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_44_45_PM.png",
+        "image_alt": "Handpicked healing crystals from The Hope Tarot",
+        "crystal_home_link": "https://crystalsandmore.in/",
+        "show_concern_icons": true,
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "collection": "",
+        "max_products": 3
+      }
+    },
+    "tht_achievements": {
+      "type": "tht-achievements",
+      "blocks": {
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "icon": "people",
+            "number": 50,
+            "suffix": "K+",
+            "label": "Paid Clients"
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "icon": "globe",
+            "number": 70,
+            "suffix": "+",
+            "label": "Countries Reached"
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "icon": "clock",
+            "number": 20,
+            "suffix": "+",
+            "label": "Years Experience"
+          }
+        },
+        "stat_4": {
+          "type": "stat",
+          "settings": {
+            "icon": "star",
+            "number": 35,
+            "suffix": "K+",
+            "label": "Reviews"
+          }
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3",
+        "stat_4"
+      ],
+      "settings": {
+        "eyebrow": "Our Achievements",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_lines": true,
+        "heading": "Making a positive impact",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "show_particles": true
+      }
+    },
+    "tht_testimonials": {
+      "type": "tht-testimonials",
+      "blocks": {
+        "testi_1": {
+          "type": "testimonial",
+          "settings": {
+            "text": "Dr. Sneha's readings are incredibly insightful. Her accurate predictions have guided me through difficult career choices with genuine care.",
+            "author": "Priya S.",
+            "location": "Mumbai",
+            "rating": 5
+          }
+        },
+        "testi_2": {
+          "type": "testimonial",
+          "settings": {
+            "text": "The energy healing session was transformative. I felt a huge weight lifted off my shoulders. The genuine care she shows is unmatched.",
+            "author": "Rahul M.",
+            "location": "Delhi",
+            "rating": 5
+          }
+        },
+        "testi_3": {
+          "type": "testimonial",
+          "settings": {
+            "text": "I was skeptical at first, but her face reading was spot on. Highly recommend for anyone seeking clarity.",
+            "author": "Anita K.",
+            "location": "Bangalore",
+            "rating": 5
+          }
+        },
+        "testi_4": {
+          "type": "testimonial",
+          "settings": {
+            "text": "Absolutely astounding accuracy. She provided guidance that helped me navigate a very tough personal situation.",
+            "author": "Vikram P.",
+            "location": "Hyderabad",
+            "rating": 5
+          }
+        },
+        "testi_5": {
+          "type": "testimonial",
+          "settings": {
+            "text": "Her tarot reading gave me the clarity I needed to make a life-changing decision. Forever grateful.",
+            "author": "Meera T.",
+            "location": "Pune",
+            "rating": 5
+          }
+        }
+      },
+      "block_order": [
+        "testi_1",
+        "testi_2",
+        "testi_3",
+        "testi_4",
+        "testi_5"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_lines": false,
+        "heading": "Words from our clients",
+        "description": "Trusted by 40,000+ clients across 70+ countries for spiritual clarity and profound life guidance.",
+        "enable_autoplay": true,
+        "autoplay_speed": 3,
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "card_background": "#ffffff"
+      }
+    },
+    "tht_press_marquee": {
+      "type": "tht-press-marquee",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Featured Mentions & Publications",
+        "description": "",
+        "icon_1": "shopify://shop_images/images_3.png",
+        "icon_1_alt": "Hindustan Times",
+        "icon_1_link": "https://timesofindia.indiatimes.com/life-style/parenting/web-stories/friendship-day-compatible-zodiac-signs-that-can-be-best-friends/photostory/102455601.cms",
+        "icon_2": "shopify://shop_images/abp-seeklogo.svg",
+        "icon_2_alt": "ABP News",
+        "icon_2_link": "https://www.youtube.com/watch?v=VoCtRc5Gaws",
+        "icon_3": "shopify://shop_images/news18-logo-png_seeklogo-4295128.svg",
+        "icon_3_alt": "News18",
+        "icon_3_link": "https://www.news18.com/lifestyle/how-to-improve-your-intuition-and-get-in-touch-with-your-inner-wisdom-7897525.html?fbclid=PAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQMMjU2MjgxMDQwNTU4AAGn39UF_7g2Gyp7x8e-KHmohdumsLpops10E1NSIbq8G7ci5TW0QGivKaIkE6M_aem_mqkbEqwGrrAHKHp4h9MFbg",
+        "icon_4": "shopify://shop_images/Zee_news_logo.svg",
+        "icon_4_alt": "Zee News",
+        "icon_4_link": "https://zeenews.india.com/photos/lifestyle/monthly-love-horoscope-for-february-2026-proposal-and-happiness-are-in-the-air-zodiacs-3013180?fbclid=PAb21jcATIMzJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAaeW8vP3X_BWo-Ep9jqb7fcdPM0nVl_oGu82kNTAXR7PYTWYis5__nJvNob22g_aem_YlWlX5jYlu67t6JAZgVyAA",
+        "icon_5": "shopify://shop_images/RADIOCITY.svg",
+        "icon_5_alt": "Radio City",
+        "icon_5_link": "https://youtu.be/cTB8H3UOizw?si=2CTvPuyzaMhz6cS8",
+        "icon_6": "shopify://shop_images/Brides_today.svg",
+        "icon_6_alt": "Brides Today",
+        "icon_6_link": "https://www.bridestoday.in/beauty-wellness/story/simple-vastu-tips-for-a-better-love-life-578466-2023-06-10",
+        "icon_height": 60,
+        "icon_width": 200,
+        "icon_gap": 36,
+        "icon_style": "original",
+        "animation_speed": 35,
+        "background_color": "#fdf0f3",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "tht_reviews": {
+      "type": "tht-reviews",
+      "blocks": {
+        "rsrc_1": {
+          "type": "review_source",
+          "settings": {
+            "rating": "4.7",
+            "label": "JustDial Rating"
+          }
+        },
+        "rsrc_2": {
+          "type": "review_source",
+          "settings": {
+            "rating": "723+",
+            "label": "Verified Reviews"
+          }
+        }
+      },
+      "block_order": [
+        "rsrc_1",
+        "rsrc_2"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Loved by our clients",
+        "main_rating": "4.9",
+        "main_source": "Google Rating",
+        "cta_text": "View Reviews on Google",
+        "cta_link": "",
+        "show_particles": true
+      }
+    },
+    "tht_social": {
+      "type": "tht-social",
+      "blocks": {
+        "social_1": {
+          "type": "social_card",
+          "settings": {
+            "icon": "youtube",
+            "platform": "YouTube",
+            "stat_line": "109+ Family",
+            "description": "Horoscopes, tarot readings & remedies",
+            "link": "https://youtube.com/@TheHopeTarot",
+            "open_new_tab": true
+          }
+        },
+        "social_2": {
+          "type": "social_card",
+          "settings": {
+            "icon": "facebook",
+            "platform": "Facebook",
+            "stat_line": "790K+ Community",
+            "description": "Live sessions & daily updates",
+            "link": "https://facebook.com/TheHopeTarot",
+            "open_new_tab": true
+          }
+        },
+        "social_3": {
+          "type": "social_card",
+          "settings": {
+            "icon": "instagram",
+            "platform": "Instagram",
+            "stat_line": "802k followers",
+            "description": "Reels, remedies & reader life",
+            "link": "https://instagram.com/TheHopeTarot",
+            "open_new_tab": true
+          }
+        },
+        "social_card_Pwryh": {
+          "type": "social_card",
+          "settings": {
+            "icon": "youtube",
+            "platform": "google",
+            "stat_line": "725+ Reviews",
+            "description": "",
+            "link": "https://www.google.com/search?q=the+hope+tarot&ie=UTF-8#lrd=0x390cfb1dda8b13b9:0x48fd634c029c1f66,1,,,,",
+            "open_new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "social_3",
+        "social_1",
+        "social_2",
+        "social_card_Pwryh"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Social Media Family",
+        "description": "This journey would not be the same without the love, trust, and constant support of my beautiful online family.",
+        "card_background": "#ffffff",
+        "accent_color": "#9e4259",
+        "card_gap": 20,
+        "card_radius": 8,
+        "show_corners": true,
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "mobile_padding_top": 32,
+        "mobile_padding_bottom": 32
+      }
+    },
+    "tht_cta": {
+      "type": "tht-cta",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Your answers are just a click away",
+        "description": "Ask your one free question now and take the first step towards clarity and transformation.",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_17_2026_05_54_06_PM.png",
+        "image_alt": "Online tarot guidance with Dr. Sneha Jain",
+        "primary_text": "Ask Your One Free Question",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_text": "",
+        "secondary_link": "",
+        "show_particles": true
+      }
+    },
+    "section_7W76Jh": {
+      "type": "section",
+      "name": "t:names.contact_form",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Connect with us",
+        "description": "",
+        "default_location_label": "Location",
+        "default_location": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi",
+        "default_email_label": "E-mail",
+        "default_email": "thehopetarot@gmail.com",
+        "default_phone_label": "Phone",
+        "default_phone": "+91 83779 47737",
+        "default_timing_label": "Our Timing",
+        "default_timing": "Mon – Sun : 10:00 AM – 07:00 PM",
+        "show_field_labels": false,
+        "name_label": "Your Name",
+        "name_placeholder": "Your Name",
+        "email_label": "Your Email",
+        "email_placeholder": "Your Email",
+        "show_phone_field": false,
+        "phone_label": "Your Phone Number",
+        "phone_placeholder": "Your Phone Number",
+        "message_label": "Your Message",
+        "message_placeholder": "Your Message",
+        "submit_text": "Send Message",
+        "sending_text": "Sending...",
+        "privacy_note": "Your information will only be used to respond to your enquiry.",
+        "error_heading": "Please check the information below:",
+        "ajax_error_message": "We could not send your message. Please try again.",
+        "success_message": "We have received your message. Our team will contact you shortly."
+      }
+    },
+    "tht_guidance_cta_Fj3XY": {
+      "type": "tht-guidance-cta",
+      "blocks": {
+        "step_WzHdx": {
+          "type": "step",
+          "settings": {
+            "navigation_text": "Who should take a reading?",
+            "kicker": "01 · Begin With Your Question",
+            "heading": "Who should take a reading?",
+            "description": "A reading is for anyone seeking honest direction through love, family, career, health, or a life decision that feels difficult to navigate alone.",
+            "bullet_1": "You feel uncertain or emotionally stuck",
+            "bullet_2": "You want clarity before an important choice",
+            "image_alt": "Personal tarot guidance session",
+            "image_caption": "Clarity begins with an honest question",
+            "image_link": "",
+            "image_link_label": "Learn more about this guidance step",
+            "open_image_link_new_tab": false,
+            "placeholder_style": "seeker"
+          }
+        },
+        "step_Vd8Yj": {
+          "type": "step",
+          "settings": {
+            "navigation_text": "Why choose a personal reading?",
+            "kicker": "02 · See The Wider Picture",
+            "heading": "Why choose a personal reading?",
+            "description": "A focused session helps uncover the patterns around your situation, replace confusion with perspective, and give you calm, grounded guidance.",
+            "bullet_1": "Guidance shaped around your circumstances",
+            "bullet_2": "A confidential, compassionate conversation",
+            "image_alt": "Personal tarot guidance session",
+            "image_caption": "See your situation from a clearer perspective",
+            "image_link": "",
+            "image_link_label": "Learn more about this guidance step",
+            "open_image_link_new_tab": false,
+            "placeholder_style": "compass"
+          }
+        },
+        "step_wYgPx": {
+          "type": "step",
+          "settings": {
+            "navigation_text": "What will you receive?",
+            "kicker": "03 · Leave With Direction",
+            "heading": "What will you receive?",
+            "description": "You will leave with clear insights, practical next steps, and a deeper understanding of the energy surrounding your question—not vague predictions.",
+            "bullet_1": "Direct answers to your most pressing questions",
+            "bullet_2": "Actionable guidance for the path ahead",
+            "image_alt": "Personal tarot guidance session",
+            "image_caption": "Practical guidance for your next chapter",
+            "image_link": "",
+            "image_link_label": "Learn more about this guidance step",
+            "open_image_link_new_tab": false,
+            "placeholder_style": "cards"
+          }
+        }
+      },
+      "block_order": [
+        "step_WzHdx",
+        "step_Vd8Yj",
+        "step_wYgPx"
+      ],
+      "name": "THT Guidance CTA",
+      "settings": {
+        "eyebrow": "",
+        "heading_before": "Three steps towards",
+        "heading_highlight": "greater clarity",
+        "heading_after": "",
+        "intro_text": "",
+        "intro_alignment": "center",
+        "autoplay": true,
+        "autoplay_seconds": 5,
+        "show_pause": true,
+        "show_status": true,
+        "status_text": "Changes automatically",
+        "navigation_label": "Reading guidance steps",
+        "cta_text": "Book a Consultation",
+        "cta_link": "https://wa.me/917428474800",
+        "open_cta_new_tab": false,
+        "show_corners": true,
+        "show_particles": true,
+        "padding_desktop": 60,
+        "padding_mobile": 35,
+        "background_color": "#fff9fa",
+        "soft_background_color": "#fae9ee",
+        "card_color": "#ffffff",
+        "accent_color": "#9e4259",
+        "accent_dark_color": "#713044",
+        "gold_color": "#c8a45d",
+        "text_color": "#2b181d",
+        "soft_text_color": "#665157"
+      }
+    }
+  },
+  "order": [
+    "tht_hero",
+    "tht_trust_strip",
+    "tht_svc_home_demo_xYiEab",
+    "tht_awards",
+    "tht_guidance_cta_Fj3XY",
+    "tht_about_R6Ygpy",
+    "tht_crystals",
+    "tht_achievements",
+    "tht_testimonials",
+    "tht_press_marquee",
+    "tht_reviews",
+    "tht_social",
+    "tht_cta",
+    "section_7W76Jh"
+  ]
+}

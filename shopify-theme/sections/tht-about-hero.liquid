@@ -1,0 +1,111 @@
+{%- comment -%}
+  The Hope Tarot — About Hero Section
+{%- endcomment -%}
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-about-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tht-about-page.js' | asset_url }}" defer="defer"></script>
+
+<section id="tht-about-hero-{{ section.id }}" class="tht-about-section tht-about-hero tht-bg-{{ section.settings.background_style }}">
+  
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-container tht-reveal">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="tht-eyebrow" style="justify-content:center;">
+        {%- if section.settings.show_eyebrow_ornament -%}
+          <span class="tht-ornament">✿</span>
+          <span class="tht-divider"></span>
+        {%- endif -%}
+        {{ section.settings.eyebrow }}
+      </p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h1>{{ section.settings.heading }}</h1>
+    {%- endif -%}
+
+    {%- if section.settings.text != blank -%}
+      <p class="tht-hero-desc">{{ section.settings.text }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.image != blank -%}
+      <div class="tht-hero-img-container {% if section.settings.image_effect %}tht-img-effect{% endif %} tht-reveal" style="transition-delay: 0.2s;">
+        {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'eager', sizes: '(max-width: 768px) 100vw, 900px', alt: section.settings.image.alt | escape }}
+      </div>
+    {%- else -%}
+      <div class="tht-hero-img-container tht-img-effect tht-reveal" style="transition-delay: 0.2s;">
+        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Hero",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "parchment", "label": "Parchment" },
+        { "value": "dim", "label": "Dim" },
+        { "value": "dark", "label": "Dark" },
+        { "value": "velvet", "label": "Velvet" }
+      ],
+      "default": "parchment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "The Visionary Behind The Hope Tarot"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow_ornament",
+      "label": "Show eyebrow ornament",
+      "default": false
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Bridging Academic Rigor <br/><em>& Ancient Wisdom</em>",
+      "info": "Use <em> for italicized serif text, <br> for line breaks."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Description",
+      "default": "Dr. Sneha Jain combines her profound analytical foundation—a Ph.D. in Spiritual Healing and an M.Sc. in Biotechnology—with deep esoteric knowledge, elevating the practice of Tarot to a profound science of the soul."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Portrait image"
+    },
+    {
+      "type": "checkbox",
+      "id": "image_effect",
+      "label": "Apply sepia/grayscale effect",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Hero"
+    }
+  ]
+}
+{% endschema %}

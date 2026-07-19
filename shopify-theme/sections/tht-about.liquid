@@ -1,0 +1,1385 @@
+{%- comment -%}
+  The Hope Tarot — Compact About Section
+
+  Desktop:
+  - Reduced top and bottom empty space
+  - Image and content remain vertically balanced
+
+  Mobile:
+  - Compact stacked layout
+  - Editable mobile spacing
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign portrait_alt = section.settings.portrait.alt
+
+  if portrait_alt == blank
+    assign portrait_alt = section.settings.portrait_alt
+  endif
+
+  if portrait_alt == blank
+    assign portrait_alt = section.settings.heading
+  endif
+-%}
+
+<section
+  id="tht-about-{{ section.id }}"
+  class="tht-arcana-section tht-bg-dark tht-about-section"
+  data-tht-about
+  style="
+    --tht-about-accent: {{ section.settings.accent_color }};
+    --tht-about-gold: {{ section.settings.gold_color }};
+    --tht-about-eyebrow-size: {{ section.settings.eyebrow_size }}px;
+    --tht-about-eyebrow-mobile-size: {{ section.settings.eyebrow_mobile_size }}px;
+    --tht-about-desktop-top: {{ section.settings.desktop_padding_top }}px;
+    --tht-about-desktop-bottom: {{ section.settings.desktop_padding_bottom }}px;
+    --tht-about-mobile-top: {{ section.settings.mobile_padding_top }}px;
+    --tht-about-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  "
+>
+  {%- if section.settings.show_particles -%}
+    <div
+      class="tht-stars"
+      data-tht-stars="{{ section.id }}"
+      aria-hidden="true"
+    ></div>
+  {%- endif -%}
+
+  <div
+    class="tht-card-frame"
+    data-tht-frame="{{ section.id }}"
+  >
+    <div class="tht-corner tht-c-tl">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-tr">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-bl">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-br">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    {%- if section.settings.eyebrow != blank -%}
+      <div
+        class="tht-about-eyebrow tht-reveal"
+        data-tht-reveal="{{ section.id }}"
+      >
+        {%- if section.settings.show_eyebrow_lines -%}
+          <span
+            class="tht-about-eyebrow__line"
+            aria-hidden="true"
+          ></span>
+        {%- endif -%}
+
+        <p class="tht-about-eyebrow__badge">
+          <span
+            class="tht-about-eyebrow__sparkle"
+            aria-hidden="true"
+          >
+            ✦
+          </span>
+
+          <span class="tht-about-eyebrow__text">
+            {{ section.settings.eyebrow }}
+          </span>
+
+          <span
+            class="tht-about-eyebrow__sparkle tht-about-eyebrow__sparkle--right"
+            aria-hidden="true"
+          >
+            ✦
+          </span>
+        </p>
+
+        {%- if section.settings.show_eyebrow_lines -%}
+          <span
+            class="tht-about-eyebrow__line tht-about-eyebrow__line--right"
+            aria-hidden="true"
+          ></span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="tht-about-grid">
+      <div
+        class="tht-about-portrait tht-reveal"
+        data-tht-reveal="{{ section.id }}"
+      >
+        {%- if section.settings.portrait != blank -%}
+          {{
+            section.settings.portrait
+            | image_url: width: 1400
+            | image_tag:
+              class: 'tht-about-portrait__image',
+              widths: '400, 600, 800, 1000, 1200, 1400',
+              sizes: '(max-width: 560px) 70vw, (max-width: 1000px) 78vw, 45vw',
+              loading: 'lazy',
+              alt: portrait_alt
+          }}
+        {%- else -%}
+          <div
+            class="tht-about-placeholder"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 280 360"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="1"
+                y="1"
+                width="278"
+                height="358"
+                rx="4"
+                stroke="rgba(158,66,89,.2)"
+                stroke-width="1"
+              />
+
+              <circle
+                cx="140"
+                cy="130"
+                r="52"
+                stroke="rgba(158,66,89,.25)"
+                stroke-width="1"
+                stroke-dasharray="5 5"
+              />
+
+              <line
+                x1="80"
+                y1="210"
+                x2="200"
+                y2="210"
+                stroke="rgba(158,66,89,.15)"
+                stroke-width="1"
+              />
+
+              <line
+                x1="95"
+                y1="228"
+                x2="185"
+                y2="228"
+                stroke="rgba(158,66,89,.12)"
+                stroke-width="1"
+              />
+
+              <line
+                x1="108"
+                y1="246"
+                x2="172"
+                y2="246"
+                stroke="rgba(158,66,89,.09)"
+                stroke-width="1"
+              />
+
+              <text
+                x="140"
+                y="310"
+                text-anchor="middle"
+                font-family="serif"
+                font-size="9"
+                fill="rgba(158,66,89,.3)"
+                letter-spacing="3"
+              >
+                PORTRAIT
+              </text>
+            </svg>
+          </div>
+        {%- endif -%}
+
+        <span
+          class="tht-about-portrait__glow"
+          aria-hidden="true"
+        ></span>
+      </div>
+
+      <div
+        class="tht-about-content tht-reveal"
+        data-tht-reveal="{{ section.id }}"
+      >
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-about-heading">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="tht-about-chip-row">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'credential' -%}
+                <span
+                  class="tht-about-chip"
+                  {{ block.shopify_attributes }}
+                >
+                  {{ block.settings.text }}
+                </span>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.body_text != blank -%}
+          <div class="tht-about-body">
+            {{ section.settings.body_text | escape | newline_to_br }}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.quote != blank -%}
+          <blockquote class="tht-about-quote">
+            <div
+              class="tht-about-quote__mark"
+              aria-hidden="true"
+            >
+              “
+            </div>
+
+            <div class="tht-about-quote__text">
+              {{ section.settings.quote | escape | newline_to_br }}
+            </div>
+
+            {%- if section.settings.quote_author != blank -%}
+              <cite>
+                — {{ section.settings.quote_author }}
+              </cite>
+            {%- endif -%}
+          </blockquote>
+        {%- endif -%}
+
+        {%- if section.settings.cta_link != blank
+          and section.settings.cta_text != blank
+        -%}
+          <div class="tht-about-action">
+            <a
+              class="tht-btn tht-btn-ghost tht-about-button"
+              href="{{ section.settings.cta_link }}"
+            >
+              <span>{{ section.settings.cta_text }}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-about-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  #tht-about-{{ section.id }} *,
+  #tht-about-{{ section.id }} *::before,
+  #tht-about-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-about-{{ section.id }} {
+  min-height: 0 !important;
+  height: auto !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+  }
+
+  #tht-about-{{ section.id }} .tht-card-frame {
+  min-height: 0 !important;
+  height: auto !important;
+  padding-top: clamp(2.25rem, 3.5vw, 3.5rem) !important;
+  padding-bottom: clamp(2.25rem, 3.5vw, 3.5rem) !important;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 0.94fr)
+      minmax(0, 1.06fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-content,
+  #tht-about-{{ section.id }} .tht-about-portrait {
+    min-width: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-portrait {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    line-height: 0;
+    overflow: hidden;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 7px;
+    box-shadow:
+      0 24px 52px -34px rgba(72, 31, 42, 0.48);
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-portrait::after {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      linear-gradient(
+        180deg,
+        transparent 65%,
+        rgba(72, 31, 42, 0.1)
+      );
+    content: "";
+    pointer-events: none;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-portrait__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center top;
+    transition:
+      transform 5s ease,
+      filter 500ms ease;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-portrait:hover
+  .tht-about-portrait__image {
+    filter: saturate(1.03);
+    transform: scale(1.025);
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-portrait__glow {
+    position: absolute;
+    right: -90px;
+    bottom: -100px;
+    z-index: 1;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: var(--tht-about-accent);
+    filter: blur(55px);
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-eyebrow {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.6rem, 1.4vw, 0.95rem);
+    margin: 0 0 clamp(1rem, 2vw, 1.35rem);
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__line {
+    display: block;
+    flex: 0 0 clamp(24px, 3vw, 48px);
+    width: clamp(24px, 3vw, 48px);
+    height: 1px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--tht-about-accent)
+      );
+    opacity: 0.5;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__line--right {
+    background:
+      linear-gradient(
+        90deg,
+        var(--tht-about-accent),
+        transparent
+      );
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__badge {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0.65rem 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(158, 66, 89, 0.28);
+    border-radius: 999px;
+    background:
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.8),
+        rgba(255, 241, 245, 0.72)
+      );
+    box-shadow:
+      0 13px 30px -25px rgba(95, 34, 52, 0.58),
+      inset 0 1px rgba(255, 255, 255, 0.88);
+    color: var(--tht-about-accent);
+    isolation: isolate;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__badge::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.76) 48%,
+        transparent 72%
+      );
+    content: "";
+    transform: translateX(-140%);
+    animation:
+      tht-about-eyebrow-shine-{{ section.id }}
+      5.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--tht-font-label);
+    font-size: var(--tht-about-eyebrow-size);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__sparkle {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--tht-about-gold);
+    font-size: 0.88em;
+    line-height: 1;
+    animation:
+      tht-about-sparkle-{{ section.id }}
+      3.2s ease-in-out infinite;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-eyebrow__sparkle--right {
+    animation-delay: -1.6s;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-heading {
+    max-width: 680px;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.25rem, 3.7vw, 3.15rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-chip {
+    display: inline-flex;
+    min-height: 33px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.52rem 0.8rem;
+    border: 1px solid rgba(158, 66, 89, 0.28);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    color: var(--tht-about-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.63rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition:
+      background 300ms ease,
+      border-color 300ms ease,
+      color 300ms ease,
+      transform 300ms ease;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-chip:hover {
+    border-color: var(--tht-about-accent);
+    background: var(--tht-about-accent);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  #tht-about-{{ section.id }} .tht-about-body {
+    max-width: 660px;
+    margin-top: 1.25rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: clamp(1.04rem, 1.25vw, 1.14rem);
+    line-height: 1.65;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-quote {
+    position: relative;
+    max-width: 680px;
+    margin: 1.25rem 0 0;
+    padding: 1.15rem 1.35rem 1.15rem 1.55rem;
+    overflow: hidden;
+    border: 0;
+    border-left: 2px solid var(--tht-about-accent);
+    background:
+      linear-gradient(
+        110deg,
+        rgba(158, 66, 89, 0.075),
+        rgba(255, 255, 255, 0.24)
+      );
+    box-shadow:
+      0 14px 30px -28px rgba(77, 31, 43, 0.4);
+    color: var(--tht-ink-on-light);
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-quote__mark {
+    position: absolute;
+    top: -0.55rem;
+    right: 1rem;
+    color: var(--tht-about-accent);
+    font-family: Georgia, serif;
+    font-size: 5rem;
+    line-height: 1;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-quote__text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.02rem, 1.35vw, 1.15rem);
+    font-style: italic;
+    line-height: 1.55;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-quote cite {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 0.65rem;
+    color: var(--tht-about-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.58rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-action {
+    margin-top: 1.25rem;
+  }
+
+  #tht-about-{{ section.id }} .tht-about-button {
+    display: inline-flex;
+    min-height: 43px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.68rem 1.15rem;
+    transition:
+      transform 300ms ease,
+      background 300ms ease,
+      color 300ms ease,
+      box-shadow 300ms ease;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-button span:last-child {
+    transition: transform 250ms ease;
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-button:hover {
+    transform: translateY(-3px);
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-button:hover
+  span:last-child {
+    transform: translateX(4px);
+  }
+
+  #tht-about-{{ section.id }} .tht-about-placeholder {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background:
+      linear-gradient(
+        155deg,
+        rgba(255, 245, 247, 0.9),
+        rgba(252, 232, 236, 0.8)
+      );
+  }
+
+  #tht-about-{{ section.id }}
+  .tht-about-placeholder svg {
+    display: block;
+    width: 55%;
+    height: auto;
+    fill: none !important;
+  }
+
+  @keyframes tht-about-eyebrow-shine-{{ section.id }} {
+    0%,
+    55% {
+      transform: translateX(-140%);
+    }
+
+    78%,
+    100% {
+      transform: translateX(140%);
+    }
+  }
+
+  @keyframes tht-about-sparkle-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: rotate(0deg) scale(0.9);
+    }
+
+    50% {
+      opacity: 1;
+      transform: rotate(45deg) scale(1.1);
+    }
+  }
+
+  @media screen and (max-width: 1000px) {
+    #tht-about-{{ section.id }} {
+      padding-top: 10px !important;
+      padding-bottom: 10px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-card-frame {
+      padding-top: 2.5rem !important;
+      padding-bottom: 2.5rem !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-portrait {
+      order: -1;
+      width: min(100%, 520px);
+      margin: 0 auto;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-content {
+      width: min(100%, 720px);
+      margin: 0 auto;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #tht-about-{{ section.id }} {
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+      overflow: clip;
+    }
+
+    #tht-about-{{ section.id }} .tht-card-frame {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding-top: 2rem !important;
+      padding-right: 1rem !important;
+      padding-bottom: 1.75rem !important;
+      padding-left: 1rem !important;
+      overflow: hidden;
+    }
+
+    /*
+     * The shared theme corners are intentionally large on desktop.
+     * On mobile they are made smaller and moved inside this frame so
+     * their strokes and dots are never clipped by the viewport.
+     */
+    #tht-about-{{ section.id }} .tht-corner {
+      position: absolute !important;
+      z-index: 1;
+      display: block;
+      width: 42px !important;
+      height: 42px !important;
+      max-width: 42px !important;
+      max-height: 42px !important;
+      color: var(--tht-about-accent);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    #tht-about-{{ section.id }} .tht-corner svg {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      overflow: visible;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-tl {
+      top: 12px !important;
+      right: auto !important;
+      bottom: auto !important;
+      left: 12px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-tr {
+      top: 12px !important;
+      right: 12px !important;
+      bottom: auto !important;
+      left: auto !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-bl {
+      top: auto !important;
+      right: auto !important;
+      bottom: 12px !important;
+      left: 12px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-br {
+      top: auto !important;
+      right: 12px !important;
+      bottom: 12px !important;
+      left: auto !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-grid {
+      position: relative;
+      z-index: 2;
+      gap: 1.05rem;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-portrait {
+      width: min(70vw, 260px);
+      max-width: 100%;
+      margin-right: auto;
+      margin-left: auto;
+      border-radius: 8px;
+      box-shadow:
+        0 20px 42px -28px rgba(72, 31, 42, 0.42);
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-portrait__image,
+    #tht-about-{{ section.id }}
+    .tht-about-placeholder {
+      aspect-ratio: 4 / 5;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-content {
+      width: 100%;
+      max-width: 34rem;
+      margin-right: auto;
+      margin-left: auto;
+      padding-right: 0.15rem;
+      padding-left: 0.15rem;
+      text-align: left;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-eyebrow {
+      justify-content: center;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-eyebrow__line {
+      flex: 0 1 20px;
+      width: 20px;
+      min-width: 10px;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-eyebrow__badge {
+      gap: 0.42rem;
+      max-width: calc(100% - 2rem);
+      padding: 0.55rem 0.7rem;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-eyebrow__text {
+      font-size: min(
+        var(--tht-about-eyebrow-mobile-size),
+        13px
+      );
+      line-height: 1.35;
+      letter-spacing: 0.08em;
+      white-space: normal;
+      text-align: center;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-eyebrow__sparkle {
+      font-size: 0.7em;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-heading {
+      max-width: 100%;
+      margin: 0;
+      font-size: clamp(1.95rem, 8.4vw, 2.35rem);
+      line-height: 1.06;
+      text-align: left;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-chip-row {
+      justify-content: flex-start;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-chip {
+      min-height: 33px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.58rem;
+      line-height: 1.35;
+      letter-spacing: 0.055em;
+      overflow-wrap: anywhere;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-body {
+      width: 100%;
+      margin-top: 1rem;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-quote {
+      margin-top: 1rem;
+      padding: 1.1rem 1rem 1.1rem 1.2rem;
+      text-align: left;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-quote__text {
+      font-size: 1.02rem;
+      line-height: 1.6;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-action {
+      margin-top: 1rem;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-button {
+      width: auto;
+      max-width: 300px;
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    #tht-about-{{ section.id }} .tht-card-frame {
+      padding-top: 1.85rem !important;
+      padding-right: 0.9rem !important;
+      padding-bottom: 1.5rem !important;
+      padding-left: 0.9rem !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-corner {
+      width: 36px !important;
+      height: 36px !important;
+      max-width: 36px !important;
+      max-height: 36px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-tl,
+    #tht-about-{{ section.id }} .tht-c-bl {
+      left: 10px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-tr,
+    #tht-about-{{ section.id }} .tht-c-br {
+      right: 10px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-tl,
+    #tht-about-{{ section.id }} .tht-c-tr {
+      top: 10px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-c-bl,
+    #tht-about-{{ section.id }} .tht-c-br {
+      bottom: 10px !important;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-portrait {
+      width: min(68vw, 240px);
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-eyebrow__line {
+      display: none;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-eyebrow__badge {
+      max-width: calc(100% - 1rem);
+    }
+
+    #tht-about-{{ section.id }} .tht-about-heading {
+      font-size: clamp(1.85rem, 8.7vw, 2.1rem);
+    }
+
+    #tht-about-{{ section.id }} .tht-about-chip-row {
+      gap: 0.42rem;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-chip {
+      min-height: 31px;
+      padding: 0.46rem 0.62rem;
+      font-size: 0.55rem;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-body {
+      font-size: 0.96rem;
+      line-height: 1.62;
+    }
+
+    #tht-about-{{ section.id }} .tht-about-quote {
+      padding: 1rem 0.9rem 1rem 1.05rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-about-{{ section.id }} *,
+    #tht-about-{{ section.id }} *::before,
+    #tht-about-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-about-{{ section.id }}
+    .tht-about-portrait:hover
+    .tht-about-portrait__image {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = 'tht-about-{{ section.id }}';
+
+    function initialiseAboutSection() {
+      const root = document.getElementById(sectionId);
+
+      if (
+        !root ||
+        root.dataset.aboutInitialised === 'true'
+      ) {
+        return;
+      }
+
+      root.dataset.aboutInitialised = 'true';
+
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      const revealElements = Array.from(
+        root.querySelectorAll('.tht-reveal')
+      );
+
+      if (
+        reduceMotion ||
+        !('IntersectionObserver' in window)
+      ) {
+        revealElements.forEach((element) => {
+          element.classList.add('tht-visible');
+        });
+      } else {
+        const revealObserver =
+          new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                  return;
+                }
+
+                entry.target.classList.add(
+                  'tht-visible'
+                );
+
+                observer.unobserve(entry.target);
+              });
+            },
+            {
+              threshold: 0.15
+            }
+          );
+
+        revealElements.forEach((element) => {
+          revealObserver.observe(element);
+        });
+      }
+
+      const frame = root.querySelector(
+        '[data-tht-frame]'
+      );
+
+      if (frame) {
+        if (
+          reduceMotion ||
+          !('IntersectionObserver' in window)
+        ) {
+          frame.classList.add('tht-in-view');
+        } else {
+          const frameObserver =
+            new IntersectionObserver(
+              (entries, observer) => {
+                entries.forEach((entry) => {
+                  if (!entry.isIntersecting) {
+                    return;
+                  }
+
+                  entry.target.classList.add(
+                    'tht-in-view'
+                  );
+
+                  observer.unobserve(entry.target);
+                });
+              },
+              {
+                threshold: 0.2
+              }
+            );
+
+          frameObserver.observe(frame);
+        }
+      }
+
+      const starsElement = root.querySelector(
+        '[data-tht-stars]'
+      );
+
+      if (
+        starsElement &&
+        !reduceMotion &&
+        starsElement.children.length === 0
+      ) {
+        const fragment =
+          document.createDocumentFragment();
+
+        for (
+          let index = 0;
+          index < 18;
+          index += 1
+        ) {
+          const particle =
+            document.createElement('span');
+
+          particle.style.left =
+            `${Math.random() * 100}%`;
+
+          particle.style.top =
+            `${Math.random() * 100}%`;
+
+          particle.style.animationDelay =
+            `${Math.random() * 8}s`;
+
+          fragment.appendChild(particle);
+        }
+
+        starsElement.appendChild(fragment);
+      }
+    }
+
+    initialiseAboutSection();
+
+    const listenerKey =
+      '__thtAboutListener_{{ section.id }}';
+
+    if (!window[listenerKey]) {
+      window[listenerKey] = true;
+
+      document.addEventListener(
+        'shopify:section:load',
+        (event) => {
+          const loadedSection =
+            event.target.id === sectionId ||
+            event.target.querySelector?.(
+              '#' + sectionId
+            );
+
+          if (!loadedSection) {
+            return;
+          }
+
+          const root =
+            document.getElementById(sectionId);
+
+          if (root) {
+            delete root.dataset.aboutInitialised;
+          }
+
+          initialiseAboutSection();
+        }
+      );
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT About",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The Reader Behind The Cards"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow desktop size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_mobile_size",
+      "label": "Eyebrow mobile size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow_lines",
+      "label": "Show decorative eyebrow lines",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Two decades of honest guidance"
+    },
+    {
+      "type": "textarea",
+      "id": "body_text",
+      "label": "Body text",
+      "default": "Dr. Sneha Jain holds a Ph.D. in Spiritual Healing and an M.Sc. in Biotechnology, and is a Certified Reiki Grandmaster. What began as a personal search for clarity has grown into two decades of practice, guiding more than 40,000 clients through love, career, and life's biggest questions with honesty and care."
+    },
+    {
+      "type": "header",
+      "content": "Quote"
+    },
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "Quote",
+      "default": "Through tarot and spiritual healing, my aim is to empower you with clarity, healing, and a sense of purpose — so you can create the life you truly deserve."
+    },
+    {
+      "type": "text",
+      "id": "quote_author",
+      "label": "Quote author",
+      "default": "Dr. Sneha Jain"
+    },
+    {
+      "type": "header",
+      "content": "Portrait"
+    },
+    {
+      "type": "image_picker",
+      "id": "portrait",
+      "label": "Portrait image"
+    },
+    {
+      "type": "text",
+      "id": "portrait_alt",
+      "label": "Portrait alt text",
+      "default": "Dr. Sneha Jain at The Hope Tarot"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_top",
+      "label": "Desktop top spacing",
+      "min": 12,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding_bottom",
+      "label": "Desktop bottom spacing",
+      "min": 12,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 8,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 8,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA text",
+      "default": "Read Her Full Story"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Sparkle colour",
+      "default": "#c9a657"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "credential",
+      "name": "Credential",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Credential text",
+          "default": "Ph.D., Spiritual Healing"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT About",
+      "blocks": [
+        {
+          "type": "credential",
+          "settings": {
+            "text": "Ph.D., Spiritual Healing"
+          }
+        },
+        {
+          "type": "credential",
+          "settings": {
+            "text": "M.Sc., Biotechnology"
+          }
+        },
+        {
+          "type": "credential",
+          "settings": {
+            "text": "Certified Reiki Grandmaster"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

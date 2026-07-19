@@ -1,0 +1,1077 @@
+{%- liquid
+  assign contact_section_id = 'tht-contact-' | append: section.id
+  assign contact_form_id = 'tht-contact-form-' | append: section.id
+
+  assign intro_block = blank
+  assign contact_items_count = 0
+
+  for block in section.blocks
+    if block.type == 'intro' and intro_block == blank
+      assign intro_block = block
+    endif
+
+    if block.type == 'contact_item'
+      assign contact_items_count = contact_items_count | plus: 1
+    endif
+  endfor
+
+  if intro_block != blank
+    assign contact_eyebrow = intro_block.settings.eyebrow
+    assign contact_heading = intro_block.settings.heading
+    assign contact_description = intro_block.settings.description
+  else
+    assign contact_eyebrow = section.settings.eyebrow
+    assign contact_heading = section.settings.heading
+    assign contact_description = section.settings.description
+  endif
+
+  assign fallback_phone_link = section.settings.default_phone
+  assign fallback_phone_link = fallback_phone_link | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+-%}
+
+<section
+  id="{{ contact_section_id }}"
+  class="tht-arcana-section tht-bg-dim"
+  data-tht-contact-section="{{ section.id }}"
+>
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div
+      class="tht-section-head tht-reveal"
+      data-tht-reveal
+      {% if intro_block != blank %}{{ intro_block.shopify_attributes }}{% endif %}
+    >
+      {%- if contact_eyebrow != blank -%}
+        <p class="tht-eyebrow">{{ contact_eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if contact_heading != blank -%}
+        <h2>{{ contact_heading }}</h2>
+      {%- endif -%}
+
+      {%- if contact_description != blank -%}
+        <p class="tht-dek">{{ contact_description }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="tht-contact-grid">
+      <div class="tht-contact-info tht-reveal" data-tht-reveal>
+        {%- if contact_items_count > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'contact_item' -%}
+              <div class="tht-contact-item" {{ block.shopify_attributes }}>
+                <div class="tht-contact-icon" aria-hidden="true">
+                  {%- render 'tht-icons', icon: block.settings.icon -%}
+                </div>
+                <div class="tht-contact-item-content">
+                  {%- if block.settings.label != blank -%}
+                    <h3>{{ block.settings.label }}</h3>
+                  {%- endif -%}
+                  {%- if block.settings.value != blank -%}
+                    {%- if block.settings.link != blank -%}
+                      <a href="{{ block.settings.link }}">{{ block.settings.value }}</a>
+                    {%- else -%}
+                      <p>{{ block.settings.value }}</p>
+                    {%- endif -%}
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- if section.settings.default_location != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'pin' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_location_label }}</h3>
+                <p>{{ section.settings.default_location }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.default_email != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'mail' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_email_label }}</h3>
+                <a href="mailto:{{ section.settings.default_email | escape }}">{{ section.settings.default_email }}</a>
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.default_phone != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'phone' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_phone_label }}</h3>
+                <a href="tel:{{ fallback_phone_link }}">{{ section.settings.default_phone }}</a>
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.default_timing != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'clock' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_timing_label }}</h3>
+                <p>{{ section.settings.default_timing }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      <div class="tht-contact-form-wrap tht-reveal" data-tht-reveal>
+        {%- form 'contact', id: contact_form_id, class: 'tht-contact-form', data-shopify-captcha: 'true' -%}
+
+          {%- comment -%} Compact inline success — hidden until JS shows it {%- endcomment -%}
+          <div class="tht-contact-done" data-tht-contact-done role="status" tabindex="-1" hidden>
+            <svg class="tht-contact-done__icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M11 18.5l4.5 4.5L25.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="tht-contact-done__text">{{ section.settings.success_message }}</p>
+          </div>
+
+          {%- if form.posted_successfully? -%}
+            {%- comment -%} Server-side fallback for no-JS {%- endcomment -%}
+            <div class="tht-contact-done" role="status" tabindex="-1">
+              <svg class="tht-contact-done__icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M11 18.5l4.5 4.5L25.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <p class="tht-contact-done__text">{{ section.settings.success_message }}</p>
+            </div>
+          {%- else -%}
+            <div class="tht-contact-form-content" data-tht-contact-form-content>
+              <p class="tht-contact-ajax-error" data-tht-contact-ajax-error role="alert" hidden>
+                {{ section.settings.ajax_error_message }}
+              </p>
+
+              {%- if form.errors -%}
+                <div id="tht-contact-errors-{{ section.id }}" class="tht-form-errors" role="alert" tabindex="-1">
+                  <strong>{{ section.settings.error_heading }}</strong>
+                  {{ form.errors | default_errors }}
+                </div>
+              {%- endif -%}
+
+              <div class="tht-form-field">
+                {%- if section.settings.show_field_labels -%}
+                  <label for="tht-contact-name-{{ section.id }}">{{ section.settings.name_label }}</label>
+                {%- else -%}
+                  <label class="visually-hidden" for="tht-contact-name-{{ section.id }}">{{ section.settings.name_label }}</label>
+                {%- endif -%}
+                <input id="tht-contact-name-{{ section.id }}" type="text" name="contact[name]" placeholder="{{ section.settings.name_placeholder | escape }}" autocomplete="name" required value="{{ form.name | escape }}">
+              </div>
+
+              <div class="tht-form-field">
+                {%- if section.settings.show_field_labels -%}
+                  <label for="tht-contact-email-{{ section.id }}">{{ section.settings.email_label }}</label>
+                {%- else -%}
+                  <label class="visually-hidden" for="tht-contact-email-{{ section.id }}">{{ section.settings.email_label }}</label>
+                {%- endif -%}
+                <input id="tht-contact-email-{{ section.id }}" type="email" name="contact[email]" placeholder="{{ section.settings.email_placeholder | escape }}" autocomplete="email" autocorrect="off" autocapitalize="off" spellcheck="false" required value="{{ form.email | escape }}" {% if form.errors contains 'email' %}aria-invalid="true" aria-describedby="tht-contact-errors-{{ section.id }}"{% endif %}>
+              </div>
+
+              {%- if section.settings.show_phone_field -%}
+                <div class="tht-form-field">
+                  {%- if section.settings.show_field_labels -%}
+                    <label for="tht-contact-phone-{{ section.id }}">{{ section.settings.phone_label }}</label>
+                  {%- else -%}
+                    <label class="visually-hidden" for="tht-contact-phone-{{ section.id }}">{{ section.settings.phone_label }}</label>
+                  {%- endif -%}
+                  <input id="tht-contact-phone-{{ section.id }}" type="tel" name="contact[phone]" placeholder="{{ section.settings.phone_placeholder | escape }}" autocomplete="tel" pattern="[0-9+\-\s()]{7,20}" value="{{ form.phone | escape }}">
+                </div>
+              {%- endif -%}
+
+              <div class="tht-form-field">
+                {%- if section.settings.show_field_labels -%}
+                  <label for="tht-contact-message-{{ section.id }}">{{ section.settings.message_label }}</label>
+                {%- else -%}
+                  <label class="visually-hidden" for="tht-contact-message-{{ section.id }}">{{ section.settings.message_label }}</label>
+                {%- endif -%}
+                <textarea id="tht-contact-message-{{ section.id }}" name="contact[body]" placeholder="{{ section.settings.message_placeholder | escape }}" required>{{ form.body }}</textarea>
+              </div>
+
+              <button type="submit" class="tht-btn tht-btn-primary tht-contact-submit" data-tht-contact-submit>
+                <span data-tht-submit-label>{{ section.settings.submit_text }}</span>
+                <span class="tht-contact-submit__loading" data-tht-submit-loading hidden>
+                  <span class="tht-contact-spinner" aria-hidden="true"></span>
+                  {{ section.settings.sending_text }}
+                </span>
+              </button>
+
+              {%- if section.settings.privacy_note != blank -%}
+                <p class="tht-contact-privacy">{{ section.settings.privacy_note }}</p>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ contact_section_id }} {
+    padding-top: clamp(1.5rem, 3vw, 2.5rem) !important;
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem) !important;
+  }
+
+  #{{ contact_section_id }} *,
+  #{{ contact_section_id }} *::before,
+  #{{ contact_section_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ contact_section_id }} .tht-card-frame {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+  }
+
+  #{{ contact_section_id }} .tht-contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    margin-top: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  #{{ contact_section_id }} .tht-contact-info {
+    order: 1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form-wrap {
+    order: 2;
+    min-width: 0;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    color: var(--tht-wine);
+  }
+
+  #{{ contact_section_id }} .tht-contact-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item-content {
+    min-width: 0;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item h3 {
+    margin: 0 0 0.3rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item p,
+  #{{ contact_section_id }} .tht-contact-item a {
+    display: block;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-body);
+    font-size: 0.94rem;
+    line-height: 1.65;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item a {
+    transition: color 0.25s ease;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item a:hover {
+    color: var(--tht-wine);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* --- Form ------------------------------------------------------------- */
+  #{{ contact_section_id }} .tht-contact-form {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form-content {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form-content[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-form-field {
+    width: 100%;
+  }
+
+  #{{ contact_section_id }} .tht-form-field > label:not(.visually-hidden) {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input,
+  #{{ contact_section_id }} .tht-contact-form textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.8rem 0.9rem;
+    color: var(--tht-ink-on-light);
+    background: #ffffff;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(158, 66, 89, 0.03);
+    font-family: var(--tht-font-body);
+    font-size: 0.94rem;
+    line-height: 1.5;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input {
+    min-height: 48px;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input::placeholder,
+  #{{ contact_section_id }} .tht-contact-form textarea::placeholder {
+    color: var(--tht-ink-on-light-soft);
+    opacity: 0.65;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input:focus,
+  #{{ contact_section_id }} .tht-contact-form textarea:focus {
+    outline: none;
+    border-color: var(--tht-wine);
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.1);
+  }
+
+  /* --- Submit button ---------------------------------------------------- */
+  #{{ contact_section_id }} .tht-contact-submit {
+    display: inline-flex;
+    min-width: 190px;
+    min-height: 46px;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    gap: 0.55rem;
+    cursor: pointer;
+  }
+
+  #{{ contact_section_id }} .tht-contact-submit:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  #{{ contact_section_id }} .tht-contact-submit__loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-submit__loading[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-contact-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: tht-contact-spin-{{ section.id }} 0.8s linear infinite;
+  }
+
+  /* --- Compact success (replaces the form in-place) --------------------- */
+  #{{ contact_section_id }} .tht-contact-done {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-left: 3px solid var(--tht-wine);
+    border-radius: 6px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(250,234,239,0.86));
+    animation: tht-contact-fade-{{ section.id }} 0.35s ease both;
+  }
+
+  #{{ contact_section_id }} .tht-contact-done[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-contact-done__icon {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    color: var(--tht-wine);
+  }
+
+  #{{ contact_section_id }} .tht-contact-done__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #{{ contact_section_id }} .tht-contact-done__text {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-body);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  /* --- Errors ----------------------------------------------------------- */
+  #{{ contact_section_id }} .tht-contact-ajax-error {
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    color: #8f1d18;
+    background: #fff3f2;
+    border: 1px solid rgba(180, 35, 24, 0.2);
+    border-radius: 5px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  #{{ contact_section_id }} .tht-contact-ajax-error[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-form-errors {
+    padding: 0.85rem 1rem;
+    color: #8f1d18;
+    background: #fff3f2;
+    border: 1px solid rgba(180, 35, 24, 0.2);
+    border-radius: 5px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  #{{ contact_section_id }} .tht-form-errors strong {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-privacy {
+    margin: -0.15rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    opacity: 0.78;
+  }
+
+  /* --- Animations ------------------------------------------------------- */
+  @keyframes tht-contact-spin-{{ section.id }} {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes tht-contact-fade-{{ section.id }} {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- Tablet ----------------------------------------------------------- */
+  @media screen and (max-width: 1000px) {
+    #{{ contact_section_id }} .tht-contact-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form-wrap { order: 1; }
+    #{{ contact_section_id }} .tht-contact-info { order: 2; }
+  }
+
+  /* --- Mobile ----------------------------------------------------------- */
+  @media screen and (max-width: 560px) {
+    #{{ contact_section_id }} {
+      padding-top: 1.25rem !important;
+      padding-bottom: 1.25rem !important;
+    }
+
+    #{{ contact_section_id }} .tht-card-frame {
+      padding-top: 2rem !important;
+      padding-bottom: 2rem !important;
+    }
+
+    #{{ contact_section_id }} .tht-contact-grid {
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form-content {
+      gap: 0.75rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form input {
+      min-height: 50px;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form textarea {
+      min-height: 110px;
+    }
+
+    #{{ contact_section_id }} .tht-contact-submit {
+      width: 100%;
+    }
+
+    #{{ contact_section_id }} .tht-contact-info {
+      gap: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ contact_section_id }} *,
+    #{{ contact_section_id }} *::before,
+    #{{ contact_section_id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var sectionRootId = {{ contact_section_id | json }};
+
+    function initContactSection(root) {
+      if (!root || root.getAttribute('data-tht-initialized') === 'true') return;
+      root.setAttribute('data-tht-initialized', 'true');
+
+      var contactForm = root.querySelector('.tht-contact-form');
+      var formContent = root.querySelector('[data-tht-contact-form-content]');
+      var doneMessage = root.querySelector('[data-tht-contact-done]');
+      var submitButton = root.querySelector('[data-tht-contact-submit]');
+      var submitLabel = root.querySelector('[data-tht-submit-label]');
+      var submitLoading = root.querySelector('[data-tht-submit-loading]');
+      var ajaxError = root.querySelector('[data-tht-contact-ajax-error]');
+      var isSubmitting = false;
+
+      function setSubmitting(on) {
+        isSubmitting = on;
+        if (!submitButton) return;
+
+        submitButton.disabled = on;
+        if (on) submitButton.setAttribute('aria-busy', 'true');
+        else submitButton.removeAttribute('aria-busy');
+
+        if (submitLabel) submitLabel.hidden = on;
+        if (submitLoading) submitLoading.hidden = !on;
+      }
+
+      function showAjaxError() {
+        setSubmitting(false);
+        if (ajaxError) ajaxError.hidden = false;
+      }
+
+      function responseShowsSuccess(response, html) {
+        var responseUrl = response.url || '';
+
+        if (/[?&]contact_posted=true(?:&|$)/.test(responseUrl)) return true;
+        if (html.indexOf('contact_posted=true') !== -1) return true;
+
+        try {
+          var responseDocument = new DOMParser().parseFromString(html, 'text/html');
+          return Boolean(
+            responseDocument.querySelector(
+              '.tht-contact-form > .tht-contact-done:not([data-tht-contact-done]), ' +
+              '.form-status-list.form__message'
+            )
+          );
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function responseShowsChallenge(response, html) {
+        var responseUrl = response.url || '';
+        return /\/challenge(?:[/?#]|$)/i.test(responseUrl) ||
+          /shopify-challenge__container|shopify-challenge__message/i.test(html);
+      }
+
+      function showSuccess() {
+        var savedX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+        var savedY = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+        contactForm.reset();
+        if (formContent) formContent.hidden = true;
+
+        if (doneMessage) {
+          doneMessage.hidden = false;
+          try {
+            doneMessage.focus({ preventScroll: true });
+          } catch (error) {
+            /* Older browsers can display the status without moving focus. */
+          }
+        }
+
+        window.requestAnimationFrame(function () {
+          window.scrollTo(savedX, savedY);
+        });
+      }
+
+      function postContactForm() {
+        var actionUrl;
+
+        try {
+          actionUrl = new URL(contactForm.action, window.location.href);
+          actionUrl.hash = '';
+          actionUrl = actionUrl.toString();
+        } catch (error) {
+          actionUrl = contactForm.action.split('#')[0];
+        }
+
+        var formData = new FormData(contactForm);
+
+        fetch(actionUrl, {
+          method: 'POST',
+          body: formData,
+          credentials: 'same-origin',
+          headers: { 'Accept': 'text/html' },
+          redirect: 'follow'
+        })
+          .then(function (response) {
+            return response.text().then(function (html) {
+              return { response: response, html: html };
+            });
+          })
+          .then(function (result) {
+            if (!result.response.ok) throw new Error('http_' + result.response.status);
+            if (responseShowsChallenge(result.response, result.html)) throw new Error('captcha_challenge');
+            if (!responseShowsSuccess(result.response, result.html)) throw new Error('shopify_rejected');
+
+            showSuccess();
+          })
+          .catch(function () {
+            showAjaxError();
+          });
+      }
+
+      function protectAndPost() {
+        var captcha = window.Shopify && window.Shopify.captcha;
+        var postStarted = false;
+
+        function postOnceCaptchaIsReady(attempt) {
+          if (postStarted) return;
+
+          var captchaResponse = contactForm.querySelector('[name="h-captcha-response"]');
+          var captchaIsWaiting = captchaResponse && !captchaResponse.value.trim();
+
+          if (captchaIsWaiting && attempt < 240) {
+            window.setTimeout(function () {
+              postOnceCaptchaIsReady(attempt + 1);
+            }, 250);
+            return;
+          }
+
+          if (captchaIsWaiting) {
+            showAjaxError();
+            return;
+          }
+
+          postStarted = true;
+          postContactForm();
+        }
+
+        if (captcha && typeof captcha.protect === 'function') {
+          try {
+            captcha.protect(contactForm, function () {
+              postOnceCaptchaIsReady(0);
+            });
+            return;
+          } catch (error) {
+            /* Continue with Shopify's normal contact endpoint. */
+          }
+        }
+
+        postOnceCaptchaIsReady(0);
+      }
+
+      if (contactForm && submitButton && window.fetch && window.FormData) {
+        contactForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+
+          if (isSubmitting) return;
+          if (!contactForm.reportValidity()) return;
+
+          if (ajaxError) ajaxError.hidden = true;
+          setSubmitting(true);
+          protectAndPost();
+        });
+      }
+
+      window.addEventListener('pageshow', function () {
+        setSubmitting(false);
+      });
+
+      /* ── Scroll-reveal ───────────────────────────────────────────── */
+      var reveals = root.querySelectorAll('[data-tht-reveal]');
+      if (!('IntersectionObserver' in window)) {
+        reveals.forEach(function (el) { el.classList.add('tht-visible'); });
+      } else {
+        var obs = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 });
+        reveals.forEach(function (el) { obs.observe(el); });
+      }
+
+      var frame = root.querySelector('[data-tht-frame]');
+      if (frame) {
+        if (!('IntersectionObserver' in window)) {
+          frame.classList.add('tht-in-view');
+        } else {
+          new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('tht-in-view');
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.2 }).observe(frame);
+        }
+      }
+    }
+
+    initContactSection(document.getElementById(sectionRootId));
+
+    /* Re-initialize when Shopify reloads this section in the Theme Editor. */
+    document.addEventListener('shopify:section:load', function (event) {
+      var root = event.target && event.target.querySelector
+        ? event.target.querySelector('#' + sectionRootId)
+        : null;
+
+      if (!root && event.target && event.target.id === sectionRootId) {
+        root = event.target;
+      }
+
+      initContactSection(root);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Contact",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 10,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Fallback heading and text"
+    },
+    {
+      "type": "paragraph",
+      "content": "These settings are used when no Heading & Text block has been added."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Get In Touch"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Connect with us"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself."
+    },
+    {
+      "type": "header",
+      "content": "Fallback contact information"
+    },
+    {
+      "type": "paragraph",
+      "content": "These details are displayed only when no Contact Information blocks have been added."
+    },
+    {
+      "type": "text",
+      "id": "default_location_label",
+      "label": "Location label",
+      "default": "Location"
+    },
+    {
+      "type": "textarea",
+      "id": "default_location",
+      "label": "Location",
+      "default": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi"
+    },
+    {
+      "type": "text",
+      "id": "default_email_label",
+      "label": "Email label",
+      "default": "E-mail"
+    },
+    {
+      "type": "text",
+      "id": "default_email",
+      "label": "Email address",
+      "default": "thehopetarot@gmail.com"
+    },
+    {
+      "type": "text",
+      "id": "default_phone_label",
+      "label": "Phone label",
+      "default": "Phone"
+    },
+    {
+      "type": "text",
+      "id": "default_phone",
+      "label": "Phone number",
+      "default": "+91 83779 47737"
+    },
+    {
+      "type": "text",
+      "id": "default_timing_label",
+      "label": "Timing label",
+      "default": "Our Timing"
+    },
+    {
+      "type": "text",
+      "id": "default_timing",
+      "label": "Timing",
+      "default": "Mon – Sun : 09:00 AM – 08:00 PM"
+    },
+    {
+      "type": "header",
+      "content": "Form content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_field_labels",
+      "label": "Show labels above fields",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name field label",
+      "default": "Your Name"
+    },
+    {
+      "type": "text",
+      "id": "name_placeholder",
+      "label": "Name placeholder",
+      "default": "Your Name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email field label",
+      "default": "Your Email"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "Your Email"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone_field",
+      "label": "Show phone field",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone field label",
+      "default": "Your Phone Number"
+    },
+    {
+      "type": "text",
+      "id": "phone_placeholder",
+      "label": "Phone placeholder",
+      "default": "Your Phone Number"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message field label",
+      "default": "Your Message"
+    },
+    {
+      "type": "text",
+      "id": "message_placeholder",
+      "label": "Message placeholder",
+      "default": "Your Message"
+    },
+    {
+      "type": "text",
+      "id": "submit_text",
+      "label": "Submit button text",
+      "default": "Send Message"
+    },
+    {
+      "type": "text",
+      "id": "sending_text",
+      "label": "Sending text",
+      "default": "Sending..."
+    },
+    {
+      "type": "textarea",
+      "id": "privacy_note",
+      "label": "Privacy note",
+      "default": "Your information will only be used to respond to your enquiry."
+    },
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "text",
+      "id": "error_heading",
+      "label": "Error heading",
+      "default": "Please check the information below:"
+    },
+    {
+      "type": "text",
+      "id": "ajax_error_message",
+      "label": "Submission error message",
+      "default": "We could not send your message. Please try again."
+    },
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you — Dr. Sneha's team will reach out shortly. ✿"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "intro",
+      "name": "Heading & Text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Get In Touch"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Connect with us"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself."
+        }
+      ]
+    },
+    {
+      "type": "contact_item",
+      "name": "Contact Information",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "pin", "label": "Location" },
+            { "value": "mail", "label": "Email" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "clock", "label": "Hours" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "globe", "label": "Website" }
+          ],
+          "default": "pin"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Small heading",
+          "default": "Location"
+        },
+        {
+          "type": "textarea",
+          "id": "value",
+          "label": "Information",
+          "default": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Contact",
+      "blocks": [
+        {
+          "type": "intro",
+          "settings": {
+            "eyebrow": "Get In Touch",
+            "heading": "Connect with us",
+            "description": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself."
+          }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "pin", "label": "Location", "value": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi" }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "mail", "label": "E-mail", "value": "thehopetarot@gmail.com" }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "phone", "label": "Phone", "value": "+91 83779 47737" }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "clock", "label": "Our Timing", "value": "Mon – Sun : 09:00 AM – 08:00 PM" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

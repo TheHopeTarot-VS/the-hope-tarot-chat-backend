@@ -1,0 +1,87 @@
+{%- comment -%}
+  The Hope Tarot — About Impact / Stats Section
+{%- endcomment -%}
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-about-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tht-about-page.js' | asset_url }}" defer="defer"></script>
+
+<section id="tht-about-impact-{{ section.id }}" class="tht-about-section tht-bg-{{ section.settings.background_style }}" style="padding-top: clamp(2rem, 4vw, 4rem); padding-bottom: clamp(2rem, 4vw, 4rem);">
+  <div class="tht-container tht-reveal">
+    <div class="tht-stats-row tht-stagger" style="border-top: none; justify-content: center; padding-top: 0; gap: clamp(2rem, 6vw, 4rem);">
+      {%- for block in section.blocks -%}
+        <div class="tht-stat-item" {{ block.shopify_attributes }}>
+          <span class="tht-num" data-tht-count="{{ block.settings.number }}" data-tht-suffix="{{ block.settings.suffix }}">0</span>
+          <span class="tht-lbl">{{ block.settings.label }}</span>
+        </div>
+        {%- unless forloop.last -%}
+          <div class="tht-stat-div"></div>
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Impact Stats",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "parchment", "label": "Parchment" },
+        { "value": "dim", "label": "Dim" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "parchment"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Statistic",
+      "settings": [
+        {
+          "type": "number",
+          "id": "number",
+          "label": "Number to animate to",
+          "default": 20
+        },
+        {
+          "type": "text",
+          "id": "suffix",
+          "label": "Suffix (e.g. +, k+, M)",
+          "default": "+"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Years"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Impact Stats",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": { "number": 20, "suffix": "+", "label": "Years" }
+        },
+        {
+          "type": "stat",
+          "settings": { "number": 40, "suffix": "k+", "label": "Clients" }
+        },
+        {
+          "type": "stat",
+          "settings": { "number": 70, "suffix": "+", "label": "Countries" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

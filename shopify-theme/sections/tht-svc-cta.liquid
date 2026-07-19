@@ -1,0 +1,79 @@
+<section id="tht-svc-cta-{{ section.id }}" class="tht-svc-cta-section">
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame tht-svc-cta__frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <p class="tht-eyebrow tht-reveal" data-tht-reveal="{{ section.id }}" style="justify-content:center;">{{ section.settings.eyebrow }}</p>
+    <h2 class="tht-reveal" data-tht-reveal="{{ section.id }}">{{ section.settings.heading }}</h2>
+    <p class="tht-svc-cta__dek tht-reveal" data-tht-reveal="{{ section.id }}">{{ section.settings.dek }}</p>
+    <div class="tht-svc-cta__actions tht-reveal" data-tht-reveal="{{ section.id }}">
+      {%- if section.settings.cta_primary_text != blank -%}
+        <a class="tht-btn tht-btn-primary" href="{{ section.settings.cta_primary_link }}">{{ section.settings.cta_primary_text }}</a>
+      {%- endif -%}
+      {%- if section.settings.cta_secondary_text != blank -%}
+        <a class="tht-btn tht-btn-ghost tht-on-light" href="{{ section.settings.cta_secondary_link }}">{{ section.settings.cta_secondary_text }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-svc-cta-{{ section.id }} {
+    position: relative; background: var(--tht-parchment-dim); color: var(--tht-ink-on-light);
+    padding: var(--tht-section-pad) var(--tht-edge); text-align: center; overflow: hidden;
+    border-top: 1px solid rgba(43,24,29,.05);
+  }
+  #tht-svc-cta-{{ section.id }} .tht-svc-cta__frame { max-width: 900px; }
+  #tht-svc-cta-{{ section.id }} h2 {
+    font-family: var(--tht-font-display) !important; font-weight: 600 !important;
+    font-size: clamp(2.1rem,4.2vw,3.3rem) !important; line-height: 1.1 !important;
+    color: var(--tht-ink-on-light) !important;
+  }
+  #tht-svc-cta-{{ section.id }} .tht-svc-cta__dek {
+    max-width: 52ch; margin: 1.3rem auto 2.4rem; font-size: 1.06rem; opacity: .9;
+    color: var(--tht-ink-on-light-soft);
+  }
+  #tht-svc-cta-{{ section.id }} .tht-svc-cta__actions {
+    display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap;
+  }
+</style>
+
+<script>
+(function(){
+  var root = document.getElementById('tht-svc-cta-{{ section.id }}');
+  if(!root) return;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('.tht-reveal').forEach(function(el){
+    if(rm){ el.classList.add('tht-visible'); return; }
+    new IntersectionObserver(function(e,o){ e.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('tht-visible'); o.unobserve(en.target); } }); },{threshold:.15}).observe(el);
+  });
+  var frame = root.querySelector('[data-tht-frame]');
+  if(frame){ new IntersectionObserver(function(entries){ entries.forEach(function(entry){ if(entry.isIntersecting) entry.target.classList.add('tht-in-view'); }); },{threshold:.2}).observe(frame); }
+  var stars = root.querySelector('[data-tht-stars]');
+  if(stars && !rm){ for(var i=0;i<25;i++){ var s=document.createElement('span'); s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%'; s.style.animationDelay=Math.random()*8+'s'; stars.appendChild(s); } }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "SVC CTA",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Ready When You Are" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your question is waiting for an answer" },
+    { "type": "textarea", "id": "dek", "label": "Description", "default": "Start with one free tarot question, or book a full consultation for the guidance you actually need." },
+    { "type": "text", "id": "cta_primary_text", "label": "Primary CTA text", "default": "Ask on WhatsApp" },
+    { "type": "url", "id": "cta_primary_link", "label": "Primary CTA link" },
+    { "type": "text", "id": "cta_secondary_text", "label": "Secondary CTA text", "default": "Call +91 83779 47737" },
+    { "type": "url", "id": "cta_secondary_link", "label": "Secondary CTA link" },
+    { "type": "checkbox", "id": "show_particles", "label": "Show floating particles", "default": true }
+  ]
+}
+{% endschema %}

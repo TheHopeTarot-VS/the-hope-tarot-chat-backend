@@ -1,0 +1,85 @@
+{%- comment -%}
+  Arguments:
+  - block
+  - footer_id
+{%- endcomment -%}
+
+{%- assign panel_id = footer_id
+  | append: '-panel-'
+  | append: block.id
+-%}
+
+<section
+  class="tht-footer-panel"
+  data-tht-footer-panel
+  data-tht-footer-reveal
+  {{ block.shopify_attributes }}
+>
+  <button
+    class="tht-footer-panel__button"
+    type="button"
+    aria-expanded="true"
+    aria-controls="{{ panel_id }}"
+    data-tht-footer-toggle
+  >
+    <span>
+      {{ block.settings.heading | default: 'Explore' }}
+    </span>
+
+    <span
+      class="tht-footer-panel__toggle-icon"
+      aria-hidden="true"
+    ></span>
+  </button>
+
+  <div
+    id="{{ panel_id }}"
+    class="tht-footer-panel__content"
+    data-tht-footer-panel-content
+  >
+    {%- if block.settings.menu != blank
+      and block.settings.menu.links.size > 0
+    -%}
+      <ul class="tht-footer-menu" role="list">
+        {%- for link in block.settings.menu.links -%}
+          <li class="tht-footer-menu__item">
+            <a
+              class="tht-footer-menu__link"
+              href="{{ link.url }}"
+              {% if link.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              <span>{{ link.title }}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+
+            {%- if link.links.size > 0 -%}
+              <ul
+                class="tht-footer-menu__children"
+                role="list"
+              >
+                {%- for child_link in link.links -%}
+                  <li>
+                    <a
+                      href="{{ child_link.url }}"
+                      {% if child_link.current %}
+                        aria-current="page"
+                      {% endif %}
+                    >
+                      {{ child_link.title }}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- elsif request.design_mode -%}
+      <p class="tht-footer-panel__placeholder">
+        Select a Shopify menu for this column.
+      </p>
+    {%- endif -%}
+  </div>
+</section>

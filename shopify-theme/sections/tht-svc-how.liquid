@@ -1,0 +1,919 @@
+{%- comment -%}
+  The Hope Tarot — Simple How It Works Section
+
+  Desktop: 4 simple step cards
+  Tablet: 2 cards per row
+  Mobile: compact vertical cards
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-svc-how-{{ section.id }}"
+  class="tht-arcana-section tht-svc-how"
+  data-tht-svc-how
+  style="
+    --tht-how-background: {{ section.settings.background_color }};
+    --tht-how-card-background: {{ section.settings.card_background }};
+    --tht-how-accent: {{ section.settings.accent_color }};
+    --tht-how-text: {{ section.settings.text_color }};
+    --tht-how-muted: {{ section.settings.muted_text_color }};
+    --tht-how-top: {{ section.settings.padding_top }}px;
+    --tht-how-bottom: {{ section.settings.padding_bottom }}px;
+    --tht-how-mobile-top: {{ section.settings.mobile_padding_top }}px;
+    --tht-how-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  "
+>
+  <div
+    class="tht-card-frame tht-svc-how__frame"
+    data-tht-frame="{{ section.id }}"
+  >
+    {%- if section.settings.show_corners -%}
+      <div class="tht-corner tht-c-tl">
+        {%- render 'tht-icons', icon: 'corner' -%}
+      </div>
+
+      <div class="tht-corner tht-c-tr">
+        {%- render 'tht-icons', icon: 'corner' -%}
+      </div>
+
+      <div class="tht-corner tht-c-bl">
+        {%- render 'tht-icons', icon: 'corner' -%}
+      </div>
+
+      <div class="tht-corner tht-c-br">
+        {%- render 'tht-icons', icon: 'corner' -%}
+      </div>
+    {%- endif -%}
+
+    <header
+      class="tht-svc-how__header tht-reveal"
+      data-tht-reveal
+    >
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-svc-how__eyebrow">
+          {{ section.settings.eyebrow }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-svc-how__heading">
+          {{ section.settings.heading }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.dek != blank -%}
+        <p class="tht-svc-how__description">
+          {{ section.settings.dek }}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="tht-svc-how__grid">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'step' -%}
+            <article
+              class="tht-svc-how-card"
+              data-tht-how-card
+              style="--tht-how-index: {{ forloop.index0 }};"
+              {{ block.shopify_attributes }}
+            >
+              <div class="tht-svc-how-card__top">
+                <span class="tht-svc-how-card__number">
+                  {{ forloop.index | prepend: '0' }}
+                </span>
+
+                {%- if block.settings.icon != blank -%}
+                  <span
+                    class="tht-svc-how-card__icon"
+                    aria-hidden="true"
+                  >
+                    {%- render 'tht-icons', icon: block.settings.icon -%}
+                  </span>
+                {%- endif -%}
+              </div>
+
+              <div class="tht-svc-how-card__content">
+                {%- if block.settings.title != blank -%}
+                  <h3>
+                    {{ block.settings.title }}
+                  </h3>
+                {%- endif -%}
+
+                {%- if block.settings.description != blank -%}
+                  <p>
+                    {{ block.settings.description }}
+                  </p>
+                {%- endif -%}
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- elsif request.design_mode -%}
+      <div class="tht-svc-how__empty">
+        <h3>Add process steps</h3>
+        <p>Add Step blocks through the Theme Editor.</p>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  /* ============================================================
+     SECTION
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0;
+    padding:
+      var(--tht-how-top)
+      clamp(1rem, 4vw, 3rem)
+      var(--tht-how-bottom) !important;
+    overflow: hidden;
+    background: var(--tht-how-background);
+  }
+
+  #tht-svc-how-{{ section.id }} *,
+  #tht-svc-how-{{ section.id }} *::before,
+  #tht-svc-how-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__frame {
+    position: relative;
+    width: min(100%, var(--tht-container, 1220px));
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 auto;
+    padding:
+      clamp(2.4rem, 4vw, 3.75rem)
+      clamp(1rem, 3vw, 2.5rem)
+      clamp(2.35rem, 4vw, 3.5rem) !important;
+  }
+
+  /* ============================================================
+     HEADER
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__header {
+    width: min(100%, 720px);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__eyebrow {
+    margin: 0 0 0.7rem;
+    color: var(--tht-how-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__heading {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tht-how-text);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.2rem, 4vw, 3.35rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__description {
+    max-width: 58ch;
+    margin: 0.85rem auto 0;
+    color: var(--tht-how-muted);
+    font-family: var(--tht-font-body);
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  /* ============================================================
+     STEP GRID
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.15rem;
+    width: 100%;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  /* ============================================================
+     STEP CARD
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 235px;
+    flex-direction: column;
+    padding: 1.35rem;
+    overflow: hidden;
+    border: 1px solid rgba(158, 66, 89, 0.14);
+    border-radius: 12px;
+    background: var(--tht-how-card-background);
+    box-shadow:
+      0 16px 35px -28px rgba(58, 28, 36, 0.34);
+    transition:
+      transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 350ms ease,
+      box-shadow 350ms ease;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3px;
+    background: var(--tht-how-accent);
+    content: "";
+    opacity: 0.85;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card::after {
+    position: absolute;
+    top: -55px;
+    right: -55px;
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+    background: var(--tht-how-accent);
+    content: "";
+    opacity: 0.035;
+    pointer-events: none;
+    transition:
+      opacity 350ms ease,
+      transform 350ms ease;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card:hover {
+    border-color: rgba(158, 66, 89, 0.48);
+    box-shadow:
+      0 27px 48px -30px rgba(58, 28, 36, 0.44);
+    transform: translateY(-6px);
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card:hover::after {
+    opacity: 0.075;
+    transform: scale(1.15);
+  }
+
+  /* ============================================================
+     CARD TOP
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card__top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.45rem;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card__number {
+    color: var(--tht-how-accent);
+    font-family: var(--tht-font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0.9;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card__icon {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(158, 66, 89, 0.22);
+    border-radius: 50%;
+    background: rgba(255, 247, 249, 0.75);
+    color: var(--tht-how-accent);
+    transition:
+      background 300ms ease,
+      color 300ms ease,
+      transform 300ms ease;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card:hover
+  .tht-svc-how-card__icon {
+    background: var(--tht-how-accent);
+    color: #ffffff;
+    transform: rotate(-4deg);
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card__icon svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ============================================================
+     CARD CONTENT
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card h3 {
+    margin: 0 0 0.55rem;
+    color: var(--tht-how-text);
+    font-family: var(--tht-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how-card p {
+    margin: 0;
+    color: var(--tht-how-muted);
+    font-family: var(--tht-font-body);
+    font-size: 0.87rem;
+    line-height: 1.58;
+  }
+
+  /* ============================================================
+     EMPTY STATE
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__empty {
+    max-width: 500px;
+    margin: 2rem auto 0;
+    padding: 2rem;
+    border: 1px dashed rgba(158, 66, 89, 0.3);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__empty h3 {
+    margin: 0;
+    color: var(--tht-how-text);
+    font-family: var(--tht-font-display);
+    font-size: 1.6rem;
+  }
+
+  #tht-svc-how-{{ section.id }}
+  .tht-svc-how__empty p {
+    margin: 0.5rem 0 0;
+    color: var(--tht-how-muted);
+  }
+
+  /* ============================================================
+     REVEAL ANIMATION
+     ============================================================ */
+
+  #tht-svc-how-{{ section.id }}.has-motion
+  [data-tht-reveal],
+  #tht-svc-how-{{ section.id }}.has-motion
+  [data-tht-how-card] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  #tht-svc-how-{{ section.id }}.has-motion
+  [data-tht-reveal].is-visible,
+  #tht-svc-how-{{ section.id }}.has-motion
+  [data-tht-how-card].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #tht-svc-how-{{ section.id }}
+  [data-tht-reveal] {
+    transition:
+      opacity 600ms ease,
+      transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-svc-how-{{ section.id }}
+  [data-tht-how-card] {
+    transition:
+      opacity 550ms ease,
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 350ms ease,
+      box-shadow 350ms ease;
+    transition-delay:
+      calc(var(--tht-how-index) * 90ms);
+  }
+
+  /* ============================================================
+     TABLET
+     ============================================================ */
+
+  @media screen and (max-width: 1000px) {
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card {
+      min-height: 210px;
+    }
+  }
+
+  /* ============================================================
+     MOBILE
+     ============================================================ */
+
+  @media screen and (max-width: 560px) {
+    #tht-svc-how-{{ section.id }} {
+      padding:
+        var(--tht-how-mobile-top)
+        0.75rem
+        var(--tht-how-mobile-bottom) !important;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__frame {
+      width: 100%;
+      padding: 1.75rem 0.35rem !important;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__header {
+      width: calc(100% - 1rem);
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__eyebrow {
+      margin-bottom: 0.55rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.16em;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__heading {
+      font-size: clamp(1.95rem, 9vw, 2.5rem);
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__description {
+      margin-top: 0.65rem;
+      font-size: 0.85rem;
+      line-height: 1.52;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how__grid {
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-top: 1.6rem;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card {
+      display: grid;
+      grid-template-columns: 55px minmax(0, 1fr);
+      align-items: start;
+      gap: 0.95rem;
+      min-height: 0;
+      padding: 1rem;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card__top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.55rem;
+      margin: 0;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card__number {
+      order: 2;
+      font-size: 0.78rem;
+      font-family: var(--tht-font-label);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card__icon {
+      order: 1;
+      width: 44px;
+      height: 44px;
+      flex-basis: 44px;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card__content {
+      padding-top: 0.05rem;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card h3 {
+      margin-bottom: 0.35rem;
+      font-size: 1.08rem;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    .tht-svc-how-card p {
+      font-size: 0.8rem;
+      line-height: 1.48;
+    }
+  }
+
+  /* ============================================================
+     ACCESSIBILITY
+     ============================================================ */
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-svc-how-{{ section.id }} *,
+    #tht-svc-how-{{ section.id }} *::before,
+    #tht-svc-how-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-svc-how-{{ section.id }}
+    [data-tht-reveal],
+    #tht-svc-how-{{ section.id }}
+    [data-tht-how-card] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const rootId = 'tht-svc-how-{{ section.id }}';
+
+    function initialiseHowSection() {
+      const root = document.getElementById(rootId);
+
+      if (
+        !root ||
+        root.dataset.howInitialised === 'true'
+      ) {
+        return;
+      }
+
+      root.dataset.howInitialised = 'true';
+
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      const revealElements = Array.from(
+        root.querySelectorAll(
+          '[data-tht-reveal], [data-tht-how-card]'
+        )
+      );
+
+      const frame = root.querySelector(
+        '[data-tht-frame]'
+      );
+
+      if (
+        reducedMotion ||
+        !('IntersectionObserver' in window)
+      ) {
+        revealElements.forEach((element) => {
+          element.classList.add('is-visible');
+        });
+
+        frame?.classList.add('tht-in-view');
+        return;
+      }
+
+      root.classList.add('has-motion');
+
+      const revealObserver =
+        new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) {
+                return;
+              }
+
+              entry.target.classList.add(
+                'is-visible'
+              );
+
+              observer.unobserve(entry.target);
+            });
+          },
+          {
+            threshold: 0.12
+          }
+        );
+
+      revealElements.forEach((element) => {
+        revealObserver.observe(element);
+      });
+
+      if (frame) {
+        const frameObserver =
+          new IntersectionObserver(
+            (entries, observer) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                  return;
+                }
+
+                entry.target.classList.add(
+                  'tht-in-view'
+                );
+
+                observer.unobserve(entry.target);
+              });
+            },
+            {
+              threshold: 0.16
+            }
+          );
+
+        frameObserver.observe(frame);
+      }
+    }
+
+    initialiseHowSection();
+
+    const listenerKey =
+      '__thtSvcHowListener_{{ section.id }}';
+
+    if (!window[listenerKey]) {
+      window[listenerKey] = true;
+
+      document.addEventListener(
+        'shopify:section:load',
+        (event) => {
+          const containsSection =
+            event.target.id === rootId ||
+            event.target.querySelector?.(
+              '#' + rootId
+            );
+
+          if (!containsSection) {
+            return;
+          }
+
+          const root =
+            document.getElementById(rootId);
+
+          if (root) {
+            delete root.dataset.howInitialised;
+          }
+
+          initialiseHowSection();
+        }
+      );
+
+      document.addEventListener(
+        'shopify:block:select',
+        (event) => {
+          const selectedCard =
+            event.target.closest?.(
+              '[data-tht-how-card]'
+            );
+
+          if (
+            !selectedCard ||
+            !selectedCard.closest('#' + rootId)
+          ) {
+            return;
+          }
+
+          selectedCard.classList.add('is-visible');
+        }
+      );
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "SVC How It Works",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "How It Works"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your reading in four simple steps"
+    },
+    {
+      "type": "textarea",
+      "id": "dek",
+      "label": "Description",
+      "default": "Share your details, ask your question, and receive clear guidance you can use."
+    },
+    {
+      "type": "header",
+      "content": "Colours"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#faf8ff"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading colour",
+      "default": "#2b181d"
+    },
+    {
+      "type": "color",
+      "id": "muted_text_color",
+      "label": "Description colour",
+      "default": "#6d5a60"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners",
+      "label": "Show decorative corners",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 12,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 12,
+      "max": 72,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon key",
+          "default": "id"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Share Your Details"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Share your name and birth details so Dr. Sneha can understand your situation."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SVC How It Works",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "icon": "id",
+            "title": "Share Your Details",
+            "description": "Share your name and birth details so Dr. Sneha can understand your situation."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "question",
+            "title": "Ask Your Question",
+            "description": "Tell us clearly what you would like guidance about."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "cards",
+            "title": "Your Cards Are Read",
+            "description": "Dr. Sneha draws and interprets the cards for your situation."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Receive Clear Guidance",
+            "description": "Get practical answers and the next steps you can take."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,440 @@
+<section
+  id="tht-reviews-{{ section.id }}"
+  class="tht-arcana-section tht-bg-dark"
+>
+  {%- if section.settings.show_particles -%}
+    <div
+      aria-hidden="true"
+      class="tht-stars"
+      data-tht-stars="{{ section.id }}"
+    ></div>
+  {%- endif -%}
+
+  <div
+    class="tht-card-frame"
+    data-tht-frame="{{ section.id }}"
+  >
+    <div class="tht-corner tht-c-tl">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-tr">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-bl">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div class="tht-corner tht-c-br">
+      {%- render 'tht-icons', icon: 'corner' -%}
+    </div>
+
+    <div
+      class="tht-section-head tht-center tht-reveal"
+      data-tht-reveal="{{ section.id }}"
+    >
+      {%- if section.settings.eyebrow != blank -%}
+        <p
+          class="tht-eyebrow"
+          style="justify-content: center;"
+        >
+          {{ section.settings.eyebrow }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2>{{ section.settings.heading }}</h2>
+      {%- endif -%}
+    </div>
+
+    <div
+      class="tht-reviews-spotlight tht-reveal"
+      data-tht-reveal="{{ section.id }}"
+    >
+      <div class="tht-reviews-big">
+        <div class="tht-reviews-num">
+          {{ section.settings.main_rating }}
+        </div>
+
+        <div
+          class="tht-reviews-stars"
+          aria-label="{{ section.settings.main_rating }} out of 5 stars"
+        >
+          ★★★★★
+        </div>
+
+        <div class="tht-reviews-src">
+          {{ section.settings.main_source }}
+        </div>
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="tht-reviews-sub">
+          {%- for block in section.blocks -%}
+            <div
+              class="tht-reviews-mini"
+              {{ block.shopify_attributes }}
+            >
+              <div class="tht-reviews-mini-n">
+                {{ block.settings.rating }}
+              </div>
+
+              <div class="tht-reviews-mini-l">
+                {{ block.settings.label }}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.cta_link != blank -%}
+        <a
+          class="tht-btn tht-btn-primary"
+          href="{{ section.settings.cta_link }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {{ section.settings.cta_text }} →
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Reduce global section spacing */
+  #tht-reviews-{{ section.id }} {
+    position: relative;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: clamp(0.5rem, 1.2vw, 1rem) !important;
+    padding-right: 0 !important;
+    padding-bottom: clamp(0.5rem, 1.2vw, 1rem) !important;
+    padding-left: 0 !important;
+    overflow: hidden;
+  }
+
+  #tht-reviews-{{ section.id }} *,
+  #tht-reviews-{{ section.id }} *::before,
+  #tht-reviews-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* Reduce frame spacing while keeping the corners visible */
+  #tht-reviews-{{ section.id }} .tht-card-frame {
+    height: auto !important;
+    min-height: 0 !important;
+    padding-top: clamp(2.5rem, 4vw, 3.75rem) !important;
+    padding-bottom: clamp(2.5rem, 4vw, 3.75rem) !important;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-spotlight {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2rem, 4vw, 3rem);
+    flex-wrap: wrap;
+    margin-top: clamp(1.5rem, 2.5vw, 2rem);
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-big {
+    min-width: 145px;
+    text-align: center;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-num {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 3.4rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-stars {
+    margin: 0.5rem 0;
+    color: var(--tht-wine);
+    font-size: 1.2rem;
+    line-height: 1;
+    letter-spacing: 0.15em;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-src {
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-sub {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-mini {
+    display: flex;
+    min-width: 150px;
+    min-height: 116px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.15rem 1.5rem;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px -10px rgba(158, 66, 89, 0.08);
+    text-align: center;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-mini-n {
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  #tht-reviews-{{ section.id }} .tht-reviews-mini-l {
+    margin-top: 0.3rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media screen and (max-width: 720px) {
+    #tht-reviews-{{ section.id }} {
+      padding-top: 0.5rem !important;
+      padding-bottom: 0.5rem !important;
+    }
+
+    #tht-reviews-{{ section.id }} .tht-card-frame {
+      padding-top: 2rem !important;
+      padding-right: 1rem !important;
+      padding-bottom: 2rem !important;
+      padding-left: 1rem !important;
+    }
+
+    #tht-reviews-{{ section.id }} .tht-reviews-spotlight {
+      gap: 1.75rem;
+      margin-top: 1.5rem;
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    #tht-reviews-{{ section.id }} .tht-reviews-spotlight {
+      flex-direction: column;
+    }
+
+    #tht-reviews-{{ section.id }} .tht-reviews-sub {
+      width: 100%;
+      gap: 0.85rem;
+    }
+
+    #tht-reviews-{{ section.id }} .tht-reviews-mini {
+      min-width: 0;
+      min-height: 105px;
+      flex: 1 1 calc(50% - 0.5rem);
+      padding: 1rem 0.75rem;
+    }
+
+    #tht-reviews-{{ section.id }} .tht-reviews-num {
+      font-size: 3rem;
+    }
+
+    #tht-reviews-{{ section.id }} .tht-btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById(
+      'tht-reviews-{{ section.id }}'
+    );
+
+    if (!root || root.dataset.thtReviewsInitialized === 'true') {
+      return;
+    }
+
+    root.dataset.thtReviewsInitialized = 'true';
+
+    var reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    var revealElements = root.querySelectorAll('.tht-reveal');
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach(function (element) {
+        element.classList.add('tht-visible');
+      });
+    } else {
+      var revealObserver = new IntersectionObserver(
+        function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('tht-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.15
+        }
+      );
+
+      revealElements.forEach(function (element) {
+        revealObserver.observe(element);
+      });
+    }
+
+    var frame = root.querySelector('[data-tht-frame]');
+
+    if (frame) {
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        frame.classList.add('tht-in-view');
+      } else {
+        var frameObserver = new IntersectionObserver(
+          function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('tht-in-view');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.2
+          }
+        );
+
+        frameObserver.observe(frame);
+      }
+    }
+
+    var starsElement = root.querySelector('[data-tht-stars]');
+
+    if (
+      starsElement &&
+      !reduceMotion &&
+      starsElement.children.length === 0
+    ) {
+      for (var index = 0; index < 24; index++) {
+        var particle = document.createElement('span');
+
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+
+        starsElement.appendChild(particle);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Reviews",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Google Reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by our clients"
+    },
+    {
+      "type": "text",
+      "id": "main_rating",
+      "label": "Main rating number",
+      "default": "4.9"
+    },
+    {
+      "type": "text",
+      "id": "main_source",
+      "label": "Main source label",
+      "default": "Google Rating"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA text",
+      "default": "View Reviews on Google"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review_source",
+      "name": "Review source",
+      "settings": [
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Rating",
+          "default": "4.7"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "JustDial Rating"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Reviews",
+      "blocks": [
+        {
+          "type": "review_source",
+          "settings": {
+            "rating": "4.7",
+            "label": "JustDial Rating"
+          }
+        },
+        {
+          "type": "review_source",
+          "settings": {
+            "rating": "536+",
+            "label": "Verified Reviews"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

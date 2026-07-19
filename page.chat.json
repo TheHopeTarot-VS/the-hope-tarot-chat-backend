@@ -1,0 +1,50 @@
+{
+  "sections": {
+    "chat": {
+      "type": "tht-chatbot-page",
+      "blocks": {
+        "qr_1": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "How much is a reading?"
+          }
+        },
+        "qr_2": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "Book a consultation"
+          }
+        },
+        "qr_3": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "What is face reading?"
+          }
+        },
+        "qr_4": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "Can you read for me abroad?"
+          }
+        }
+      },
+      "block_order": ["qr_1", "qr_2", "qr_3", "qr_4"],
+      "settings": {
+        "endpoint": "",
+        "eyebrow": "Ask Anything",
+        "heading": "Your question, answered",
+        "dek": "Ask the assistant anything about readings, formats, or what to expect. When you're ready for a real reading, it will connect you with Dr. Sneha.",
+        "bot_name": "The Hope Tarot Assistant",
+        "bot_role": "AI Guide · Not Dr. Sneha",
+        "greeting": "Welcome. I'm the AI assistant for The Hope Tarot — not Dr. Sneha herself, though I can put you in touch with her. What's weighing on your mind?",
+        "placeholder": "Ask your question…",
+        "send_label": "Send",
+        "disclaimer": "AI assistant — not Dr. Sneha. For guidance only.",
+        "consent_text": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you.",
+        "padding_top": 64,
+        "padding_bottom": 80
+      }
+    }
+  },
+  "order": ["chat"]
+}

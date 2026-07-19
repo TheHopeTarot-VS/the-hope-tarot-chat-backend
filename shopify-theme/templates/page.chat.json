@@ -1,0 +1,77 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "chat": {
+      "type": "tht-chatbot-page",
+      "blocks": {
+        "qr_1": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "Will my relationship work out? 💕"
+          }
+        },
+        "qr_2": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "What does my career hold this year?"
+          }
+        },
+        "qr_3": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "When will my luck change?"
+          }
+        },
+        "qr_4": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "Can you read my kundali / birth chart?"
+          }
+        },
+        "qr_5": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "I'm going through a tough time…"
+          }
+        },
+        "qr_6": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "How can I attract abundance?"
+          }
+        }
+      },
+      "block_order": [
+        "qr_1",
+        "qr_2",
+        "qr_3",
+        "qr_4",
+        "qr_5",
+        "qr_6"
+      ],
+      "settings": {
+        "endpoint": "https://the-hope-tarot-chatbot.vercel.app/",
+        "eyebrow": "Ask Anything",
+        "heading": "Your question, answered",
+        "bot_name": "Dr. Sneha Jain",
+        "bot_role": "Tarot Reader & Spiritual Guide · AI",
+        "greeting": "Namaskar 🙏 I'm Dr. Sneha — okay, so let's see what the cards say for you today. What's on your mind?",
+        "placeholder": "Ask the cards…",
+        "send_label": "Draw Card",
+        "disclaimer": "AI assistant — not Dr. Sneha herself. For guidance only.",
+        "consent_text": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you."
+      }
+    }
+  },
+  "order": [
+    "chat"
+  ]
+}

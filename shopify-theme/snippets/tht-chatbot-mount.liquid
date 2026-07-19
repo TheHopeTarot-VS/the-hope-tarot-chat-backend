@@ -1,0 +1,82 @@
+{% doc %}
+  Renders one <tht-chatbot> mount. Shared by the floating widget
+  (sections/tht-chatbot.liquid) and the full page
+  (sections/tht-chatbot-page.liquid) so the config shape lives in one place.
+
+  No secret ever reaches this file. `endpoint` is a public HTTPS origin;
+  the Claude key, Supabase service-role key and system prompt stay on Vercel.
+
+  @param {string} mode - 'float' or 'page'
+  @param {object} sec - the calling section (for settings and blocks)
+
+  @example
+  {% render 'tht-chatbot-mount', mode: 'float', sec: section %}
+{% enddoc %}
+
+{{ 'tht-chatbot.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tht-chatbot.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign mount_mode = mode | default: 'float'
+
+  assign endpoint = sec.settings.endpoint | default: '' | strip
+  assign endpoint = endpoint | remove_last: '/'
+
+  assign bot_name = sec.settings.bot_name | default: 'The Hope Tarot'
+  assign bot_role = sec.settings.bot_role | default: 'AI Assistant'
+  assign greeting = sec.settings.greeting | default: 'Welcome. What is weighing on your mind?'
+  assign placeholder = sec.settings.placeholder | default: 'Ask your question…'
+  assign send_label = sec.settings.send_label | default: 'Send'
+  assign disclaimer = sec.settings.disclaimer | default: 'AI assistant — not Dr. Sneha herself.'
+  assign consent_text = sec.settings.consent_text | default: 'May we store your contact details so Dr. Sneha can reply personally?'
+-%}
+
+{%- if endpoint != blank -%}
+  <tht-chatbot data-mode="{{ mount_mode }}">
+    {%- capture chatbot_config -%}
+      {
+        "endpoint": {{ endpoint | json }},
+        "pageType": {{ request.page_type | json }},
+        "botName": {{ bot_name | json }},
+        "botRole": {{ bot_role | json }},
+        "avatar": {%- if sec.settings.avatar != blank -%}
+            {{ sec.settings.avatar | image_url: width: 96 | json }}
+          {%- else -%}
+            ""
+          {%- endif -%},
+        "greeting": {{ greeting | json }},
+        "placeholder": {{ placeholder | json }},
+        "sendLabel": {{ send_label | json }},
+        "inputLabel": {{ 'Type your message to the assistant' | json }},
+        "disclaimer": {{ disclaimer | json }},
+        "consentText": {{ consent_text | json }},
+        "consentAccept": {{ 'Yes, that’s fine' | json }},
+        "consentDecline": {{ 'No thanks' | json }},
+        "consentThanks": {{ 'Thank you. What’s the best way to reach you?' | json }},
+        "consentDeclined": {{ 'No problem — nothing will be stored. Ask me anything here.' | json }},
+        "errorMessage": {{ 'Something went wrong on our side. Please try again in a moment.' | json }},
+        "timeoutMessage": {{ 'That took longer than expected. Please try again, or message Dr. Sneha on WhatsApp.' | json }},
+        "rateLimitMessage": {{ 'You’re sending messages faster than I can read them. Give me a moment.' | json }},
+        "launcherLabel": {{ 'Open the tarot assistant' | json }},
+        "position": {{ sec.settings.position | default: 'right' | json }},
+        "offsetBottom": {{ sec.settings.offset_bottom | default: 96 }},
+        "offsetSide": {{ sec.settings.offset_side | default: 24 }},
+        "quickReplies": [
+          {%- assign reply_blocks = sec.blocks | where: 'type', 'quick_reply' -%}
+          {%- for block in reply_blocks -%}
+            {{ block.settings.label | json }}{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }
+    {%- endcapture -%}
+    <script type="application/json">
+      {{ chatbot_config }}
+    </script>
+  </tht-chatbot>
+{%- elsif request.design_mode -%}
+  <div style="padding:1rem;border:1px dashed #9e4259;color:#9e4259;font-family:sans-serif;font-size:.85rem;">
+    Chatbot is not connected yet. Add your backend URL in this section’s
+    <strong>Backend endpoint</strong> setting (for example
+    <code>https://your-project.vercel.app</code>).
+  </div>
+{%- endif -%}
