@@ -45,29 +45,62 @@ export function json(res, status, payload) {
 
 /** Reads and parses a JSON body, tolerating pre-parsed bodies and beacons. */
 export async function readJson(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string' && req.body) {
-    try {
-      return JSON.parse(req.body);
-    } catch {
-      return null;
+  if (req.body) {
+    if (Buffer.isBuffer(req.body)) {
+      try {
+        return JSON.parse(req.body.toString('utf8'));
+      } catch {
+        return null;
+      }
+    }
+    if (typeof req.body === 'string') {
+      try {
+        return JSON.parse(req.body);
+      } catch {
+        return null;
+      }
+    }
+    if (typeof req.body === 'object') {
+      return req.body;
     }
   }
+  
+  // If req.body is missing, we try to read from the stream, but safely.
+  // In Vercel Serverless, req.body is automatically populated unless disabled.
+  return new Promise((resolve) => {
+    const chunks = [];
+    let size = 0;
+    
+    // Check if req is a stream that can be listened to
+    if (typeof req.on !== 'function') {
+      return resolve(null);
+    }
 
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > 64 * 1024) throw new Error('payload_too_large');
-    chunks.push(chunk);
-  }
-  if (!chunks.length) return null;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > 64 * 1024) {
+        if (typeof req.destroy === 'function') req.destroy();
+        resolve(null); // Return null instead of throwing to get a 400 instead of 413
+      }
+      chunks.push(chunk);
+    });
 
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    return null;
-  }
+    req.on('end', () => {
+      if (!chunks.length) return resolve(null);
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        resolve(null);
+      }
+    });
+
+    req.on('error', () => resolve(null));
+    
+    // If the stream is already ended (e.g. Vercel already consumed it), 
+    // it won't emit 'end' again. If we got here and req.body is empty, 
+    // it's likely an empty request.
+    setTimeout(() => resolve(null), 100);
+  });
 }
 
 /**

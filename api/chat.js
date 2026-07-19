@@ -47,8 +47,9 @@ export default async function handler(req, res) {
   let body;
   try {
     body = await readJson(req);
-  } catch {
-    return json(res, 413, { error: 'Request too large.' });
+  } catch (err) {
+    console.error('Error reading JSON:', err);
+    return json(res, 413, { error: 'Request too large. ' + String(err) });
   }
 
   const parsed = validateChatPayload(body);
