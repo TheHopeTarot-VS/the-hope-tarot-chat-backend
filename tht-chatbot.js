@@ -4,13 +4,21 @@
  * One custom element serves both mounts (floating widget + full page).
  * Defined exactly once, so a page carrying both mounts cannot double-bind
  * listeners. No secrets live here: this file only knows the public endpoint.
+ *
+ * Wrapped in an IIFE because the script tag appears in both
+ * tht-chatbot-page.liquid and tht-chatbot-mount.liquid — on the full-page
+ * chat view both sections are active, so the browser loads this file twice.
+ * Without the guard, the second execution crashes on `const` re-declaration.
  */
+(function () {
+if (window.__thtChatbotLoaded) return;
+window.__thtChatbotLoaded = true;
 
 const SESSION_KEY = 'tht_chat_session_id';
 const VISIT_KEY = 'tht_chat_visit_count';
 const CONSENT_KEY = 'tht_chat_consent';
 const HISTORY_KEY = 'tht_chat_history';
-const REQUEST_TIMEOUT_MS = 30000;
+const REQUEST_TIMEOUT_MS = 60000;
 const MAX_INPUT = 1000;
 const MAX_HISTORY_TURNS = 20;
 
@@ -615,3 +623,4 @@ function reconcileMounts() {
 
 document.addEventListener('DOMContentLoaded', reconcileMounts);
 document.addEventListener('shopify:section:load', reconcileMounts);
+})();
