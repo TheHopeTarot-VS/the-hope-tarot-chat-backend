@@ -22,7 +22,12 @@
           endif
         -%}
 
-        <div class="tht-simple-cta__frame">
+        {%- if section.settings.image_link != blank -%}
+          <a href="{{ section.settings.image_link }}" class="tht-simple-cta__frame" aria-label="{{ cta_image_alt | escape }}">
+        {%- else -%}
+          <div class="tht-simple-cta__frame">
+        {%- endif -%}
+        
           {{
             section.settings.image
             | image_url: width: 1800
@@ -34,7 +39,12 @@
               alt: cta_image_alt
           }}
           <div class="tht-simple-cta__frame-shine" aria-hidden="true"></div>
-        </div>
+          
+        {%- if section.settings.image_link != blank -%}
+          </a>
+        {%- else -%}
+          </div>
+        {%- endif -%}
       {%- else -%}
         <div class="tht-simple-cta__placeholder">
           {{ 'image' | placeholder_svg_tag: 'tht-simple-cta__placeholder-svg' }}
@@ -110,6 +120,8 @@
      with its own border, shadow, and rounded corners so it reads as its
      own element on the page rather than melting into the background. */
   #tht-cta-{{ section.id }} .tht-simple-cta__frame {
+    display: block;
+    text-decoration: none;
     position: relative;
     overflow: hidden;
     border-radius: 14px;
@@ -419,6 +431,12 @@
       "id": "image_alt",
       "label": "Image alternative text",
       "default": "Online tarot guidance with Dr. Sneha Jain"
+    },
+    {
+      "type": "url",
+      "id": "image_link",
+      "label": "Image Link",
+      "info": "Make the image clickable by providing a link."
     },
     {
       "type": "header",

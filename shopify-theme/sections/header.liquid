@@ -1,1754 +1,1459 @@
+{%- liquid
+  assign header_id = 'tht-custom-header-' | append: section.id
+  assign selected_menu = section.settings.menu
+  assign brand_text = section.settings.brand_text | default: shop.name
+  assign logo_alt = section.settings.logo.alt | default: brand_text
+  assign country_form_id = header_id | append: '-country-form'
+  assign language_form_id = header_id | append: '-language-form'
+-%}
 
+{%- if section.settings.show_announcement and section.settings.announcement_text != blank -%}
+  <div
+    class="tht-header-announcement"
+    style="
+      --tht-announcement-bg: {{ section.settings.announcement_background }};
+      --tht-announcement-text: {{ section.settings.announcement_text_color }};
+    "
+  >
+    {%- if section.settings.announcement_link != blank -%}
+      <a href="{{ section.settings.announcement_link }}">
+    {%- endif -%}
 
-{% liquid
-  assign order = 'logo,menu,localization,search,drawer_search,actions'
+    <span>{{ section.settings.announcement_text }}</span>
 
-  if shop.customer_accounts_enabled
-    assign order = 'drawer_search,logo,menu,localization,search,actions'
-  endif
+    {%- if section.settings.announcement_link != blank -%}
+      <span aria-hidden="true">→</span></a>
+    {%- endif -%}
+  </div>
+{%- endif -%}
 
-  assign rows = 'top,bottom' | split: ','
-  assign search_style = 'none'
-
-  if section.settings.show_search
-    assign search_style = 'modal'
-  endif
-
-  if section.settings.show_search
-    render 'slideshow-styles'
-  endif
-
-  if section.settings.enable_transparent_header_home and template.name == 'index'
-    assign transparent = 'always'
-    assign transparent_text_color_setting = section.settings.text_color_transparent_home
-  elsif section.settings.enable_transparent_header_product and template.name == 'product'
-    assign transparent = 'always'
-    assign transparent_text_color_setting = section.settings.text_color_transparent_product
-  elsif section.settings.enable_transparent_header_collection and template.name == 'collection'
-    assign transparent = 'always'
-    assign transparent_text_color_setting = section.settings.text_color_transparent_collection
-  endif
-
-  if section.settings.enable_sticky_header == 'always'
-    assign sticky = 'always'
-  elsif section.settings.enable_sticky_header == 'scroll-up'
-    assign sticky = 'scroll-up'
-  endif
-
-  if transparent and sticky
-    assign transparent = 'not-sticky'
-  endif
-
-  assign text_color_transparent = transparent_text_color_setting | default: settings.page_text_color
-  assign transparent_text_brightness = text_color_transparent | color_brightness
-  if transparent_text_brightness > 128
-    assign transparent_text_contrast = 'var(--palette-darkest)'
-  else
-    assign transparent_text_contrast = 'var(--palette-lightest)'
-  endif
-
-  # Cart bubble colors: custom styles apply in every header state; default
-  # mirrors the top row's effective text color, with a contrasting text color.
-  if section.settings.bubble_style == 'custom' or section.settings.text_color_top != blank or section.settings.background_color_top != blank
-    assign cart_bubble_color_override = true
-  endif
-  if cart_bubble_color_override
-    if section.settings.bubble_style == 'custom'
-      assign cart_bubble_background = section.settings.bubble_background_color | default: section.settings.text_color_top | default: settings.page_text_color
-      assign cart_bubble_text = section.settings.bubble_text_color | default: section.settings.background_color_top | default: settings.page_background_color
-    elsif section.settings.text_color_top != blank
-      assign cart_bubble_background = section.settings.text_color_top
-      if section.settings.background_color_top != blank
-        assign cart_bubble_text = section.settings.background_color_top
-      else
-        assign cart_bubble_bg_brightness = cart_bubble_background | color_brightness
-        if cart_bubble_bg_brightness > 128
-          assign cart_bubble_text = 'var(--palette-darkest)'
-        else
-          assign cart_bubble_text = 'var(--palette-lightest)'
-        endif
-      endif
-    elsif section.settings.background_color_top != blank
-      assign bg_top = section.settings.background_color_top
-      assign bg_top_brightness = bg_top | color_brightness
-      assign cart_bubble_text = bg_top
-      if bg_top_brightness > 128
-        assign cart_bubble_background = 'var(--palette-darkest)'
-      else
-        assign cart_bubble_background = 'var(--palette-lightest)'
-      endif
-    endif
-  endif
-
-  capture logo
-    content_for 'block', type: '_header-logo', id: 'header-logo'
-  endcapture
-
-  capture menu
-    content_for 'block', type: '_header-menu', id: 'header-menu'
-  endcapture
-
-  capture drawer_menu
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'mobile'
-  endcapture
-
-  capture navigation_bar
-    content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'navigation_bar', transparent: transparent
-  endcapture
-
-  capture actions
-    render 'header-actions', customer_account_menu: section.settings.customer_account_menu, display_style: section.settings.actions_display_style, section: section
-  endcapture
-
-  if shop.customer_accounts_enabled
-    assign search_class = 'search-action--hidden-on-drawer'
-  endif
-
-  # Handle localization positioning
-  if section.settings.localization_position == 'left'
-    if section.settings.search_position == 'left'
-      if shop.customer_accounts_enabled
-        assign order = 'drawer_search,logo,search,localization,menu,actions'
-      else
-        assign order = 'logo,search,localization,menu,drawer_search,actions'
-      endif
-    else
-      if shop.customer_accounts_enabled
-        assign order = 'drawer_search,logo,localization,menu,search,actions'
-      else
-        assign order = 'logo,localization,menu,search,drawer_search,actions'
-      endif
-    endif
-  else
-    if section.settings.search_position == 'left'
-      if shop.customer_accounts_enabled
-        assign order = 'drawer_search,logo,search,menu,localization,actions'
-      else
-        assign order = 'logo,search,menu,localization,drawer_search,actions'
-      endif
-    endif
-  endif
-  capture search
-    render 'search', style: search_style, class: search_class, display_style: section.settings.actions_display_style
-  endcapture
-
-  # Skip drawer search under specific conditions:
-  # Always render if search_row is bottom
-  # Don't render when shop.customer_accounts_enabled is false and search_position is left and search_style is not none
-  assign skip_drawer_search = false
-  if shop.customer_accounts_enabled == false and section.settings.search_position == 'left' and search_style != 'none'
-    assign skip_drawer_search = true
-  endif
-
-  if section.settings.search_row == 'bottom' or search_style != 'none' and skip_drawer_search == false
-    # Mobile search duplicate for when search is not in the right order for mobile layout
-    capture drawer_search
-      render 'search', class: 'search-action--hidden-on-menu', style: search_style, display_style: section.settings.actions_display_style
-    endcapture
-  endif
-
-  assign show_language = section.settings.show_language
-  if localization.available_languages.size <= 1
-    assign show_language = false
-  endif
-
-  assign show_country = section.settings.show_country
-  if localization.available_countries.size <= 1
-    assign show_country = false
-  endif
-
-  assign bottom_row_blocks = ''
-
-  if section.settings.menu_row == 'bottom'
-    assign bottom_row_blocks = bottom_row_blocks | append: 'menu,'
-  endif
-
-  if section.settings.search_style != 'none'
-    if section.settings.search_row == 'bottom'
-      assign bottom_row_blocks = bottom_row_blocks | append: 'search,'
-    endif
-  endif
-
-  if section.settings.show_country or section.settings.show_language
-    if section.settings.localization_row == 'bottom'
-      assign bottom_row_blocks = bottom_row_blocks | append: 'localization,'
-    endif
-  endif
-
-  assign bottom_row_blocks = bottom_row_blocks | split: ',' | compact
-
-  if section.settings.section_height == 'compact'
-    assign header_height_class = ' header--compact'
-  endif
-
-  if bottom_row_blocks.size > 0 and section.settings.background_color_top == section.settings.background_color_bottom and section.settings.divider_width == 0
-    assign collapse_header_paddings_class = 'header--collapse-row-paddings'
-  endif
-
-  assign class = 'header'
-
-  if header_height_class
-    assign class = class | append: ' ' | append: header_height_class
-  endif
-
-  if collapse_header_paddings_class
-    assign class = class | append: ' ' | append: collapse_header_paddings_class
-  endif
-
-  # Determine transparent background value
-  assign top_transparent = false
-  assign bottom_transparent = false
-
-  if section.settings.background_color_top.alpha != 1
-    assign top_transparent = true
-  endif
-
-  if section.settings.background_color_bottom.alpha != 1
-    assign bottom_transparent = true
-  endif
-
-  if top_transparent and bottom_transparent
-    assign background_transparent_color_value = 'both'
-  elsif top_transparent
-    assign background_transparent_color_value = 'top'
-  elsif bottom_transparent
-    assign background_transparent_color_value = 'bottom'
-  endif
-%}
-
-{% capture localization_markup %}
-  {% liquid
-    assign localization_font = '--menu-localization-font: var(--font-[localization_font]--family); ' | replace: '[localization_font]', section.settings.localization_font
-    assign localization_font_size = '--menu-localization-font-size: [localization_font_size]; ' | replace: '[localization_font_size]', section.settings.localization_font_size
-    assign color_shadow = '--color-shadow: rgb(var(--color-foreground-rgb) / var(--opacity-10-25));'
-    assign form_style = localization_font | append: localization_font_size | append: color_shadow
-  %}
-  {% if show_language and show_country == false %}
-    <div class="dropdown-localization mobile:hidden">
-      {% render 'localization-form',
-        show_country: show_country,
-        show_language: show_language,
-        localization_style: 'dropdown',
-        form_style: form_style,
-        form_id: section.id
-      %}
-    </div>
-  {% elsif show_country %}
-    <dropdown-localization-component
-      class="dropdown-localization mobile:hidden"
-    >
-      <button
-        type="button"
-        class="button dropdown-localization__button localization-selector header-actions__action"
-        aria-expanded="false"
-        aria-controls="dropdown-localization-results"
-        ref="button"
-        on:click="/toggleSelector"
-        style="{{ localization_font }} {{ localization_font_size }}"
-      >
-        {% if show_country %}
-          {% if section.settings.country_selector_style == true %}
-            {% assign localization_background_color = 'background_color_[row]' | replace: '[row]', section.settings.localization_row %}
-            {% liquid
-              assign background_brightness = section.settings[localization_background_color] | color_brightness
-              if background_brightness < 64
-                assign shadow_size = 4
-              else
-                assign shadow_size = 2
-              endif
-            %}
-            <span
-              class="icon-flag"
-              style="
-                background-image: url({{- localization.country | image_url: width: 32 }});
-                --size-shadow: {{ shadow_size }}px;
-                --color-shadow: rgb(var(--color-foreground-rgb) / var(--opacity-30-60));
-              "
-            ></span>
-          {% endif %}
-          <span
-            class="currency-code"
-            data-testid="localization-currency-code"
-          >
-            {{- localization.country.currency.iso_code -}}
-          </span>
-        {% endif %}
-        <span
-          class="visually-hidden"
-          data-testid="localization-visually-hidden"
-        >
-          {{- 'accessibility.localization_region_and_language' | t -}}
-        </span>
-
-        {%- if show_country and show_language -%}
-          <span>/</span>
-        {%- endif -%}
-
-        {%- if show_language -%}
-          <span>
-            {{ localization.language.iso_code | upcase }}
-          </span>
-        {%- endif -%}
-        <span class="svg-wrapper icon-caret">
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </span>
-      </button>
-
-      <div
-        class="localization-wrapper {{ section.settings.localization_position }}-bound color-custom-popover"
-        hidden
-        ref="panel"
-      >
-        {% render 'localization-form',
-          show_country: show_country,
-          show_language: show_language,
-          localization_style: 'dropdown',
-          form_style: form_style,
-          form_id: section.id
-        %}
-      </div>
-    </dropdown-localization-component>
-  {% endif %}
-{% endcapture %}
-
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org",
-    "@type": "Organization",
-    "name": {{ shop.name | json }},
-    {% if settings.logo %}
-      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
-    {% endif %}
-    "url": {{ request.origin | append: page.url | json }}
-  }
-</script>
-
-<header-component
-  id="header-component"
-  class="{{ class }}"
-  data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
-  data-bubble-style="{{ section.settings.bubble_style }}"
-  {% if transparent %}
-    transparent="{{ transparent }}"
-  {% endif %}
-  {% if sticky %}
-    sticky="{{ sticky }}"
-  {% endif %}
-  data-skip-node-update
-  data-scroll-direction="none"
-  {% if section.settings.menu_row == 'top' and bottom_row_blocks.size > 0 %}
-    data-submenu-overlap-bottom-row
-  {% endif %}
-  {% if background_transparent_color_value %}
-    data-transparent-background="{{ background_transparent_color_value }}"
-  {% endif %}
+<header
+  id="{{ header_id }}"
+  class="tht-custom-header tht-custom-header--{{ section.settings.sticky_behavior }}{% if section.settings.enable_shadow %} tht-custom-header--shadow{% endif %}"
+  data-tht-header
+  data-sticky="{{ section.settings.sticky_behavior }}"
+  data-hover-dropdown="{{ section.settings.open_dropdown_on_hover }}"
   style="
-    --color-background-top-row: rgba({{ section.settings.background_color_top.rgba | default: settings.page_background_color.rgba }});
-    --color-background-bottom-row: rgba({{ section.settings.background_color_bottom.rgba | default: settings.page_background_color.rgba }});
-    {% if transparent and text_color_transparent != blank %}
-      --color-transparent-text: {{ text_color_transparent }};
-      --color-transparent-text-rgb: {{ text_color_transparent.rgb }};
-      --color-transparent-text-contrast: {{ transparent_text_contrast }};
-    {% endif %}
-    {% if cart_bubble_color_override %}
-      --cart-bubble-background: {{ cart_bubble_background }};
-      --cart-bubble-text: {{ cart_bubble_text }};
-    {% endif %}
-    {% if section.settings.actions_display_style == 'text' %}
-      --header-actions-font-size: {{ section.settings.actions_font_size | default: '1rem' }};
-      --header-actions-font-family: var(--font-{{ section.settings.actions_font | default: 'heading' }}--family);
-      --header-actions-font-weight: var(--font-{{ section.settings.actions_font | default: 'heading' }}--weight);
-      --header-actions-text-case: {{ section.settings.actions_text_case | default: 'none' }};
-    {% endif %}
+    --tht-header-bg: {{ section.settings.background_color }};
+    --tht-header-text: {{ section.settings.text_color }};
+    --tht-header-soft: {{ section.settings.soft_text_color }};
+    --tht-header-accent: {{ section.settings.accent_color }};
+    --tht-header-accent-dark: {{ section.settings.accent_dark_color }};
+    --tht-header-border: {{ section.settings.border_color }};
+    --tht-header-dropdown: {{ section.settings.dropdown_background }};
+    --tht-header-d-height: {{ section.settings.desktop_height }}px;
+    --tht-header-m-height: {{ section.settings.mobile_height }}px;
+    --tht-header-width: {{ section.settings.container_width }}px;
+    --tht-header-logo-width: {{ section.settings.logo_width }}px;
   "
 >
-  <div class="header__underlay header__underlay-closed"></div>
-  <div
-    class="header__underlay header__underlay-open"
-  ></div>
-  {%- if request.page_type == 'index' -%}
-    <h1 class="visually-hidden">{{ shop.name }}</h1>
-  {%- endif -%}
-  {% for row in rows %}
-    {% liquid
-      assign background = 'background_color_' | append: row
-      assign row_setting = 'background_color_' | append: row
-      assign text_setting = 'text_color_' | append: row
-      assign row_class_id = row | append: '-' | append: section.id
-      assign row_class = ' color-custom-' | append: row_class_id
-      assign class = 'header__row header__row--[row] color-[row_background] section section--full-width-margin section--[section-width]' | replace: '[row]', row | replace: '[row_background]', section.settings[background] | replace: '[section-width]', section.settings.section_width
-
-      case row
-        when 'top'
-          assign first = drawer_menu
-
-          if bottom_row_blocks.size > 0 and section.settings.divider_size == 'page-width'
-            assign class = class | append: ' divider--page-width'
-          endif
-
-          if bottom_row_blocks.size > 0
-            assign border_bottom_setting_id = 'divider_width'
-            assign border_bottom_color_setting_id = 'divider_color'
-          else
-            assign border_bottom_setting_id = 'border_width'
-            assign border_bottom_color_setting_id = 'bottom_border_color'
-          endif
-        when 'bottom'
-          assign first = ''
-          assign class = class | append: ' mobile:hidden'
-
-          assign border_bottom_setting_id = 'border_width'
-          assign border_bottom_color_setting_id = 'bottom_border_color'
-      endcase
-
-      assign style = '--border-bottom-width: [width]px; ' | replace: '[width]', section.settings[border_bottom_setting_id]
-
-      assign border_bottom_color_value = section.settings[border_bottom_color_setting_id]
-      if border_bottom_color_value != blank
-        assign style = style | append: '--border-bottom-color: [color]; ' | replace: '[color]', border_bottom_color_value
-      endif
-
-      if row == 'top'
-        assign custom_color_styles = true
-        assign class = class | append: row_class
-        assign style = style | append: '--border-bottom-width-mobile: [width]px; ' | replace: '[width]', section.settings.border_width
-
-        assign mobile_border_color = section.settings.bottom_border_color | default: 'var(--color-border)'
-        assign style = style | append: '--border-bottom-color-mobile: [color]; ' | replace: '[color]', mobile_border_color
-      elsif bottom_row_blocks.size > 0
-        assign custom_color_styles = true
-        assign class = class | append: row_class
-      else
-        assign custom_color_styles = false
-      endif
-    %}
-
-    {% capture content %}
-      {% if custom_color_styles %}
-        {% render 'contrast-override', background_color: section.settings[row_setting], text_color: section.settings[text_setting], section_id: row_class_id %}
-      {% endif %}
-      {% render 'header-row',
-        row: row,
-        order: order,
-        settings: section.settings,
-        first: first,
-        logo: logo,
-        menu: menu,
-        actions: actions,
-        localization: localization_markup,
-        search: search,
-        drawer_search: drawer_search
-      %}
-    {% endcapture %}
-
-    {% assign content = content | strip %}
-    {% if content != blank %}
-      <div
-        class="{{ class | strip }}"
-        ref="headerRowTop"
-        {%- if style != blank -%}
-          style="{{ style | strip }}"
-        {%- endif -%}
+  <div class="tht-header-inner">
+    <div class="tht-header-mobile-start">
+      <button
+        class="tht-header-action tht-header-menu-trigger"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="{{ header_id }}-drawer"
+        data-tht-open-drawer
       >
-        <div class="header__columns spacing-style">
-          {{ content }}
-        </div>
-      </div>
-    {% endif %}
-  {% endfor %}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
 
-  {% if navigation_bar != blank %}
-    <div class="header__row header__navigation-bar-row">
-      {{ navigation_bar }}
+      {%- if section.settings.show_search -%}
+        <button
+          class="tht-header-action"
+          type="button"
+          aria-label="Open search"
+          aria-controls="{{ header_id }}-search"
+          data-tht-open-search
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      {%- endif -%}
     </div>
-  {% endif %}
-</header-component>
 
-<script
-  src="{{ 'header.js' | asset_url }}"
-  type="module"
-></script>
+    <a class="tht-header-brand" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+      {%- if section.settings.logo != blank -%}
+        {{-
+          section.settings.logo
+          | image_url: width: 600
+          | image_tag:
+            class: 'tht-header-logo',
+            widths: '120, 180, 240, 360, 480, 600',
+            sizes: '(max-width: 749px) 150px, 200px',
+            loading: 'eager',
+            alt: logo_alt
+        -}}
+      {%- else -%}
+        <span class="tht-header-brand-text">{{ brand_text }}</span>
+      {%- endif -%}
+    </a>
 
-{% stylesheet %}
-  body {
-    --header-height: 60px;
-    --header-group-height: var(--header-height);
-    --transparent-header-offset-boolean: 0; /* stylelint-disable-line declaration-property-value-disallowed-list */
+    <nav class="tht-header-nav" aria-label="Primary navigation">
+      <ul class="tht-header-menu" role="list">
+        {%- for link in selected_menu.links -%}
+          <li class="tht-header-menu-item{% if link.links != blank %} has-children{% endif %}">
+            {%- if link.links != blank -%}
+              <details class="tht-header-dropdown" data-tht-dropdown>
+                <summary
+                  class="tht-header-menu-link{% if link.current or link.child_active %} is-active{% endif %}"
+                  aria-label="Open {{ link.title | escape }} menu"
+                >
+                  <span>{{ link.title }}</span>
+                  <svg viewBox="0 0 12 8" aria-hidden="true">
+                    <path d="m1 1 5 5 5-5"/>
+                  </svg>
+                </summary>
+
+                <div class="tht-header-dropdown-panel">
+                  <div class="tht-header-dropdown-inner">
+                    {%- if section.settings.show_parent_link -%}
+                      <a class="tht-header-dropdown-parent" href="{{ link.url }}">
+                        View all {{ link.title }}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    {%- endif -%}
+
+                    <ul role="list">
+                      {%- for childlink in link.links -%}
+                        <li{% if childlink.links != blank %} class="has-grandchildren"{% endif %}>
+                          <a
+                            class="tht-header-dropdown-link{% if childlink.current %} is-active{% endif %}"
+                            href="{{ childlink.url }}"
+                          >
+                            {{ childlink.title }}
+                          </a>
+
+                          {%- if childlink.links != blank -%}
+                            <ul class="tht-header-grandchildren" role="list">
+                              {%- for grandchildlink in childlink.links -%}
+                                <li>
+                                  <a
+                                    class="{% if grandchildlink.current %}is-active{% endif %}"
+                                    href="{{ grandchildlink.url }}"
+                                  >
+                                    {{ grandchildlink.title }}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            {%- else -%}
+              <a
+                class="tht-header-menu-link{% if link.current %} is-active{% endif %}"
+                href="{{ link.url }}"
+                {% if link.current %}aria-current="page"{% endif %}
+              >
+                {{ link.title }}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="tht-header-actions">
+      {%- if section.settings.show_search -%}
+        <button
+          class="tht-header-action tht-header-search-desktop"
+          type="button"
+          aria-label="Open search"
+          aria-controls="{{ header_id }}-search"
+          data-tht-open-search
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a
+          class="tht-header-action"
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+          aria-label="{% if customer %}Open account{% else %}Log in{% endif %}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5.5 20c.5-4 2.8-6 6.5-6s6 2 6.5 6"/>
+          </svg>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_cart -%}
+        <a class="tht-header-action tht-header-cart" href="{{ routes.cart_url }}" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 8.5h11l1 11h-13l1-11Z"/>
+            <path d="M9 9V6.5a3 3 0 0 1 6 0V9"/>
+          </svg>
+
+          {%- if section.settings.show_cart_count -%}
+            <span
+              class="tht-header-cart-count{% if cart.item_count == 0 %} is-empty{% endif %}"
+              data-tht-cart-count
+              aria-label="{{ cart.item_count }} items in cart"
+            >
+              {{ cart.item_count }}
+            </span>
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</header>
+
+<dialog id="{{ header_id }}-drawer" class="tht-header-drawer" data-tht-drawer aria-label="Mobile navigation">
+  <div class="tht-header-drawer-panel">
+    <div class="tht-header-drawer-head">
+      <span>{{ section.settings.mobile_menu_heading }}</span>
+      <button class="tht-header-action" type="button" aria-label="Close menu" data-tht-close-drawer>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5 5 19"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="tht-header-mobile-nav" aria-label="Mobile navigation">
+      <ul role="list">
+        {%- for link in selected_menu.links -%}
+          <li>
+            {%- if link.links != blank -%}
+              <details class="tht-header-mobile-submenu">
+                <summary>
+                  <span>{{ link.title }}</span>
+                  <svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg>
+                </summary>
+
+                <div class="tht-header-mobile-submenu-panel">
+                  {%- if section.settings.show_parent_link -%}
+                    <a href="{{ link.url }}">View all {{ link.title }}</a>
+                  {%- endif -%}
+
+                  {%- for childlink in link.links -%}
+                    {%- if childlink.links != blank -%}
+                      <details class="tht-header-mobile-nested">
+                        <summary>
+                          <span>{{ childlink.title }}</span>
+                          <span aria-hidden="true">+</span>
+                        </summary>
+                        <div>
+                          <a href="{{ childlink.url }}">View {{ childlink.title }}</a>
+                          {%- for grandchildlink in childlink.links -%}
+                            <a href="{{ grandchildlink.url }}">{{ grandchildlink.title }}</a>
+                          {%- endfor -%}
+                        </div>
+                      </details>
+                    {%- else -%}
+                      <a href="{{ childlink.url }}">{{ childlink.title }}</a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="tht-header-drawer-footer">
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">
+          {% if customer %}My account{% else %}Log in{% endif %}
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_country and localization.available_countries.size > 1 -%}
+        {%- form 'localization', id: country_form_id -%}
+          <label for="{{ header_id }}-country">Country/region</label>
+          <select id="{{ header_id }}-country" name="country_code" data-tht-localization-select>
+            {%- for country in localization.available_countries -%}
+              <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+                {{ country.name }} ({{ country.currency.iso_code }})
+              </option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- endif -%}
+
+      {%- if section.settings.show_language and localization.available_languages.size > 1 -%}
+        {%- form 'localization', id: language_form_id -%}
+          <label for="{{ header_id }}-language">Language</label>
+          <select id="{{ header_id }}-language" name="locale_code" data-tht-localization-select>
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+                {{ language.endonym_name }}
+              </option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</dialog>
+
+{%- if section.settings.show_search -%}
+  <dialog id="{{ header_id }}-search" class="tht-header-search-modal" data-tht-search aria-label="Search">
+    <div class="tht-header-search-panel">
+      <button class="tht-header-action tht-header-search-close" type="button" aria-label="Close search" data-tht-close-search>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5 5 19"/>
+        </svg>
+      </button>
+
+      <p class="tht-header-search-eyebrow">{{ section.settings.search_eyebrow }}</p>
+      <h2>{{ section.settings.search_heading }}</h2>
+
+      <form class="tht-header-search-form" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="visually-hidden" for="{{ header_id }}-search-input">Search the store</label>
+        <input
+          id="{{ header_id }}-search-input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          autocomplete="off"
+          data-tht-search-input
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" aria-label="Submit search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </dialog>
+{%- endif -%}
+
+<style>
+  .tht-header-announcement {
+    position: relative;
+    z-index: 51;
+    display: flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1rem;
+    color: var(--tht-announcement-text);
+    background: var(--tht-announcement-bg);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
   }
 
-  .header {
-    /* Set header paddings based on height setting */
-    --header-padding: var(--padding-sm);
-    --font-paragraph--line-height: 1;
-    --header-content-transition-timing: 0s;
+  .tht-header-announcement a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: inherit;
+    text-decoration: none;
+  }
 
+  #{{ header_id }} {
+    position: relative;
+    z-index: 50;
+    width: 100%;
+    color: var(--tht-header-text);
+    background: var(--tht-header-bg);
+    border-bottom: 1px solid var(--tht-header-border);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background 0.3s ease;
+  }
+
+  #{{ header_id }} *,
+  #{{ header_id }} *::before,
+  #{{ header_id }} *::after,
+  #{{ header_id }} + .tht-header-drawer *,
+  #{{ header_id }} ~ .tht-header-search-modal * {
+    box-sizing: border-box;
+  }
+
+  #{{ header_id }}.tht-custom-header--always,
+  #{{ header_id }}.tht-custom-header--scroll-up {
+    position: sticky;
+    top: 0;
+  }
+
+  #{{ header_id }}.tht-custom-header--shadow.is-scrolled {
+    box-shadow: 0 12px 32px -24px rgba(43, 24, 29, 0.55);
+  }
+
+  #{{ header_id }}.tht-custom-header--scroll-up.is-hidden {
+    transform: translateY(-105%);
+  }
+
+  #{{ header_id }} .tht-header-inner {
+    display: grid;
+    width: min(var(--tht-header-width), 100%);
+    min-height: var(--tht-header-d-height);
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 3.5vw, 3rem);
+    grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  #{{ header_id }} .tht-header-brand {
+    display: inline-flex;
+    width: fit-content;
+    max-width: var(--tht-header-logo-width);
+    align-items: center;
+    color: var(--tht-header-text);
+    text-decoration: none;
+  }
+
+  #{{ header_id }} .tht-header-logo {
     display: block;
-    contain: layout style;
-    background: transparent;
-
-    a,
-    .button,
-    .button-secondary,
-    .header-actions__action {
-      /* reset style from base.css */
-      transition: color var(--header-content-transition-timing), border-color var(--header-content-transition-timing);
-    }
+    width: auto;
+    max-width: 100%;
+    max-height: calc(var(--tht-header-d-height) - 20px);
+    object-fit: contain;
   }
 
-  #header-component :is(.header-menu, .dropdown-localization) {
+  #{{ header_id }} .tht-header-brand-text {
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  #{{ header_id }} .tht-header-nav {
+    justify-self: center;
+  }
+
+  #{{ header_id }} .tht-header-menu,
+  #{{ header_id }} .tht-header-dropdown-panel ul,
+  #{{ header_id }} .tht-header-grandchildren {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #{{ header_id }} .tht-header-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.1rem, 2vw, 2rem);
+  }
+
+  #{{ header_id }} .tht-header-menu-item {
+    position: relative;
+  }
+
+  #{{ header_id }} .tht-header-menu-link {
+    position: relative;
+    display: flex;
+    min-height: var(--tht-header-d-height);
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  #{{ header_id }} .tht-header-menu-link::after {
+    position: absolute;
+    right: 0;
+    bottom: calc((var(--tht-header-d-height) - 1.2rem) / 2 - 10px);
+    left: 0;
+    height: 1px;
+    content: "";
+    background: var(--tht-header-accent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.25s ease;
+  }
+
+  #{{ header_id }} .tht-header-menu-link:hover::after,
+  #{{ header_id }} .tht-header-menu-link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  #{{ header_id }} summary.tht-header-menu-link {
+    list-style: none;
+  }
+
+  #{{ header_id }} summary.tht-header-menu-link::-webkit-details-marker {
     display: none;
   }
 
-  @media screen and (min-width: 750px) {
-    #header-component[data-menu-style='menu'] :is(.header-menu, .dropdown-localization) {
-      display: flex;
-    }
+  #{{ header_id }} .tht-header-menu-link svg {
+    width: 10px;
+    height: 7px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform 0.25s ease;
   }
 
-  #header-component[data-menu-style='drawer'] .header__column {
-    display: contents;
-  }
-
-  @media screen and (min-width: 750px) {
-    #header-component[data-menu-style='menu'] .header__navigation-bar-row {
-      display: none;
-    }
-  }
-
-  .header[transparent] {
-    --language-button-background-color: transparent;
-    --language-button-border-color: transparent;
-    --header-content-transition-timing: calc(var(--submenu-animation-speed) - var(--animation-speed-fast))
-      var(--animation-speed-fast) var(--ease-out-cubic);
-
-    --closed-underlay-height: 0px;
-
-    /* used to display the appropriate logo based on transparency state */
-    --header-logo-display: none;
-    --header-logo-inverse-display: block;
-
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-
-    z-index: var(--layer-overlay);
-
-    &[transparent='not-sticky'][data-sticky-state='active'],
-    &:has(.menu-list__link:not([aria-haspopup]):hover) {
-      --header-logo-display: unset;
-      --header-logo-inverse-display: unset;
-      --color-foreground: inherit;
-      --color-foreground-rgb: inherit;
-      --color-background: inherit;
-      --color-background-rgb: inherit;
-      --color-border: inherit;
-      --color-border-rgb: inherit;
-      --closed-underlay-height: 100%;
-    }
-
-    /** For transparent header, apply transparent text color to rows when menu is not hovered */
-    &:not([data-sticky-state='active']):not(:has(.menu-list__link:is(:hover, [aria-expanded='true']))) .header__row {
-      --color-foreground: var(--color-transparent-text);
-      --color-foreground-rgb: var(--color-transparent-text-rgb);
-      --color-border: var(--color-transparent-text);
-      --color-border-rgb: var(--color-transparent-text-rgb);
-      --color-primary-button-background: var(--color-transparent-text);
-      --color-primary-button-text: var(--color-transparent-text-contrast);
-    }
-
-    /* Swap the cart bubble in transparent state only when using the default
-       style. Custom bubble colors apply unchanged across header states. */
-    &[data-bubble-style='default']:not([data-sticky-state='active']):not(
-        :has(.menu-list__link:is(:hover, [aria-expanded='true']))
-      )
-      .header__row {
-      --cart-bubble-background: var(--color-transparent-text, var(--cart-bubble-background-fallback));
-      --cart-bubble-text: var(--color-transparent-text-contrast, var(--cart-bubble-text-fallback));
-    }
-
-    /* Multiple selectors for performance: each simple :has() check is faster than one complex selector with multiple conditions */
-    &:has(.mega-menu__list:hover),
-    &:has(.menu-list__link:is(:hover, [aria-expanded='true'])),
-    &:has(.menu-list__list-item[slot='overflow'] .menu-list__link:is(:hover, [aria-expanded='true'])) {
-      --header-logo-display: unset;
-      --header-logo-inverse-display: unset;
-      --color-foreground: inherit;
-      --color-foreground-rgb: inherit;
-      --color-background: inherit;
-      --color-background-rgb: inherit;
-      --color-border: inherit;
-      --color-border-rgb: inherit;
-      --header-content-transition-timing: var(--submenu-animation-speed) var(--ease-out-cubic);
-    }
-  }
-
-  /* When top row has transparent background, make it inherit colors from header component */
-  [data-transparent-background='top']:hover .header__row--top,
-  [data-transparent-background='top']:focus-within .header__row--top,
-  [data-transparent-background='both']:hover .header__row--top,
-  [data-transparent-background='both']:focus-within .header__row--top {
-    --color-foreground: inherit;
-    --color-foreground-rgb: inherit;
-    --color-border: inherit;
-    --color-border-rgb: inherit;
-    --color-primary-button-background: inherit;
-    --color-primary-button-text: inherit;
-  }
-
-  /* When bottom row has transparent background, make it inherit colors from header component */
-  [data-transparent-background='bottom']:hover .header__row--bottom,
-  [data-transparent-background='bottom']:focus-within .header__row--bottom,
-  [data-transparent-background='both']:hover .header__row--bottom,
-  [data-transparent-background='both']:focus-within .header__row--bottom {
-    --color-foreground: inherit;
-    --color-foreground-rgb: inherit;
-    --color-border: inherit;
-    --color-border-rgb: inherit;
-    --color-primary-button-background: inherit;
-    --color-primary-button-text: inherit;
-  }
-
-  .header-section {
-    position: relative;
-    z-index: var(--layer-menu-drawer);
-  }
-
-  /* need default values for non-flash transitions on first overflow menu open */
-  #header-component {
-    --submenu-height: 0px;
-    --full-open-header-height: 0px;
-  }
-
-  #header-group:has(#header-component[sticky]) {
-    display: contents;
-  }
-
-  .header-section:has(> #header-component[sticky='always']),
-  .header-section:has(> #header-component[sticky='scroll-up'][data-sticky-state='active']) {
-    position: sticky;
-
-    /* Use -1 instead of 0 so intersection observer can track sticky state */
-    top: -1px;
-    z-index: var(--layer-menu-drawer);
-  }
-
-  .header[data-sticky-state] {
-    transition: opacity var(--animation-speed) var(--animation-easing);
-    opacity: 1;
-  }
-
-  .header[data-sticky-state='active'] {
-    view-transition-name: sticky-header;
-  }
-
-  :active-view-transition-type(empty-cart-drawer) {
-    .header[data-sticky-state='active'] {
-      view-transition-name: none;
-    }
-  }
-
-  .header[data-sticky-state='idle'] {
-    opacity: 0;
-  }
-
-  /* ================================
-     * Underlays
-     * ================================ */
-  .header__underlay {
-    position: absolute;
-    inset: 0;
-  }
-
-  .header__underlay-closed {
-    height: var(--closed-underlay-height, 100%);
-    z-index: var(--layer-lowest);
-    background: linear-gradient(
-      var(--color-background-top-row) 0 var(--top-row-height),
-      var(--color-background-bottom-row) var(--top-row-height) var(--header-height)
-    );
-    transition: height var(--animation-speed-slow) var(--ease-out-cubic);
-  }
-
-  .header__underlay-open {
-    height: var(--full-open-header-height);
-    background: linear-gradient(
-      var(--color-background-top-row) 0 var(--top-row-height),
-      var(--color-background-bottom-row) var(--top-row-height) var(--header-height),
-      var(--color-submenu) var(--header-height) 100%
-    );
-    /* header-height is updated via js, the transition works automagically */
-    transition: height var(--submenu-animation-speed) var(--ease-out-cubic);
-  }
-
-  .header__underlay-open::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    box-shadow: var(--shadow-popover);
-    clip-path: inset(var(--header-height) 0 -100px 0); /* stylelint-disable-line */
-    transition: height var(--submenu-animation-speed) var(--ease-out-cubic);
-  }
-
-  /* When top row has transparent background, swap underlay to merchant's chosen color at full opacity */
-  [data-transparent-background='top']:hover,
-  [data-transparent-background='top']:focus-within,
-  [data-transparent-background='both']:hover,
-  [data-transparent-background='both']:focus-within {
-    :is(.header__underlay-open, .header__underlay-closed) {
-      --color-background-top-row: var(--color-background);
-    }
-  }
-
-  /* When bottom row has transparent background, swap underlay to merchant's chosen color at full opacity */
-  [data-transparent-background='bottom']:hover,
-  [data-transparent-background='bottom']:focus-within,
-  [data-transparent-background='both']:hover,
-  [data-transparent-background='both']:focus-within {
-    :is(.header__underlay-open, .header__underlay-closed) {
-      --color-background-bottom-row: var(--color-background);
-    }
-  }
-
-  [data-submenu-overlap-bottom-row] {
-    .header__underlay-open {
-      background: linear-gradient(
-        var(--color-background-top-row) 0 var(--top-row-height),
-        var(--color-submenu) var(--top-row-height) 100%
-      );
-    }
-
-    .header__row--bottom {
-      z-index: var(--layer-lowest);
-    }
-  }
-
-  /* End Underlays ================ */
-
-  .header__row {
-    /* The account component uses a different background color, but we need to override it to inherit the color of the header row */
-    --color-account-icon: var(--color-foreground);
-
-    position: relative;
-
-    /* Overwrite color from section settings, background is controlled by the underlays */
-    /* stylelint-disable-next-line declaration-no-important */
-    background-color: transparent !important;
-
-    &:has(.mega-menu__list:hover),
-    &:has(.menu-list__link[aria-haspopup]:is(:hover, [aria-expanded='true'])),
-    &:has(.menu-list__list-item[slot='overflow'] .menu-list__link:is(:hover, [aria-expanded='true'])) {
-      /* Only elevate the row when the submenu is open to avoid overlapping other elevated content */
-      z-index: var(--layer-heightened);
-    }
-  }
-
-  .header__row--top:not(.divider--page-width),
-  .header__row--top.divider--page-width .header__columns,
-  .header__row--bottom {
-    border-bottom: var(--border-bottom-width) solid var(--border-bottom-color, var(--color-border));
-  }
-
-  @media screen and (max-width: 749px) {
-    .header__row--top:not(.divider--page-width),
-    .header__row--top.divider--page-width .header__columns {
-      border-bottom-width: var(--border-bottom-width-mobile);
-      border-bottom-color: var(--border-bottom-color-mobile);
-    }
-  }
-
-  #header-component[data-menu-style='drawer'] .header__row--top:not(.divider--page-width),
-  #header-component[data-menu-style='drawer'] .header__row--top.divider--page-width .header__columns {
-    border-bottom-width: var(--border-bottom-width-mobile);
-    border-bottom-color: var(--border-bottom-color-mobile);
-  }
-
-  .header__row.divider--page-width:not(.section--page-width) .header__columns {
-    @media screen and (min-width: 750px) {
-      padding-inline-start: 0;
-      padding-inline-end: 0;
-      margin-inline-start: var(--page-margin);
-      margin-inline-end: var(--page-margin);
-    }
-  }
-
-  .header__column {
-    display: flex;
-    align-items: center;
-
-    /* on mobile, header__column nodes are ignored to create a new grid-template-area based on all visible content */
-    @media screen and (max-width: 749px) {
-      display: contents;
-    }
-  }
-
-  .header__column--left,
-  .header__column--center {
-    gap: var(--gap-xl);
-    grid-area: left;
-  }
-
-  .header__column--center {
-    justify-content: center;
-    grid-area: center;
-
-    header-menu:only-child .overflow-menu::part(list) {
-      justify-content: center;
-    }
-  }
-
-  .header__column--right {
-    gap: var(--gap-xl);
-    justify-content: flex-end;
-    grid-area: right;
-
-    .overflow-menu::part(list) {
-      justify-content: flex-end;
-    }
-  }
-
-  .header__columns {
-    /* Three column layout */
-    --header-left: 1fr;
-    --header-center: auto;
-    --header-right: 1fr;
-    --header-template-columns: var(--header-left) var(--header-center) var(--header-right);
-
-    /* Mobile layout */
-    --header-mobile-bookend: 44px;
-
-    display: grid;
-    grid-template-areas: 'left center right';
-    grid-gap: var(--gap-xl);
-    grid-template-columns: var(--header-template-columns);
-
-    /* If menu is in center column */
-    &:has(.header__column--center header-menu) {
-      --header-center: auto;
-      --header-left: minmax(max-content, 1fr);
-      --header-right: minmax(max-content, 1fr);
-    }
-
-    /* If there is no center column, make the column the menu is in grow eagerly */
-    &:where(:not(:has(.header__column--center))) {
-      @media screen and (min-width: 750px) {
-        --header-template-columns: var(--header-left) var(--header-right);
-
-        grid-template-areas: 'left right';
-      }
-
-      /* If the header-menu is in the right column */
-      &:has(.header__column--right header-menu) {
-        --header-right: auto;
-        --header-left: minmax(max-content, 1fr);
-      }
-
-      /* If the header-menu is in the left column */
-      &:has(.header__column--left header-menu) {
-        --header-left: auto;
-        --header-right: minmax(max-content, 1fr);
-      }
-    }
-
-    @media screen and (max-width: 749px) {
-      --header-template-columns: var(--header-mobile-bookend) var(--header-mobile-bookend) 1fr
-        var(--header-mobile-bookend) var(--header-mobile-bookend);
-
-      grid-template-areas: 'leftA leftB center rightA rightB';
-      grid-column: span 3;
-      column-gap: 0;
-      align-items: center;
-      padding-block: 0;
-      padding-inline: 0 var(--padding-3xs);
-
-      .header-logo {
-        grid-area: center;
-      }
-
-      &:not(:has(header-actions)) .search-action {
-        grid-area: leftB;
-      }
-
-      &:not(:has(shopify-account)) .search-action {
-        grid-area: rightA;
-      }
-
-      .search-action {
-        grid-area: leftB;
-      }
-
-      header-actions {
-        grid-area: rightB;
-      }
-    }
-  }
-
-  /* not ideal but we need to duplicate these styles for when touch comes into play
-    We could avoid the duplication using js to set the data-menu-style attribute on small screens instead of using @media queries */
-  #header-component[data-menu-style='drawer'] .header__columns {
-    --header-template-columns: var(--header-mobile-bookend) var(--header-mobile-bookend) 1fr
-      var(--header-mobile-bookend) var(--header-mobile-bookend);
-
-    grid-template-areas: 'leftA leftB center rightA rightB';
-    grid-column: span 3;
-    column-gap: 0;
-    align-items: center;
-    padding-block: 0;
-    padding-inline: 0 var(--padding-3xs);
-
-    .header-logo {
-      grid-area: center;
-    }
-
-    &:not(:has(header-actions)) .search-action {
-      grid-area: leftB;
-    }
-
-    &:not(:has(shopify-account)) .search-action {
-      grid-area: rightA;
-    }
-
-    .search-action {
-      grid-area: leftB;
-    }
-
-    header-actions {
-      grid-area: rightB;
-    }
-  }
-
-  /* Single column layout if there are no columns within */
-  .header__columns:not(:has(.header__column)) {
-    grid-template-columns: 1fr;
-  }
-
-  /* Check for hover support to avoid unnecessary expensive recalculations when tapping on mobile */
-  @media (hover: hover) {
-    /* Column-specific dimming effect when any interactive element is hovered
-        Multiple selectors for performance: each simple :has() check is faster than one complex selector with multiple conditions */
-    .header__column:has(header-menu:hover),
-    .header__column:has(.header-actions__action:hover),
-    .header__column:has(.header__icon--menu:hover) {
-      header-menu:not(:hover),
-      .header-actions__action:not(:hover),
-      .header__icon--menu:not(:hover) {
-        opacity: var(--opacity-subdued-text);
-        transition: opacity var(--animation-speed) var(--animation-easing);
-      }
-    }
-  }
-
-  /* Ensure smooth transitions for all interactive elements */
-  header-menu,
-  .header-actions__action,
-  .header__icon--menu {
-    transition: opacity var(--animation-speed) var(--animation-easing);
-  }
-
-  /* Header action button styles */
-  .header-actions__action {
-    --button-color: var(--color-foreground);
-    color: var(--button-color);
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-
-    &:hover {
-      --button-color: var(--color-foreground);
-    }
-  }
-
-  .header-actions__action:not(.account-button) .svg-wrapper {
-    height: var(--button-size);
-    width: var(--button-size);
-  }
-
-  .header-actions__action:not(.account-button) svg {
-    width: var(--icon-size-md);
-    height: var(--icon-size-md);
-  }
-
-  .header:has(#Details-menu-drawer-container[open]) {
-    contain: style;
-  }
-
-  .header.header--compact {
-    --header-padding: var(--padding-2xs);
-  }
-
-  .header__columns {
-    --padding-block-start: var(--header-padding);
-    --padding-block-end: var(--header-padding);
-  }
-
-  .header:not(.header--compact) .header__row--bottom {
-    --header-padding: var(--padding-xs);
-  }
-
-  .header--collapse-row-paddings {
-    .header__row--top .header__columns {
-      --padding-block-end: 0px;
-    }
-
-    .header__row--bottom .header__columns {
-      --padding-block-start: 0px;
-    }
-  }
-
-  /* When the header is transparent, add a margin to a potential header-section below it */
-  .header-section:has(.header[transparent]) + .shopify-section {
-    margin-top: var(--header-height);
-  }
-
-  /* Optimize layout performance for hidden menus */
-  .header-menu .menu-list__submenu {
-    content-visibility: auto;
-    contain-intrinsic-size: 0px 500px;
-  }
-
-  /* Force visibility when open/animating and in overflow submenu to prevent layout issues */
-  .header-menu details[open] .menu-list__submenu,
-  .header-menu .menu-list__submenu[data-active],
-  .header-menu .menu-list__list-item[slot='overflow'] .menu-list__submenu {
-    content-visibility: visible;
-  }
-
-  /* Dropdown Localization Styles */
-  .dropdown-localization__button {
-    display: flex;
-    position: relative;
-    align-items: center;
-    gap: 4px;
-    font-family: var(--menu-localization-font);
-    font-size: var(--menu-localization-font-size);
-    font-weight: var(--menu-top-level-font-weight);
-    padding-inline: var(--padding-2xs);
-    margin-inline: calc(-1 * var(--padding-2xs));
-  }
-
-  .dropdown-localization__button .svg-wrapper.icon-caret {
-    height: var(--icon-size-xs);
-    width: var(--icon-size-xs);
-    right: var(--margin-xs);
-    top: calc(50% - var(--padding-2xs));
-    flex-shrink: 0;
-    transition: transform var(--animation-speed) var(--animation-easing);
-  }
-
-  .dropdown-localization__button .icon-flag {
-    width: var(--menu-localization-font-size, var(--icon-size-sm));
-    height: var(--menu-localization-font-size, var(--icon-size-sm));
-    clip-path: circle(50%); /* stylelint-disable-line */
-    background-position: center;
-    background-size: cover;
-    margin-inline-end: 4px;
-    position: relative;
-  }
-
-  .dropdown-localization__button .icon-flag::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 var(--size-shadow) var(--color-shadow);
-    border-radius: 50%;
-  }
-
-  .dropdown-localization__button[aria-expanded='true'] .icon-caret svg {
+  #{{ header_id }} .tht-header-dropdown[open] > summary svg {
     transform: rotate(180deg);
   }
 
-  .dropdown-localization__button,
-  .dropdown-localization__button:hover {
-    box-shadow: none;
-    background-color: transparent;
-    border-color: transparent;
-  }
-
-  dropdown-localization-component .localization-form__list {
-    max-height: 20.5rem;
-  }
-
-  .localization-wrapper {
-    position: fixed;
-    z-index: var(--layer-raised);
-    border-radius: var(--style-border-radius-popover);
-    transition-property: display, opacity, translate;
-    transition-duration: 0.3s;
-    transition-timing-function: var(--ease-out-quad);
-    transition-behavior: allow-discrete;
-    translate: 0 20px;
+  #{{ header_id }} .tht-header-dropdown-panel {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 50%;
+    visibility: hidden;
+    width: max-content;
+    min-width: 240px;
+    max-width: min(700px, 86vw);
+    padding-top: 0.6rem;
     opacity: 0;
+    transform: translate(-50%, 9px);
+    transition: opacity 0.22s ease, transform 0.25s ease, visibility 0.22s;
   }
 
-  .localization-wrapper:not([hidden]) {
-    translate: 0 0;
+  #{{ header_id }} .tht-header-dropdown[open] .tht-header-dropdown-panel {
+    visibility: visible;
     opacity: 1;
+    transform: translate(-50%, 0);
   }
 
-  @starting-style {
-    .localization-wrapper:not([hidden]) {
-      translate: 0 20px;
-      opacity: 0;
+  #{{ header_id }} .tht-header-dropdown-inner {
+    overflow: hidden;
+    padding: 0.7rem;
+    border: 1px solid var(--tht-header-border);
+    border-radius: 8px;
+    background: var(--tht-header-dropdown);
+    box-shadow: 0 18px 45px -24px rgba(43, 24, 29, 0.42);
+  }
+
+  #{{ header_id }} .tht-header-dropdown-parent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+    padding: 0.65rem 0.7rem;
+    color: var(--tht-header-accent);
+    border-bottom: 1px solid var(--tht-header-border);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  #{{ header_id }} .tht-header-dropdown-link,
+  #{{ header_id }} .tht-header-grandchildren a {
+    display: block;
+    padding: 0.62rem 0.7rem;
+    color: var(--tht-header-text);
+    border-radius: 4px;
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.86rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-dropdown-link:hover,
+  #{{ header_id }} .tht-header-dropdown-link.is-active,
+  #{{ header_id }} .tht-header-grandchildren a:hover {
+    color: var(--tht-header-accent);
+    background: rgba(158, 66, 89, 0.07);
+  }
+
+  #{{ header_id }} .tht-header-grandchildren {
+    margin: 0 0 0.4rem 0.75rem;
+    padding-left: 0.55rem;
+    border-left: 1px solid var(--tht-header-border);
+  }
+
+  #{{ header_id }} .tht-header-grandchildren a {
+    color: var(--tht-header-soft);
+    font-size: 0.78rem;
+  }
+
+  #{{ header_id }} .tht-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+  }
+
+  #{{ header_id }} .tht-header-action,
+  .tht-header-drawer .tht-header-action,
+  .tht-header-search-modal .tht-header-action {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    padding: 0;
+    place-items: center;
+    color: var(--tht-header-text);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-action:hover,
+  .tht-header-drawer .tht-header-action:hover,
+  .tht-header-search-modal .tht-header-action:hover {
+    color: var(--tht-header-accent);
+    background: rgba(158, 66, 89, 0.07);
+  }
+
+  #{{ header_id }} .tht-header-action:focus-visible,
+  .tht-header-drawer .tht-header-action:focus-visible,
+  .tht-header-search-modal .tht-header-action:focus-visible {
+    outline: 2px solid var(--tht-header-accent);
+    outline-offset: 2px;
+  }
+
+  #{{ header_id }} .tht-header-action svg,
+  .tht-header-drawer .tht-header-action svg,
+  .tht-header-search-modal .tht-header-action svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #{{ header_id }} .tht-header-cart-count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    place-items: center;
+    color: #ffffff;
+    background: var(--tht-header-accent);
+    border: 2px solid var(--tht-header-bg);
+    border-radius: 999px;
+    font-family: Arial, sans-serif;
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  #{{ header_id }} .tht-header-cart-count.is-empty {
+    display: none;
+  }
+
+  #{{ header_id }} .tht-header-mobile-start {
+    display: none;
+  }
+
+  .tht-header-drawer,
+  .tht-header-search-modal {
+    --tht-header-bg: {{ section.settings.background_color }};
+    --tht-header-text: {{ section.settings.text_color }};
+    --tht-header-soft: {{ section.settings.soft_text_color }};
+    --tht-header-accent: {{ section.settings.accent_color }};
+    --tht-header-accent-dark: {{ section.settings.accent_dark_color }};
+    --tht-header-border: {{ section.settings.border_color }};
+    --tht-header-m-height: {{ section.settings.mobile_height }}px;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: var(--tht-header-text);
+    background: transparent;
+    border: 0;
+  }
+
+  .tht-header-drawer::backdrop,
+  .tht-header-search-modal::backdrop {
+    background: rgba(43, 24, 29, 0.38);
+    backdrop-filter: blur(3px);
+  }
+
+  .tht-header-drawer[open],
+  .tht-header-search-modal[open] {
+    display: block;
+  }
+
+  .tht-header-drawer-panel {
+    display: flex;
+    width: min(90vw, 390px);
+    height: 100%;
+    flex-direction: column;
+    background: var(--tht-header-bg);
+    box-shadow: 25px 0 60px -35px rgba(43, 24, 29, 0.7);
+    animation: tht-drawer-in-{{ section.id }} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tht-header-drawer-head {
+    display: flex;
+    min-height: var(--tht-header-m-height);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.1rem 0 1.3rem;
+    border-bottom: 1px solid var(--tht-header-border);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .tht-header-mobile-nav {
+    overflow-y: auto;
+    padding: 0.75rem 1rem 1.5rem;
+  }
+
+  .tht-header-mobile-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tht-header-mobile-nav > ul > li {
+    border-bottom: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-mobile-nav > ul > li > a,
+  .tht-header-mobile-submenu > summary {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.3rem;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: 1.35rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .tht-header-mobile-submenu > summary {
+    list-style: none;
+  }
+
+  .tht-header-mobile-submenu > summary::-webkit-details-marker,
+  .tht-header-mobile-nested > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tht-header-mobile-submenu > summary svg {
+    width: 11px;
+    height: 8px;
+    fill: none;
+    stroke: currentColor;
+    transition: transform 0.25s ease;
+  }
+
+  .tht-header-mobile-submenu[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .tht-header-mobile-submenu-panel {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0 0.4rem 1rem 0.85rem;
+  }
+
+  .tht-header-mobile-submenu-panel > a,
+  .tht-header-mobile-nested a {
+    display: block;
+    padding: 0.65rem 0;
+    color: var(--tht-header-soft);
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .tht-header-mobile-nested > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.95rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .tht-header-mobile-nested > div {
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-drawer-footer {
+    display: grid;
+    gap: 0.85rem;
+    margin-top: auto;
+    padding: 1rem 1.3rem 1.35rem;
+    border-top: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-drawer-footer > a {
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .tht-header-drawer-footer form {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .tht-header-drawer-footer label {
+    color: var(--tht-header-soft);
+    font-size: 0.68rem;
+  }
+
+  .tht-header-drawer-footer select {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 0.65rem;
+    color: var(--tht-header-text);
+    background: var(--tht-header-bg);
+    border: 1px solid var(--tht-header-border);
+    border-radius: 4px;
+  }
+
+  .tht-header-search-modal {
+    place-items: start center;
+    padding: clamp(4rem, 12vh, 8rem) 1rem 1rem;
+  }
+
+  .tht-header-search-modal[open] {
+    display: grid;
+  }
+
+  .tht-header-search-panel {
+    position: relative;
+    width: min(680px, 100%);
+    padding: clamp(2rem, 5vw, 4rem);
+    color: var(--tht-header-text);
+    background: var(--tht-header-bg);
+    border: 1px solid var(--tht-header-border);
+    border-radius: 12px;
+    box-shadow: 0 28px 70px -32px rgba(43, 24, 29, 0.65);
+    text-align: center;
+    animation: tht-search-in-{{ section.id }} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tht-header-search-close {
+    position: absolute !important;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .tht-header-search-eyebrow {
+    margin: 0 0 0.6rem;
+    color: var(--tht-header-accent);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .tht-header-search-panel h2 {
+    margin: 0 0 1.5rem;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 500;
+  }
+
+  .tht-header-search-form {
+    display: grid;
+    grid-template-columns: 1fr 52px;
+    overflow: hidden;
+    border: 1px solid var(--tht-header-border);
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .tht-header-search-form:focus-within {
+    border-color: var(--tht-header-accent);
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.1);
+  }
+
+  .tht-header-search-form input {
+    min-width: 0;
+    min-height: 54px;
+    padding: 0 1rem;
+    color: var(--tht-header-text);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 1rem;
+  }
+
+  .tht-header-search-form button {
+    display: grid;
+    padding: 0;
+    place-items: center;
+    color: #ffffff;
+    background: var(--tht-header-accent-dark, #713044);
+    border: 0;
+    cursor: pointer;
+  }
+
+  .tht-header-search-form button svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+
+  body.tht-header-overlay-open {
+    overflow: hidden;
+  }
+
+  @keyframes tht-drawer-in-{{ section.id }} {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+
+  @keyframes tht-search-in-{{ section.id }} {
+    from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media screen and (max-width: 989px) {
+    #{{ header_id }} .tht-header-inner {
+      min-height: var(--tht-header-m-height);
+      padding: 0 0.75rem;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.5rem;
+    }
+
+    #{{ header_id }} .tht-header-mobile-start {
+      display: flex;
+      align-items: center;
+      justify-self: start;
+    }
+
+    #{{ header_id }} .tht-header-brand {
+      max-width: min(var(--tht-header-logo-width), 170px);
+      justify-self: center;
+    }
+
+    #{{ header_id }} .tht-header-logo {
+      max-height: calc(var(--tht-header-m-height) - 18px);
+    }
+
+    #{{ header_id }} .tht-header-nav,
+    #{{ header_id }} .tht-header-search-desktop {
+      display: none;
+    }
+
+    #{{ header_id }} .tht-header-actions {
+      gap: 0.05rem;
+    }
+
+    #{{ header_id }} .tht-header-action {
+      width: 38px;
+      height: 38px;
+      flex-basis: 38px;
     }
   }
 
-  dropdown-localization-component {
-    position: relative;
-    background-color: transparent;
+  @media screen and (max-width: 430px) {
+    #{{ header_id }} .tht-header-inner {
+      padding: 0 0.45rem;
+    }
+
+    #{{ header_id }} .tht-header-action {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+    }
+
+    #{{ header_id }} .tht-header-action svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    #{{ header_id }} .tht-header-brand {
+      max-width: min(var(--tht-header-logo-width), 135px);
+    }
+
+    .tht-header-announcement {
+      font-size: 0.58rem;
+      letter-spacing: 0.07em;
+    }
   }
 
-  dropdown-localization-component .country-filter {
-    position: relative;
-    padding: 8px;
+  @media (prefers-reduced-motion: reduce) {
+    #{{ header_id }} *,
+    #{{ header_id }} *::before,
+    #{{ header_id }} *::after,
+    .tht-header-drawer *,
+    .tht-header-search-modal * {
+      animation: none !important;
+      transition: none !important;
+    }
   }
+</style>
 
-  dropdown-localization-component .country-filter__input {
-    border: none;
-  }
+<script>
+  (function () {
+    var header = document.getElementById({{ header_id | json }});
+    if (!header || header.dataset.thtInitialized === 'true') return;
 
-  dropdown-localization-component .localization-form__list-item {
-    margin-inline: 8px;
-  }
+    header.dataset.thtInitialized = 'true';
 
-  dropdown-localization-component .localization-wrapper {
-    box-shadow: var(--shadow-popover);
-    border: var(--style-border-popover);
-    background-color: var(--color-background);
-    max-height: 27.5rem;
-    position: absolute;
-    top: calc(100% + 10px);
-    z-index: calc(var(--layer-header-menu) + 1);
-  }
+    var drawer = document.getElementById({{ header_id | append: '-drawer' | json }});
+    var searchModal = document.getElementById({{ header_id | append: '-search' | json }});
+    var drawerOpeners = header.querySelectorAll('[data-tht-open-drawer]');
+    var searchOpeners = header.querySelectorAll('[data-tht-open-search]');
+    var drawerCloser = drawer ? drawer.querySelector('[data-tht-close-drawer]') : null;
+    var searchCloser = searchModal ? searchModal.querySelector('[data-tht-close-search]') : null;
+    var searchInput = searchModal ? searchModal.querySelector('[data-tht-search-input]') : null;
+    var dropdowns = Array.prototype.slice.call(header.querySelectorAll('[data-tht-dropdown]'));
+    var cartCount = header.querySelector('[data-tht-cart-count]');
+    var lastScrollY = window.scrollY;
+    var ticking = false;
 
-  dropdown-localization-component .localization-wrapper.right-bound {
-    right: 0;
-    left: unset;
-  }
+    function setOverlayState() {
+      var overlayOpen = (drawer && drawer.open) || (searchModal && searchModal.open);
+      document.body.classList.toggle('tht-header-overlay-open', Boolean(overlayOpen));
+    }
 
-  dropdown-localization-component .localization-wrapper.left-bound {
-    left: -8px;
-    right: unset;
-  }
+    function closeDialog(dialog) {
+      if (dialog && dialog.open) dialog.close();
+      setOverlayState();
+    }
 
-  /* Additional specificity due to dropdown-localization-component getting a low score */
-  dropdown-localization-component .language-selector.language-selector {
-    padding: 10px 8px 10px 16px;
-  }
+    function openDialog(dialog, focusElement) {
+      if (!dialog) return;
 
-  dropdown-localization-component .localization-form__currency {
-    width: max-content;
-    opacity: 0;
-    visibility: hidden;
-    transition: none;
-  }
+      if (dialog === drawer) closeDialog(searchModal);
+      if (dialog === searchModal) closeDialog(drawer);
 
-  dropdown-localization-component .localization-form__select:hover {
-    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-8));
-  }
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
 
-  dropdown-localization-component
-    :is(
-      .localization-form__list-item:hover,
-      .localization-form__list-item[aria-selected='true'],
-      .localization-form__list-item[aria-current='true']
-    )
-    .localization-form__currency {
-    opacity: 1;
-    color: var(--color-foreground-muted);
-    transition: opacity var(--animation-speed-slow) var(--animation-easing);
-    visibility: visible;
-  }
+      setOverlayState();
 
-  .dropdown-localization .language-selector:where(:not(.top-shadow)) {
-    font-weight: var(--menu-top-level-font-weight);
-  }
+      window.requestAnimationFrame(function () {
+        if (focusElement) focusElement.focus();
+      });
+    }
 
-  .dropdown-localization:not(dropdown-localization-component) .language-selector {
-    font-family: var(--menu-localization-font);
-    font-size: var(--menu-localization-font-size);
-  }
-{% endstylesheet %}
+    drawerOpeners.forEach(function (button) {
+      button.addEventListener('click', function () {
+        openDialog(drawer, drawerCloser);
+      });
+    });
 
-{% unless request.design_mode %}
-  <script type="module">
-    import { hydrate } from '@theme/section-hydration';
-    const url = new URL(window.location.href);
-    url.searchParams.delete('page');
-    hydrate('{{ section.id }}', url);
-  </script>
-{% endunless %}
+    searchOpeners.forEach(function (button) {
+      button.addEventListener('click', function () {
+        openDialog(searchModal, searchInput);
+      });
+    });
+
+    if (drawerCloser) drawerCloser.addEventListener('click', function () { closeDialog(drawer); });
+    if (searchCloser) searchCloser.addEventListener('click', function () { closeDialog(searchModal); });
+
+    [drawer, searchModal].forEach(function (dialog) {
+      if (!dialog) return;
+
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closeDialog(dialog);
+      });
+
+      dialog.addEventListener('close', setOverlayState);
+    });
+
+    dropdowns.forEach(function (details) {
+      details.addEventListener('toggle', function () {
+        if (!details.open) return;
+
+        dropdowns.forEach(function (other) {
+          if (other !== details) other.removeAttribute('open');
+        });
+      });
+
+      if (header.dataset.hoverDropdown === 'true') {
+        details.addEventListener('mouseenter', function () {
+          dropdowns.forEach(function (other) {
+            if (other !== details) other.removeAttribute('open');
+          });
+          details.setAttribute('open', '');
+        });
+
+        details.addEventListener('mouseleave', function () {
+          details.removeAttribute('open');
+        });
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!header.contains(event.target)) {
+        dropdowns.forEach(function (details) {
+          details.removeAttribute('open');
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+
+      dropdowns.forEach(function (details) {
+        details.removeAttribute('open');
+      });
+    });
+
+    function updateStickyHeader() {
+      var currentScrollY = window.scrollY;
+      header.classList.toggle('is-scrolled', currentScrollY > 12);
+
+      if (header.dataset.sticky === 'scroll-up') {
+        var scrollingDown = currentScrollY > lastScrollY && currentScrollY > header.offsetHeight + 40;
+        header.classList.toggle('is-hidden', scrollingDown);
+      }
+
+      lastScrollY = currentScrollY;
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateStickyHeader);
+    }, { passive: true });
+
+    function refreshCartCount() {
+      if (!cartCount) return;
+
+      fetch({{ routes.cart_url | append: '.js' | json }}, {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' }
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Unable to read cart');
+          return response.json();
+        })
+        .then(function (cartData) {
+          var count = Number(cartData.item_count) || 0;
+          cartCount.textContent = count;
+          cartCount.classList.toggle('is-empty', count === 0);
+          cartCount.setAttribute('aria-label', count + ' items in cart');
+        })
+        .catch(function () {});
+    }
+
+    ['cart:updated', 'cart:update', 'cart:refresh', 'product:added'].forEach(function (eventName) {
+      document.addEventListener(eventName, refreshCartCount);
+    });
+
+    document.querySelectorAll('[data-tht-localization-select]').forEach(function (select) {
+      select.addEventListener('change', function () {
+        if (select.form) select.form.submit();
+      });
+    });
+
+    window.addEventListener('pageshow', refreshCartCount);
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 989) closeDialog(drawer);
+    });
+
+    updateStickyHeader();
+  })();
+</script>
 
 {% schema %}
 {
-  "name": "t:names.header",
-  "tag": "header",
-  "class": "header-section",
+  "name": "THT Custom Header",
+  "tag": "section",
+  "class": "tht-custom-header-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
   "settings": [
     {
       "type": "header",
-      "content": "t:content.logo"
+      "content": "Brand"
     },
     {
-      "type": "select",
-      "id": "logo_position",
-      "label": "t:settings.position",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:options.left"
-        },
-        {
-          "value": "center",
-          "label": "t:options.center"
-        },
-        {
-          "value": "right",
-          "label": "t:options.right"
-        }
-      ],
-      "default": "center"
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
     },
     {
-      "type": "header",
-      "content": "t:content.menu"
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand text when no logo is uploaded",
+      "default": "thehopetarot"
     },
     {
-      "type": "select",
-      "id": "menu_position",
-      "label": "t:settings.position",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:options.left"
-        },
-        {
-          "value": "center",
-          "label": "t:options.center"
-        },
-        {
-          "value": "right",
-          "label": "t:options.right"
-        }
-      ],
-      "default": "left"
-    },
-    {
-      "type": "select",
-      "id": "menu_row",
-      "label": "t:settings.row",
-      "options": [
-        {
-          "value": "top",
-          "label": "t:options.top"
-        },
-        {
-          "value": "bottom",
-          "label": "t:options.bottom"
-        }
-      ],
-      "default": "top"
-    },
-    {
-      "type": "header",
-      "content": "t:content.customer_account"
-    },
-    {
-      "type": "paragraph",
-      "content": "t:content.manage_customer_accounts"
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 80,
+      "max": 240,
+      "step": 5,
+      "unit": "px",
+      "default": 160
     },
     {
       "type": "link_list",
-      "id": "customer_account_menu",
-      "label": "t:settings.menu",
-      "default": "customer-account-main-menu"
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_parent_link",
+      "label": "Show “View all” link in dropdowns",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "open_dropdown_on_hover",
+      "label": "Open desktop dropdowns on hover",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "mobile_menu_heading",
+      "label": "Mobile drawer heading",
+      "default": "Menu"
     },
     {
       "type": "header",
-      "content": "t:content.search"
+      "content": "Header functions"
     },
     {
       "type": "checkbox",
       "id": "show_search",
-      "label": "t:settings.search_icon",
+      "label": "Show search",
       "default": true
     },
     {
-      "type": "select",
-      "id": "search_position",
-      "label": "t:settings.search_position",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:options.left"
-        },
-        {
-          "value": "right",
-          "label": "t:options.right"
-        }
-      ],
-      "default": "right",
-      "visible_if": "{{ section.settings.show_search }}"
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show customer account",
+      "default": true
     },
     {
-      "type": "select",
-      "id": "search_row",
-      "label": "t:settings.search_row",
-      "options": [
-        {
-          "value": "top",
-          "label": "t:options.top"
-        },
-        {
-          "value": "bottom",
-          "label": "t:options.bottom"
-        }
-      ],
-      "default": "top",
-      "visible_if": "{{ section.settings.show_search }}"
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart",
+      "default": true
     },
     {
-      "type": "header",
-      "content": "t:content.localization"
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count",
+      "default": true
     },
     {
       "type": "checkbox",
       "id": "show_country",
-      "label": "t:settings.country_region",
-      "info": "t:info.manage_countries_regions",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "country_selector_style",
-      "label": "t:settings.flag",
-      "default": true,
-      "visible_if": "{{ section.settings.show_country }}"
+      "label": "Show country selector in mobile menu",
+      "default": false
     },
     {
       "type": "checkbox",
       "id": "show_language",
-      "label": "t:settings.language_selector",
-      "info": "t:info.manage_languages",
-      "default": true
+      "label": "Show language selector in mobile menu",
+      "default": false
     },
     {
       "type": "select",
-      "id": "localization_font",
-      "label": "t:settings.font",
+      "id": "sticky_behavior",
+      "label": "Sticky behavior",
       "options": [
-        {
-          "value": "heading",
-          "label": "t:options.heading"
-        },
-        {
-          "value": "subheading",
-          "label": "t:options.subheading"
-        },
-        {
-          "value": "body",
-          "label": "t:options.body"
-        },
-        {
-          "value": "accent",
-          "label": "t:options.accent"
-        }
-      ],
-      "default": "heading",
-      "visible_if": "{{ section.settings.show_country or section.settings.show_language }}"
-    },
-    {
-      "type": "select",
-      "id": "localization_font_size",
-      "label": "t:settings.size",
-      "options": [
-        {
-          "value": "0.625rem",
-          "label": "10px"
-        },
-        {
-          "value": "0.75rem",
-          "label": "12px"
-        },
-        {
-          "value": "0.875rem",
-          "label": "14px"
-        },
-        {
-          "value": "1rem",
-          "label": "16px"
-        },
-        {
-          "value": "1.125rem",
-          "label": "18px"
-        }
-      ],
-      "default": "1rem"
-    },
-    {
-      "type": "select",
-      "id": "localization_position",
-      "label": "t:settings.position",
-      "options": [
-        {
-          "value": "left",
-          "label": "t:options.left"
-        },
-        {
-          "value": "right",
-          "label": "t:options.right"
-        }
-      ],
-      "default": "right",
-      "visible_if": "{{ section.settings.show_country or section.settings.show_language }}"
-    },
-    {
-      "type": "select",
-      "id": "localization_row",
-      "label": "t:settings.row",
-      "options": [
-        {
-          "value": "top",
-          "label": "t:options.top"
-        },
-        {
-          "value": "bottom",
-          "label": "t:options.bottom"
-        }
-      ],
-      "default": "top",
-      "visible_if": "{{ section.settings.show_country or section.settings.show_language }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.appearance"
-    },
-    {
-      "type": "select",
-      "id": "section_width",
-      "label": "t:settings.width",
-      "options": [
-        {
-          "value": "page-width",
-          "label": "t:options.page"
-        },
-        {
-          "value": "full-width",
-          "label": "t:options.full"
-        }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "section_height",
-      "label": "t:settings.height",
-      "options": [
-        {
-          "value": "compact",
-          "label": "t:options.compact"
-        },
-        {
-          "value": "standard",
-          "label": "t:options.standard"
-        }
-      ],
-      "default": "standard"
-    },
-    {
-      "type": "select",
-      "id": "enable_sticky_header",
-      "label": "t:settings.sticky_header",
-      "options": [
-        {
-          "value": "always",
-          "label": "t:options.always"
-        },
-        {
-          "value": "scroll-up",
-          "label": "t:options.on_scroll_up"
-        },
-        {
-          "value": "never",
-          "label": "t:options.never"
-        }
+        { "value": "none", "label": "Not sticky" },
+        { "value": "always", "label": "Always visible" },
+        { "value": "scroll-up", "label": "Show while scrolling up" }
       ],
       "default": "always"
     },
     {
+      "type": "checkbox",
+      "id": "enable_shadow",
+      "label": "Show shadow after scrolling",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Announcement bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show announcement bar",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement text",
+      "default": "Book your personal consultation with Dr. Sneha Jain"
+    },
+    {
+      "type": "url",
+      "id": "announcement_link",
+      "label": "Announcement link"
+    },
+    {
+      "type": "color",
+      "id": "announcement_background",
+      "label": "Announcement background",
+      "default": "#713044"
+    },
+    {
+      "type": "color",
+      "id": "announcement_text_color",
+      "label": "Announcement text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Search modal"
+    },
+    {
+      "type": "text",
+      "id": "search_eyebrow",
+      "label": "Search eyebrow",
+      "default": "Find Your Guidance"
+    },
+    {
+      "type": "text",
+      "id": "search_heading",
+      "label": "Search heading",
+      "default": "What are you looking for?"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search services, crystals and guidance"
+    },
+    {
+      "type": "header",
+      "content": "Sizing"
+    },
+    {
       "type": "range",
-      "id": "divider_width",
-      "label": "t:settings.divider_thickness",
-      "min": 0,
-      "max": 5,
-      "step": 0.5,
+      "id": "container_width",
+      "label": "Header content width",
+      "min": 1000,
+      "max": 1800,
+      "step": 50,
       "unit": "px",
-      "default": 0,
-      "visible_if": "{{ section.settings.menu_row == 'bottom' or section.settings.localization_row == 'bottom' or section.settings.search_row == 'bottom' }}"
-    },
-    {
-      "type": "select",
-      "id": "divider_size",
-      "label": "t:settings.divider_width",
-      "options": [
-        {
-          "value": "page-width",
-          "label": "t:options.page"
-        },
-        {
-          "value": "full-width",
-          "label": "t:options.full"
-        }
-      ],
-      "visible_if": "{{ section.settings.divider_width > 0 and section.settings.menu_row == 'bottom' or section.settings.localization_row == 'bottom' or section.settings.search_row == 'bottom' }}"
-    },
-    {
-      "type": "color",
-      "id": "divider_color",
-      "label": "t:settings.divider_color",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.divider_width > 0 and section.settings.menu_row == 'bottom' or section.settings.localization_row == 'bottom' or section.settings.search_row == 'bottom' }}"
+      "default": 1400
     },
     {
       "type": "range",
-      "id": "border_width",
-      "label": "t:settings.border_width",
-      "min": 0,
-      "max": 5,
-      "step": 0.5,
+      "id": "desktop_height",
+      "label": "Desktop height",
+      "min": 56,
+      "max": 100,
+      "step": 2,
       "unit": "px",
-      "default": 0
+      "default": 72
     },
     {
-      "type": "color",
-      "id": "bottom_border_color",
-      "label": "t:settings.bottom_border_color",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.border_width > 0 }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.utilities"
-    },
-    {
-      "type": "select",
-      "id": "actions_display_style",
-      "label": "t:settings.actions_display_style",
-      "info": "t:info.actions_display_style",
-      "options": [
-        {
-          "value": "icon",
-          "label": "t:options.icons"
-        },
-        {
-          "value": "text",
-          "label": "t:options.text"
-        }
-      ],
-      "default": "icon"
-    },
-    {
-      "type": "select",
-      "id": "actions_font_size",
-      "label": "t:settings.size",
-      "options": [
-        {
-          "value": "0.75rem",
-          "label": "12px"
-        },
-        {
-          "value": "0.875rem",
-          "label": "14px"
-        },
-        {
-          "value": "1rem",
-          "label": "16px"
-        },
-        {
-          "value": "1.125rem",
-          "label": "18px"
-        }
-      ],
-      "default": "0.875rem",
-      "visible_if": "{{ section.settings.actions_display_style == 'text' }}"
-    },
-    {
-      "type": "select",
-      "id": "actions_font",
-      "label": "t:settings.font",
-      "options": [
-        {
-          "value": "heading",
-          "label": "t:options.heading"
-        },
-        {
-          "value": "subheading",
-          "label": "t:options.subheading"
-        },
-        {
-          "value": "body",
-          "label": "t:options.body"
-        },
-        {
-          "value": "accent",
-          "label": "t:options.accent"
-        }
-      ],
-      "default": "body",
-      "visible_if": "{{ section.settings.actions_display_style == 'text' }}"
-    },
-    {
-      "type": "select",
-      "id": "actions_text_case",
-      "label": "t:settings.case",
-      "options": [
-        {
-          "value": "none",
-          "label": "t:options.default"
-        },
-        {
-          "value": "uppercase",
-          "label": "t:options.uppercase"
-        }
-      ],
-      "default": "none",
-      "visible_if": "{{ section.settings.actions_display_style == 'text' }}"
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 56,
+      "max": 88,
+      "step": 2,
+      "unit": "px",
+      "default": 68
     },
     {
       "type": "header",
-      "content": "t:content.colors"
+      "content": "Colors"
     },
     {
       "type": "color",
-      "id": "background_color_top",
-      "label": "t:settings.top_row_background",
-      "placeholder": "t:settings.default"
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
     },
     {
       "type": "color",
-      "id": "text_color_top",
-      "label": "t:settings.top_row_text",
-      "placeholder": "t:settings.default"
+      "id": "text_color",
+      "label": "Text and icons",
+      "default": "#20171a"
     },
     {
       "type": "color",
-      "id": "background_color_bottom",
-      "label": "t:settings.bottom_row_background",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.menu_row == 'bottom' or section.settings.localization_row == 'bottom' or section.settings.search_row == 'bottom' }}"
+      "id": "soft_text_color",
+      "label": "Secondary text",
+      "default": "#6f5b61"
     },
     {
       "type": "color",
-      "id": "text_color_bottom",
-      "label": "t:settings.bottom_row_text",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.menu_row == 'bottom' or section.settings.localization_row == 'bottom' or section.settings.search_row == 'bottom' }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.cart_bubble"
-    },
-    {
-      "type": "select",
-      "id": "bubble_style",
-      "label": "t:settings.bubble_style",
-      "options": [
-        {
-          "value": "default",
-          "label": "t:options.default"
-        },
-        {
-          "value": "custom",
-          "label": "t:options.custom"
-        }
-      ],
-      "default": "default"
+      "id": "accent_color",
+      "label": "Wine accent",
+      "default": "#9e4259"
     },
     {
       "type": "color",
-      "id": "bubble_background_color",
-      "label": "t:settings.background",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.bubble_style == 'custom' }}"
+      "id": "accent_dark_color",
+      "label": "Dark wine accent",
+      "default": "#713044"
     },
     {
       "type": "color",
-      "id": "bubble_text_color",
-      "label": "t:settings.text",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.bubble_style == 'custom' }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.home_page"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_transparent_header_home",
-      "label": "t:settings.transparent_background",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "home_inverse_logo",
-      "label": "t:settings.inverse_logo",
-      "default": false,
-      "visible_if": "{{ section.settings.enable_transparent_header_home }}"
+      "id": "border_color",
+      "label": "Borders",
+      "default": "#ead7dc"
     },
     {
       "type": "color",
-      "id": "text_color_transparent_home",
-      "label": "t:settings.text_color_transparent",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.enable_transparent_header_home }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.product_page"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_transparent_header_product",
-      "label": "t:settings.transparent_background",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "product_inverse_logo",
-      "label": "t:settings.inverse_logo",
-      "default": false,
-      "visible_if": "{{ section.settings.enable_transparent_header_product }}"
-    },
-    {
-      "type": "color",
-      "id": "text_color_transparent_product",
-      "label": "t:settings.text_color_transparent",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.enable_transparent_header_product }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.collection_page"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_transparent_header_collection",
-      "label": "t:settings.transparent_background",
-      "default": false
-    },
-    {
-      "type": "checkbox",
-      "id": "collection_inverse_logo",
-      "label": "t:settings.inverse_logo",
-      "default": false,
-      "visible_if": "{{ section.settings.enable_transparent_header_collection }}"
-    },
-    {
-      "type": "color",
-      "id": "text_color_transparent_collection",
-      "label": "t:settings.text_color_transparent",
-      "placeholder": "t:settings.default",
-      "visible_if": "{{ section.settings.enable_transparent_header_collection }}"
+      "id": "dropdown_background",
+      "label": "Dropdown background",
+      "default": "#fffafa"
     }
   ],
-  "presets": []
+  "presets": [
+    {
+      "name": "THT Custom Header"
+    }
+  ]
 }
 {% endschema %}

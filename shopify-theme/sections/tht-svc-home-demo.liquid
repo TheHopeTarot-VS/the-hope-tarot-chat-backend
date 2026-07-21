@@ -2,10 +2,8 @@
   The Hope Tarot — Services Section
 
   Layout:
-  - Desktop: 3 columns × 2 rows
-  - Tablet: 2 columns × 3 rows
-  - Mobile: 2 compact columns
-  - Small mobile: 1 column
+  - Desktop: 3 columns (Centered Flexbox for orphan items)
+  - Tablet/Mobile: 2 columns × n rows (Centered Grid)
 {%- endcomment -%}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
@@ -23,6 +21,14 @@
     --tht-services-padding-bottom: {{ section.settings.padding_bottom }}px;
     --tht-services-mobile-top: {{ section.settings.mobile_padding_top }}px;
     --tht-services-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
+    --tht-services-heading-size: {{ section.settings.heading_size_desktop }}px;
+    --tht-services-heading-size-mobile: {{ section.settings.heading_size_mobile }}px;
+    --tht-services-intro-size: {{ section.settings.intro_text_size }}px;
+    --tht-services-intro-size-mobile: {{ section.settings.intro_text_size_mobile }}px;
+    --tht-services-card-title-size: {{ section.settings.card_title_size }}px;
+    --tht-services-card-title-size-mobile: {{ section.settings.card_title_size_mobile }}px;
+    --tht-services-card-text-size: {{ section.settings.card_text_size }}px;
+    --tht-services-card-text-size-mobile: {{ section.settings.card_text_size_mobile }}px;
   "
 >
   <span
@@ -111,22 +117,35 @@
                 aria-hidden="true"
               ></span>
 
+              <span
+                class="tht-service-card__number"
+                aria-hidden="true"
+              >
+                {{ forloop.index | prepend: '0' }}
+              </span>
+
               <div class="tht-service-card__top">
                 <div
                   class="tht-service-card__icon-wrap"
                   aria-hidden="true"
                 >
                   <div class="tht-service-card__icon">
-                    {%- render 'tht-icons', icon: block.settings.icon -%}
+                    {%- if block.settings.custom_icon != blank -%}
+                      {{-
+                        block.settings.custom_icon
+                        | image_url: width: 160
+                        | image_tag:
+                          class: 'tht-service-card__custom-icon',
+                          widths: '48, 64, 96, 128, 160',
+                          sizes: '(max-width: 520px) 34px, (max-width: 700px) 30px, 30px',
+                          loading: 'lazy',
+                          alt: ''
+                      -}}
+                    {%- else -%}
+                      {%- render 'tht-icons', icon: block.settings.icon -%}
+                    {%- endif -%}
                   </div>
                 </div>
-
-                <span
-                  class="tht-service-card__number"
-                  aria-hidden="true"
-                >
-                  {{ forloop.index | prepend: '0' }}
-                </span>
               </div>
 
               <div class="tht-service-card__content">
@@ -280,9 +299,9 @@
   .tht-services-section__heading {
     max-width: 680px;
     margin: 0 auto;
-    color: var(--tht-ink-on-light, #271b1e);
+    color: var(--tht-ink-on-light, #000000); /* Darkened */
     font-family: var(--tht-font-display);
-    font-size: clamp(2.25rem, 4vw, 3.45rem);
+    font-size: clamp(2.65rem, 4.6vw, var(--tht-services-heading-size));
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.022em;
@@ -293,18 +312,19 @@
   .tht-services-section__description {
     max-width: 58ch;
     margin: 0.85rem auto 0;
-    color: var(--tht-ink-on-light-soft, #665157);
+    color: var(--tht-ink-on-light-soft, #111111); /* Darkened */
     font-family: var(--tht-font-body);
-    font-size: 0.96rem;
+    font-size: var(--tht-services-intro-size);
     line-height: 1.65;
   }
 
-  /* Desktop: three cards per row */
+  /* Desktop: three cards per row & flexbox layout to auto-center orphans */
 
   #tht-services-{{ section.id }}
   .tht-services-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; /* Centers orphan cards gracefully */
     align-items: stretch;
     gap: var(--tht-services-gap);
     width: 100%;
@@ -317,12 +337,18 @@
   .tht-service-card {
     --tht-service-accent: #9e4259;
     --tht-service-tint: #fcecf0;
+    
+    /* Dynamically calculate card width to equal 3 columns minus gaps */
+    width: calc((100% - (2 * var(--tht-services-gap))) / 3);
+    flex: 0 0 calc((100% - (2 * var(--tht-services-gap))) / 3);
 
     position: relative;
     display: flex;
     min-width: 0;
     min-height: var(--tht-services-card-height);
     flex-direction: column;
+    align-items: center; /* Centers content inside the card */
+    text-align: center; /* Centers text */
     padding: 1.4rem 1.3rem 1.3rem;
     overflow: hidden;
     border: 1px solid rgba(158, 66, 89, 0.16);
@@ -404,9 +430,9 @@
     position: relative;
     z-index: 1;
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     margin-bottom: 0.95rem;
   }
 
@@ -453,7 +479,20 @@
   }
 
   #tht-services-{{ section.id }}
+  .tht-service-card__custom-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Card number separated to top right */
+  
+  #tht-services-{{ section.id }}
   .tht-service-card__number {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.3rem;
     color: var(--tht-service-accent);
     font-family: var(--tht-font-label);
     font-size: 0.59rem;
@@ -461,6 +500,7 @@
     line-height: 1;
     letter-spacing: 0.12em;
     opacity: 0.55;
+    z-index: 2;
   }
 
   /* Card text */
@@ -474,9 +514,9 @@
   #tht-services-{{ section.id }}
   .tht-service-card__title {
     margin: 0 0 0.48rem;
-    color: var(--tht-ink-on-light, #271b1e);
+    color: var(--tht-ink-on-light, #000000); /* Darkened */
     font-family: var(--tht-font-display);
-    font-size: clamp(1.16rem, 1.8vw, 1.4rem);
+    font-size: clamp(1.3rem, 1.9vw, var(--tht-services-card-title-size));
     font-weight: 600;
     line-height: 1.24;
   }
@@ -484,11 +524,11 @@
   #tht-services-{{ section.id }}
   .tht-service-card__description {
     margin: 0;
-    color: var(--tht-ink-on-light-soft, #665157);
+    color: var(--tht-ink-on-light-soft, #111111); /* Darkened */
     font-family: var(--tht-font-body);
-    font-size: 0.86rem;
+    font-size: var(--tht-services-card-text-size);
     line-height: 1.56;
-    opacity: 0.92;
+    opacity: 1; /* Made fully solid */
   }
 
   /* Card button */
@@ -573,7 +613,7 @@
     padding: 0.7rem 1.25rem;
     border: 1px solid rgba(43, 24, 29, 0.28);
     background: rgba(255, 255, 255, 0.68);
-    color: var(--tht-ink-on-light, #271b1e);
+    color: var(--tht-ink-on-light, #000000); /* Darkened */
     font-family: var(--tht-font-label);
     font-size: 0.61rem;
     font-weight: 700;
@@ -752,16 +792,23 @@
     transform: translateY(-7px);
   }
 
-  /* Tablet: two cards per row */
+  /* Tablet: two cards per row (Restores grid) */
 
   @media screen and (max-width: 1000px) {
     #tht-services-{{ section.id }}
     .tht-services-grid {
+      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    #tht-services-{{ section.id }}
+    .tht-service-card {
+      width: 100%;
+      flex: unset;
     }
   }
 
-  /* Mobile: two compact cards per row */
+  /* Large mobile: two expanded cards per row */
 
   @media screen and (max-width: 700px) {
     #tht-services-{{ section.id }} {
@@ -792,13 +839,13 @@
 
     #tht-services-{{ section.id }}
     .tht-services-section__heading {
-      font-size: clamp(1.85rem, 8vw, 2.4rem);
+      font-size: clamp(2.1rem, 9.5vw, var(--tht-services-heading-size-mobile));
     }
 
     #tht-services-{{ section.id }}
     .tht-services-section__description {
       margin-top: 0.62rem;
-      font-size: 0.82rem;
+      font-size: var(--tht-services-intro-size-mobile);
       line-height: 1.5;
     }
 
@@ -811,46 +858,47 @@
 
     #tht-services-{{ section.id }}
     .tht-service-card {
-      min-height: 238px;
-      padding: 0.95rem 0.75rem 0.85rem;
+      min-height: 280px;
+      padding: 1.15rem 1rem 1.05rem;
       border-radius: 11px;
+    }
+
+    #tht-services-{{ section.id }} 
+    .tht-service-card__number {
+      top: 1.15rem;
+      right: 1rem;
     }
 
     #tht-services-{{ section.id }}
     .tht-service-card__top {
       gap: 0.45rem;
-      margin-bottom: 0.72rem;
+      margin-bottom: 0.9rem;
     }
 
     #tht-services-{{ section.id }}
     .tht-service-card__icon-wrap {
-      flex-basis: 42px;
-      width: 42px;
-      height: 42px;
+      flex-basis: 54px;
+      width: 54px;
+      height: 54px;
     }
 
     #tht-services-{{ section.id }}
     .tht-service-card__icon {
-      width: 21px;
-      height: 21px;
-    }
-
-    #tht-services-{{ section.id }}
-    .tht-service-card__number {
-      font-size: 0.49rem;
+      width: 30px;
+      height: 30px;
     }
 
     #tht-services-{{ section.id }}
     .tht-service-card__title {
-      margin-bottom: 0.32rem;
-      font-size: clamp(0.98rem, 4.3vw, 1.14rem);
-      line-height: 1.2;
+      margin-bottom: 0.48rem;
+      font-size: max(var(--tht-services-card-title-size-mobile), 1.35rem);
+      line-height: 1.28;
     }
 
     #tht-services-{{ section.id }}
     .tht-service-card__description {
-      font-size: 0.71rem;
-      line-height: 1.42;
+      font-size: max(var(--tht-services-card-text-size-mobile), 1.08rem);
+      line-height: 1.62;
     }
 
     #tht-services-{{ section.id }}
@@ -896,25 +944,96 @@
     }
   }
 
+  /* Standard phones: Overridden to 2-columns alongside dynamic font scaling */
+
+  @media screen and (max-width: 520px) {
+    #tht-services-{{ section.id }}
+    .tht-services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card {
+      min-height: 220px;
+      padding: 1rem 0.8rem;
+    }
+
+    #tht-services-{{ section.id }} 
+    .tht-service-card__number {
+      top: 0.9rem;
+      right: 0.9rem;
+      font-size: 0.5rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__icon-wrap {
+      flex-basis: 44px;
+      width: 44px;
+      height: 44px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__title {
+      margin-bottom: 0.3rem;
+      /* dynamically scales down whatever you set in the theme editor for a 2-col layout */
+      font-size: calc(var(--tht-services-card-title-size-mobile) * 0.7) !important;
+      line-height: 1.25;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__description {
+      /* dynamically scales down whatever you set in the theme editor for a 2-col layout */
+      font-size: calc(var(--tht-services-card-text-size-mobile) * 0.75) !important;
+      line-height: 1.45;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__button {
+      padding: 0.45rem 0.5rem;
+    }
+    
+    #tht-services-{{ section.id }}
+    .tht-service-card__button span {
+      font-size: 0.5rem;
+    }
+  }
+
   /* Very narrow phones */
 
   @media screen and (max-width: 360px) {
     #tht-services-{{ section.id }}
     .tht-services-grid {
-      grid-template-columns: 1fr;
-      gap: 0.7rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
     }
 
     #tht-services-{{ section.id }}
     .tht-service-card {
-      min-height: 205px;
-      padding: 1rem;
+      min-height: 200px;
+      padding: 0.8rem 0.6rem;
+    }
+
+    #tht-services-{{ section.id }} 
+    .tht-service-card__number {
+      top: 0.7rem;
+      right: 0.7rem;
     }
 
     #tht-services-{{ section.id }}
-    .tht-service-card__button {
-      width: auto;
-      padding-inline: 0.8rem;
+    .tht-service-card__title {
+      font-size: calc(var(--tht-services-card-title-size-mobile) * 0.6) !important;
+    }
+    
+    #tht-services-{{ section.id }}
+    .tht-service-card__description {
+      font-size: calc(var(--tht-services-card-text-size-mobile) * 0.65) !important;
     }
   }
 
@@ -1097,6 +1216,94 @@
       "content": "Appearance"
     },
     {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "label": "Desktop heading size",
+      "min": 42,
+      "max": 84,
+      "step": 1,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Mobile heading size",
+      "min": 32,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "intro_text_size",
+      "label": "Desktop introduction size",
+      "min": 15,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "intro_text_size_mobile",
+      "label": "Mobile introduction size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Desktop card title size",
+      "min": 20,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "card_title_size_mobile",
+      "label": "Mobile card title size",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "card_text_size",
+      "label": "Desktop card text size",
+      "min": 14,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "range",
+      "id": "card_text_size_mobile",
+      "label": "Mobile card text size",
+      "min": 13,
+      "max": 19,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Colours and card layout"
+    },
+    {
       "type": "color",
       "id": "background_color",
       "label": "Section background",
@@ -1204,9 +1411,16 @@
       "name": "Service",
       "settings": [
         {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Upload service icon",
+          "info": "Recommended: square PNG or WebP with a transparent background. This image replaces the fallback icon below."
+        },
+        {
           "type": "select",
           "id": "icon",
-          "label": "Icon",
+          "label": "Fallback icon",
+          "info": "Used only when no uploaded service icon is selected.",
           "options": [
             {
               "value": "cup",

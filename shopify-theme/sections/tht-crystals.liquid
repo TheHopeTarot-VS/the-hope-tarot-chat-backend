@@ -3,7 +3,8 @@
 
   Changes from original:
   - Eyebrow lifted above the grid, centered full-width
-  - "Shop Crystals" CTA removed (homepage redirect handled by eyebrow/heading/image links)
+  - Added primary Call-to-Action button with link below the content
+  - Concern buttons use clean text-only labels with no icons or arrows
   - Concern buttons restyled: solid fill, bolder, prominent hover
   - crystal_home_link wires eyebrow + heading + image to the crystal homepage
 {%- endcomment -%}
@@ -166,13 +167,7 @@
                   href="{{ block.settings.link }}"
                   {{ block.shopify_attributes }}
                 >
-                  {%- if section.settings.show_concern_icons -%}
-                    <span class="tht-crystals-concern-icon" aria-hidden="true">
-                      {%- render 'tht-icons', icon: block.settings.icon -%}
-                    </span>
-                  {%- endif -%}
                   <span>{{ block.settings.label }}</span>
-                  <span class="tht-crystals-concern-arrow" aria-hidden="true">→</span>
                 </a>
               {%- elsif request.design_mode and block.settings.label != blank -%}
                 <span
@@ -180,13 +175,7 @@
                   title="Add a destination link in this block"
                   {{ block.shopify_attributes }}
                 >
-                  {%- if section.settings.show_concern_icons -%}
-                    <span class="tht-crystals-concern-icon" aria-hidden="true">
-                      {%- render 'tht-icons', icon: block.settings.icon -%}
-                    </span>
-                  {%- endif -%}
                   <span>{{ block.settings.label }}</span>
-                  <span class="tht-crystals-concern-arrow" aria-hidden="true">→</span>
                 </span>
               {%- endif -%}
             {%- endfor -%}
@@ -207,6 +196,17 @@
             {%- endfor -%}
           </div>
         {%- endif -%}
+
+        {%- comment -%} Primary CTA Button {%- endcomment -%}
+        {%- if section.settings.cta_text != blank and section.settings.cta_link != blank -%}
+          <div class="tht-crystals-cta">
+            <a href="{{ section.settings.cta_link }}" class="tht-crystals-btn">
+              <span>{{ section.settings.cta_text }}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        {%- endif -%}
+        
       </div>
     </div>
 
@@ -514,33 +514,6 @@
     opacity: 0.45;
   }
 
-  #tht-crystals-{{ section.id }} .tht-crystals-concern-icon {
-    display: inline-flex;
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  #tht-crystals-{{ section.id }} .tht-crystals-concern-icon svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: none !important;
-    stroke: currentColor !important;
-  }
-
-  #tht-crystals-{{ section.id }} .tht-crystals-concern-arrow {
-    flex: 0 0 auto;
-    font-size: 1.05em;
-    transition: transform 220ms ease;
-  }
-
-  #tht-crystals-{{ section.id }} .tht-crystals-concern-link:hover .tht-crystals-concern-arrow {
-    transform: translateX(4px);
-  }
-
   /* === Trust badges ===================================================== */
   #tht-crystals-{{ section.id }} .tht-crystals-trust-row {
     display: grid;
@@ -590,6 +563,50 @@
     line-height: 1.4;
     letter-spacing: 0.07em;
     text-transform: uppercase;
+  }
+
+  /* === Main CTA Button ================================================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-cta {
+    margin-top: 2.25rem;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.8rem 1.6rem;
+    border: 1px solid var(--tht-crystals-accent);
+    border-radius: 999px;
+    background: var(--tht-crystals-accent);
+    color: #ffffff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    box-shadow: 0 8px 22px -10px rgba(158,66,89,.5);
+    transition: transform 300ms ease, box-shadow 300ms ease, background 300ms ease, color 300ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn:hover {
+    background: var(--tht-forest-800, #4a2535);
+    border-color: var(--tht-forest-800, #4a2535);
+    color: var(--tht-gilt-bright, #e8cb82);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -10px rgba(74, 37, 53, 0.5);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn span:last-child {
+    font-size: 1.1em;
+    transition: transform 300ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn:hover span:last-child {
+    transform: translateX(4px);
   }
 
   /* === Product grid ===================================================== */
@@ -796,10 +813,6 @@
       letter-spacing: 0.07em;
     }
 
-    #tht-crystals-{{ section.id }} .tht-crystals-concern-arrow {
-      display: none;
-    }
-
     #tht-crystals-{{ section.id }} .tht-crystals-trust-row {
       grid-template-columns: 1fr;
       justify-items: start;
@@ -807,6 +820,17 @@
       gap: 0.85rem;
       margin: 1.3rem auto 0;
       text-align: left;
+    }
+    
+    #tht-crystals-{{ section.id }} .tht-crystals-cta {
+      margin-top: 1.85rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-btn {
+      width: 100%;
+      max-width: 320px;
     }
 
     #tht-crystals-{{ section.id }} .tht-product-grid {
@@ -953,6 +977,21 @@
     },
     {
       "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Shop All Crystals"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
       "content": "Feature image"
     },
     {
@@ -975,12 +1014,6 @@
       "id": "crystal_home_link",
       "label": "Crystal website homepage",
       "info": "Applied to the eyebrow badge, section heading, and feature image. Visitors click any of the three to reach the crystal site."
-    },
-    {
-      "type": "checkbox",
-      "id": "show_concern_icons",
-      "label": "Show icons in concern buttons",
-      "default": true
     },
     {
       "type": "header",
@@ -1033,22 +1066,6 @@
           "id": "link",
           "label": "Destination page",
           "info": "Link to the specific crystal category page for this concern."
-        },
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "options": [
-            { "value": "sparkle", "label": "Sparkle" },
-            { "value": "star", "label": "Star" },
-            { "value": "career", "label": "Career" },
-            { "value": "shield", "label": "Shield" },
-            { "value": "pentacle", "label": "Pentacle" },
-            { "value": "heart", "label": "Heart" },
-            { "value": "health", "label": "Health" },
-            { "value": "moon", "label": "Moon" }
-          ],
-          "default": "sparkle"
         }
       ]
     },
@@ -1082,9 +1099,9 @@
     {
       "name": "THT Crystals",
       "blocks": [
-        { "type": "concern_link", "settings": { "label": "Love", "icon": "heart" } },
-        { "type": "concern_link", "settings": { "label": "Career", "icon": "career" } },
-        { "type": "concern_link", "settings": { "label": "Health", "icon": "health" } },
+        { "type": "concern_link", "settings": { "label": "Love" } },
+        { "type": "concern_link", "settings": { "label": "Career" } },
+        { "type": "concern_link", "settings": { "label": "Health" } },
         { "type": "trust_badge", "settings": { "icon": "sparkle", "text": "Hand-Selected" } },
         { "type": "trust_badge", "settings": { "icon": "star", "text": "Cleansed & Charged" } },
         { "type": "trust_badge", "settings": { "icon": "shield", "text": "Premium Quality" } },

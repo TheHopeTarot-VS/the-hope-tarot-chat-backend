@@ -5,40 +5,74 @@
 {{ 'tht-about-page.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'tht-about-page.js' | asset_url }}" defer="defer"></script>
 
+<style>
+  .tht-hero-split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3rem;
+  }
+  .tht-hero-text-col {
+    flex: 1 1 400px;
+    text-align: left;
+  }
+  .tht-hero-img-col {
+    flex: 1 1 400px;
+  }
+  @media (max-width: 768px) {
+    .tht-hero-split {
+      flex-direction: column;
+      text-align: center;
+    }
+    .tht-hero-text-col {
+      text-align: center;
+    }
+    .tht-hero-text-col .tht-eyebrow {
+      justify-content: center !important;
+    }
+  }
+</style>
+
 <section id="tht-about-hero-{{ section.id }}" class="tht-about-section tht-about-hero tht-bg-{{ section.settings.background_style }}">
   
   {%- if section.settings.show_particles -%}
     <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
   {%- endif -%}
 
-  <div class="tht-container tht-reveal">
-    {%- if section.settings.eyebrow != blank -%}
-      <p class="tht-eyebrow" style="justify-content:center;">
-        {%- if section.settings.show_eyebrow_ornament -%}
-          <span class="tht-ornament">✿</span>
-          <span class="tht-divider"></span>
-        {%- endif -%}
-        {{ section.settings.eyebrow }}
-      </p>
-    {%- endif -%}
+  <div class="tht-container tht-reveal tht-hero-split">
+    
+    <div class="tht-hero-text-col">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-eyebrow" style="justify-content:flex-start;">
+          {%- if section.settings.show_eyebrow_ornament -%}
+            <span class="tht-ornament">✿</span>
+            <span class="tht-divider"></span>
+          {%- endif -%}
+          {{ section.settings.eyebrow }}
+        </p>
+      {%- endif -%}
 
-    {%- if section.settings.heading != blank -%}
-      <h1>{{ section.settings.heading }}</h1>
-    {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h1>{{ section.settings.heading }}</h1>
+      {%- endif -%}
 
-    {%- if section.settings.text != blank -%}
-      <p class="tht-hero-desc">{{ section.settings.text }}</p>
-    {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <p class="tht-hero-desc">{{ section.settings.text }}</p>
+      {%- endif -%}
+    </div>
 
-    {%- if section.settings.image != blank -%}
-      <div class="tht-hero-img-container {% if section.settings.image_effect %}tht-img-effect{% endif %} tht-reveal" style="transition-delay: 0.2s;">
-        {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'eager', sizes: '(max-width: 768px) 100vw, 900px', alt: section.settings.image.alt | escape }}
-      </div>
-    {%- else -%}
-      <div class="tht-hero-img-container tht-img-effect tht-reveal" style="transition-delay: 0.2s;">
-        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-      </div>
-    {%- endif -%}
+    <div class="tht-hero-img-col">
+      {%- if section.settings.image != blank -%}
+        <div class="tht-hero-img-container {% if section.settings.image_effect %}tht-img-effect{% endif %} tht-reveal" style="transition-delay: 0.2s;">
+          {{ section.settings.image | image_url: width: 1200 | image_tag: loading: 'eager', sizes: '(max-width: 768px) 100vw, 900px', alt: section.settings.image.alt | escape }}
+        </div>
+      {%- else -%}
+        <div class="tht-hero-img-container tht-img-effect tht-reveal" style="transition-delay: 0.2s;">
+          {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+        </div>
+      {%- endif -%}
+    </div>
+
   </div>
 </section>
 

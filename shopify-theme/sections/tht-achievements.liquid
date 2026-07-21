@@ -1,24 +1,25 @@
 {%- comment -%}
-  The Hope Tarot — Achievements Section
-
+  The Hope Tarot — Achievements & Reviews Merged Section
   Features:
-  - Premium editable eyebrow
+  - Mixed blocks (Stats + Clickable Reviews)
+  - Real icon uploads for review brands
+  - Inline brand text next to the uploaded icon
   - Animated achievement counters
-  - Responsive 4 / 2 column layout
-  - Floating particles
-  - Reduced-motion support
+  - Fully modular Theme Editor schema
 {%- endcomment -%}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
 
-{%- assign tht_achievement_columns = section.blocks.size
-  | at_most: 4
-  | at_least: 1
+{%- liquid
+  assign stat_blocks = section.blocks | where: "type", "stat"
+  assign review_blocks = section.blocks | where: "type", "review"
+  
+  assign tht_achievement_columns = stat_blocks.size | at_most: 4 | at_least: 1
 -%}
 
 <section
-  id="tht-achievements-{{ section.id }}"
-  class="tht-arcana-section tht-bg-dark tht-achievements"
+  id="tht-achievements-reviews-{{ section.id }}"
+  class="tht-arcana-section {{ section.settings.bg_class }}"
   data-tht-achievements
   style="
     --tht-achievements-accent: {{ section.settings.accent_color }};
@@ -28,33 +29,16 @@
   "
 >
   {%- if section.settings.show_particles -%}
-    <div
-      class="tht-stars"
-      data-tht-stars="{{ section.id }}"
-      aria-hidden="true"
-    ></div>
+    <div class="tht-stars" data-tht-stars="{{ section.id }}" aria-hidden="true"></div>
   {%- endif -%}
 
-  <div
-    class="tht-card-frame"
-    data-tht-frame="{{ section.id }}"
-  >
-    <div class="tht-corner tht-c-tl">
-      {%- render 'tht-icons', icon: 'corner' -%}
-    </div>
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
 
-    <div class="tht-corner tht-c-tr">
-      {%- render 'tht-icons', icon: 'corner' -%}
-    </div>
-
-    <div class="tht-corner tht-c-bl">
-      {%- render 'tht-icons', icon: 'corner' -%}
-    </div>
-
-    <div class="tht-corner tht-c-br">
-      {%- render 'tht-icons', icon: 'corner' -%}
-    </div>
-
+    {%- comment -%} --- ACHIEVEMENTS HEADER --- {%- endcomment -%}
     <header
       class="tht-section-head tht-center tht-reveal tht-achievements-header"
       data-tht-reveal="{{ section.id }}"
@@ -62,126 +46,123 @@
       {%- if section.settings.eyebrow != blank -%}
         <div class="tht-achievements-eyebrow">
           {%- if section.settings.show_eyebrow_lines -%}
-            <span
-              class="tht-achievements-eyebrow__line"
-              aria-hidden="true"
-            ></span>
+            <span class="tht-achievements-eyebrow__line" aria-hidden="true"></span>
           {%- endif -%}
 
           <p class="tht-achievements-eyebrow__badge">
-            <span
-              class="tht-achievements-eyebrow__sparkle"
-              aria-hidden="true"
-            >
-              ✦
-            </span>
-
-            <span class="tht-achievements-eyebrow__text">
-              {{ section.settings.eyebrow }}
-            </span>
-
-            <span
-              class="tht-achievements-eyebrow__sparkle tht-achievements-eyebrow__sparkle--right"
-              aria-hidden="true"
-            >
-              ✦
-            </span>
+            <span class="tht-achievements-eyebrow__sparkle" aria-hidden="true">✦</span>
+            <span class="tht-achievements-eyebrow__text">{{ section.settings.eyebrow }}</span>
+            <span class="tht-achievements-eyebrow__sparkle tht-achievements-eyebrow__sparkle--right" aria-hidden="true">✦</span>
           </p>
 
           {%- if section.settings.show_eyebrow_lines -%}
-            <span
-              class="tht-achievements-eyebrow__line tht-achievements-eyebrow__line--right"
-              aria-hidden="true"
-            ></span>
+            <span class="tht-achievements-eyebrow__line tht-achievements-eyebrow__line--right" aria-hidden="true"></span>
           {%- endif -%}
         </div>
       {%- endif -%}
-
-      {%- if section.settings.heading != blank -%}
-        <h2>{{ section.settings.heading }}</h2>
-      {%- endif -%}
     </header>
 
-    {%- if section.blocks.size > 0 -%}
-      <div
-        class="tht-achieve-grid tht-stagger"
-        data-tht-reveal="{{ section.id }}"
-      >
-        {%- for block in section.blocks -%}
-          <article
-            class="tht-achieve-item"
-            style="--tht-achievement-index: {{ forloop.index0 }};"
-            {{ block.shopify_attributes }}
-          >
-            <div
-              class="tht-a-icon"
-              aria-hidden="true"
-            >
+    {%- comment -%} --- ACHIEVEMENTS GRID --- {%- endcomment -%}
+    {%- if stat_blocks.size > 0 -%}
+      <div class="tht-achieve-grid tht-stagger" data-tht-reveal="{{ section.id }}">
+        {%- for block in stat_blocks -%}
+          <article class="tht-achieve-item" style="--tht-achievement-index: {{ forloop.index0 }};" {{ block.shopify_attributes }}>
+            <div class="tht-a-icon" aria-hidden="true">
               {%- render 'tht-icons', icon: block.settings.icon -%}
             </div>
-
-            <div
-              class="tht-achieve-num"
-              data-tht-count="{{ block.settings.number }}"
-              data-tht-suffix="{{ block.settings.suffix | escape }}"
-              data-tht-section="{{ section.id }}"
-            >
+            <div class="tht-achieve-num" data-tht-count="{{ block.settings.number }}" data-tht-suffix="{{ block.settings.suffix | escape }}" data-tht-section="{{ section.id }}">
               0
             </div>
-
             {%- if block.settings.label != blank -%}
-              <div class="tht-achieve-label">
-                {{ block.settings.label }}
-              </div>
+              <div class="tht-achieve-label">{{ block.settings.label }}</div>
             {%- endif -%}
           </article>
         {%- endfor -%}
       </div>
-    {%- elsif request.design_mode -%}
-      <div class="tht-achievements-empty">
-        <h3>Add achievement statistics</h3>
-        <p>Add Statistic blocks through the Theme Editor.</p>
+    {%- endif -%}
+
+    {%- comment -%} --- REVIEWS HEADER --- {%- endcomment -%}
+    <header class="tht-section-head tht-center tht-reveal tht-reviews-header" data-tht-reveal="{{ section.id }}">
+      {%- if section.settings.reviews_heading != blank -%}
+        <h2>{{ section.settings.reviews_heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.reviews_subheading != blank -%}
+        <p class="tht-dek" style="text-align:center;">{{ section.settings.reviews_subheading }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- comment -%} --- REVIEWS GRID --- {%- endcomment -%}
+    {%- if review_blocks.size > 0 -%}
+      <div class="tht-reviews-grid tht-reveal" data-tht-reveal="{{ section.id }}">
+        {%- for block in review_blocks -%}
+          {%- if block.settings.link != blank -%}
+            <a class="tht-review-card" href="{{ block.settings.link }}" target="_blank" rel="noopener noreferrer" {{ block.shopify_attributes }}>
+          {%- else -%}
+            <div class="tht-review-card" {{ block.shopify_attributes }}>
+          {%- endif -%}
+
+            <span class="tht-review-card__rating">
+              {{ block.settings.rating }}
+            </span>
+
+            {%- if block.settings.show_stars -%}
+              <span class="tht-review-card__stars" aria-label="5 out of 5 stars">★★★★★</span>
+            {%- endif -%}
+
+            <span class="tht-review-card__brand">
+              {%- if block.settings.brand_icon != blank -%}
+                {{ block.settings.brand_icon | image_url: width: 60 | image_tag: class: 'tht-review-card__brand-icon', loading: 'lazy', alt: block.settings.company_name }}
+              {%- endif -%}
+              <span class="tht-review-card__source">{{ block.settings.company_name }}</span>
+            </span>
+
+          {%- if block.settings.link != blank -%}
+            </a>
+          {%- else -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
       </div>
     {%- endif -%}
+
   </div>
 </section>
 
 <style>
   /* ============================================================
-     SECTION SPACING
+     SECTION SPACING & FRAMES
      ============================================================ */
 
-  #tht-achievements-{{ section.id }} {
+  #tht-achievements-reviews-{{ section.id }} {
     position: relative;
     min-height: 0 !important;
     height: auto !important;
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
+    padding-top: clamp(1rem, 2vw, 1.5rem) !important;
+    padding-bottom: clamp(1rem, 2vw, 1.5rem) !important;
     overflow: hidden;
   }
 
-  #tht-achievements-{{ section.id }} *,
-  #tht-achievements-{{ section.id }} *::before,
-  #tht-achievements-{{ section.id }} *::after {
+  #tht-achievements-reviews-{{ section.id }} *,
+  #tht-achievements-reviews-{{ section.id }} *::before,
+  #tht-achievements-reviews-{{ section.id }} *::after {
     box-sizing: border-box;
   }
 
-  #tht-achievements-{{ section.id }} .tht-card-frame {
+  #tht-achievements-reviews-{{ section.id }} .tht-card-frame {
     min-height: 0 !important;
     height: auto !important;
-    padding-top: 44px !important;
-    padding-bottom: 42px !important;
+    padding-top: clamp(2.5rem, 4vw, 3.5rem) !important;
+    padding-bottom: clamp(2.5rem, 4vw, 3.5rem) !important;
   }
 
-  #tht-achievements-{{ section.id }} .tht-section-head {
+  #tht-achievements-reviews-{{ section.id }} .tht-section-head {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-header {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-header {
     max-width: 900px;
     margin-right: auto !important;
     margin-left: auto !important;
@@ -191,8 +172,7 @@
      PREMIUM EYEBROW
      ============================================================ */
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow {
     display: flex;
     width: 100%;
     align-items: center;
@@ -201,33 +181,20 @@
     margin: 0 0 1.1rem;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__line {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__line {
     display: block;
     flex: 0 1 clamp(36px, 6vw, 76px);
     width: clamp(36px, 6vw, 76px);
     height: 1px;
-    background:
-      linear-gradient(
-        90deg,
-        transparent,
-        var(--tht-achievements-accent)
-      );
+    background: linear-gradient(90deg, transparent, var(--tht-achievements-accent));
     opacity: 0.52;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__line--right {
-    background:
-      linear-gradient(
-        90deg,
-        var(--tht-achievements-accent),
-        transparent
-      );
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__line--right {
+    background: linear-gradient(90deg, var(--tht-achievements-accent), transparent);
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__badge {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__badge {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -239,41 +206,24 @@
     overflow: hidden;
     border: 1px solid var(--tht-achievements-accent);
     border-radius: 999px;
-    background:
-      linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.82),
-        rgba(255, 244, 247, 0.76)
-      );
-    box-shadow:
-      0 14px 34px -25px rgba(95, 34, 52, 0.58),
-      inset 0 1px rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 244, 247, 0.76));
+    box-shadow: 0 14px 34px -25px rgba(95, 34, 52, 0.58), inset 0 1px rgba(255, 255, 255, 0.85);
     color: var(--tht-achievements-accent);
     isolation: isolate;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__badge::before {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__badge::before {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      linear-gradient(
-        110deg,
-        transparent 20%,
-        rgba(255, 255, 255, 0.76) 48%,
-        transparent 72%
-      );
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.76) 48%, transparent 72%);
     content: "";
     transform: translateX(-140%);
-    animation:
-      tht-achievements-eyebrow-shine-{{ section.id }}
-      5.8s ease-in-out infinite;
+    animation: tht-achievements-eyebrow-shine-{{ section.id }} 5.8s ease-in-out infinite;
     pointer-events: none;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__text {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__text {
     position: relative;
     z-index: 1;
     font-family: var(--tht-font-label);
@@ -285,8 +235,7 @@
     white-space: nowrap;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__sparkle {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__sparkle {
     position: relative;
     z-index: 1;
     display: inline-flex;
@@ -294,76 +243,57 @@
     color: var(--tht-achievements-gold);
     font-size: 0.9em;
     line-height: 1;
-    animation:
-      tht-achievements-sparkle-{{ section.id }}
-      3.2s ease-in-out infinite;
+    animation: tht-achievements-sparkle-{{ section.id }} 3.2s ease-in-out infinite;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-eyebrow__sparkle--right {
+  #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__sparkle--right {
     animation-delay: -1.6s;
-  }
-
-  #tht-achievements-{{ section.id }}
-  .tht-section-head h2 {
-    margin-top: 0;
-    margin-bottom: 0;
   }
 
   /* ============================================================
      ACHIEVEMENT GRID
      ============================================================ */
 
-  #tht-achievements-{{ section.id }} .tht-achieve-grid {
+  #tht-achievements-reviews-{{ section.id }} .tht-achieve-grid {
     display: grid;
-    grid-template-columns:
-      repeat(
-        {{ tht_achievement_columns }},
-        minmax(0, 1fr)
-      );
+    grid-template-columns: repeat({{ tht_achievement_columns }}, minmax(0, 1fr));
     align-items: start;
     gap: 1.5rem;
     margin-top: 1.65rem;
     text-align: center;
   }
 
-  #tht-achievements-{{ section.id }} .tht-achieve-item {
+  #tht-achievements-reviews-{{ section.id }} .tht-achieve-item {
     position: relative;
     min-width: 0;
     padding: 0.5rem;
-    transition:
-      transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achieve-item:hover {
+  #tht-achievements-reviews-{{ section.id }} .tht-achieve-item:hover {
     transform: translateY(-5px);
   }
 
-  #tht-achievements-{{ section.id }} .tht-a-icon {
+  #tht-achievements-reviews-{{ section.id }} .tht-a-icon {
     width: 36px;
     height: 36px;
     margin: 0 auto 0.6rem;
     color: var(--tht-achievements-accent);
-    transition:
-      transform 350ms ease,
-      color 350ms ease;
+    transition: transform 350ms ease, color 350ms ease;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achieve-item:hover
-  .tht-a-icon {
+  #tht-achievements-reviews-{{ section.id }} .tht-achieve-item:hover .tht-a-icon {
     color: var(--tht-achievements-gold);
     transform: translateY(-2px) scale(1.06);
   }
 
-  #tht-achievements-{{ section.id }} .tht-a-icon svg {
+  #tht-achievements-reviews-{{ section.id }} .tht-a-icon svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  #tht-achievements-{{ section.id }} .tht-achieve-num {
+  #tht-achievements-reviews-{{ section.id }} .tht-achieve-num {
     color: var(--tht-ink-on-light);
     font-family: var(--tht-font-display);
     font-size: clamp(1.9rem, 3.2vw, 2.6rem);
@@ -371,8 +301,7 @@
     line-height: 1;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achieve-label {
+  #tht-achievements-reviews-{{ section.id }} .tht-achieve-label {
     margin-top: 0.42rem;
     color: var(--tht-ink-on-light-soft);
     font-family: var(--tht-font-label);
@@ -383,31 +312,103 @@
     text-transform: uppercase;
   }
 
-  /* Empty state */
+  /* ============================================================
+     REVIEWS SECTION
+     ============================================================ */
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-empty {
-    max-width: 520px;
-    margin: 2rem auto 0;
-    padding: 1.75rem;
-    border: 1px dashed rgba(158, 66, 89, 0.3);
-    border-radius: 12px;
-    text-align: center;
+  #tht-achievements-reviews-{{ section.id }} .tht-reviews-header {
+    margin-top: clamp(3rem, 5vw, 4rem) !important;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-empty h3 {
-    margin: 0;
+  #tht-achievements-reviews-{{ section.id }} .tht-reviews-header h2 {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  /* Strict 2-column grid for reviews */
+  #tht-achievements-reviews-{{ section.id }} .tht-reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+
+  #tht-achievements-reviews-{{ section.id }} .tht-review-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 1.8rem 1.6rem;
+    border: 1px solid rgba(158, 66, 89, 0.15);
+    border-radius: 12px;
+    background: linear-gradient(145deg, #ffffff, rgba(255, 249, 250, 0.92));
+    box-shadow: 0 12px 32px -16px rgba(43, 24, 29, 0.16), 0 2px 6px -2px rgba(43, 24, 29, 0.06);
+    color: inherit;
+    text-decoration: none;
+    text-align: center;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+
+  #tht-achievements-reviews-{{ section.id }} a.tht-review-card {
+    cursor: pointer;
+  }
+
+  #tht-achievements-reviews-{{ section.id }} a.tht-review-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(158, 66, 89, 0.4);
+    box-shadow: 0 24px 50px -18px rgba(43, 24, 29, 0.24), 0 4px 10px -4px rgba(43, 24, 29, 0.08);
+  }
+
+  #tht-achievements-reviews-{{ section.id }} a.tht-review-card:focus-visible {
+    outline: 2px solid var(--tht-wine);
+    outline-offset: 4px;
+  }
+
+  #tht-achievements-reviews-{{ section.id }} .tht-review-card__rating {
     color: var(--tht-ink-on-light);
     font-family: var(--tht-font-display);
-    font-size: 1.6rem;
+    font-size: 2.8rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
   }
 
-  #tht-achievements-{{ section.id }}
-  .tht-achievements-empty p {
-    margin: 0.5rem 0 0;
+  #tht-achievements-reviews-{{ section.id }} .tht-review-card__stars {
+    color: var(--tht-wine);
+    font-size: 1.05rem;
+    line-height: 1;
+    letter-spacing: 0.1em;
+  }
+
+  /* Brand Flex Container for Uploaded Icon + Name */
+  #tht-achievements-reviews-{{ section.id }} .tht-review-card__brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+
+  #tht-achievements-reviews-{{ section.id }} .tht-review-card__brand-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  #tht-achievements-reviews-{{ section.id }} .tht-review-card__source {
     color: var(--tht-ink-on-light-soft);
-    font-family: var(--tht-font-body);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   /* ============================================================
@@ -415,168 +416,126 @@
      ============================================================ */
 
   @keyframes tht-achievements-eyebrow-shine-{{ section.id }} {
-    0%,
-    55% {
-      transform: translateX(-140%);
-    }
-
-    78%,
-    100% {
-      transform: translateX(140%);
-    }
+    0%, 55% { transform: translateX(-140%); }
+    78%, 100% { transform: translateX(140%); }
   }
 
   @keyframes tht-achievements-sparkle-{{ section.id }} {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: rotate(0deg) scale(0.9);
-    }
-
-    50% {
-      opacity: 1;
-      transform: rotate(45deg) scale(1.1);
-    }
+    0%, 100% { opacity: 0.55; transform: rotate(0deg) scale(0.9); }
+    50% { opacity: 1; transform: rotate(45deg) scale(1.1); }
   }
 
   /* ============================================================
-     TABLET
+     RESPONSIVE
      ============================================================ */
 
   @media screen and (max-width: 1000px) {
-    #tht-achievements-{{ section.id }} {
-      padding-top: 20px !important;
-      padding-bottom: 20px !important;
-    }
-
-    #tht-achievements-{{ section.id }} .tht-card-frame {
-      padding-top: 40px !important;
-      padding-bottom: 38px !important;
-    }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achieve-grid {
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    #tht-achievements-reviews-{{ section.id }} .tht-achieve-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 1.25rem;
       row-gap: 1.65rem;
       margin-top: 1.5rem;
     }
   }
 
-  /* ============================================================
-     MOBILE
-     ============================================================ */
+  @media screen and (max-width: 720px) {
+    #tht-achievements-reviews-{{ section.id }} .tht-card-frame {
+      padding-top: 2rem !important;
+      padding-right: 1rem !important;
+      padding-bottom: 2rem !important;
+      padding-left: 1rem !important;
+    }
+    
+    #tht-achievements-reviews-{{ section.id }} .tht-reviews-grid {
+      gap: 1rem;
+      grid-template-columns: repeat(2, minmax(0, 260px));
+    }
+  }
 
   @media screen and (max-width: 560px) {
-    #tht-achievements-{{ section.id }} {
-      padding-top: 12px !important;
-      padding-bottom: 12px !important;
+    #tht-achievements-reviews-{{ section.id }} .tht-card-frame {
+      padding-top: 2rem !important;
+      padding-right: 1rem !important;
+      padding-bottom: 2rem !important;
+      padding-left: 1rem !important;
     }
 
-    #tht-achievements-{{ section.id }} .tht-card-frame {
-      padding-top: 32px !important;
-      padding-right: 16px !important;
-      padding-bottom: 30px !important;
-      padding-left: 16px !important;
-    }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow {
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow {
       gap: 0.5rem;
       margin-bottom: 0.9rem;
     }
 
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__line {
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__line {
       flex-basis: clamp(18px, 7vw, 32px);
       width: clamp(18px, 7vw, 32px);
     }
 
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__badge {
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__badge {
       gap: 0.48rem;
       padding: 0.6rem 0.8rem;
     }
 
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__text {
-      font-size:
-        var(--tht-achievements-eyebrow-mobile-size);
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__text {
+      font-size: var(--tht-achievements-eyebrow-mobile-size);
       letter-spacing: 0.1em;
     }
 
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__sparkle {
-      font-size: 0.72em;
-    }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achieve-grid {
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    #tht-achievements-reviews-{{ section.id }} .tht-achieve-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 0.75rem;
       row-gap: 1.5rem;
       margin-top: 1.3rem;
     }
 
-    #tht-achievements-{{ section.id }}
-    .tht-achieve-item {
-      padding: 0.2rem;
+    #tht-achievements-reviews-{{ section.id }} .tht-achieve-item { padding: 0.2rem; }
+    #tht-achievements-reviews-{{ section.id }} .tht-a-icon { width: 30px; height: 30px; margin-bottom: 0.5rem; }
+    #tht-achievements-reviews-{{ section.id }} .tht-achieve-num { font-size: clamp(1.7rem, 8vw, 2.1rem); }
+    #tht-achievements-reviews-{{ section.id }} .tht-achieve-label { font-size: 0.58rem; line-height: 1.45; letter-spacing: 0.08em; }
+    
+    #tht-achievements-reviews-{{ section.id }} .tht-reviews-header { margin-top: 3rem !important; }
+    
+    /* Strict 2-column override for mobile */
+    #tht-achievements-reviews-{{ section.id }} .tht-reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
     }
-
-    #tht-achievements-{{ section.id }} .tht-a-icon {
-      width: 30px;
-      height: 30px;
-      margin-bottom: 0.5rem;
+    
+    /* Dynamically scale down the review card internals to fit mobile side-by-side */
+    #tht-achievements-reviews-{{ section.id }} .tht-review-card { 
+      padding: 1.2rem 0.65rem; 
+      gap: 0.25rem;
     }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achieve-num {
-      font-size: clamp(1.7rem, 8vw, 2.1rem);
+    #tht-achievements-reviews-{{ section.id }} .tht-review-card__rating {
+      font-size: 2rem;
     }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achieve-label {
-      font-size: 0.58rem;
-      line-height: 1.45;
-      letter-spacing: 0.08em;
+    #tht-achievements-reviews-{{ section.id }} .tht-review-card__stars {
+      font-size: 0.85rem;
+    }
+    #tht-achievements-reviews-{{ section.id }} .tht-review-card__brand {
+      gap: 0.35rem;
+    }
+    #tht-achievements-reviews-{{ section.id }} .tht-review-card__brand-icon {
+      width: 16px;
+      height: 16px;
+    }
+    #tht-achievements-reviews-{{ section.id }} .tht-review-card__source {
+      font-size: 0.55rem;
     }
   }
 
   @media screen and (max-width: 370px) {
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__line {
-      display: none;
-    }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__badge {
-      max-width: 100%;
-    }
-
-    #tht-achievements-{{ section.id }}
-    .tht-achievements-eyebrow__text {
-      white-space: normal;
-      text-align: center;
-    }
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__line { display: none; }
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__badge { max-width: 100%; }
+    #tht-achievements-reviews-{{ section.id }} .tht-achievements-eyebrow__text { white-space: normal; text-align: center; }
   }
 
-  /* ============================================================
-     ACCESSIBILITY
-     ============================================================ */
-
   @media (prefers-reduced-motion: reduce) {
-    #tht-achievements-{{ section.id }} *,
-    #tht-achievements-{{ section.id }} *::before,
-    #tht-achievements-{{ section.id }} *::after {
+    #tht-achievements-reviews-{{ section.id }} *,
+    #tht-achievements-reviews-{{ section.id }} *::before,
+    #tht-achievements-reviews-{{ section.id }} *::after {
       animation: none !important;
       transition: none !important;
-    }
-
-    #tht-achievements-{{ section.id }}
-    .tht-stars span {
-      animation: none !important;
     }
   }
 </style>
@@ -584,251 +543,149 @@
 <script>
   (() => {
     const sectionId = {{ section.id | json }};
+    const root = document.getElementById('tht-achievements-reviews-' + sectionId);
 
-    const root = document.getElementById(
-      'tht-achievements-' + sectionId
-    );
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
 
-    if (
-      !root ||
-      root.dataset.achievementsInitialised === 'true'
-    ) {
-      return;
-    }
-
-    root.dataset.achievementsInitialised = 'true';
-
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealElements = Array.from(root.querySelectorAll('.tht-reveal, .tht-stagger'));
 
     /* Reveal animations */
-
-    const revealElements = Array.from(
-      root.querySelectorAll(
-        '.tht-reveal, .tht-stagger'
-      )
-    );
-
-    if (
-      reduceMotion ||
-      !('IntersectionObserver' in window)
-    ) {
-      revealElements.forEach((element) => {
-        element.classList.add('tht-visible');
-      });
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      revealElements.forEach((element) => { element.classList.add('tht-visible'); });
     } else {
-      const revealObserver = new IntersectionObserver(
-        (entries, observer) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) {
-              return;
-            }
-
-            entry.target.classList.add('tht-visible');
-            observer.unobserve(entry.target);
-          });
-        },
-        {
-          threshold: 0.15
-        }
-      );
-
-      revealElements.forEach((element) => {
-        revealObserver.observe(element);
-      });
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('tht-visible');
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.15 });
+      revealElements.forEach((element) => { revealObserver.observe(element); });
     }
 
     /* Frame corner animation */
-
-    const frame = root.querySelector(
-      '[data-tht-frame]'
-    );
-
+    const frame = root.querySelector('[data-tht-frame]');
     if (frame) {
-      if (
-        reduceMotion ||
-        !('IntersectionObserver' in window)
-      ) {
+      if (reduceMotion || !('IntersectionObserver' in window)) {
         frame.classList.add('tht-in-view');
       } else {
-        const frameObserver = new IntersectionObserver(
-          (entries, observer) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) {
-                return;
-              }
-
-              entry.target.classList.add('tht-in-view');
-              observer.unobserve(entry.target);
-            });
-          },
-          {
-            threshold: 0.2
-          }
-        );
-
-        frameObserver.observe(frame);
+        new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-in-view');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.2 }).observe(frame);
       }
     }
 
     /* Floating particles */
-
-    const starsElement = root.querySelector(
-      '[data-tht-stars]'
-    );
-
-    if (
-      starsElement &&
-      !reduceMotion &&
-      starsElement.children.length === 0
-    ) {
-      const fragment =
-        document.createDocumentFragment();
-
-      for (
-        let index = 0;
-        index < 18;
-        index += 1
-      ) {
-        const particle =
-          document.createElement('span');
-
-        particle.style.left =
-          `${Math.random() * 100}%`;
-
-        particle.style.top =
-          `${Math.random() * 100}%`;
-
-        particle.style.animationDelay =
-          `${Math.random() * 8}s`;
-
+    const starsElement = root.querySelector('[data-tht-stars]');
+    if (starsElement && !reduceMotion && starsElement.children.length === 0) {
+      const fragment = document.createDocumentFragment();
+      for (let index = 0; index < 18; index += 1) {
+        const particle = document.createElement('span');
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 8}s`;
         fragment.appendChild(particle);
       }
-
       starsElement.appendChild(fragment);
     }
 
     /* Counters */
-
     function getCounterData(element) {
-      const parsedTarget = parseInt(
-        element.getAttribute('data-tht-count'),
-        10
-      );
-
+      const parsedTarget = parseInt(element.getAttribute('data-tht-count'), 10);
       return {
-        target: Number.isNaN(parsedTarget)
-          ? 0
-          : parsedTarget,
-        suffix:
-          element.getAttribute('data-tht-suffix') ||
-          ''
+        target: Number.isNaN(parsedTarget) ? 0 : parsedTarget,
+        suffix: element.getAttribute('data-tht-suffix') || ''
       };
     }
 
     function setFinalCounterValue(element) {
       const counterData = getCounterData(element);
-
-      element.textContent =
-        counterData.target.toLocaleString() +
-        counterData.suffix;
+      element.textContent = counterData.target.toLocaleString() + counterData.suffix;
     }
 
     function animateCounter(element) {
       const counterData = getCounterData(element);
-
       if (reduceMotion) {
         setFinalCounterValue(element);
         return;
       }
-
       const duration = 1400;
       let startTime = null;
 
       function updateCounter(timestamp) {
-        if (!startTime) {
-          startTime = timestamp;
-        }
-
-        const progress = Math.min(
-          (timestamp - startTime) / duration,
-          1
-        );
-
-        const easedProgress =
-          1 - Math.pow(1 - progress, 3);
-
-        element.textContent =
-          Math.floor(
-            easedProgress * counterData.target
-          ).toLocaleString() +
-          counterData.suffix;
-
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        element.textContent = Math.floor(easedProgress * counterData.target).toLocaleString() + counterData.suffix;
         if (progress < 1) {
-          window.requestAnimationFrame(
-            updateCounter
-          );
+          window.requestAnimationFrame(updateCounter);
         } else {
           setFinalCounterValue(element);
         }
       }
-
-      window.requestAnimationFrame(
-        updateCounter
-      );
+      window.requestAnimationFrame(updateCounter);
     }
 
-    const counterElements = Array.from(
-      root.querySelectorAll(
-        '[data-tht-count][data-tht-section="' +
-          sectionId +
-          '"]'
-      )
-    );
-
-    if (
-      reduceMotion ||
-      !('IntersectionObserver' in window)
-    ) {
-      counterElements.forEach((element) => {
-        setFinalCounterValue(element);
-      });
+    const counterElements = Array.from(root.querySelectorAll('[data-tht-count][data-tht-section="' + sectionId + '"]'));
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      counterElements.forEach((element) => { setFinalCounterValue(element); });
     } else {
-      const counterObserver =
-        new IntersectionObserver(
-          (entries, observer) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) {
-                return;
-              }
-
-              animateCounter(entry.target);
-              observer.unobserve(entry.target);
-            });
-          },
-          {
-            threshold: 0.5
-          }
-        );
-
-      counterElements.forEach((element) => {
-        counterObserver.observe(element);
-      });
+      const counterObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          animateCounter(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { threshold: 0.5 });
+      counterElements.forEach((element) => { counterObserver.observe(element); });
     }
   })();
 </script>
 
 {% schema %}
 {
-  "name": "THT Achievements",
+  "name": "Achievements & Reviews",
   "tag": "div",
   "class": "tht-section-wrapper",
-  "max_blocks": 6,
   "settings": [
     {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Color",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ],
+      "default": "tht-bg-dark"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour (Eyebrow & Icons)",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Sparkle hover colour",
+      "default": "#c9a657"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    },
+    {
       "type": "header",
-      "content": "Section heading"
+      "content": "Achievements Section"
     },
     {
       "type": "text",
@@ -863,32 +720,20 @@
       "default": true
     },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Making a positive impact"
-    },
-    {
       "type": "header",
-      "content": "Appearance"
+      "content": "Reviews Section"
     },
     {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Accent colour",
-      "default": "#9e4259"
+      "type": "text",
+      "id": "reviews_heading",
+      "label": "Heading",
+      "default": "Real Reviews From Real Clients"
     },
     {
-      "type": "color",
-      "id": "gold_color",
-      "label": "Sparkle colour",
-      "default": "#c9a657"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_particles",
-      "label": "Show floating petals",
-      "default": true
+      "type": "textarea",
+      "id": "reviews_subheading",
+      "label": "Subheading",
+      "info": "Optional line below the reviews heading."
     }
   ],
   "blocks": [
@@ -901,30 +746,12 @@
           "id": "icon",
           "label": "Icon",
           "options": [
-            {
-              "value": "people",
-              "label": "People"
-            },
-            {
-              "value": "globe",
-              "label": "Globe"
-            },
-            {
-              "value": "clock",
-              "label": "Clock"
-            },
-            {
-              "value": "star",
-              "label": "Star"
-            },
-            {
-              "value": "shield",
-              "label": "Shield"
-            },
-            {
-              "value": "sparkle",
-              "label": "Sparkle"
-            }
+            { "value": "people", "label": "People" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "star", "label": "Star" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "sparkle", "label": "Sparkle" }
           ],
           "default": "people"
         },
@@ -935,7 +762,7 @@
           "min": 0,
           "max": 500,
           "step": 5,
-          "default": 40
+          "default": 50
         },
         {
           "type": "text",
@@ -948,22 +775,57 @@
           "type": "text",
           "id": "label",
           "label": "Label",
-          "default": "Happy Clients"
+          "default": "Paid Clients"
+        }
+      ]
+    },
+    {
+      "type": "review",
+      "name": "Review Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Rating (e.g. 4.9)",
+          "default": "4.9"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stars",
+          "label": "Show 5-star graphic",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "brand_icon",
+          "label": "Platform Icon (Upload)"
+        },
+        {
+          "type": "text",
+          "id": "company_name",
+          "label": "Platform Name",
+          "default": "Google"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Makes the entire card clickable (opens in new tab)."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "THT Achievements",
+      "name": "Achievements & Reviews",
       "blocks": [
         {
           "type": "stat",
           "settings": {
             "icon": "people",
-            "number": 40,
+            "number": 50,
             "suffix": "K+",
-            "label": "Happy Clients"
+            "label": "Paid Clients"
           }
         },
         {
@@ -991,6 +853,22 @@
             "number": 35,
             "suffix": "K+",
             "label": "Reviews"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": "4.9",
+            "show_stars": true,
+            "company_name": "Google"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "rating": "4.7",
+            "show_stars": true,
+            "company_name": "Justdial"
           }
         }
       ]

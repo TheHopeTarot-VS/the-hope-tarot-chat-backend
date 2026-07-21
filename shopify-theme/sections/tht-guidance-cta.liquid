@@ -49,12 +49,24 @@
       {%- endif -%}
 
       {%- if section.settings.heading_before != blank or section.settings.heading_highlight != blank or section.settings.heading_after != blank -%}
-        <h2 id="{{ guidance_id }}-title">
-          {{ section.settings.heading_before }}
-          {%- if section.settings.heading_highlight != blank -%}
-            <em>{{ section.settings.heading_highlight }}</em>
+        <h2 id="{{ guidance_id }}-title" class="tht-guidance-heading">
+          {%- if section.settings.heading_before != blank -%}
+            <span class="tht-guidance-heading__before">
+              {{ section.settings.heading_before }}
+            </span>
           {%- endif -%}
-          {{ section.settings.heading_after }}
+
+          {%- if section.settings.heading_highlight != blank -%}
+            <em class="tht-guidance-heading__highlight">
+              {{ section.settings.heading_highlight }}
+            </em>
+          {%- endif -%}
+
+          {%- if section.settings.heading_after != blank -%}
+            <span class="tht-guidance-heading__after">
+              {{ section.settings.heading_after }}
+            </span>
+          {%- endif -%}
         </h2>
       {%- endif -%}
 
@@ -388,8 +400,15 @@
     font-family: var(--tht-font-display, Georgia, serif);
     font-size: clamp(2.2rem, 4.6vw, 4rem);
     font-weight: 500;
-    line-height: 1.04;
+    line-height: 1.08;
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  #{{ guidance_id }} .tht-guidance-heading__before,
+  #{{ guidance_id }} .tht-guidance-heading__highlight,
+  #{{ guidance_id }} .tht-guidance-heading__after {
+    display: block;
   }
 
   #{{ guidance_id }} .tht-guidance-intro--center h2,
@@ -398,9 +417,16 @@
     margin-left: auto;
   }
 
-  #{{ guidance_id }} .tht-guidance-intro h2 em {
+  #{{ guidance_id }} .tht-guidance-heading__highlight {
+    margin-top: 0.12em;
     color: var(--tht-guide-accent);
     font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  #{{ guidance_id }} .tht-guidance-heading__after {
+    margin-top: 0.08em;
   }
 
   #{{ guidance_id }} .tht-guidance-intro__text {
