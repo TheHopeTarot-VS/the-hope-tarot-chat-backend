@@ -1,0 +1,698 @@
+{%- comment -%}
+  The Hope Tarot — About : The Journey
+  ─────────────────────────────────────────────────────────────
+  Desktop pattern (matches the reference screenshot):
+    - Left column  : scrollable vertical timeline (year, title,
+                     description). One marker is "active".
+    - Right column : sticky visual panel — image + expanded
+                     copy for the active milestone. As you scroll,
+                     the previous milestone fades back and the new
+                     one comes forward.
+
+  Mobile pattern:
+    - Single vertical timeline. Each milestone reveals with its
+      image + copy in-line as it enters view. No sticky logic
+      (would fight the small viewport). Feels premium, not busy.
+
+  Uses GSAP + ScrollTrigger if window.gsap exists (as the site
+  already loads it). Falls back to IntersectionObserver so it
+  works without GSAP too.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign milestone_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'milestone' -%}{%- assign milestone_count = milestone_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+
+<section
+  id="tht-abt-jrn-{{ section.id }}"
+  class="tht-abt-jrn tht-arcana-section {{ section.settings.bg_class }}"
+  data-milestones="{{ milestone_count }}"
+>
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} ── Head ── {%- endcomment -%}
+    <div class="tht-abt-jrn__head tht-reveal" data-tht-reveal>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-abt-jrn__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-abt-jrn__title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="tht-abt-jrn__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ── Body ── {%- endcomment -%}
+    <div class="tht-abt-jrn__body" data-jrn-body>
+
+      {%- comment -%} ── Timeline column ── {%- endcomment -%}
+      <ol class="tht-abt-jrn__list" data-jrn-list>
+        {%- assign m_i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'milestone' -%}
+            {%- assign m_i = m_i | plus: 1 -%}
+            {%- assign m_alt = block.settings.image.alt -%}
+            {%- if m_alt == blank -%}{%- assign m_alt = block.settings.title -%}{%- endif -%}
+
+            <li
+              class="tht-abt-jrn__item{% if m_i == 1 %} tht-active{% endif %}"
+              data-jrn-item="{{ m_i }}"
+              style="--tht-index: {{ m_i }};"
+              {{ block.shopify_attributes }}
+            >
+              <div class="tht-abt-jrn__marker" aria-hidden="true">
+                <span class="tht-abt-jrn__marker-dot"></span>
+              </div>
+
+              <div class="tht-abt-jrn__content">
+                {%- if block.settings.year != blank -%}
+                  <span class="tht-abt-jrn__year">{{ block.settings.year }}</span>
+                {%- endif -%}
+
+                {%- if block.settings.title != blank -%}
+                  <h3 class="tht-abt-jrn__item-title">{{ block.settings.title }}</h3>
+                {%- endif -%}
+
+                {%- if block.settings.description != blank -%}
+                  <p class="tht-abt-jrn__item-desc">{{ block.settings.description }}</p>
+                {%- endif -%}
+
+                {%- comment -%} Inline image — mobile only (desktop uses sticky visual) {%- endcomment -%}
+                {%- if block.settings.image != blank -%}
+                  <div class="tht-abt-jrn__item-media" aria-hidden="true">
+                    {{
+                      block.settings.image
+                      | image_url: width: 900
+                      | image_tag:
+                        widths: '360, 540, 720, 900',
+                        sizes: '(min-width: 900px) 40vw, 88vw',
+                        loading: 'lazy',
+                        alt: m_alt
+                    }}
+                  </div>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ol>
+
+      {%- comment -%} ── Sticky visual (desktop only) ── {%- endcomment -%}
+      <aside class="tht-abt-jrn__visual" data-jrn-visual aria-hidden="true">
+        <div class="tht-abt-jrn__visual-inner">
+          {%- assign m_i = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'milestone' -%}
+              {%- assign m_i = m_i | plus: 1 -%}
+              {%- assign m_alt = block.settings.image.alt -%}
+              {%- if m_alt == blank -%}{%- assign m_alt = block.settings.title -%}{%- endif -%}
+
+              <figure
+                class="tht-abt-jrn__slide{% if m_i == 1 %} tht-active{% endif %}"
+                data-jrn-slide="{{ m_i }}"
+              >
+                {%- if block.settings.image != blank -%}
+                  {{
+                    block.settings.image
+                    | image_url: width: 1200
+                    | image_tag:
+                      class: 'tht-abt-jrn__slide-img',
+                      widths: '540, 720, 900, 1200',
+                      sizes: '(min-width: 900px) 46vw, 90vw',
+                      loading: 'lazy',
+                      alt: m_alt
+                  }}
+                {%- else -%}
+                  <div class="tht-abt-jrn__slide-placeholder">
+                    {% render 'tht-icons', icon: 'star' %}
+                  </div>
+                {%- endif -%}
+
+                <figcaption class="tht-abt-jrn__slide-caption">
+                  {%- if block.settings.year != blank -%}
+                    <span class="tht-abt-jrn__slide-year">{{ block.settings.year }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.title != blank -%}
+                    <h3 class="tht-abt-jrn__slide-title">{{ block.settings.title }}</h3>
+                  {%- endif -%}
+                  {%- if block.settings.description != blank -%}
+                    <p class="tht-abt-jrn__slide-desc">{{ block.settings.description }}</p>
+                  {%- endif -%}
+                </figcaption>
+              </figure>
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- comment -%} Progress bar for scroll position ── {%- endcomment -%}
+          <div class="tht-abt-jrn__progress" aria-hidden="true">
+            <span class="tht-abt-jrn__progress-fill" data-jrn-progress></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-abt-jrn-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ───────── Head ───────── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__head {
+    text-align: center;
+    max-width: 46rem;
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__title {
+    margin: 0 0 1rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__sub {
+    margin: 0 auto;
+    max-width: 34rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  /* ───────── Body — split layout ───────── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+    padding-bottom: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  /* ───────── Timeline list ───────── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.75rem;
+    counter-reset: milestones;
+  }
+
+  /* The vertical line — reference screenshot */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__list::before {
+    content: '';
+    position: absolute;
+    top: 0.35rem;
+    bottom: 0.35rem;
+    left: 0.35rem;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      rgba(158, 66, 89, 0.12),
+      rgba(158, 66, 89, 0.32),
+      rgba(158, 66, 89, 0.12)
+    );
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item {
+    position: relative;
+    padding: 0 0 3.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.7s var(--tht-ease, ease),
+      transform 0.7s var(--tht-ease, ease);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item.tht-inview {
+    opacity: 1;
+    transform: none;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item:last-child {
+    padding-bottom: 0;
+  }
+
+  /* ── Marker dot ── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__marker {
+    position: absolute;
+    top: 0.25rem;
+    left: -1.75rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    display: grid;
+    place-items: center;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__marker-dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--tht-wine);
+    box-shadow: 0 0 0 4px rgba(158, 66, 89, 0.14);
+    transform: scale(0.85);
+    transition: transform 0.4s var(--tht-ease, ease), box-shadow 0.4s var(--tht-ease, ease);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item.tht-active .tht-abt-jrn__marker-dot {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 6px rgba(158, 66, 89, 0.22);
+  }
+
+  /* ── Content ── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__year {
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-title {
+    margin: 0 0 0.6rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    transition: color 0.4s var(--tht-ease, ease);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-desc {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    max-width: 32rem;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-media {
+    display: none; /* desktop hides — visual is sticky */
+    margin-top: 1rem;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(145deg, rgba(255,245,247,0.9), rgba(252,232,236,0.6));
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ───────── Sticky visual ───────── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__visual {
+    position: sticky;
+    top: clamp(6rem, 12vh, 8rem);
+    height: fit-content;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__visual-inner {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px -30px rgba(43, 24, 29, 0.35);
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    opacity: 0;
+    transform: scale(1.03);
+    transition:
+      opacity 0.6s var(--tht-ease, ease),
+      transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+    pointer-events: none;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide:first-child {
+    position: relative; /* first defines the box height */
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide.tht-active {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    max-height: 460px;
+    object-fit: cover;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-placeholder {
+    display: grid;
+    place-items: center;
+    min-height: 320px;
+    background: linear-gradient(145deg, rgba(255,245,247,0.9), rgba(252,232,236,0.6));
+    color: rgba(158, 66, 89, 0.28);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-placeholder svg {
+    width: 30%;
+    height: 30%;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-caption {
+    padding: 1.25rem 1.5rem 1.5rem;
+    background: #fff;
+    border-top: 1px solid rgba(158, 66, 89, 0.08);
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-year {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-title {
+    margin: 0 0 0.4rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide-desc {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  /* ── Progress bar at bottom of visual ── */
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__progress {
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 0.85rem;
+    height: 2px;
+    background: rgba(158, 66, 89, 0.14);
+    border-radius: 999px;
+    overflow: hidden;
+    z-index: 3;
+  }
+
+  #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__progress-fill {
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: var(--tht-wine);
+    transition: width 0.35s var(--tht-ease, ease);
+  }
+
+  /* ───────── Reveal head ───────── */
+  #tht-abt-jrn-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--tht-ease, ease), transform 0.8s var(--tht-ease, ease);
+  }
+  #tht-abt-jrn-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ───────── Mobile — stack, hide sticky visual ───────── */
+  @media (max-width: 899px) {
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__body {
+      grid-template-columns: 1fr;
+      max-width: 44rem;
+      margin: 0 auto;
+    }
+
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__visual {
+      display: none;
+    }
+
+    /* Show inline images per-milestone */
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-media {
+      display: block;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px -25px rgba(43, 24, 29, 0.35);
+    }
+
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__list {
+      padding-left: 1.4rem;
+    }
+
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item {
+      padding-bottom: 2.5rem;
+    }
+
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__marker {
+      left: -1.4rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-title {
+      font-size: 1.18rem;
+    }
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item-desc {
+      font-size: 0.94rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__item,
+    #tht-abt-jrn-{{ section.id }} .tht-abt-jrn__slide,
+    #tht-abt-jrn-{{ section.id }} .tht-reveal {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-abt-jrn-{{ section.id }}');
+    if (!root) return;
+
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ── Reveal head ── */
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.15 }).observe(el);
+    });
+
+    /* ── Frame Observer for Global Corner Styles ── */
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame) {
+      if (!('IntersectionObserver' in window)) {
+        frame.classList.add('tht-in-view');
+      } else {
+        new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-in-view');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 }).observe(frame);
+      }
+    }
+
+    /* ── Milestone fade-up on enter (both desktop + mobile) ── */
+    var items = root.querySelectorAll('[data-jrn-item]');
+    if ('IntersectionObserver' in window) {
+      var itemObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) e.target.classList.add('tht-inview');
+        });
+      }, { threshold: 0.25 });
+      items.forEach(function (item) { itemObs.observe(item); });
+    } else {
+      items.forEach(function (item) { item.classList.add('tht-inview'); });
+    }
+
+    /* ── Desktop-only: sync sticky visual with scrolled milestone ── */
+    var isDesktop = function () { return window.innerWidth >= 900; };
+    var slides    = root.querySelectorAll('[data-jrn-slide]');
+    var progress  = root.querySelector('[data-jrn-progress]');
+    var total     = items.length;
+
+    function setActive(idx) {
+      items.forEach(function (it, i) { it.classList.toggle('tht-active', i === idx); });
+      slides.forEach(function (sl, i) { sl.classList.toggle('tht-active', i === idx); });
+      if (progress && total > 1) {
+        progress.style.width = ((idx / (total - 1)) * 100) + '%';
+      } else if (progress) {
+        progress.style.width = '100%';
+      }
+    }
+
+    if (!rm && 'IntersectionObserver' in window) {
+      /* Which milestone crosses the viewport-middle line? That one is active. */
+      var midObs = new IntersectionObserver(function (entries) {
+        if (!isDesktop()) return;
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            var idx = parseInt(e.target.dataset.jrnItem, 10) - 1;
+            setActive(idx);
+          }
+        });
+      }, {
+        rootMargin: '-45% 0px -45% 0px',
+        threshold: 0
+      });
+      items.forEach(function (it) { midObs.observe(it); });
+    }
+
+    /* Initialise progress at 0 */
+    setActive(0);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About: Journey",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "header", "content": "Head" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The Path Here" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The Journey" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "How a biotechnology postgraduate became one of India's most sought-after tarot readers — one honest conversation at a time." },
+
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "Milestone",
+      "settings": [
+        { "type": "text", "id": "year", "label": "Year / date", "default": "2004" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Academic Foundation" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Completed M.Sc. in Biotechnology — laying the analytical, science-first foundation that still shapes how I read." },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Shows in the sticky panel (desktop) and inline under the copy (mobile)." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About: Journey",
+      "blocks": [
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2004",
+            "title": "Academic Foundation",
+            "description": "Completed M.Sc. in Biotechnology — laying the analytical, science-first foundation that still shapes how I read today. Even now, every intuitive hit gets stress-tested against what's actually in front of me."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2007",
+            "title": "The First Deck",
+            "description": "Picked up my first Rider–Waite deck out of curiosity. Read for family, then for their friends, then for strangers — and realised how badly people wanted to be met without judgement."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2010",
+            "title": "Spiritual Awakening",
+            "description": "Left the lab for good. Began weaving ancient esoteric wisdom into modern counselling — trading test tubes for tarot spreads and never looking back."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2014",
+            "title": "PhD in Spiritual Healing",
+            "description": "Formalised twenty years of self-study into a doctoral thesis on spiritual healing — because credibility in this field matters, and clients deserve a practitioner who's done the work."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2017",
+            "title": "The Hope Tarot Is Born",
+            "description": "Founded The Hope Tarot in Delhi — a practice built on one promise: readings that leave you with something to actually do, not just something to feel."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2022",
+            "title": "40,000 Clients, 75 Countries",
+            "description": "Crossed forty thousand one-on-one readings across seventy-five countries — from Delhi flats to San Francisco boardrooms to families waiting on visa outcomes."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2025",
+            "title": "National Prestige Award",
+            "description": "Named Best Spiritual Guide and Life Coach of the Year at the National Prestige Awards — a moment of quiet pride for a practice that's stayed grounded through every stage of growth."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
