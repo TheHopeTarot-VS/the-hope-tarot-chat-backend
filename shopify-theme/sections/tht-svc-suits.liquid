@@ -113,7 +113,7 @@
                   href="{{ block.settings.link }}"
                   {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
                 >
-                  {{ block.settings.link_text }}
+                  <span>{{ block.settings.link_text }}</span>
                   <span class="tht-svc-service-card__link-arrow" aria-hidden="true">→</span>
                 </a>
               {%- endif -%}
@@ -335,8 +335,6 @@
     stroke-width: 1;
   }
 
-  /* --- Title — bigger + bolder. Description below is deliberately
-     untouched, exactly as it was, per instruction. --- */
   #tht-svc-suits-{{ section.id }} .tht-svc-service-card__title {
     position: relative;
     z-index: 1;
@@ -359,45 +357,51 @@
     line-height: 1.6;
   }
 
+  /* --- CTA Button ------------------------------------------------------ */
   #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link {
     position: relative;
     z-index: 1;
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-top: 0.85rem;
-    padding-bottom: 3px;
-    color: var(--tht-wine);
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: auto; /* Pushes button to the bottom evenly */
+    padding: 0.8rem 1.5rem;
+    background: var(--tht-wine);
+    color: #fff;
     font-family: var(--tht-font-label);
-    font-size: 0.6rem;
+    font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.14em;
-    text-decoration: none;
     text-transform: uppercase;
-    border-bottom: 1px solid rgba(158, 66, 89, 0.4);
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px -8px rgba(158, 66, 89, 0.45);
     transition:
-      gap 0.3s var(--tht-ease),
-      color 0.3s var(--tht-ease),
-      border-color 0.3s var(--tht-ease);
-  }
-
-  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:hover,
-  #tht-svc-suits-{{ section.id }}
-  .tht-svc-service-card:hover
-  .tht-svc-service-card__link {
-    gap: 0.6rem;
+      background 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.3s ease;
   }
 
   #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:hover {
-    color: var(--tht-forest-800);
-    border-color: var(--tht-forest-800);
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px -10px rgba(43, 24, 29, 0.4);
   }
 
   #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:focus-visible {
     outline: 2px solid var(--tht-wine);
     outline-offset: 4px;
-    border-radius: 2px;
+    border-radius: 999px;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:hover .tht-svc-service-card__link-arrow {
+    transform: translateX(3px);
   }
 
   /* --- Ember glow (behaviour unchanged, kept scoped per instance) ------ */
@@ -564,7 +568,9 @@
     }
 
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link {
-      margin-top: 0.55rem;
+      margin-top: auto;
+      width: 100%;
+      padding: 0.65rem 1rem;
     }
   }
 
@@ -730,7 +736,7 @@
           "type": "text",
           "id": "link_text",
           "label": "Link text",
-          "default": "Learn more"
+          "default": "Book Now"
         },
         {
           "type": "checkbox",
@@ -770,7 +776,7 @@
             "watermark_icon": "face",
             "title": "Face Reading",
             "description": "See what your face already reveals about your gifts, blocks, and best paths forward.",
-            "link_text": "Learn more"
+            "link_text": "Book Now"
           }
         },
         {
@@ -780,7 +786,7 @@
             "watermark_icon": "cup",
             "title": "Tarot & Oracle Reading",
             "description": "One-on-one readings for the questions on your mind — love, family, or a decision you're carrying.",
-            "link_text": "Learn more"
+            "link_text": "Book Now"
           }
         },
         {
@@ -790,7 +796,7 @@
             "watermark_icon": "star",
             "title": "Crystal Healing",
             "description": "Restore your energy with a session tailored to what you're carrying right now.",
-            "link_text": "Learn more"
+            "link_text": "Book Now"
           }
         }
       ]

@@ -1,15 +1,10 @@
 {%- comment -%}
-  The Hope Tarot — About : Testimonials
+  The Hope Tarot — About : Testimonials (Marquee Version)
   ─────────────────────────────────────────────────────────────
-  "Letters from clients" layout — CSS-columns masonry so each
-  card can be its natural height. Feels like handwritten notes
-  pinned to a wall, not a rotating slider.
-
-  Each card carries: quote, situation tag (love / career /
-  marriage / visa / general), client first-name + initial,
-  country. Rating stars are optional per card.
-
-  Structured data: Review + AggregateRating.
+  Continuous scrolling testimonial cards.
+  - Desktop: Two opposite-moving lanes.
+  - Mobile: Single moving lane, properly optimized and centered.
+  - Features edge-fade (appearing/disappearing) and adjustable speed.
 {%- endcomment -%}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
@@ -27,50 +22,48 @@
 <section
   id="tht-abt-tst-{{ section.id }}"
   class="tht-abt-tst {{ section.settings.bg_class }}"
+  style="--marquee-speed: {{ section.settings.speed }}s;"
 >
-  <div class="tht-abt-tst__head tht-reveal" data-tht-reveal>
-    {%- if section.settings.eyebrow != blank -%}
-      <p class="tht-abt-tst__eyebrow">{{ section.settings.eyebrow }}</p>
-    {%- endif -%}
+  <div class="tht-container tht-reveal" data-tht-reveal>
+    <div class="tht-abt-tst__head">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-abt-tst__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
 
-    {%- if section.settings.heading != blank -%}
-      <h2 class="tht-abt-tst__title">{{ section.settings.heading }}</h2>
-    {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-abt-tst__title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
 
-    {%- if section.settings.subheading != blank -%}
-      <p class="tht-abt-tst__sub">{{ section.settings.subheading }}</p>
-    {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="tht-abt-tst__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
 
-    {%- if rated_count > 0 and section.settings.show_summary -%}
-      {%- assign avg = total_rating | times: 1.0 | divided_by: rated_count -%}
-      <div class="tht-abt-tst__summary">
-        <div class="tht-abt-tst__summary-rating" aria-label="Average rating {{ avg | round: 1 }} out of 5">
-          {%- for i in (1..5) -%}
-            <span class="tht-abt-tst__star{% if i <= avg %} tht-active{% endif %}" aria-hidden="true">★</span>
-          {%- endfor -%}
+      {%- if rated_count > 0 and section.settings.show_summary -%}
+        {%- assign avg = total_rating | times: 1.0 | divided_by: rated_count -%}
+        <div class="tht-abt-tst__summary">
+          <div class="tht-abt-tst__summary-rating" aria-label="Average rating {{ avg | round: 1 }} out of 5">
+            {%- for i in (1..5) -%}
+              <span class="tht-abt-tst__star{% if i <= avg %} tht-active{% endif %}" aria-hidden="true">★</span>
+            {%- endfor -%}
+          </div>
+          <p class="tht-abt-tst__summary-meta">
+            <strong>{{ avg | round: 1 }}</strong> average · {{ section.settings.summary_client_line }}
+          </p>
         </div>
-        <p class="tht-abt-tst__summary-meta">
-          <strong>{{ avg | round: 1 }}</strong> average · {{ section.settings.summary_client_line }}
-        </p>
-      </div>
-    {%- endif -%}
+      {%- endif -%}
+    </div>
   </div>
 
-  <div class="tht-abt-tst__grid tht-reveal" data-tht-reveal>
-    {%- assign t_i = 0 -%}
+  {%- comment -%} ── Capture Card HTML to duplicate for seamless looping ── {%- endcomment -%}
+  
+  {%- capture all_cards_html -%}
     {%- for block in section.blocks -%}
       {%- if block.type == 'testimonial' -%}
-        {%- assign t_i = t_i | plus: 1 -%}
-        <figure
-          class="tht-abt-tst__card"
-          style="--tht-index: {{ t_i }};"
-          {{ block.shopify_attributes }}
-        >
+        <figure class="tht-abt-tst__card" {{ block.shopify_attributes }}>
           <div class="tht-abt-tst__card-top">
             {%- if block.settings.tag != blank -%}
               <span class="tht-abt-tst__tag">{{ block.settings.tag }}</span>
             {%- endif -%}
-
             {%- if block.settings.rating > 0 -%}
               <span class="tht-abt-tst__card-rating" aria-label="Rating {{ block.settings.rating }} out of 5">
                 {%- for i in (1..5) -%}
@@ -79,11 +72,9 @@
               </span>
             {%- endif -%}
           </div>
-
           <blockquote class="tht-abt-tst__quote">
             {{ block.settings.quote }}
           </blockquote>
-
           <figcaption class="tht-abt-tst__meta">
             <span class="tht-abt-tst__name">{{ block.settings.name }}</span>
             {%- if block.settings.location != blank -%}
@@ -93,18 +84,102 @@
         </figure>
       {%- endif -%}
     {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- capture lane1_cards_html -%}
+    {%- for block in section.blocks -%}
+      {%- assign mod = forloop.index | modulo: 2 -%}
+      {%- if block.type == 'testimonial' and mod != 0 -%}
+        <figure class="tht-abt-tst__card" {{ block.shopify_attributes }}>
+          <div class="tht-abt-tst__card-top">
+            {%- if block.settings.tag != blank -%}
+              <span class="tht-abt-tst__tag">{{ block.settings.tag }}</span>
+            {%- endif -%}
+            {%- if block.settings.rating > 0 -%}
+              <span class="tht-abt-tst__card-rating" aria-label="Rating {{ block.settings.rating }} out of 5">
+                {%- for i in (1..5) -%}
+                  <span class="tht-abt-tst__star{% if i <= block.settings.rating %} tht-active{% endif %}" aria-hidden="true">★</span>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+          </div>
+          <blockquote class="tht-abt-tst__quote">{{ block.settings.quote }}</blockquote>
+          <figcaption class="tht-abt-tst__meta">
+            <span class="tht-abt-tst__name">{{ block.settings.name }}</span>
+            {%- if block.settings.location != blank -%}
+              <span class="tht-abt-tst__loc">{{ block.settings.location }}</span>
+            {%- endif -%}
+          </figcaption>
+        </figure>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- capture lane2_cards_html -%}
+    {%- for block in section.blocks -%}
+      {%- assign mod = forloop.index | modulo: 2 -%}
+      {%- if block.type == 'testimonial' and mod == 0 -%}
+        <figure class="tht-abt-tst__card" {{ block.shopify_attributes }}>
+          <div class="tht-abt-tst__card-top">
+            {%- if block.settings.tag != blank -%}
+              <span class="tht-abt-tst__tag">{{ block.settings.tag }}</span>
+            {%- endif -%}
+            {%- if block.settings.rating > 0 -%}
+              <span class="tht-abt-tst__card-rating" aria-label="Rating {{ block.settings.rating }} out of 5">
+                {%- for i in (1..5) -%}
+                  <span class="tht-abt-tst__star{% if i <= block.settings.rating %} tht-active{% endif %}" aria-hidden="true">★</span>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+          </div>
+          <blockquote class="tht-abt-tst__quote">{{ block.settings.quote }}</blockquote>
+          <figcaption class="tht-abt-tst__meta">
+            <span class="tht-abt-tst__name">{{ block.settings.name }}</span>
+            {%- if block.settings.location != blank -%}
+              <span class="tht-abt-tst__loc">{{ block.settings.location }}</span>
+            {%- endif -%}
+          </figcaption>
+        </figure>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- comment -%} ── Marquee Containers ── {%- endcomment -%}
+  <div class="tht-marquee-wrapper">
+    
+    <!-- Mobile: 1 Lane (All Cards) -->
+    <div class="tht-marquee-mobile">
+      <div class="tht-marquee-track tht-scroll-left">
+        <div class="tht-marquee-content">{{ all_cards_html }}</div>
+        <div class="tht-marquee-content" aria-hidden="true">{{ all_cards_html }}</div>
+      </div>
+    </div>
+
+    <!-- Desktop: 2 Lanes (Split Cards) -->
+    <div class="tht-marquee-desktop">
+      <div class="tht-marquee-track tht-scroll-left">
+        <div class="tht-marquee-content">{{ lane1_cards_html }}</div>
+        <div class="tht-marquee-content" aria-hidden="true">{{ lane1_cards_html }}</div>
+      </div>
+      <div class="tht-marquee-track tht-scroll-right" style="margin-top: 1.5rem;">
+        <div class="tht-marquee-content">{{ lane2_cards_html }}</div>
+        <div class="tht-marquee-content" aria-hidden="true">{{ lane2_cards_html }}</div>
+      </div>
+    </div>
+
   </div>
 
   {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
-    <div class="tht-abt-tst__cta-wrap tht-reveal" data-tht-reveal>
-      <a class="tht-abt-tst__cta" href="{{ section.settings.cta_link }}">
-        <span>{{ section.settings.cta_label }}</span>
-        <span class="tht-abt-tst__cta-arrow" aria-hidden="true">→</span>
-      </a>
+    <div class="tht-container tht-reveal" data-tht-reveal>
+      <div class="tht-abt-tst__cta-wrap">
+        <a class="tht-abt-tst__cta" href="{{ section.settings.cta_link }}">
+          <span>{{ section.settings.cta_label }}</span>
+          <span class="tht-abt-tst__cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   {%- endif -%}
 </section>
-
 
 {%- comment -%} ────────── STRUCTURED DATA ────────── {%- endcomment -%}
 {%- if rated_count > 0 -%}
@@ -143,8 +218,14 @@
 <style>
   #tht-abt-tst-{{ section.id }} {
     position: relative;
-    padding: clamp(3rem, 6vw, 5.5rem) 1.25rem;
+    padding: clamp(3rem, 6vw, 5.5rem) 0;
     overflow: hidden;
+  }
+
+  .tht-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
   }
 
   /* ───────── Head ───────── */
@@ -217,41 +298,70 @@
     font-size: 0.85rem;
     line-height: 1.35;
   }
-
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__summary-meta strong {
     color: var(--tht-ink-on-light);
     font-weight: 600;
   }
 
-  /* ───────── Grid — CSS columns masonry ───────── */
-  #tht-abt-tst-{{ section.id }} .tht-abt-tst__grid {
-    column-count: 3;
-    column-gap: 1.15rem;
-    max-width: 1200px;
-    margin: 0 auto;
+  /* ───────── Continuous Marquee Settings ───────── */
+  .tht-marquee-wrapper {
+    position: relative;
+    width: 100vw;
+    max-width: 100%;
+    overflow: hidden;
+    /* Edge fade effect (Appearing/Disappearing) */
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   }
 
+  .tht-marquee-track {
+    display: flex;
+    width: max-content;
+  }
+
+  /* Pause animations on hover/touch */
+  .tht-marquee-wrapper:hover .tht-marquee-track,
+  .tht-marquee-wrapper:active .tht-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .tht-marquee-content {
+    display: flex;
+    gap: 1.5rem;
+    padding-right: 1.5rem; /* Must equal gap for seamless loop */
+  }
+
+  /* Animations */
+  .tht-scroll-left {
+    animation: marquee-left var(--marquee-speed, 40s) linear infinite;
+  }
+  .tht-scroll-right {
+    animation: marquee-right var(--marquee-speed, 40s) linear infinite;
+  }
+
+  @keyframes marquee-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  
+  @keyframes marquee-right {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ───────── Card Styles ───────── */
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__card {
-    display: block;
-    break-inside: avoid;
-    margin: 0 0 1.15rem;
-    padding: 1.4rem 1.35rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    width: 360px; /* Fixed width for predictable marquee layout */
+    margin: 0;
+    padding: 1.6rem 1.5rem;
     background: #fff;
     border: 1px solid rgba(43, 24, 29, 0.08);
     border-radius: 12px;
     box-shadow: 0 6px 20px -10px rgba(43, 24, 29, 0.14);
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 0.65s var(--tht-ease, ease) calc(var(--tht-index, 1) * 60ms),
-      transform 0.65s var(--tht-ease, ease) calc(var(--tht-index, 1) * 60ms),
-      box-shadow 0.35s ease,
-      border-color 0.35s ease;
-  }
-
-  #tht-abt-tst-{{ section.id }} .tht-visible .tht-abt-tst__card {
-    opacity: 1;
-    transform: none;
+    white-space: normal; /* Override marquee no-wrap */
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
 
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__card:hover {
@@ -259,22 +369,21 @@
     box-shadow: 0 20px 44px -20px rgba(43, 24, 29, 0.22);
   }
 
-  /* ───────── Card top row ───────── */
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.65rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 1rem;
   }
 
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__tag {
     display: inline-flex;
-    padding: 0.25rem 0.6rem;
+    padding: 0.3rem 0.7rem;
     background: rgba(158, 66, 89, 0.09);
     color: var(--tht-wine);
     font-family: var(--tht-font-label);
-    font-size: 0.58rem;
+    font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -293,25 +402,24 @@
     color: var(--tht-wine);
   }
 
-  /* ───────── Quote ───────── */
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__quote {
     position: relative;
-    margin: 0 0 1rem;
+    margin: 0 0 auto 0;
     padding-left: 0.9rem;
     color: var(--tht-ink-on-light);
     font-family: var(--tht-font-body);
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.6;
     border-left: 2px solid rgba(158, 66, 89, 0.35);
   }
 
-  /* ───────── Meta ───────── */
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding-top: 0.6rem;
+    padding-top: 1rem;
+    margin-top: 1.25rem;
     border-top: 1px dashed rgba(158, 66, 89, 0.14);
   }
 
@@ -325,7 +433,7 @@
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__loc {
     color: var(--tht-ink-on-light-soft);
     font-family: var(--tht-font-label);
-    font-size: 0.6rem;
+    font-size: 0.65rem;
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -334,7 +442,7 @@
   /* ───────── CTA ───────── */
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__cta-wrap {
     text-align: center;
-    margin-top: 2.5rem;
+    margin-top: 3rem;
   }
 
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__cta {
@@ -364,7 +472,7 @@
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__cta-arrow { transition: transform 0.3s ease; }
   #tht-abt-tst-{{ section.id }} .tht-abt-tst__cta:hover .tht-abt-tst__cta-arrow { transform: translateX(3px); }
 
-  /* ───────── Reveal ───────── */
+  /* ───────── Header/CTA Reveal ───────── */
   #tht-abt-tst-{{ section.id }} .tht-reveal {
     opacity: 0;
     transform: translateY(18px);
@@ -375,26 +483,28 @@
     transform: none;
   }
 
-  /* ───────── Tablet ───────── */
-  @media (max-width: 899px) {
-    #tht-abt-tst-{{ section.id }} .tht-abt-tst__grid {
-      column-count: 2;
-    }
+  /* ───────── Responsive Visibility & Sizes ───────── */
+  @media (min-width: 769px) {
+    .tht-marquee-mobile { display: none; }
   }
 
-  /* ───────── Mobile ───────── */
-  @media (max-width: 560px) {
-    #tht-abt-tst-{{ section.id }} .tht-abt-tst__grid {
-      column-count: 1;
-      column-gap: 0;
-    }
+  @media (max-width: 768px) {
+    .tht-marquee-desktop { display: none; }
+    
+    /* Optimize card size for mobile view so they aren't too large */
     #tht-abt-tst-{{ section.id }} .tht-abt-tst__card {
-      margin-bottom: 0.85rem;
+      width: 75vw;
+      max-width: 310px;
+      padding: 1.25rem 1.15rem;
+    }
+
+    #tht-abt-tst-{{ section.id }} .tht-abt-tst__quote {
+      font-size: 0.95rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #tht-abt-tst-{{ section.id }} .tht-abt-tst__card,
+    .tht-marquee-track { animation: none !important; }
     #tht-abt-tst-{{ section.id }} .tht-reveal {
       transition: none !important;
       transform: none !important;
@@ -404,10 +514,12 @@
 </style>
 
 <script>
-  (function () {
+  document.addEventListener('DOMContentLoaded', function () {
     var root = document.getElementById('tht-abt-tst-{{ section.id }}');
     if (!root) return;
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Reveal headers and CTA
     root.querySelectorAll('.tht-reveal').forEach(function (el) {
       if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
       new IntersectionObserver(function (entries, obs) {
@@ -416,7 +528,7 @@
         });
       }, { threshold: 0.12 }).observe(el);
     });
-  })();
+  });
 </script>
 
 {% schema %}
@@ -433,6 +545,18 @@
     { "type": "header", "content": "Rating summary" },
     { "type": "checkbox", "id": "show_summary", "label": "Show average rating pill", "default": true },
     { "type": "text", "id": "summary_client_line", "label": "Line beside average", "default": "based on 40,000+ readings" },
+
+    { "type": "header", "content": "Animation" },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scrolling Speed (Seconds)",
+      "min": 15,
+      "max": 120,
+      "step": 5,
+      "default": 45,
+      "info": "Lower is faster. Higher is slower."
+    },
 
     { "type": "header", "content": "CTA" },
     { "type": "text", "id": "cta_label", "label": "Button text", "default": "Book Your Reading" },
@@ -464,7 +588,7 @@
   ],
   "presets": [
     {
-      "name": "About: Testimonials",
+      "name": "About: Testimonials (Marquee)",
       "blocks": [
         {
           "type": "testimonial",

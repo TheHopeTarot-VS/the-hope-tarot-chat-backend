@@ -12,6 +12,8 @@
     in the Theme Editor, and merchants can add/remove steps.
   - Slides render as real <img> elements (not CSS background-image)
     for proper lazy-loading, responsive srcset, and alt text.
+  - Added Media Settings to control image aspect ratios dynamically 
+    (1:1, 8:7, 4:3, 16:9) to prevent wide images from cropping.
   - Colour/type tokens swapped for the site's existing wine /
     parchment / display-serif system — no new visual language.
   - Timing (--tht-proc-step-duration) and pause-on-interaction are
@@ -32,7 +34,11 @@
   data-image-side="{{ section.settings.image_side }}"
   data-step-duration="{{ section.settings.step_duration }}"
   data-pause-on-interaction="{{ section.settings.pause_on_interaction }}"
-  style="--tht-proc-step-duration: {{ section.settings.step_duration }}s;"
+  style="
+    --tht-proc-step-duration: {{ section.settings.step_duration }}s;
+    --tht-image-ratio: {{ section.settings.image_ratio }};
+    --tht-image-fit: {{ section.settings.image_fit }};
+  "
 >
   <div class="tht-card-frame" data-tht-frame>
     <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
@@ -209,7 +215,8 @@
   /* ───────── Image panel ───────── */
   #tht-proc-{{ section.id }} .tht-proc__media {
     position: relative;
-    aspect-ratio: 8 / 7;
+    /* Uses dynamic aspect ratio selected from schema */
+    aspect-ratio: var(--tht-image-ratio, 8 / 7);
     border-radius: 14px;
     overflow: hidden;
     isolation: isolate;
@@ -257,8 +264,9 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
     object-position: center;
+    /* Respects user choice for cover or contain */
+    object-fit: var(--tht-image-fit, cover); 
   }
 
   #tht-proc-{{ section.id }} .tht-proc__slide-placeholder {
@@ -472,18 +480,11 @@
     /* Image always first on smaller screens, regardless of desktop side setting */
     #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__media { order: 1; }
     #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__steps { order: 2; }
-
-    #tht-proc-{{ section.id }} .tht-proc__media {
-      aspect-ratio: 4 / 3;
-      max-height: 380px;
-    }
   }
 
   /* ───────── Mobile — tuned separately, not just scaled ───────── */
   @media (max-width: 560px) {
     #tht-proc-{{ section.id }} .tht-proc__media {
-      aspect-ratio: 5 / 4;
-      max-height: 320px;
       border-radius: 12px;
     }
 
@@ -635,7 +636,31 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "The Process" },
     { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Four honest steps — from your first message to a next step you can actually use." },
 
-    { "type": "header", "content": "Layout" },
+    { "type": "header", "content": "Media Settings" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image container ratio",
+      "default": "8 / 7",
+      "info": "Change this to Wide Landscape (16:9) if your text is getting cut off.",
+      "options": [
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "8 / 7", "label": "Tarot Card (8:7)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "16 / 9", "label": "Wide Landscape (16:9)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "default": "cover",
+      "info": "Choose 'Fit inside' to prevent images from ever being cropped.",
+      "options": [
+        { "value": "cover", "label": "Fill container (crop)" },
+        { "value": "contain", "label": "Fit inside (no crop)" }
+      ]
+    },
     {
       "type": "select", "id": "image_side", "label": "Image position (desktop)",
       "default": "left",
@@ -676,7 +701,7 @@
       "type": "step",
       "name": "Step",
       "settings": [
-        { "type": "image_picker", "id": "image", "label": "Image", "info": "Roughly square works best (8:7)." },
+        { "type": "image_picker", "id": "image", "label": "Image" },
         { "type": "text", "id": "image_alt", "label": "Image alt text" },
         { "type": "text", "id": "title", "label": "Title", "default": "Step title" },
         { "type": "textarea", "id": "description", "label": "Description", "default": "One or two sentences describing this step." }
