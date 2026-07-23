@@ -3,132 +3,288 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interactive Tarot Reading</title>
+  <title>Interactive Tarot Reading — 22 Major Arcana</title>
   <style>
-    /* 1. Core Setup & Layout */
+    /* ═══════════════════════════════════════════════════════════
+       1. Core Setup & Layout
+       ═══════════════════════════════════════════════════════════ */
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
     :root {
       --card-width: 90px;
       --card-height: 160px;
+      --gold: #d4af37;
+      --gold-dim: rgba(212, 175, 55, 0.3);
+      --bg-dark: #0b0c10;
+      --bg-mid: #2a2a35;
+      --card-back-a: #1c2b36;
+      --card-back-b: #12121a;
+      --card-front: #e2dcd3;
     }
+
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      background: radial-gradient(circle at center, #2a2a35, #0b0c10);
+      background: radial-gradient(circle at center, var(--bg-mid), var(--bg-dark));
       overflow: hidden;
-      font-family: 'Georgia', serif;
-      color: #d4af37;
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      color: var(--gold);
     }
 
-    /* UI Controls at the top */
+    /* ═══════════════════════════════════════════════════════════
+       2. Controls Area (top)
+       ═══════════════════════════════════════════════════════════ */
     .controls {
       position: absolute;
-      top: 50px;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
       text-align: center;
       z-index: 300;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    .controls h2 {
+      font-size: 1.6rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      margin: 0 0 0.5rem;
+      opacity: 0.9;
     }
 
     button {
       background: transparent;
-      border: 2px solid #d4af37;
-      color: #d4af37;
-      padding: 12px 24px;
-      font-size: 16px;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 12px 28px;
+      font-family: inherit;
+      font-size: 15px;
       letter-spacing: 2px;
       text-transform: uppercase;
       cursor: pointer;
       border-radius: 4px;
       transition: all 0.3s ease;
     }
-
     button:hover {
-      background: #d4af37;
-      color: #0b0c10;
+      background: var(--gold);
+      color: var(--bg-dark);
+    }
+    button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
     }
 
     #status {
-      margin-top: 15px;
+      margin-top: 12px;
       font-size: 14px;
-      opacity: 0.8;
+      opacity: 0.75;
       letter-spacing: 1px;
+      min-height: 1.2em;
     }
 
-    /* 2. The Deck & 3D Environment */
+    /* ═══════════════════════════════════════════════════════════
+       3. Mode Toggle — "Pick from Deck" / "Choose by Number"
+       ═══════════════════════════════════════════════════════════ */
+    .mode-toggle {
+      display: none;              /* hidden until deck is spread */
+      justify-content: center;
+      gap: 0;
+      margin-top: 14px;
+    }
+    .mode-toggle.visible { display: flex; }
+
+    .mode-btn {
+      padding: 8px 20px;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 0;
+      background: transparent;
+      color: var(--gold);
+      opacity: 0.55;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .mode-btn:first-child { border-radius: 4px 0 0 4px; }
+    .mode-btn:last-child  { border-radius: 0 4px 4px 0; }
+    .mode-btn.active {
+      opacity: 1;
+      background: rgba(212, 175, 55, 0.12);
+      border-color: var(--gold);
+    }
+    .mode-btn:hover:not(.active) { opacity: 0.8; }
+
+    /* ═══════════════════════════════════════════════════════════
+       4. Number Input Panel
+       ═══════════════════════════════════════════════════════════ */
+    .number-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 18px;
+      animation: fadeSlideIn 0.4s ease;
+    }
+    .number-panel.visible { display: flex; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .num-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .num-label {
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      min-width: 115px;
+      text-align: right;
+      opacity: 0.75;
+    }
+    .num-label .position-tag {
+      display: block;
+      font-size: 10px;
+      opacity: 0.6;
+      margin-top: 2px;
+    }
+
+    .num-input {
+      width: 80px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid var(--gold-dim);
+      border-radius: 6px;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 18px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .num-input::placeholder {
+      color: rgba(212, 175, 55, 0.3);
+      font-size: 13px;
+    }
+    .num-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+    }
+    .num-input.error {
+      border-color: #e74c3c;
+      animation: shake 0.3s;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(-4px); }
+      75%      { transform: translateX(4px); }
+    }
+
+    .num-card-name {
+      font-size: 12px;
+      opacity: 0.55;
+      font-style: italic;
+      min-width: 130px;
+      transition: opacity 0.3s;
+    }
+    .num-card-name.active { opacity: 0.85; color: var(--gold); }
+
+    .num-submit {
+      margin-top: 6px;
+      padding: 10px 32px;
+    }
+
+    .num-hint {
+      font-size: 11px;
+      opacity: 0.45;
+      margin-top: -6px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       5. The Deck & 3D Environment
+       ═══════════════════════════════════════════════════════════ */
     #deck {
       position: relative;
       width: var(--card-width);
       height: var(--card-height);
-      margin-bottom: 40px; /* Positioned at bottom of screen */
-      perspective: 1200px; /* Gives the flip a realistic 3D depth */
+      margin-bottom: 40px;
+      perspective: 1200px;
+      transition: opacity 0.5s, transform 0.5s;
+    }
+    #deck.dimmed {
+      opacity: 0.2;
+      pointer-events: none;
+      transform: scale(0.92);
     }
 
-    /* 3. Card Base Styling */
+    /* ═══════════════════════════════════════════════════════════
+       6. Card Base
+       ═══════════════════════════════════════════════════════════ */
     .card {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
       transform-origin: bottom center;
-      /* Smooth transitions for moving, spreading, and fading */
       transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
       cursor: pointer;
 
-      /* CSS Math for the Fan */
-      --offset: calc(var(--i) - 10.5); /* Centers the 22 Major Arcana cards */
-      --rot: calc(var(--offset) * 3.5deg); /* 3.5 degrees between each card (wider fan for 22) */
+      --offset: calc(var(--i) - 10.5);
+      --rot: calc(var(--offset) * 3.5deg);
     }
 
-    /* The inner wrapper that actually rotates 180deg */
     .card-inner {
       position: relative;
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       transform-style: preserve-3d;
       transition: transform 0.8s ease-in-out;
     }
 
-    /* Front and Back shared styles */
     .card-front, .card-back {
       position: absolute;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden; /* Hides the backside when flipped */
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
       border-radius: 8px;
-      border: 2px solid #d4af37;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+      border: 2px solid var(--gold);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.6);
     }
 
-    /* Card Back Design */
     .card-back {
-      background: repeating-linear-gradient(45deg, #1c2b36, #1c2b36 10px, #12121a 10px, #12121a 20px);
+      background: repeating-linear-gradient(45deg,
+        var(--card-back-a), var(--card-back-a) 10px,
+        var(--card-back-b) 10px, var(--card-back-b) 20px);
     }
     .card-back::after {
       content: '✧';
       position: absolute;
-      top: 50%;
-      left: 50%;
+      top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       font-size: 32px;
-      color: #d4af37;
+      color: var(--gold);
     }
 
-    /* Card Front Design */
     .card-front {
-      background: #e2dcd3;
-      transform: rotateY(180deg); /* Flipped by default */
+      background: var(--card-front);
+      transform: rotateY(180deg);
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 10px;
-      box-sizing: border-box;
+      padding: 6px;
       color: #1c2b36;
-      font-weight: bold;
+      font-weight: 600;
+      overflow: hidden;
     }
     .card-front::before {
       content: '';
@@ -136,159 +292,520 @@
       inset: 5px;
       border: 1px solid #1c2b36;
       border-radius: 4px;
+      pointer-events: none;
+    }
+    .card-front .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      position: absolute;
+      inset: 0;
+    }
+    .card-front .card-name-overlay {
+      position: relative;
+      z-index: 2;
+      font-size: 11px;
+      line-height: 1.2;
+      text-shadow: 0 1px 3px rgba(255,255,255,0.8);
     }
 
-    /* 4. Animation States */
+    /* ═══════════════════════════════════════════════════════════
+       7. Animation States
+       ═══════════════════════════════════════════════════════════ */
 
-    /* STATE 1: Spreading the cards */
+    /* SPREAD */
     #deck.spread .card {
-      /* Rotates and pushes outward to form the fan */
       transform: rotate(var(--rot)) translateY(-150px);
     }
 
-    /* STATE 2: Hovering (Pop Up) */
-    /* Only allow hover pop-ups if the deck is spread and NOT in the reveal phase */
+    /* HOVER (only when spread and not revealing) */
     #deck.spread:not(.reveal-phase) .card:hover {
       transform: rotate(var(--rot)) translateY(-190px) scale(1.05);
-      z-index: 100; /* Brings hovered card above others */
+      z-index: 100;
     }
 
-    /* STATE 3: Selected Card */
+    /* SELECTED */
     #deck.spread .card.selected {
       transform: rotate(var(--rot)) translateY(-220px) scale(1.1);
       z-index: 150;
-      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); /* Gold glow */
+    }
+    #deck.spread .card.selected::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+      pointer-events: none;
+      z-index: -1;
     }
 
-    /* STATE 4: Reveal Phase (3 cards chosen) */
-    /* Make unselected cards vanish and drop down */
+    /* REVEAL PHASE */
     #deck.reveal-phase .card:not(.selected) {
       opacity: 0;
       pointer-events: none;
       transform: translateY(0) scale(0.5);
     }
-
-    /* Move selected cards to the center */
     #deck.reveal-phase .card.selected {
-      /* JS calculates a --slot of -1 (left), 0 (center), or 1 (right) */
-      transform: translate(calc(var(--slot) * 140px), -350px) rotate(0deg) scale(1.5);
+      transform: translate(calc(var(--slot) * 160px), -320px) rotate(0deg) scale(1.6);
       z-index: 200;
     }
-
-    /* Actually trigger the 3D flip */
     #deck.reveal-phase .card.selected.flipped .card-inner {
       transform: rotateY(180deg);
     }
+
+    /* ═══════════════════════════════════════════════════════════
+       8. Position Labels (Past / Present / Future)
+       ═══════════════════════════════════════════════════════════ */
+    .position-labels {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 250;
+      gap: 80px;
+      pointer-events: none;
+    }
+    .position-labels.visible {
+      display: flex;
+    }
+    .pos-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      transform: translateY(80px);
+      transition: opacity 0.6s 0.3s, transform 0.6s 0.3s;
+      text-align: center;
+      min-width: 100px;
+    }
+    .pos-label.show {
+      opacity: 0.7;
+      transform: translateY(40px);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       9. Utility
+       ═══════════════════════════════════════════════════════════ */
+    .hidden { display: none !important; }
     
-    .hidden { display: none; }
+    .selection-count {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      transition: background 0.3s;
+    }
+    .dot.filled { background: var(--gold); }
   </style>
 </head>
 <body>
 
   <div class="controls">
+    <h2 id="heading">Choose Your Cards</h2>
     <button id="spreadBtn">Spread the Deck</button>
     <div id="status"></div>
+    <div class="selection-count hidden" id="selDots">
+      <div class="dot" id="dot0"></div>
+      <div class="dot" id="dot1"></div>
+      <div class="dot" id="dot2"></div>
+    </div>
+
+    <!-- Mode toggle -->
+    <div class="mode-toggle" id="modeToggle">
+      <button class="mode-btn active" data-mode="visual" id="btnVisual">✦ Pick from Deck</button>
+      <button class="mode-btn" data-mode="number" id="btnNumber">⌗ Choose by Number</button>
+    </div>
+
+    <!-- Number input panel -->
+    <div class="number-panel" id="numberPanel">
+      <div class="num-row">
+        <span class="num-label">First card <span class="position-tag">— Past</span></span>
+        <input class="num-input" type="number" min="1" max="78" placeholder="1–78" id="num1">
+        <span class="num-card-name" id="name1">—</span>
+      </div>
+      <div class="num-row">
+        <span class="num-label">Second card <span class="position-tag">— Present</span></span>
+        <input class="num-input" type="number" min="1" max="78" placeholder="1–78" id="num2">
+        <span class="num-card-name" id="name2">—</span>
+      </div>
+      <div class="num-row">
+        <span class="num-label">Third card <span class="position-tag">— Future</span></span>
+        <input class="num-input" type="number" min="1" max="78" placeholder="1–78" id="num3">
+        <span class="num-card-name" id="name3">—</span>
+      </div>
+      <p class="num-hint">Enter any number from 1 to 78 — each draws from the full tarot deck</p>
+      <button class="num-submit" id="numSubmit" disabled>Reveal My Cards</button>
+    </div>
   </div>
 
   <div id="deck"></div>
 
-  <script>
-    const deckContainer = document.getElementById('deck');
-    const spreadBtn = document.getElementById('spreadBtn');
-    const statusText = document.getElementById('status');
-    
-    const TOTAL_CARDS = 22;
-    let selectedCards = [];
-    let isSpread = false;
-    let isRevealed = false;
+  <!-- Position labels shown during reveal -->
+  <div class="position-labels" id="posLabels">
+    <span class="pos-label" id="lbl0">Past</span>
+    <span class="pos-label" id="lbl1">Present</span>
+    <span class="pos-label" id="lbl2">Future</span>
+  </div>
 
-    // The 22 Major Arcana — each card IS its named card, assigned sequentially
-    const MAJOR_ARCANA = [
-      "The Fool", "The Magician", "The High Priestess", "The Empress",
-      "The Emperor", "The Hierophant", "The Lovers", "The Chariot",
-      "Strength", "The Hermit", "Wheel of Fortune", "Justice",
-      "The Hanged Man", "Death", "Temperance", "The Devil",
-      "The Tower", "The Star", "The Moon", "The Sun",
-      "Judgement", "The World"
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       FULL 78-CARD TAROT DECK
+       ═══════════════════════════════════════════════════════════ */
+    const FULL_DECK = [
+      // Major Arcana (0–21)  →  img: m00..m21
+      { name: "The Fool",            img: "m00.jpg" },
+      { name: "The Magician",        img: "m01.jpg" },
+      { name: "The High Priestess",  img: "m02.jpg" },
+      { name: "The Empress",         img: "m03.jpg" },
+      { name: "The Emperor",         img: "m04.jpg" },
+      { name: "The Hierophant",      img: "m05.jpg" },
+      { name: "The Lovers",          img: "m06.jpg" },
+      { name: "The Chariot",         img: "m07.jpg" },
+      { name: "Strength",            img: "m08.jpg" },
+      { name: "The Hermit",          img: "m09.jpg" },
+      { name: "Wheel of Fortune",    img: "m10.jpg" },
+      { name: "Justice",             img: "m11.jpg" },
+      { name: "The Hanged Man",      img: "m12.jpg" },
+      { name: "Death",               img: "m13.jpg" },
+      { name: "Temperance",          img: "m14.jpg" },
+      { name: "The Devil",           img: "m15.jpg" },
+      { name: "The Tower",           img: "m16.jpg" },
+      { name: "The Star",            img: "m17.jpg" },
+      { name: "The Moon",            img: "m18.jpg" },
+      { name: "The Sun",             img: "m19.jpg" },
+      { name: "Judgement",           img: "m20.jpg" },
+      { name: "The World",           img: "m21.jpg" },
+      // Cups (22–35)  →  img: c01..c14
+      { name: "Ace of Cups",         img: "c01.jpg" },
+      { name: "Two of Cups",         img: "c02.jpg" },
+      { name: "Three of Cups",       img: "c03.jpg" },
+      { name: "Four of Cups",        img: "c04.jpg" },
+      { name: "Five of Cups",        img: "c05.jpg" },
+      { name: "Six of Cups",         img: "c06.jpg" },
+      { name: "Seven of Cups",       img: "c07.jpg" },
+      { name: "Eight of Cups",       img: "c08.jpg" },
+      { name: "Nine of Cups",        img: "c09.jpg" },
+      { name: "Ten of Cups",         img: "c10.jpg" },
+      { name: "Page of Cups",        img: "c11.jpg" },
+      { name: "Knight of Cups",      img: "c12.jpg" },
+      { name: "Queen of Cups",       img: "c13.jpg" },
+      { name: "King of Cups",        img: "c14.jpg" },
+      // Swords (36–49)  →  img: s01..s14
+      { name: "Ace of Swords",       img: "s01.jpg" },
+      { name: "Two of Swords",       img: "s02.jpg" },
+      { name: "Three of Swords",     img: "s03.jpg" },
+      { name: "Four of Swords",      img: "s04.jpg" },
+      { name: "Five of Swords",      img: "s05.jpg" },
+      { name: "Six of Swords",       img: "s06.jpg" },
+      { name: "Seven of Swords",     img: "s07.jpg" },
+      { name: "Eight of Swords",     img: "s08.jpg" },
+      { name: "Nine of Swords",      img: "s09.jpg" },
+      { name: "Ten of Swords",       img: "s10.jpg" },
+      { name: "Page of Swords",      img: "s11.jpg" },
+      { name: "Knight of Swords",    img: "s12.jpg" },
+      { name: "Queen of Swords",     img: "s13.jpg" },
+      { name: "King of Swords",      img: "s14.jpg" },
+      // Wands (50–63)  →  img: w01..w14
+      { name: "Ace of Wands",        img: "w01.jpg" },
+      { name: "Two of Wands",        img: "w02.jpg" },
+      { name: "Three of Wands",      img: "w03.jpg" },
+      { name: "Four of Wands",       img: "w04.jpg" },
+      { name: "Five of Wands",       img: "w05.jpg" },
+      { name: "Six of Wands",        img: "w06.jpg" },
+      { name: "Seven of Wands",      img: "w07.jpg" },
+      { name: "Eight of Wands",      img: "w08.jpg" },
+      { name: "Nine of Wands",       img: "w09.jpg" },
+      { name: "Ten of Wands",        img: "w10.jpg" },
+      { name: "Page of Wands",       img: "w11.jpg" },
+      { name: "Knight of Wands",     img: "w12.jpg" },
+      { name: "Queen of Wands",      img: "w13.jpg" },
+      { name: "King of Wands",       img: "w14.jpg" },
+      // Pentacles (64–77)  →  img: p01..p14
+      { name: "Ace of Pentacles",    img: "p01.jpg" },
+      { name: "Two of Pentacles",    img: "p02.jpg" },
+      { name: "Three of Pentacles",  img: "p03.jpg" },
+      { name: "Four of Pentacles",   img: "p04.jpg" },
+      { name: "Five of Pentacles",   img: "p05.jpg" },
+      { name: "Six of Pentacles",    img: "p06.jpg" },
+      { name: "Seven of Pentacles",  img: "p07.jpg" },
+      { name: "Eight of Pentacles",  img: "p08.jpg" },
+      { name: "Nine of Pentacles",   img: "p09.jpg" },
+      { name: "Ten of Pentacles",    img: "p10.jpg" },
+      { name: "Page of Pentacles",   img: "p11.jpg" },
+      { name: "Knight of Pentacles", img: "p12.jpg" },
+      { name: "Queen of Pentacles",  img: "p13.jpg" },
+      { name: "King of Pentacles",   img: "p14.jpg" },
     ];
 
-    // 1. Build the Deck — one card per Major Arcana
-    for (let i = 0; i < TOTAL_CARDS; i++) {
+    const CARD_IMG_BASE = 'db/cards/';  // Relative path to card images
+    const VISUAL_CARDS  = 22;           // Cards shown in the fan (Major Arcana only)
+    const POSITIONS     = ['Past', 'Present', 'Future'];
+
+    /* ═══════════════════════════════════════════════════════════
+       DOM References
+       ═══════════════════════════════════════════════════════════ */
+    const deckEl      = document.getElementById('deck');
+    const spreadBtn   = document.getElementById('spreadBtn');
+    const statusText  = document.getElementById('status');
+    const heading     = document.getElementById('heading');
+    const selDots     = document.getElementById('selDots');
+    const modeToggle  = document.getElementById('modeToggle');
+    const numberPanel = document.getElementById('numberPanel');
+    const btnVisual   = document.getElementById('btnVisual');
+    const btnNumber   = document.getElementById('btnNumber');
+    const numSubmit   = document.getElementById('numSubmit');
+    const posLabels   = document.getElementById('posLabels');
+    const numInputs   = [document.getElementById('num1'), document.getElementById('num2'), document.getElementById('num3')];
+    const nameSpans   = [document.getElementById('name1'), document.getElementById('name2'), document.getElementById('name3')];
+
+    /* ═══════════════════════════════════════════════════════════
+       State
+       ═══════════════════════════════════════════════════════════ */
+    let selectedCards  = [];     // DOM elements (visual mode)
+    let selectedDeck   = [];     // { deckIndex, name, img } for final reveal
+    let isSpread       = false;
+    let isRevealed     = false;
+    let mode           = 'visual';  // 'visual' | 'number'
+
+    /* ═══════════════════════════════════════════════════════════
+       BUILD THE VISUAL DECK (22 Major Arcana)
+       ═══════════════════════════════════════════════════════════ */
+    for (let i = 0; i < VISUAL_CARDS; i++) {
       const card = document.createElement('div');
       card.className = 'card';
-      card.style.setProperty('--i', i); // Pass index to CSS for math
-      card.dataset.cardIndex = i; // Store the arcana index
-      const cardName = MAJOR_ARCANA[i];
+      card.style.setProperty('--i', i);
+      card.dataset.deckIndex = i;   // 0-21 = Major Arcana indices
 
+      const arcana = FULL_DECK[i];
       card.innerHTML = `
         <div class="card-inner">
           <div class="card-back"></div>
-          <div class="card-front"><span>${cardName}</span></div>
+          <div class="card-front">
+            <img class="card-img" src="${CARD_IMG_BASE}${arcana.img}" alt="${arcana.name}" loading="lazy">
+            <span class="card-name-overlay">${arcana.name}</span>
+          </div>
         </div>
       `;
-      
-      // Add click listener to each card
+
       card.addEventListener('click', () => handleCardClick(card));
-      deckContainer.appendChild(card);
+      deckEl.appendChild(card);
     }
 
-    // 2. Spread Button Logic
+    /* ═══════════════════════════════════════════════════════════
+       SPREAD BUTTON
+       ═══════════════════════════════════════════════════════════ */
     spreadBtn.addEventListener('click', () => {
       isSpread = true;
-      deckContainer.classList.add('spread');
+      deckEl.classList.add('spread');
       spreadBtn.classList.add('hidden');
-      statusText.innerText = "Select 3 cards for your reading.";
+      heading.textContent = 'Select 3 Cards for Your Reading';
+      statusText.textContent = 'Tap a card or choose by number below';
+      selDots.classList.remove('hidden');
+      modeToggle.classList.add('visible');
     });
 
-    // 3. Selection Logic
+    /* ═══════════════════════════════════════════════════════════
+       MODE TOGGLE
+       ═══════════════════════════════════════════════════════════ */
+    btnVisual.addEventListener('click', () => switchMode('visual'));
+    btnNumber.addEventListener('click', () => switchMode('number'));
+
+    function switchMode(newMode) {
+      if (isRevealed) return;
+      mode = newMode;
+
+      btnVisual.classList.toggle('active', mode === 'visual');
+      btnNumber.classList.toggle('active', mode === 'number');
+
+      if (mode === 'number') {
+        numberPanel.classList.add('visible');
+        deckEl.classList.add('dimmed');
+        statusText.textContent = 'Enter card numbers 1–78 for each position';
+      } else {
+        numberPanel.classList.remove('visible');
+        deckEl.classList.remove('dimmed');
+        statusText.textContent = `Selected: ${selectedCards.length} / 3`;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       VISUAL SELECTION (click on fanned cards)
+       ═══════════════════════════════════════════════════════════ */
     function handleCardClick(card) {
-      if (!isSpread || isRevealed) return; // Prevent clicks before spread or after reveal
-      
-      // Allow un-selecting a card if clicked again
+      if (!isSpread || isRevealed || mode !== 'visual') return;
+
       if (card.classList.contains('selected')) {
         card.classList.remove('selected');
         selectedCards = selectedCards.filter(c => c !== card);
-        updateStatus();
-      } else {
-        // Select a new card (Max 3)
-        if (selectedCards.length < 3) {
-          card.classList.add('selected');
-          selectedCards.push(card);
-          updateStatus();
-          
-          if (selectedCards.length === 3) {
-            triggerReveal();
-          }
+        updateVisualStatus();
+      } else if (selectedCards.length < 3) {
+        card.classList.add('selected');
+        selectedCards.push(card);
+        updateVisualStatus();
+
+        if (selectedCards.length === 3) {
+          // Map visual selections to full deck data
+          selectedDeck = selectedCards.map(c => {
+            const idx = parseInt(c.dataset.deckIndex, 10);
+            return { deckIndex: idx, ...FULL_DECK[idx] };
+          });
+          setTimeout(() => triggerReveal(), 400);
         }
       }
     }
 
-    function updateStatus() {
-      if (selectedCards.length < 3) {
-        statusText.innerText = `Selected: ${selectedCards.length} / 3`;
+    function updateVisualStatus() {
+      const count = selectedCards.length;
+      statusText.textContent = count < 3
+        ? `Selected: ${count} / 3`
+        : 'Revealing your cards…';
+      updateDots(count);
+    }
+
+    function updateDots(count) {
+      for (let i = 0; i < 3; i++) {
+        document.getElementById('dot' + i).classList.toggle('filled', i < count);
       }
     }
 
-    // 4. Reveal Animation Logic
+    /* ═══════════════════════════════════════════════════════════
+       NUMBER SELECTION (type 1-78)
+       ═══════════════════════════════════════════════════════════ */
+    numInputs.forEach((inp, i) => {
+      inp.addEventListener('input', () => {
+        const val = parseInt(inp.value, 10);
+        inp.classList.remove('error');
+
+        if (val >= 1 && val <= 78) {
+          const card = FULL_DECK[val - 1];
+          nameSpans[i].textContent = card.name;
+          nameSpans[i].classList.add('active');
+        } else {
+          nameSpans[i].textContent = '—';
+          nameSpans[i].classList.remove('active');
+        }
+        validateNumInputs();
+      });
+
+      // Auto-advance to next input on valid entry
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (i < 2) numInputs[i + 1].focus();
+          else if (!numSubmit.disabled) numSubmit.click();
+        }
+      });
+    });
+
+    function validateNumInputs() {
+      const values = numInputs.map(inp => parseInt(inp.value, 10));
+      const allValid = values.every(v => v >= 1 && v <= 78);
+      
+      // Check for duplicates
+      const unique = new Set(values.filter(v => !isNaN(v)));
+      const noDupes = unique.size === values.filter(v => !isNaN(v)).length;
+      
+      numSubmit.disabled = !(allValid && noDupes);
+      
+      if (allValid && !noDupes) {
+        statusText.textContent = 'Each card must be a different number';
+      }
+    }
+
+    numSubmit.addEventListener('click', () => {
+      const values = numInputs.map(inp => parseInt(inp.value, 10));
+      
+      // Validate
+      for (let i = 0; i < 3; i++) {
+        if (values[i] < 1 || values[i] > 78 || isNaN(values[i])) {
+          numInputs[i].classList.add('error');
+          return;
+        }
+      }
+
+      // Check duplicates
+      if (new Set(values).size !== 3) {
+        statusText.textContent = 'Please choose 3 different cards';
+        numInputs.forEach(inp => inp.classList.add('error'));
+        return;
+      }
+
+      // Map to deck data
+      selectedDeck = values.map(v => ({
+        deckIndex: v - 1,
+        ...FULL_DECK[v - 1]
+      }));
+
+      // Hide number panel, show deck for reveal
+      numberPanel.classList.remove('visible');
+      modeToggle.classList.remove('visible');
+      deckEl.classList.remove('dimmed');
+      
+      // For number mode, select 3 random visual cards to animate the reveal
+      const allCards = Array.from(deckEl.querySelectorAll('.card'));
+      const shuffled = allCards.sort(() => Math.random() - 0.5).slice(0, 3);
+      selectedCards = shuffled;
+      shuffled.forEach(c => c.classList.add('selected'));
+      updateDots(3);
+
+      setTimeout(() => triggerReveal(), 300);
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       REVEAL ANIMATION
+       ═══════════════════════════════════════════════════════════ */
     function triggerReveal() {
       isRevealed = true;
-      statusText.innerText = "The cards are revealing...";
-      
-      // Start the phase (unselected cards disappear)
-      deckContainer.classList.add('reveal-phase');
-      
-      // Assign physical positions for the 3 selected cards
-      // Index 0 becomes -1 (Left)
-      // Index 1 becomes 0  (Center)
-      // Index 2 becomes 1  (Right)
+      heading.textContent = 'Your Reading';
+      statusText.textContent = 'The cards are revealing…';
+      modeToggle.classList.remove('visible');
+      numberPanel.classList.remove('visible');
+      selDots.classList.add('hidden');
+
+      // Start reveal phase (unselected cards vanish)
+      deckEl.classList.add('reveal-phase');
+
+      // Position the 3 selected cards
       selectedCards.forEach((card, index) => {
         card.style.setProperty('--slot', index - 1);
       });
-      
-      // Wait for the cards to move to the center (0.8 seconds), then flip them
+
+      // After cards move to center, inject the real images and flip
       setTimeout(() => {
-        selectedCards.forEach(card => card.classList.add('flipped'));
-        statusText.innerText = "Your reading is ready.";
+        selectedCards.forEach((card, index) => {
+          const data = selectedDeck[index];
+          const front = card.querySelector('.card-front');
+          
+          // Replace front content with real card image
+          front.innerHTML = `
+            <img class="card-img" src="${CARD_IMG_BASE}${data.img}" alt="${data.name}" loading="eager">
+          `;
+
+          card.classList.add('flipped');
+        });
+
+        statusText.textContent = '';
+
+        // Show position labels
+        posLabels.classList.add('visible');
+        setTimeout(() => {
+          document.querySelectorAll('.pos-label').forEach(lbl => lbl.classList.add('show'));
+        }, 200);
+
+        // Show card names after flip completes
+        setTimeout(() => {
+          heading.textContent = 'Your Reading Is Ready';
+          const names = selectedDeck.map((d, i) => `${POSITIONS[i]}: ${d.name}`);
+          statusText.innerHTML = names.join(' &nbsp;·&nbsp; ');
+        }, 900);
       }, 800);
     }
   </script>
