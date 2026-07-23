@@ -272,10 +272,11 @@
     {n:"Queen of Pentacles",i:"p13.jpg"},{n:"King of Pentacles",i:"p14.jpg"}
   ];
 
-  var IMG_BASE = {{ 'tht-base.css' | asset_url | split: 'tht-base.css' | first | json }};
-  /* Card images will be served from Shopify CDN once uploaded as assets,
-     for now use a relative path fallback */
-  var CARD_IMG_BASE = '/apps/tarot-cards/';  // Placeholder — will be configured
+  /* Card images are Shopify assets named tarot-{img} */
+  var CARD_IMG_PREFIX = 'tarot-';
+  function cardImgUrl(filename) {
+    return {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }} + CARD_IMG_PREFIX + filename;
+  }
 
   var VISUAL = 22;
   var POSITIONS = ['Past','Present','Future'];
@@ -322,6 +323,36 @@
 
   form.addEventListener('submit', function(e) {
     e.preventDefault();
+
+    /* ── Validate required fields ─────────────── */
+    var nameVal = document.getElementById('tr-name-' + sid).value.trim();
+    var dobVal  = document.getElementById('tr-dob-' + sid).value;
+    var pobVal  = document.getElementById('tr-pob-' + sid).value.trim();
+    var phoneVal = document.getElementById('tr-phone-' + sid).value.trim();
+    var qVal    = document.getElementById('tr-question-' + sid).value.trim();
+
+    var missing = [];
+    if (!nameVal) missing.push('Full Name');
+    if (!dobVal)  missing.push('Date of Birth');
+    if (!pobVal)  missing.push('Place of Birth');
+    if (!phoneVal) missing.push('Phone Number');
+    if (!qVal)    missing.push('Your Question');
+
+    if (missing.length > 0) {
+      /* Highlight empty fields */
+      form.querySelectorAll('.tr-input').forEach(function(inp) {
+        if (inp.required && !inp.value.trim()) {
+          inp.classList.add('tr-input--error');
+          inp.addEventListener('input', function handler() {
+            inp.classList.remove('tr-input--error');
+            inp.removeEventListener('input', handler);
+          });
+        }
+      });
+      status.textContent = 'Please fill in: ' + missing.join(', ');
+      return;
+    }
+
     var fd = new FormData(form);
     formData = {};
     fd.forEach(function(v, k) { formData[k] = v; });
@@ -371,6 +402,19 @@
 
   function spreadDeck() {
     isSpread = true;
+
+    /* ── Fisher-Yates shuffle the visual card order ── */
+    var cards = Array.from(deckEl.querySelectorAll('.tr-card'));
+    for (var j = cards.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      if (k !== j) deckEl.appendChild(cards[k]);
+      cards = Array.from(deckEl.querySelectorAll('.tr-card'));
+    }
+    /* Re-assign --i for fan positions after shuffle */
+    Array.from(deckEl.querySelectorAll('.tr-card')).forEach(function(c, idx) {
+      c.style.setProperty('--i', idx);
+    });
+
     deckEl.classList.add('tr-spread');
     heading.textContent = 'Select 3 Cards';
     status.textContent = 'Tap a card or choose by number';
@@ -442,8 +486,9 @@
     inp.addEventListener('input', function() {
       var v = parseInt(inp.value, 10);
       inp.classList.remove('tr-num-error');
+      /* Don't show card names — keep it a surprise */
       if (v >= 1 && v <= 78) {
-        nameSpans[i].textContent = DECK[v - 1].n;
+        nameSpans[i].textContent = '✓';
         nameSpans[i].classList.add('tr-num-name--active');
       } else {
         nameSpans[i].textContent = '—';
@@ -513,8 +558,8 @@
       selectedCards.forEach(function(card, index) {
         var data = selectedDeck[index];
         var front = card.querySelector('.tr-card-front');
-        /* For now show card name — real images will use Shopify CDN */
-        front.innerHTML = '<span class="tr-card-name tr-card-name--revealed">' + data.name + '</span>';
+        /* Show real card image from Shopify CDN */
+        front.innerHTML = '<img class="tr-card-img" src="' + cardImgUrl(data.img) + '" alt="' + data.name + '">';
         card.classList.add('tr-flipped');
       });
 
@@ -529,17 +574,66 @@
         var names = selectedDeck.map(function(d, i) { return POSITIONS[i] + ': ' + d.name; });
         status.innerHTML = names.join(' &nbsp;·&nbsp; ');
 
+        /* Move heading + status BELOW the cards */
+        var hdr = document.getElementById('tr-cards-header-' + sid);
+        hdr.style.order = '2';
+        hdr.style.marginTop = '2rem';
+        posLabels.style.order = '2';
+
         // Proceed to preparing screen after a short pause
-        setTimeout(function() { goTo('preparing'); }, 3000);
+        setTimeout(function() { goTo('preparing'); }, 3500);
 
         // Then to final screen (simulating backend completion)
-        setTimeout(function() { goTo('final'); }, 7000);
+        setTimeout(function() { goTo('final'); }, 7500);
       }, 900);
     }, 800);
   }
 
 })();
 </script>
+
+<style>
+  /* Card back — SVG pattern (no external image dependency) */
+  .tr-card-back {
+    background-color: #5B89C6 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22.5' height='32' viewBox='0 0 45 64'%3E%3Cpath fill='%23ffffff' d='M3,3 L42,3 L42,61 L3,61 Z M6,6 L39,6 L39,58 L6,58 Z' fill-rule='evenodd'/%3E%3Cpath fill='%23ffffff' d='M22.5,12 C30,12 34,20 34,28 C34,34 26,36 22.5,44 C19,36 11,34 11,28 C11,20 15,12 22.5,12 Z M14,47 L31,47 L31,53 L14,53 Z'/%3E%3Ccircle cx='22.5' cy='26' r='5' fill='%235B89C6'/%3E%3Ccircle cx='22.5' cy='18' r='2' fill='%235B89C6'/%3E%3C/svg%3E") !important;
+    background-size: 35px 50px !important;
+    border: 2px solid #ffffff !important;
+  }
+  .tr-card-back::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 40px !important;
+    height: 40px !important;
+    background-color: #5B89C6 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpolygon points='30,4 56,23 46,55 14,55 4,23' fill='%235B89C6' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M30,14 C38,14 43,21 43,29 C43,38 38,45 30,45 C22,45 17,38 17,29 C17,21 22,14 30,14 Z' fill='%23ffffff'/%3E%3Cpath d='M30,22 C34,22 36,25 36,29 C36,33 34,36 30,36 C26,36 24,33 24,29 C24,25 26,22 30,22 Z' fill='%235B89C6'/%3E%3Ccircle cx='30' cy='29' r='3' fill='%23ffffff'/%3E%3C/svg%3E") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    border-radius: 2px !important;
+    font-size: 0 !important;
+  }
+
+  /* Validation error highlight */
+  .tr-input--error {
+    border-color: #c0392b !important;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12) !important;
+    animation: tr-shake 0.35s ease !important;
+  }
+
+  /* Cards screen uses flex column so heading can reorder below cards on reveal */
+  [data-screen="cards"] {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  [data-screen="cards"].tr-screen--active {
+    display: flex !important;
+  }
+</style>
 
 {% stylesheet %}
 /* =================================================================
@@ -839,7 +933,7 @@
   position: relative;
   width: 90px;
   height: 160px;
-  margin: 2rem auto 3rem;
+  margin: 12rem auto 4rem;
   perspective: 1200px;
   transition: opacity 0.5s, transform 0.5s;
 }
@@ -880,13 +974,7 @@
   background: linear-gradient(135deg, var(--tht-forest-950), var(--tht-forest-800));
 }
 .tr-card-back::after {
-  content: '✧';
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 28px;
-  color: var(--tht-gilt);
-  opacity: 0.6;
+  content: none;
 }
 
 .tr-card-front {
@@ -896,7 +984,8 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 8px;
+  padding: 0;
+  overflow: hidden;
 }
 .tr-card-front::before {
   content: '';
@@ -905,6 +994,7 @@
   border: 1px solid var(--tht-gilt-dim);
   border-radius: 3px;
   pointer-events: none;
+  z-index: 2;
 }
 .tr-card-name {
   font-family: var(--tht-font-label);
@@ -918,17 +1008,23 @@
   font-weight: 600;
   color: var(--tht-forest-950);
 }
+.tr-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
 
 /* ── CARD STATES ─────────────────────────────────────────────── */
 .tr-spread .tr-card {
-  transform: rotate(var(--rot)) translateY(-150px);
+  transform: rotate(var(--rot)) translateY(-120px);
 }
 .tr-spread:not(.tr-reveal-phase) .tr-card:hover {
-  transform: rotate(var(--rot)) translateY(-190px) scale(1.05);
+  transform: rotate(var(--rot)) translateY(-155px) scale(1.05);
   z-index: 100;
 }
 .tr-spread .tr-card.tr-selected {
-  transform: rotate(var(--rot)) translateY(-220px) scale(1.1);
+  transform: rotate(var(--rot)) translateY(-170px) scale(1.1);
   z-index: 150;
 }
 .tr-spread .tr-card.tr-selected::after {
@@ -947,7 +1043,7 @@
   transform: translateY(0) scale(0.5);
 }
 .tr-reveal-phase .tr-card.tr-selected {
-  transform: translate(calc(var(--slot) * 140px), -280px) rotate(0deg) scale(1.5);
+  transform: translate(calc(var(--slot) * 140px), -80px) rotate(0deg) scale(1.6);
   z-index: 200;
 }
 .tr-reveal-phase .tr-card.tr-flipped .tr-card-inner {
@@ -958,8 +1054,8 @@
 .tr-pos-labels {
   display: none;
   justify-content: center;
-  gap: 60px;
-  margin-top: -2rem;
+  gap: 50px;
+  margin-top: 2rem;
   pointer-events: none;
 }
 .tr-pos-labels.tr-pos-visible { display: flex; }
@@ -1044,11 +1140,11 @@
   .tr-num-row { flex-wrap: wrap; gap: 6px; }
   .tr-num-label { min-width: auto; text-align: left; }
   .tr-num-name { min-width: auto; }
-  .tr-deck { margin: 1.5rem auto 2rem; }
+  .tr-deck { margin: 8rem auto 2rem; }
   .tr-reveal-phase .tr-card.tr-selected {
-    transform: translate(calc(var(--slot) * 110px), -240px) rotate(0deg) scale(1.3);
+    transform: translate(calc(var(--slot) * 100px), -120px) rotate(0deg) scale(1.2);
   }
-  .tr-pos-labels { gap: 30px; }
+  .tr-pos-labels { gap: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
