@@ -1,5 +1,5 @@
 {%- comment -%}
-  The Hope Tarot â€” Our Services
+  The Hope Tarot — Our Services
   Reusable services showcase. Every instance in the Theme Editor is fully
   independent: heading, subheading, background, particles, and each service
   card (image, badge icon, watermark, title, description, optional link) are
@@ -69,7 +69,7 @@
                   | image_tag:
                     class: 'tht-svc-service-card__image',
                     widths: '360, 540, 720, 900, 1080',
-                    sizes: '(min-width: 1000px) 33vw, (min-width: 640px) 50vw, calc(100vw - 40px)',
+                    sizes: '(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 44vw',
                     loading: image_loading,
                     alt: card_alt
                 }}
@@ -114,7 +114,7 @@
                   {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
                 >
                   {{ block.settings.link_text }}
-                  <span class="tht-svc-service-card__link-arrow" aria-hidden="true">â†’</span>
+                  <span class="tht-svc-service-card__link-arrow" aria-hidden="true">→</span>
                 </a>
               {%- endif -%}
             </div>
@@ -335,14 +335,16 @@
     stroke-width: 1;
   }
 
+  /* --- Title — bigger + bolder. Description below is deliberately
+     untouched, exactly as it was, per instruction. --- */
   #tht-svc-suits-{{ section.id }} .tht-svc-service-card__title {
     position: relative;
     z-index: 1;
     margin: 0;
     color: var(--tht-ink-on-light);
     font-family: var(--tht-font-display);
-    font-size: 1.42rem;
-    font-weight: 500;
+    font-size: 1.5rem;
+    font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.01em;
   }
@@ -474,17 +476,27 @@
     }
   }
 
-  /* --- Phone (< 640px): 1 column, tighter ------------------------------ */
+  /* --- Phone (< 640px): 2 columns, tighter ------------------------------
+     NOTE: two independent layers of horizontal padding stack on mobile —
+     the outer <section> (.tht-arcana-section base class carries
+     --tht-edge, ~20px/side) AND .tht-card-frame inside it (base class
+     carries its own clamp(1.5rem,4vw,3rem) ~24px/side). Both are
+     explicitly overridden below so the 2-column cards get real width
+     instead of losing ~44px/side to inherited theme padding.
+     ------------------------------------------------------------------- */
   @media (max-width: 640px) {
     #tht-svc-suits-{{ section.id }} {
       padding-top: 1.75rem;
       padding-bottom: 1.75rem;
+      padding-left: 0.375rem;
+      padding-right: 0.375rem;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-card-frame {
-      width: calc(100% - 1.5rem);
       padding-top: 0.5rem;
       padding-bottom: 0.5rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-corner {
@@ -507,48 +519,48 @@
       line-height: 1.5;
     }
 
+    /* Two real columns — every card visible, no horizontal scroll. */
     #tht-svc-suits-{{ section.id }} .tht-svc-service-grid {
-      grid-template-columns: 1fr;
-      gap: 0.9rem;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
       margin-top: 1.25rem;
     }
 
+    /* A squarer ratio suits a ~150px-wide column better than the old
+       full-width banner shape did. */
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__media {
-      aspect-ratio: 16 / 8.75;
-      max-height: 12.5rem;
+      aspect-ratio: 4 / 3;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__body {
       gap: 0.4rem;
-      padding: 1rem 1.05rem 1.1rem;
+      padding: 0.9rem 0.85rem 0.95rem;
     }
 
+    /* Title: bigger + bolder, sized for the narrower 2-col card.
+       Description is intentionally left untouched below. */
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__title {
-      font-size: 1.2rem;
-      line-height: 1.2;
-    }
-
-    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__description {
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.25;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__badge {
-      top: 0.65rem;
-      left: 0.65rem;
-      width: 2.1rem;
-      height: 2.1rem;
+      top: 0.55rem;
+      left: 0.55rem;
+      width: 1.9rem;
+      height: 1.9rem;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__badge svg {
-      width: 0.95rem;
-      height: 0.95rem;
+      width: 0.85rem;
+      height: 0.85rem;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__watermark {
-      width: 64px;
-      height: 64px;
-      bottom: -12px;
+      width: 48px;
+      height: 48px;
+      bottom: -10px;
     }
 
     #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link {
@@ -647,7 +659,7 @@
       "id": "dek",
       "label": "Subheading",
       "info": "Shown centred below the heading. Keep it short and relatable.",
-      "default": "Guidance for the questions life keeps asking â€” read for you, one at a time."
+      "default": "Guidance for the questions life keeps asking — read for you, one at a time."
     },
     {
       "type": "select",
@@ -702,7 +714,7 @@
           "type": "textarea",
           "id": "description",
           "label": "Description",
-          "info": "Keep it short â€” one or two sentences.",
+          "info": "Keep it short — one or two sentences.",
           "default": "See what your face already reveals about your gifts, blocks, and best paths forward."
         },
         {
@@ -767,7 +779,7 @@
             "icon": "cup",
             "watermark_icon": "cup",
             "title": "Tarot & Oracle Reading",
-            "description": "One-on-one readings for the questions on your mind â€” love, family, or a decision you're carrying.",
+            "description": "One-on-one readings for the questions on your mind — love, family, or a decision you're carrying.",
             "link_text": "Learn more"
           }
         },

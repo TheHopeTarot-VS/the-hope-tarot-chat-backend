@@ -1,32 +1,24 @@
 {%- comment -%}
-  The Hope Tarot — Our Services (v3)
+  The Hope Tarot — Our Services (v4)
   ─────────────────────────────────────────────────────────────────
-  Desktop (≥1000px) : configurable-column grid, all cards visible.
+  Desktop (≥1000px): configurable-column grid (3–6 cols, editable).
   Tablet  (768–999px): 3-column grid.
-  Mobile  (<768px)   : two REAL swipeable rows (native scroll +
-                       scroll-snap) that also auto-advance on a
-                       timer. Because it's genuine scroll — not a
-                       CSS marquee — visitors can swipe either
-                       direction, drag-scroll, or just let it play.
+  Mobile  (<768px)   : static 2-column grid. No swipe/carousel —
+                       every card is visible at once, in reading
+                       order, same as desktop/tablet, just narrower.
+  Card titles are larger and bolder at every breakpoint for clearer
+  at-a-glance scanning.
   Every card gets a "Book Now" button. Set a per-card link, or
   leave it blank to fall back to the section-wide default link.
-  All copy, timings, and images are editable from the Theme Editor.
+  All copy, columns, and images are editable from the Theme Editor.
 {%- endcomment -%}
 
 {%- liquid
-  assign total     = section.blocks | size
-  assign half      = total | divided_by: 2
-  assign remainder = total | modulo: 2
-  if remainder > 0
-    assign half = half | plus: 1
-  endif
   assign default_cta_href = section.settings.default_booking_link
 -%}
 
-{%- comment -%} ── Build each card once, reuse across grid + both mobile rows ── {%- endcomment -%}
+{%- comment -%} ── Build each card once ── {%- endcomment -%}
 {%- capture grid_html -%}{%- endcapture -%}
-{%- capture row1_html -%}{%- endcapture -%}
-{%- capture row2_html -%}{%- endcapture -%}
 
 {%- assign card_index = 0 -%}
 {%- for block in section.blocks -%}
@@ -78,7 +70,7 @@
               | image_tag:
                 class: 'tht-svc-card__img',
                 widths: '280, 400, 540, 680, 900',
-                sizes: '(min-width: 1000px) 16vw, (min-width: 768px) 30vw, 82vw',
+                sizes: '(min-width: 1000px) 16vw, (min-width: 768px) 30vw, 44vw',
                 loading: image_loading,
                 alt: card_alt
             }}
@@ -129,20 +121,12 @@
     {%- endcapture -%}
 
     {%- assign grid_html = grid_html | append: this_card -%}
-    {%- if card_index <= half -%}
-      {%- assign row1_html = row1_html | append: this_card -%}
-    {%- else -%}
-      {%- assign row2_html = row2_html | append: this_card -%}
-    {%- endif -%}
   {%- endif -%}
 {%- endfor -%}
 
 <section
   id="tht-svc-{{ section.id }}"
   class="tht-arcana-section {{ section.settings.bg_class }}"
-  data-slide-interval="{{ section.settings.slide_interval }}"
-  data-resume-delay="{{ section.settings.resume_delay }}"
-  data-pause-on-touch="{{ section.settings.pause_on_touch }}"
 >
   {%- if section.settings.show_particles -%}
     <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
@@ -166,28 +150,9 @@
       {%- endif -%}
     </div>
 
-    {%- comment -%} ── DESKTOP / TABLET GRID ── {%- endcomment -%}
+    {%- comment -%} ── ONE grid, all breakpoints. 6→3→2 columns via CSS. ── {%- endcomment -%}
     <div class="tht-svc-grid tht-reveal" data-tht-reveal="{{ section.id }}">
       {{ grid_html }}
-    </div>
-
-    {%- comment -%} ── MOBILE — two real swipeable rows ── {%- endcomment -%}
-    <div class="tht-svc-mobile" aria-label="Services — swipe to browse">
-      {%- if row1_html != blank -%}
-        <div class="tht-svc-mobile-row" data-row="1">
-          {{ row1_html }}
-        </div>
-      {%- endif -%}
-
-      {%- if row2_html != blank -%}
-        <div
-          class="tht-svc-mobile-row"
-          data-row="2"
-          {% if section.settings.reverse_second_row %}data-reverse="true"{% endif %}
-        >
-          {{ row2_html }}
-        </div>
-      {%- endif -%}
     </div>
   </div>
 </section>
@@ -241,7 +206,8 @@
   }
 
   /* ================================================================
-     DESKTOP / TABLET GRID
+     GRID — same grid element at every breakpoint; only the column
+     count and gap change via media queries below.
      ================================================================ */
   #tht-svc-{{ section.id }} .tht-svc-grid {
     display: grid;
@@ -250,14 +216,8 @@
     margin-top: 2.25rem;
   }
 
-  /* Mobile rows hidden on desktop/tablet */
-  #tht-svc-{{ section.id }} .tht-svc-mobile,
-  #tht-svc-{{ section.id }} .tht-svc-dots {
-    display: none;
-  }
-
   /* ================================================================
-     SERVICE CARD (shared by grid + mobile rows)
+     SERVICE CARD
      ================================================================ */
   #tht-svc-{{ section.id }} .tht-svc-card {
     position: relative;
@@ -292,7 +252,7 @@
     box-shadow: 0 24px 48px -16px rgba(43, 24, 29, 0.16);
   }
 
-  /* ── Card media — taller now for more visual presence ── */
+  /* ── Card media ── */
   #tht-svc-{{ section.id }} .tht-svc-card__media {
     position: relative;
     aspect-ratio: 5 / 4;
@@ -370,7 +330,7 @@
     stroke-linejoin: round;
   }
 
-  /* ── Card body — more breathing room ── */
+  /* ── Card body ── */
   #tht-svc-{{ section.id }} .tht-svc-card__body {
     position: relative;
     display: flex;
@@ -403,15 +363,19 @@
     stroke-width: 1;
   }
 
+  /* ── Title — bigger + bolder at every breakpoint. The clamp's
+     floor (1.15rem) is what actually renders on narrow phones, since
+     the vw-based middle term shrinks to near-zero there; the mobile
+     media query below repeats it explicitly for clarity anyway. ── */
   #tht-svc-{{ section.id }} .tht-svc-card__name {
     position: relative;
     z-index: 1;
     margin: 0;
     color: var(--tht-ink-on-light);
     font-family: var(--tht-font-display);
-    font-size: clamp(1.05rem, 1.1vw, 1.3rem);
-    font-weight: 500;
-    line-height: 1.2;
+    font-size: clamp(1.15rem, 1.3vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.22;
     letter-spacing: -0.01em;
   }
 
@@ -520,18 +484,40 @@
   }
 
   /* ================================================================
-     MOBILE — < 768px : hide grid, show swipeable rows
+     TABLET — 768px – 999px : fixed 3-col grid
+     ================================================================ */
+  @media (min-width: 768px) and (max-width: 999px) {
+    #tht-svc-{{ section.id }} .tht-svc-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+  }
+
+  /* ================================================================
+     MOBILE — < 768px : fixed 2-col grid (no swipe, everything visible)
      ================================================================ */
   @media (max-width: 767px) {
+    /*
+     * IMPORTANT: two independent layers of horizontal padding stack here —
+     * the outer <section> (.tht-arcana-section base class carries
+     * --tht-edge, ≈20px/side) AND the .tht-card-frame div inside it
+     * (base class carries its own clamp(1.5rem,4vw,3rem) ≈24px/side).
+     * Combined that was ~44px of dead space per side (88px total) before
+     * the grid even started. Both are overridden below — the ID selector
+     * beats each base class for these longhand properties.
+     */
     #tht-svc-{{ section.id }} {
       padding-top: 1.75rem;
       padding-bottom: 1.75rem;
+      padding-left: 0.375rem;
+      padding-right: 0.375rem;
     }
 
     #tht-svc-{{ section.id }} .tht-card-frame {
-      width: calc(100% - 0.75rem);
       padding-top: 0.5rem;
       padding-bottom: 0.5rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
     }
 
     #tht-svc-{{ section.id }} .tht-corner { opacity: 0.6; }
@@ -547,122 +533,58 @@
       margin-top: 0.5rem;
     }
 
-    /* Hide desktop grid, show mobile rows */
-    #tht-svc-{{ section.id }} .tht-svc-grid { display: none; }
-
-    #tht-svc-{{ section.id }} .tht-svc-mobile {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+    /* Two real columns — every card visible, no horizontal scroll.
+       Gap trimmed slightly too, so the width saved above goes to the
+       cards themselves rather than the space between them. */
+    #tht-svc-{{ section.id }} .tht-svc-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
       margin-top: 1.5rem;
     }
 
-    /* Real, native, swipeable scroll row — this is what makes drag/
-       swipe work in ANY direction, unlike a CSS-animated marquee. */
-    #tht-svc-{{ section.id }} .tht-svc-mobile-row {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      gap: 0.9rem;
-      padding-inline: 9%;
-      scroll-padding-inline: 9%;
-      padding-bottom: 6px; /* room for card shadow */
-    }
-
-    #tht-svc-{{ section.id }} .tht-svc-mobile-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* Bigger card — takes up more of the viewport, peeks the next */
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card {
-      flex: 0 0 82%;
-      max-width: 340px;
-      min-width: 250px;
-      scroll-snap-align: center;
-      opacity: 1; /* no stagger reveal on mobile — visible immediately */
-    }
-
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card:hover {
-      transform: none;
-      box-shadow: 0 4px 18px -8px rgba(43, 24, 29, 0.1);
-    }
-
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__body {
+    /* Tighter card proportions for the narrower ~150px column width. */
+    #tht-svc-{{ section.id }} .tht-svc-card__body {
       gap: 0.4rem;
-      padding: 1.05rem 1.1rem 1.15rem;
+      padding: 1.05rem 1rem 1.1rem;
     }
 
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__name {
-      font-size: 1.15rem;
+    #tht-svc-{{ section.id }} .tht-svc-card__name {
+      font-size: 1.15rem; /* explicit — matches the desktop clamp's floor */
+      line-height: 1.28;
     }
 
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__desc {
-      font-size: 0.88rem;
-      line-height: 1.5;
+    #tht-svc-{{ section.id }} .tht-svc-card__desc {
+      font-size: 0.85rem;
+      line-height: 1.48;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__cta {
+    #tht-svc-{{ section.id }} .tht-svc-card__cta {
       margin-top: 0.65rem;
-      padding: 0.8rem 1rem;
-      font-size: 0.74rem;
+      padding: 0.7rem 0.5rem;
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      gap: 0.3rem;
     }
 
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__badge {
+    #tht-svc-{{ section.id }} .tht-svc-card__badge {
       width: 2.1rem;
       height: 2.1rem;
       top: 0.6rem;
       left: 0.6rem;
     }
 
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__badge svg {
+    #tht-svc-{{ section.id }} .tht-svc-card__badge svg {
       width: 0.95rem;
       height: 0.95rem;
     }
 
-    #tht-svc-{{ section.id }} .tht-svc-mobile .tht-svc-card__watermark {
+    #tht-svc-{{ section.id }} .tht-svc-card__watermark {
       width: 60px;
       height: 60px;
-    }
-
-    /* ── Swipe progress dots ── */
-    #tht-svc-{{ section.id }} .tht-svc-dots {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      padding-bottom: 0.4rem;
-    }
-
-    #tht-svc-{{ section.id }} .tht-svc-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(158, 66, 89, 0.22);
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      transition: background 0.3s ease, width 0.3s ease;
-    }
-
-    #tht-svc-{{ section.id }} .tht-svc-dot.tht-active {
-      width: 20px;
-      background: var(--tht-wine);
-    }
-  }
-
-  /* ================================================================
-     TABLET — 768px – 999px : 3-col grid
-     ================================================================ */
-  @media (min-width: 768px) and (max-width: 999px) {
-    #tht-svc-{{ section.id }} .tht-svc-grid {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.1rem;
     }
   }
 
@@ -684,14 +606,14 @@
     #tht-svc-{{ section.id }} .tht-svc-ember-glow::after {
       animation: none !important;
     }
-
-    /* Swipe still works — only the automatic timer is disabled (in JS) */
   }
 </style>
 
 
 {%- comment -%} ════════════════════════════════════════════════════
-  SCRIPT
+  SCRIPT — reveal-on-scroll + decorative particles only. The mobile
+  layout is a plain CSS grid now, so no carousel/timer/touch JS is
+  needed at all.
 ════════════════════════════════════════════════════════════════ {%- endcomment -%}
 <script>
   (function () {
@@ -700,7 +622,7 @@
 
     var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ── Reveal on scroll (desktop grid) ── */
+    /* ── Reveal on scroll ── */
     root.querySelectorAll('.tht-reveal').forEach(function (el) {
       if (rm || !('IntersectionObserver' in window)) {
         el.classList.add('tht-visible');
@@ -750,148 +672,6 @@
         particles.appendChild(p);
       }
     }
-
-    /* ──────────────────────────────────────────────────────────────
-       MOBILE ROWS — real swipeable scroll + timed auto-advance
-       Swiping in either direction always works because these are
-       native scrollable elements, not a transform-driven marquee.
-       ────────────────────────────────────────────────────────────── */
-    if (rm) return;
-
-    var isMobile = function () { return window.innerWidth < 768; };
-
-    var slideInterval = parseFloat(root.dataset.slideInterval) || 4;
-    var resumeDelay    = parseFloat(root.dataset.resumeDelay) || 6;
-    var pauseOnTouch   = root.dataset.pauseOnTouch !== 'false';
-
-    var rows = root.querySelectorAll('.tht-svc-mobile-row');
-
-    rows.forEach(function (row) {
-      var cards = Array.prototype.slice.call(row.querySelectorAll('.tht-svc-card'));
-      var count = cards.length;
-      if (count < 2) return;
-
-      var reverse       = row.dataset.reverse === 'true';
-      var current        = reverse ? count - 1 : 0;
-      var timer           = null;
-      var resumeTimeout   = null;
-      var programmatic    = false;
-      var programmaticEnd = null;
-
-      /* ── Dot indicators ── */
-      var dots = document.createElement('div');
-      dots.className = 'tht-svc-dots';
-      cards.forEach(function (_, i) {
-        var dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'tht-svc-dot' + (i === current ? ' tht-active' : '');
-        dot.setAttribute('aria-label', 'Go to service card ' + (i + 1));
-        dot.addEventListener('click', function () {
-          current = i;
-          goTo(current);
-          if (pauseOnTouch) scheduleResume();
-        });
-        dots.appendChild(dot);
-      });
-      row.insertAdjacentElement('afterend', dots);
-
-      function updateDots() {
-        var buttons = dots.querySelectorAll('.tht-svc-dot');
-        buttons.forEach(function (dot, i) {
-          dot.classList.toggle('tht-active', i === current);
-        });
-      }
-
-      function cardCenterInContent(card) {
-        var rowRect  = row.getBoundingClientRect();
-        var cardRect = card.getBoundingClientRect();
-        return (cardRect.left - rowRect.left) + row.scrollLeft + cardRect.width / 2;
-      }
-
-      function goTo(idx) {
-        if (!isMobile()) return;
-        var card = cards[idx];
-        if (!card) return;
-        var rowRect  = row.getBoundingClientRect();
-        var cardRect = card.getBoundingClientRect();
-        var cardLeftInContent = (cardRect.left - rowRect.left) + row.scrollLeft;
-        var target = cardLeftInContent - (row.clientWidth - cardRect.width) / 2;
-
-        programmatic = true;
-        clearTimeout(programmaticEnd);
-        row.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-        updateDots();
-        programmaticEnd = setTimeout(function () { programmatic = false; }, 550);
-      }
-
-      function advance() {
-        if (!isMobile()) return;
-        if (reverse) {
-          current = current <= 0 ? count - 1 : current - 1;
-        } else {
-          current = current >= count - 1 ? 0 : current + 1;
-        }
-        goTo(current);
-      }
-
-      function startTimer() {
-        stopTimer();
-        timer = setInterval(advance, slideInterval * 1000);
-      }
-
-      function stopTimer() {
-        if (timer) { clearInterval(timer); timer = null; }
-      }
-
-      function scheduleResume() {
-        clearTimeout(resumeTimeout);
-        stopTimer();
-        resumeTimeout = setTimeout(startTimer, resumeDelay * 1000);
-      }
-
-      /* ── Keep dots + current index in sync with manual swipes ── */
-      var settleTimer;
-      row.addEventListener('scroll', function () {
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(function () {
-          if (!isMobile() || programmatic) return;
-          var center  = row.scrollLeft + row.clientWidth / 2;
-          var closest = 0;
-          var minDist = Infinity;
-          cards.forEach(function (c, i) {
-            var dist = Math.abs(cardCenterInContent(c) - center);
-            if (dist < minDist) { minDist = dist; closest = i; }
-          });
-          current = closest;
-          updateDots();
-          if (pauseOnTouch) scheduleResume();
-        }, 90);
-      }, { passive: true });
-
-      /* ── Pause immediately on touch, resume after configured delay ── */
-      if (pauseOnTouch) {
-        row.addEventListener('touchstart', function () {
-          stopTimer();
-          clearTimeout(resumeTimeout);
-        }, { passive: true });
-
-        row.addEventListener('touchend', function () {
-          scheduleResume();
-        }, { passive: true });
-      }
-
-      /* ── Start ── */
-      startTimer();
-
-      window.addEventListener('resize', function () {
-        if (!isMobile()) {
-          stopTimer();
-          clearTimeout(resumeTimeout);
-        } else if (!timer && !resumeTimeout) {
-          startTimer();
-        }
-      });
-    });
   })();
 </script>
 
@@ -947,7 +727,7 @@
       "max": 6,
       "step": 1,
       "default": 6,
-      "info": "Number of columns on screens ≥ 1000 px. Cards wrap to additional rows automatically."
+      "info": "Number of columns on screens ≥ 1000 px. Cards wrap to additional rows automatically. Tablet (768–999px) is always 3 columns and mobile (<768px) is always 2 columns."
     },
     {
       "type": "range",
@@ -957,45 +737,7 @@
       "max": 40,
       "step": 2,
       "default": 20,
-      "info": "Space between cards on desktop."
-    },
-    {
-      "type": "header",
-      "content": "Mobile carousel"
-    },
-    {
-      "type": "range",
-      "id": "slide_interval",
-      "label": "Auto-slide interval",
-      "min": 2,
-      "max": 20,
-      "step": 0.5,
-      "default": 4,
-      "unit": "s",
-      "info": "How long each card stays in view before auto-advancing on mobile."
-    },
-    {
-      "type": "range",
-      "id": "resume_delay",
-      "label": "Pause duration after a swipe",
-      "min": 2,
-      "max": 15,
-      "step": 0.5,
-      "default": 6,
-      "unit": "s",
-      "info": "How long auto-slide waits after someone manually swipes before it starts again."
-    },
-    {
-      "type": "checkbox",
-      "id": "pause_on_touch",
-      "label": "Pause auto-slide on touch",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "reverse_second_row",
-      "label": "Second row slides the opposite direction",
-      "default": true
+      "info": "Space between cards on desktop. Tablet and mobile use fixed, smaller gaps automatically."
     },
     {
       "type": "header",
@@ -1032,7 +774,7 @@
           "type": "image_picker",
           "id": "image",
           "label": "Service image",
-          "info": "Landscape works best. Cards now crop to a taller 5:4 frame."
+          "info": "Landscape works best. Cards crop to a 5:4 frame."
         },
         {
           "type": "text",
@@ -1107,11 +849,7 @@
         "heading": "Solutions For Your Every Concerns",
         "show_subheading": false,
         "desktop_columns": 6,
-        "card_gap": 20,
-        "slide_interval": 4,
-        "resume_delay": 6,
-        "pause_on_touch": true,
-        "reverse_second_row": true
+        "card_gap": 20
       },
       "blocks": [
         {

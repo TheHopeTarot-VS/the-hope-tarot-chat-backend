@@ -94,7 +94,15 @@
                 >
                   {%- if block.settings.icon != blank -%}
                     <span class="tht-abt-prc__pillar-icon" aria-hidden="true">
-                      {%- render 'tht-icons', icon: block.settings.icon -%}
+                      {%- comment -%} ADDED: Custom Manifestation 'Sparkles' Icon Fallback {%- endcomment -%}
+                      {%- if block.settings.icon == 'sparkles' or block.settings.icon == 'manifest' -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 3l1.912 5.813a2 2 0 001.275 1.275L21 12l-5.813 1.912a2 2 0 00-1.275 1.275L12 21l-1.912-5.813a2 2 0 00-1.275-1.275L3 12l5.813-1.912a2 2 0 001.275-1.275L12 3z"/>
+                          <path d="M5 3l.956 2.906a1 1 0 00.638.638L9 7l-2.406.956a1 1 0 00-.638.638L5 11l-.956-2.906a1 1 0 00-.638-.638L1 7l2.406-.956a1 1 0 00.638-.638L5 3z"/>
+                        </svg>
+                      {%- else -%}
+                        {%- render 'tht-icons', icon: block.settings.icon -%}
+                      {%- endif -%}
                     </span>
                   {%- endif -%}
                   <div class="tht-abt-prc__pillar-body">
@@ -126,15 +134,36 @@
   /* ── Structural Spacing ── */
   #tht-abt-prc-{{ section.id }} {
     position: relative;
-    /* Horizontal padding handled globally by .tht-about-section */
+    overflow-x: hidden;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 2vw, 1.5rem);
   }
 
   /* ── Frame ── */
   #tht-abt-prc-{{ section.id }} .tht-card-frame {
     position: relative;
     width: 100%;
-    padding: 2.5rem 0; /* Vertical breathing room so content clears the corners */
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2rem) clamp(0.5rem, 2vw, 1.5rem);
   }
+
+  /* ── Corner ornaments ── */
+  #tht-abt-prc-{{ section.id }} .tht-corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #tht-abt-prc-{{ section.id }} .tht-corner svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #tht-abt-prc-{{ section.id }} .tht-c-tl { top: 0;    left: 0;   }
+  #tht-abt-prc-{{ section.id }} .tht-c-tr { top: 0;    right: 0;  transform: scaleX(-1); }
+  #tht-abt-prc-{{ section.id }} .tht-c-bl { bottom: 0; left: 0;   transform: scaleY(-1); }
+  #tht-abt-prc-{{ section.id }} .tht-c-br { bottom: 0; right: 0;  transform: scale(-1, -1); }
 
   /* ── Grid ── */
   #tht-abt-prc-{{ section.id }} .tht-abt-prc__grid {
@@ -142,8 +171,7 @@
     grid-template-columns: 1.05fr 1fr;
     gap: clamp(2rem, 5vw, 4rem);
     align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
+    width: 100%;
   }
 
   /* Flip layout if image-side = right */
@@ -162,21 +190,6 @@
     overflow: hidden;
     box-shadow: 0 30px 80px -30px rgba(43, 24, 29, 0.35);
     background: linear-gradient(145deg, rgba(255,245,247,0.9), rgba(252,232,236,0.6));
-  }
-
-  /* Warm accent frame behind image */
-  #tht-abt-prc-{{ section.id }} .tht-abt-prc__media::before {
-    content: '';
-    position: absolute;
-    inset: 22px -22px -22px 22px;
-    border: 1px solid rgba(158, 66, 89, 0.32);
-    border-radius: 16px;
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  #tht-abt-prc-{{ section.id }}[data-image-side="right"] .tht-abt-prc__media::before {
-    inset: 22px 22px -22px -22px;
   }
 
   #tht-abt-prc-{{ section.id }} .tht-abt-prc__img {
@@ -403,9 +416,10 @@
       max-height: 460px;
     }
 
-    #tht-abt-prc-{{ section.id }} .tht-abt-prc__media::before,
-    #tht-abt-prc-{{ section.id }}[data-image-side="right"] .tht-abt-prc__media::before {
-      inset: 14px -14px -14px 14px;
+    /* Corners scale down on narrower screens */
+    #tht-abt-prc-{{ section.id }} .tht-corner {
+      width: 26px;
+      height: 26px;
     }
   }
 
@@ -413,7 +427,7 @@
   @media (max-width: 560px) {
     #tht-abt-prc-{{ section.id }} .tht-abt-prc__pillars {
       grid-template-columns: 1fr;
-      gap: 1rem;
+      gap: 1.5rem;
     }
 
     #tht-abt-prc-{{ section.id }} .tht-abt-prc__pull blockquote {

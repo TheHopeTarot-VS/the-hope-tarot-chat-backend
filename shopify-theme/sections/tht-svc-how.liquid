@@ -1,853 +1,674 @@
 {%- comment -%}
-  The Hope Tarot — Simple How It Works Section
+  The Hope Tarot — The Process
+  ─────────────────────────────────────────────────────────────
+  Rebuilt from a standalone HTML reference into a fully modular
+  Shopify section. Core interaction kept intact: a numbered step
+  list with an animated progress ring drives a crossfading image
+  panel, auto-advancing on a timer and jumping on click/tap.
 
-  Desktop: 4 simple step cards
-  Tablet: 2 cards per row
-  Mobile: compact vertical cards
+  What changed from the reference, and why:
+  - Steps + images are now section blocks (image_picker + text),
+    not a hardcoded JS array — so every word and photo is editable
+    in the Theme Editor, and merchants can add/remove steps.
+  - Slides render as real <img> elements (not CSS background-image)
+    for proper lazy-loading, responsive srcset, and alt text.
+  - Colour/type tokens swapped for the site's existing wine /
+    parchment / display-serif system — no new visual language.
+  - Timing (--tht-proc-step-duration) and pause-on-interaction are
+    both Theme Editor settings instead of hardcoded constants.
+  - Mobile gets its own tuned layout: smaller rings, a shorter
+    image panel, and touch-pause (not just desktop hover-pause) —
+    tuned as its own breakpoint rather than a scaled-down desktop.
 {%- endcomment -%}
 
-{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{%- assign step_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'step' -%}{%- assign step_count = step_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
 
 <section
-  id="tht-svc-how-{{ section.id }}"
-  class="tht-arcana-section tht-svc-how"
-  data-tht-svc-how
-  style="
-    --tht-how-background: {{ section.settings.background_color }};
-    --tht-how-card-background: {{ section.settings.card_background }};
-    --tht-how-accent: {{ section.settings.accent_color }};
-    --tht-how-text: {{ section.settings.text_color }};
-    --tht-how-muted: {{ section.settings.muted_text_color }};
-    --tht-how-top: {{ section.settings.padding_top }}px;
-    --tht-how-bottom: {{ section.settings.padding_bottom }}px;
-    --tht-how-mobile-top: {{ section.settings.mobile_padding_top }}px;
-    --tht-how-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
-  "
+  id="tht-proc-{{ section.id }}"
+  class="tht-proc {{ section.settings.bg_class }}"
+  data-image-side="{{ section.settings.image_side }}"
+  data-step-duration="{{ section.settings.step_duration }}"
+  data-pause-on-interaction="{{ section.settings.pause_on_interaction }}"
+  style="--tht-proc-step-duration: {{ section.settings.step_duration }}s;"
 >
-  <div
-    class="tht-card-frame tht-svc-how__frame"
-    data-tht-frame="{{ section.id }}"
-  >
-    {%- if section.settings.show_corners -%}
-      <div class="tht-corner tht-c-tl">
-        {%- render 'tht-icons', icon: 'corner' -%}
-      </div>
+  <div class="tht-card-frame" data-tht-frame>
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
 
-      <div class="tht-corner tht-c-tr">
-        {%- render 'tht-icons', icon: 'corner' -%}
-      </div>
-
-      <div class="tht-corner tht-c-bl">
-        {%- render 'tht-icons', icon: 'corner' -%}
-      </div>
-
-      <div class="tht-corner tht-c-br">
-        {%- render 'tht-icons', icon: 'corner' -%}
-      </div>
-    {%- endif -%}
-
-    <header
-      class="tht-svc-how__header tht-reveal"
-      data-tht-reveal
-    >
+    {%- comment -%} ── Header ── {%- endcomment -%}
+    <div class="tht-proc__head tht-reveal" data-tht-reveal>
       {%- if section.settings.eyebrow != blank -%}
-        <p class="tht-svc-how__eyebrow">
+        <p class="tht-proc__eyebrow">
+          <span class="tht-proc__eyebrow-line" aria-hidden="true"></span>
           {{ section.settings.eyebrow }}
         </p>
       {%- endif -%}
-
       {%- if section.settings.heading != blank -%}
-        <h2 class="tht-svc-how__heading">
-          {{ section.settings.heading }}
-        </h2>
+        <h2 class="tht-proc__title">{{ section.settings.heading }}</h2>
       {%- endif -%}
-
-      {%- if section.settings.dek != blank -%}
-        <p class="tht-svc-how__description">
-          {{ section.settings.dek }}
-        </p>
+      {%- if section.settings.subheading != blank -%}
+        <p class="tht-proc__sub">{{ section.settings.subheading }}</p>
       {%- endif -%}
-    </header>
+    </div>
 
-    {%- if section.blocks.size > 0 -%}
-      <div class="tht-svc-how__grid">
+    <div class="tht-proc__grid tht-reveal" data-tht-reveal>
+
+      {%- comment -%} ── Image panel ── {%- endcomment -%}
+      <div class="tht-proc__media" aria-hidden="true">
+        {%- if section.settings.show_deck_edge -%}
+          <div class="tht-proc__edge" aria-hidden="true"></div>
+        {%- endif -%}
+
+        {%- assign s_i = 0 -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'step' -%}
-            <article
-              class="tht-svc-how-card"
-              data-tht-how-card
-              style="--tht-how-index: {{ forloop.index0 }};"
-              {{ block.shopify_attributes }}
-            >
-              <div class="tht-svc-how-card__top">
-                <span class="tht-svc-how-card__number">
-                  {{ forloop.index | prepend: '0' }}
-                </span>
-
-                {%- if block.settings.icon != blank -%}
-                  <span
-                    class="tht-svc-how-card__icon"
-                    aria-hidden="true"
-                  >
-                    {%- render 'tht-icons', icon: block.settings.icon -%}
-                  </span>
-                {%- endif -%}
-              </div>
-
-              <div class="tht-svc-how-card__content">
-                {%- if block.settings.title != blank -%}
-                  <h3>
-                    {{ block.settings.title }}
-                  </h3>
-                {%- endif -%}
-
-                {%- if block.settings.description != blank -%}
-                  <p>
-                    {{ block.settings.description }}
-                  </p>
-                {%- endif -%}
-              </div>
-            </article>
+            {%- assign s_i = s_i | plus: 1 -%}
+            <div class="tht-proc__slide{% if s_i == 1 %} tht-active{% endif %}" data-proc-slide="{{ s_i }}">
+              {%- if block.settings.image != blank -%}
+                {%- assign step_alt = block.settings.image_alt -%}
+                {%- if step_alt == blank -%}{%- assign step_alt = block.settings.title -%}{%- endif -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1100
+                  | image_tag:
+                    class: 'tht-proc__slide-img',
+                    widths: '480, 640, 860, 1100',
+                    sizes: '(min-width: 860px) 42vw, 92vw',
+                    loading: 'lazy',
+                    alt: step_alt
+                }}
+              {%- else -%}
+                <div class="tht-proc__slide-placeholder">
+                  {% render 'tht-icons', icon: 'star' %}
+                </div>
+              {%- endif -%}
+            </div>
           {%- endif -%}
         {%- endfor -%}
       </div>
-    {%- elsif request.design_mode -%}
-      <div class="tht-svc-how__empty">
-        <h3>Add process steps</h3>
-        <p>Add Step blocks through the Theme Editor.</p>
+
+      {%- comment -%} ── Step list ── {%- endcomment -%}
+      <div class="tht-proc__steps" data-proc-steps role="tablist" aria-label="{{ section.settings.heading | default: 'Process steps' | escape }}">
+        {%- assign s_i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'step' -%}
+            {%- assign s_i = s_i | plus: 1 -%}
+            <button
+              type="button"
+              class="tht-proc__step{% if s_i == 1 %} tht-active{% endif %}"
+              role="tab"
+              aria-selected="{% if s_i == 1 %}true{% else %}false{% endif %}"
+              data-proc-step="{{ s_i }}"
+              style="--tht-index: {{ s_i }};"
+              {{ block.shopify_attributes }}
+            >
+              <span class="tht-proc__num">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="tht-proc__ring-track" cx="50" cy="50" r="46" fill="none" stroke-width="3"></circle>
+                  <circle class="tht-proc__ring-fill"  cx="50" cy="50" r="46" fill="none" stroke-width="3"></circle>
+                </svg>
+                <span class="tht-proc__num-label">{{ s_i }}</span>
+              </span>
+
+              <span class="tht-proc__step-body">
+                {%- if block.settings.title != blank -%}
+                  <span class="tht-proc__step-title">{{ block.settings.title }}</span>
+                {%- endif -%}
+                {%- if block.settings.description != blank -%}
+                  <span class="tht-proc__step-desc">
+                    <span><p>{{ block.settings.description }}</p></span>
+                  </span>
+                {%- endif -%}
+              </span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+      <div class="tht-proc__cta-wrap tht-reveal" data-tht-reveal>
+        <a class="tht-proc__cta" href="{{ section.settings.cta_link }}">
+          <span>{{ section.settings.cta_label }}</span>
+          <span class="tht-proc__cta-arrow" aria-hidden="true">→</span>
+        </a>
       </div>
     {%- endif -%}
   </div>
 </section>
 
 <style>
-  /* ============================================================
-     SECTION
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }} {
+  #tht-proc-{{ section.id }} {
     position: relative;
-    width: 100%;
-    min-height: 0 !important;
-    height: auto !important;
-    margin: 0;
-    padding:
-      var(--tht-how-top)
-      clamp(1rem, 4vw, 3rem)
-      var(--tht-how-bottom) !important;
+    padding: clamp(3rem, 6vw, 5.5rem) 0;
     overflow: hidden;
-    background: var(--tht-how-background);
   }
 
-  #tht-svc-how-{{ section.id }} *,
-  #tht-svc-how-{{ section.id }} *::before,
-  #tht-svc-how-{{ section.id }} *::after {
-    box-sizing: border-box;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__frame {
-    position: relative;
-    width: min(100%, var(--tht-container, 1220px));
-    min-height: 0 !important;
-    height: auto !important;
-    margin: 0 auto;
-    padding:
-      clamp(2.4rem, 4vw, 3.75rem)
-      clamp(1rem, 3vw, 2.5rem)
-      clamp(2.35rem, 4vw, 3.5rem) !important;
-  }
-
-  /* ============================================================
-     HEADER
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__header {
-    width: min(100%, 720px);
-    margin: 0 auto;
+  /* ───────── Header ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__head {
     text-align: center;
+    max-width: 42rem;
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__eyebrow {
-    margin: 0 0 0.7rem;
-    color: var(--tht-how-accent);
+  #tht-proc-{{ section.id }} .tht-proc__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 0.9rem;
+    color: var(--tht-wine);
     font-family: var(--tht-font-label);
     font-size: 0.68rem;
     font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: 0.19em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__heading {
-    max-width: 680px;
-    margin: 0 auto;
-    color: var(--tht-how-text);
-    font-family: var(--tht-font-display);
-    font-size: clamp(2.2rem, 4vw, 3.35rem);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+  #tht-proc-{{ section.id }} .tht-proc__eyebrow-line {
+    width: 28px;
+    height: 1px;
+    background: var(--tht-wine);
+    opacity: 0.55;
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__description {
-    max-width: 58ch;
-    margin: 0.85rem auto 0;
-    color: var(--tht-how-muted);
+  #tht-proc-{{ section.id }} .tht-proc__title {
+    margin: 0 0 0.9rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__sub {
+    margin: 0 auto;
+    max-width: 32rem;
+    color: var(--tht-ink-on-light-soft);
     font-family: var(--tht-font-body);
-    font-size: 0.96rem;
+    font-size: 1.02rem;
     line-height: 1.65;
   }
 
-  /* ============================================================
-     STEP GRID
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__grid {
+  /* ───────── Grid ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 1.15rem;
-    width: 100%;
-    margin-top: clamp(2rem, 4vw, 3rem);
-  }
-
-  /* ============================================================
-     STEP CARD
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    min-height: 235px;
-    flex-direction: column;
-    padding: 1.35rem;
-    overflow: hidden;
-    border: 1px solid rgba(158, 66, 89, 0.14);
-    border-radius: 12px;
-    background: var(--tht-how-card-background);
-    box-shadow:
-      0 16px 35px -28px rgba(58, 28, 36, 0.34);
-    transition:
-      transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 350ms ease,
-      box-shadow 350ms ease;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card::before {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 3px;
-    background: var(--tht-how-accent);
-    content: "";
-    opacity: 0.85;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card::after {
-    position: absolute;
-    top: -55px;
-    right: -55px;
-    width: 125px;
-    height: 125px;
-    border-radius: 50%;
-    background: var(--tht-how-accent);
-    content: "";
-    opacity: 0.035;
-    pointer-events: none;
-    transition:
-      opacity 350ms ease,
-      transform 350ms ease;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card:hover {
-    border-color: rgba(158, 66, 89, 0.48);
-    box-shadow:
-      0 27px 48px -30px rgba(58, 28, 36, 0.44);
-    transform: translateY(-6px);
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card:hover::after {
-    opacity: 0.075;
-    transform: scale(1.15);
-  }
-
-  /* ============================================================
-     CARD TOP
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card__top {
-    position: relative;
-    z-index: 1;
-    display: flex;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.45rem;
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card__number {
-    color: var(--tht-how-accent);
-    font-family: var(--tht-font-display);
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1;
-    opacity: 0.9;
+  #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__media { order: 2; }
+  #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__steps { order: 1; }
+
+  /* ───────── Image panel ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__media {
+    position: relative;
+    aspect-ratio: 8 / 7;
+    border-radius: 14px;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: 0 30px 80px -30px rgba(43, 24, 29, 0.35);
+    background: linear-gradient(145deg, rgba(255,245,247,0.9), rgba(252,232,236,0.6));
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card__icon {
+  /* Ornamental edge — echoes a tarot deck's spine, not literal wood-grain */
+  #tht-proc-{{ section.id }} .tht-proc__edge {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10%;
+    z-index: 2;
+    background: repeating-linear-gradient(
+      115deg,
+      var(--tht-forest-800) 0px,
+      var(--tht-wine) 3px,
+      #4a1f2c 6px,
+      var(--tht-wine) 9px
+    );
+    box-shadow: inset -8px 0 16px rgba(0, 0, 0, 0.28);
+  }
+
+  #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__edge {
+    inset: 0 0 0 auto;
+    box-shadow: inset 8px 0 16px rgba(0, 0, 0, 0.28);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.045);
+    transition: opacity 1s var(--tht-ease, ease), transform 6.5s var(--tht-ease, ease);
+    z-index: 0;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide.tht-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(158, 66, 89, 0.26);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide-placeholder svg {
+    width: 26%;
+    height: 26%;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  /* ───────── Steps ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__steps {
+    position: relative;
     display: flex;
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
+    flex-direction: column;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step {
+    position: relative;
+    display: flex;
+    gap: 1.35rem;
+    padding: 0 0 2.1rem;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* connector line */
+  #tht-proc-{{ section.id }} .tht-proc__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 3.25rem;
+    bottom: 0;
+    width: 1px;
+    background: rgba(43, 24, 29, 0.12);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step:focus-visible {
+    outline: 2px solid var(--tht-wine);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  /* ── Ring ── */
+  #tht-proc-{{ section.id }} .tht-proc__num {
+    position: relative;
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__num svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__ring-track {
+    stroke: rgba(158, 66, 89, 0.16);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__ring-fill {
+    stroke: var(--tht-wine);
+    stroke-dasharray: 289;
+    stroke-dashoffset: 289;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__ring-fill {
+    animation: tht-proc-ring-{{ section.id }} var(--tht-proc-step-duration, 6s) linear forwards;
+  }
+
+  @keyframes tht-proc-ring-{{ section.id }} {
+    from { stroke-dashoffset: 289; }
+    to   { stroke-dashoffset: 0; }
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__num-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(158, 66, 89, 0.22);
-    border-radius: 50%;
-    background: rgba(255, 247, 249, 0.75);
-    color: var(--tht-how-accent);
-    transition:
-      background 300ms ease,
-      color 300ms ease,
-      transform 300ms ease;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-display);
+    font-size: 1rem;
+    transition: color 0.35s ease;
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card:hover
-  .tht-svc-how-card__icon {
-    background: var(--tht-how-accent);
-    color: #ffffff;
-    transform: rotate(-4deg);
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__num-label {
+    color: var(--tht-ink-on-light);
+    font-weight: 700;
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card__icon svg {
+  /* ── Text ── */
+  #tht-proc-{{ section.id }} .tht-proc__step-body {
+    padding-top: 0.4rem;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step-title {
     display: block;
-    width: 21px;
-    height: 21px;
-    fill: none !important;
-    stroke: currentColor !important;
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  /* ============================================================
-     CARD CONTENT
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card__content {
-    position: relative;
-    z-index: 1;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card h3 {
-    margin: 0 0 0.55rem;
-    color: var(--tht-how-text);
+    color: var(--tht-ink-on-light-soft);
     font-family: var(--tht-font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.25;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: color 0.35s ease;
   }
 
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how-card p {
-    margin: 0;
-    color: var(--tht-how-muted);
-    font-family: var(--tht-font-body);
-    font-size: 0.87rem;
-    line-height: 1.58;
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__step-title {
+    color: var(--tht-ink-on-light);
   }
 
-  /* ============================================================
-     EMPTY STATE
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__empty {
-    max-width: 500px;
-    margin: 2rem auto 0;
-    padding: 2rem;
-    border: 1px dashed rgba(158, 66, 89, 0.3);
-    border-radius: 12px;
-    text-align: center;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__empty h3 {
-    margin: 0;
-    color: var(--tht-how-text);
-    font-family: var(--tht-font-display);
-    font-size: 1.6rem;
-  }
-
-  #tht-svc-how-{{ section.id }}
-  .tht-svc-how__empty p {
-    margin: 0.5rem 0 0;
-    color: var(--tht-how-muted);
-  }
-
-  /* ============================================================
-     REVEAL ANIMATION
-     ============================================================ */
-
-  #tht-svc-how-{{ section.id }}.has-motion
-  [data-tht-reveal],
-  #tht-svc-how-{{ section.id }}.has-motion
-  [data-tht-how-card] {
+  #tht-proc-{{ section.id }} .tht-proc__step-desc {
+    display: grid;
+    grid-template-rows: 0fr;
     opacity: 0;
-    transform: translateY(20px);
+    transition: grid-template-rows 0.45s var(--tht-ease, ease), opacity 0.35s ease 0.05s, margin-top 0.45s var(--tht-ease, ease);
+    margin-top: 0;
   }
 
-  #tht-svc-how-{{ section.id }}.has-motion
-  [data-tht-reveal].is-visible,
-  #tht-svc-how-{{ section.id }}.has-motion
-  [data-tht-how-card].is-visible {
+  #tht-proc-{{ section.id }} .tht-proc__step-desc > span {
+    overflow: hidden;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step-desc p {
+    margin: 0;
+    padding-top: 0.55rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    max-width: 42ch;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__step-desc {
+    grid-template-rows: 1fr;
     opacity: 1;
-    transform: translateY(0);
+    margin-top: 0.2rem;
   }
 
-  #tht-svc-how-{{ section.id }}
-  [data-tht-reveal] {
-    transition:
-      opacity 600ms ease,
-      transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* ───────── CTA ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__cta-wrap {
+    text-align: center;
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
   }
 
-  #tht-svc-how-{{ section.id }}
-  [data-tht-how-card] {
-    transition:
-      opacity 550ms ease,
-      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 350ms ease,
-      box-shadow 350ms ease;
-    transition-delay:
-      calc(var(--tht-how-index) * 90ms);
+  #tht-proc-{{ section.id }} .tht-proc__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.4rem;
+    background: var(--tht-wine);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+    transition: background 0.3s ease, transform 0.3s cubic-bezier(0.22,0.61,0.36,1), box-shadow 0.3s ease;
   }
 
-  /* ============================================================
-     TABLET
-     ============================================================ */
-
-  @media screen and (max-width: 1000px) {
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card {
-      min-height: 210px;
-    }
+  #tht-proc-{{ section.id }} .tht-proc__cta:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -12px rgba(43, 24, 29, 0.4);
   }
 
-  /* ============================================================
-     MOBILE
-     ============================================================ */
+  #tht-proc-{{ section.id }} .tht-proc__cta-arrow { transition: transform 0.3s ease; }
+  #tht-proc-{{ section.id }} .tht-proc__cta:hover .tht-proc__cta-arrow { transform: translateX(3px); }
 
-  @media screen and (max-width: 560px) {
-    #tht-svc-how-{{ section.id }} {
-      padding:
-        var(--tht-how-mobile-top)
-        0.75rem
-        var(--tht-how-mobile-bottom) !important;
-    }
+  /* ───────── Reveal ───────── */
+  #tht-proc-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--tht-ease, ease), transform 0.8s var(--tht-ease, ease);
+  }
+  #tht-proc-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__frame {
-      width: 100%;
-      padding: 1.75rem 0.35rem !important;
-    }
-
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__header {
-      width: calc(100% - 1rem);
-    }
-
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__eyebrow {
-      margin-bottom: 0.55rem;
-      font-size: 0.58rem;
-      letter-spacing: 0.16em;
-    }
-
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__heading {
-      font-size: clamp(1.95rem, 9vw, 2.5rem);
-    }
-
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__description {
-      margin-top: 0.65rem;
-      font-size: 0.85rem;
-      line-height: 1.52;
-    }
-
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how__grid {
+  /* ───────── Tablet ───────── */
+  @media (max-width: 899px) {
+    #tht-proc-{{ section.id }} .tht-proc__grid {
       grid-template-columns: 1fr;
-      gap: 0.85rem;
-      margin-top: 1.6rem;
+      gap: 2rem;
+      max-width: 34rem;
+      margin: 0 auto;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card {
-      display: grid;
-      grid-template-columns: 55px minmax(0, 1fr);
-      align-items: start;
-      gap: 0.95rem;
-      min-height: 0;
-      padding: 1rem;
+    /* Image always first on smaller screens, regardless of desktop side setting */
+    #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__media { order: 1; }
+    #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__steps { order: 2; }
+
+    #tht-proc-{{ section.id }} .tht-proc__media {
+      aspect-ratio: 4 / 3;
+      max-height: 380px;
+    }
+  }
+
+  /* ───────── Mobile — tuned separately, not just scaled ───────── */
+  @media (max-width: 560px) {
+    #tht-proc-{{ section.id }} .tht-proc__media {
+      aspect-ratio: 5 / 4;
+      max-height: 320px;
+      border-radius: 12px;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card__top {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 0.55rem;
-      margin: 0;
+    #tht-proc-{{ section.id }} .tht-proc__edge {
+      width: 8%;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card__number {
-      order: 2;
-      font-size: 0.78rem;
-      font-family: var(--tht-font-label);
-      font-weight: 800;
-      letter-spacing: 0.08em;
+    #tht-proc-{{ section.id }} .tht-proc__step {
+      gap: 1rem;
+      padding-bottom: 1.7rem;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card__icon {
-      order: 1;
-      width: 44px;
-      height: 44px;
-      flex-basis: 44px;
+    #tht-proc-{{ section.id }} .tht-proc__num {
+      width: 2.4rem;
+      height: 2.4rem;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card__content {
-      padding-top: 0.05rem;
+    #tht-proc-{{ section.id }} .tht-proc__step:not(:last-child)::after {
+      left: 1.2rem;
+      top: 2.65rem;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card h3 {
-      margin-bottom: 0.35rem;
+    #tht-proc-{{ section.id }} .tht-proc__num-label {
+      font-size: 0.88rem;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__step-title {
       font-size: 1.08rem;
     }
 
-    #tht-svc-how-{{ section.id }}
-    .tht-svc-how-card p {
-      font-size: 0.8rem;
-      line-height: 1.48;
+    #tht-proc-{{ section.id }} .tht-proc__step-desc p {
+      font-size: 0.92rem;
+      max-width: none;
     }
   }
 
-  /* ============================================================
-     ACCESSIBILITY
-     ============================================================ */
-
   @media (prefers-reduced-motion: reduce) {
-    #tht-svc-how-{{ section.id }} *,
-    #tht-svc-how-{{ section.id }} *::before,
-    #tht-svc-how-{{ section.id }} *::after {
-      animation: none !important;
+    #tht-proc-{{ section.id }} .tht-proc__slide,
+    #tht-proc-{{ section.id }} .tht-proc__step-desc,
+    #tht-proc-{{ section.id }} .tht-proc__ring-fill,
+    #tht-proc-{{ section.id }} .tht-reveal {
       transition: none !important;
-    }
-
-    #tht-svc-how-{{ section.id }}
-    [data-tht-reveal],
-    #tht-svc-how-{{ section.id }}
-    [data-tht-how-card] {
-      opacity: 1 !important;
+      animation: none !important;
       transform: none !important;
+      opacity: 1 !important;
     }
+    #tht-proc-{{ section.id }} .tht-proc__slide { display: none; }
+    #tht-proc-{{ section.id }} .tht-proc__slide.tht-active { display: block; }
   }
 </style>
 
 <script>
-  (() => {
-    const rootId = 'tht-svc-how-{{ section.id }}';
+  (function () {
+    var root = document.getElementById('tht-proc-{{ section.id }}');
+    if (!root) return;
 
-    function initialiseHowSection() {
-      const root = document.getElementById(rootId);
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      if (
-        !root ||
-        root.dataset.howInitialised === 'true'
-      ) {
-        return;
-      }
-
-      root.dataset.howInitialised = 'true';
-
-      const reducedMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches;
-
-      const revealElements = Array.from(
-        root.querySelectorAll(
-          '[data-tht-reveal], [data-tht-how-card]'
-        )
-      );
-
-      const frame = root.querySelector(
-        '[data-tht-frame]'
-      );
-
-      if (
-        reducedMotion ||
-        !('IntersectionObserver' in window)
-      ) {
-        revealElements.forEach((element) => {
-          element.classList.add('is-visible');
+    /* ── Reveal on scroll ── */
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
         });
+      }, { threshold: 0.12 }).observe(el);
+    });
 
-        frame?.classList.add('tht-in-view');
-        return;
-      }
+    /* ── Frame in-view (matches other sections) ── */
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('tht-in-view'); });
+      }, { threshold: 0.2 }).observe(frame);
+    }
 
-      root.classList.add('has-motion');
+    /* ────────────────────────────────────────────────────────
+       STEP / SLIDE SYNC + AUTO-ADVANCE
+       ──────────────────────────────────────────────────────── */
+    var stepsWrap = root.querySelector('[data-proc-steps]');
+    if (!stepsWrap) return;
 
-      const revealObserver =
-        new IntersectionObserver(
-          (entries, observer) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) {
-                return;
-              }
+    var steps  = Array.prototype.slice.call(root.querySelectorAll('[data-proc-step]'));
+    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-proc-slide]'));
+    if (steps.length < 2) return;
 
-              entry.target.classList.add(
-                'is-visible'
-              );
+    var stepMs        = (parseFloat(root.dataset.stepDuration) || 6) * 1000;
+    var pauseEnabled   = root.dataset.pauseOnInteraction !== 'false';
+    var active         = 0;
+    var timer          = null;
+    var paused         = false;
 
-              observer.unobserve(entry.target);
-            });
-          },
-          {
-            threshold: 0.12
+    function goTo(idx, manual) {
+      active = idx;
+      steps.forEach(function (el, i) {
+        var isActive = i === idx;
+        el.classList.toggle('tht-active', isActive);
+        el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive && !rm) {
+          var fill = el.querySelector('.tht-proc__ring-fill');
+          if (fill) {
+            fill.style.animation = 'none';
+            void fill.offsetWidth; /* reflow — restarts the CSS animation cleanly */
+            fill.style.animation = '';
           }
-        );
-
-      revealElements.forEach((element) => {
-        revealObserver.observe(element);
+        }
       });
-
-      if (frame) {
-        const frameObserver =
-          new IntersectionObserver(
-            (entries, observer) => {
-              entries.forEach((entry) => {
-                if (!entry.isIntersecting) {
-                  return;
-                }
-
-                entry.target.classList.add(
-                  'tht-in-view'
-                );
-
-                observer.unobserve(entry.target);
-              });
-            },
-            {
-              threshold: 0.16
-            }
-          );
-
-        frameObserver.observe(frame);
-      }
+      slides.forEach(function (el, i) { el.classList.toggle('tht-active', i === idx); });
+      if (manual) restart();
     }
 
-    initialiseHowSection();
-
-    const listenerKey =
-      '__thtSvcHowListener_{{ section.id }}';
-
-    if (!window[listenerKey]) {
-      window[listenerKey] = true;
-
-      document.addEventListener(
-        'shopify:section:load',
-        (event) => {
-          const containsSection =
-            event.target.id === rootId ||
-            event.target.querySelector?.(
-              '#' + rootId
-            );
-
-          if (!containsSection) {
-            return;
-          }
-
-          const root =
-            document.getElementById(rootId);
-
-          if (root) {
-            delete root.dataset.howInitialised;
-          }
-
-          initialiseHowSection();
-        }
-      );
-
-      document.addEventListener(
-        'shopify:block:select',
-        (event) => {
-          const selectedCard =
-            event.target.closest?.(
-              '[data-tht-how-card]'
-            );
-
-          if (
-            !selectedCard ||
-            !selectedCard.closest('#' + rootId)
-          ) {
-            return;
-          }
-
-          selectedCard.classList.add('is-visible');
-        }
-      );
+    function tick() {
+      goTo((active + 1) % steps.length, false);
     }
+
+    function restart() {
+      clearInterval(timer);
+      if (!paused && !rm) timer = setInterval(tick, stepMs);
+    }
+
+    steps.forEach(function (btn, i) {
+      btn.addEventListener('click', function () { goTo(i, true); });
+    });
+
+    if (pauseEnabled) {
+      /* Desktop — hover / keyboard focus pauses */
+      stepsWrap.addEventListener('mouseenter', function () { paused = true; clearInterval(timer); });
+      stepsWrap.addEventListener('mouseleave', function () { paused = false; restart(); });
+      stepsWrap.addEventListener('focusin',  function () { paused = true; clearInterval(timer); });
+      stepsWrap.addEventListener('focusout', function () { paused = false; restart(); });
+
+      /* Mobile — touch pauses, resumes shortly after release */
+      stepsWrap.addEventListener('touchstart', function () { paused = true; clearInterval(timer); }, { passive: true });
+      stepsWrap.addEventListener('touchend',   function () { paused = false; restart(); }, { passive: true });
+    }
+
+    if (!rm) restart();
   })();
 </script>
 
 {% schema %}
 {
-  "name": "SVC How It Works",
-  "tag": "div",
+  "name": "The Process",
+  "tag": "section",
   "class": "tht-section-wrapper",
-  "max_blocks": 6,
   "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "How It Works" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The Process" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Four honest steps — from your first message to a next step you can actually use." },
+
+    { "type": "header", "content": "Layout" },
     {
-      "type": "header",
-      "content": "Section content"
+      "type": "select", "id": "image_side", "label": "Image position (desktop)",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_deck_edge", "label": "Show ornamental deck-edge accent", "default": true },
+
+    { "type": "header", "content": "Timing" },
+    {
+      "type": "range", "id": "step_duration", "label": "Time per step", "min": 3, "max": 15, "step": 0.5, "default": 6, "unit": "s",
+      "info": "How long each step stays highlighted before auto-advancing."
     },
     {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "How It Works"
+      "type": "checkbox", "id": "pause_on_interaction", "label": "Pause on hover / touch", "default": true,
+      "info": "Pauses auto-advance while someone is engaging with the steps, on both desktop and mobile."
     },
+
+    { "type": "header", "content": "Call to action" },
+    { "type": "text", "id": "cta_label", "label": "Button text", "default": "Book a Reading" },
+    { "type": "url",  "id": "cta_link",  "label": "Button link" },
+
+    { "type": "header", "content": "Style" },
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Your reading in four simple steps"
-    },
-    {
-      "type": "textarea",
-      "id": "dek",
-      "label": "Description",
-      "default": "Share your details, ask your question, and receive clear guidance you can use."
-    },
-    {
-      "type": "header",
-      "content": "Colours"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "Section background",
-      "default": "#faf8ff"
-    },
-    {
-      "type": "color",
-      "id": "card_background",
-      "label": "Card background",
-      "default": "#ffffff"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Accent colour",
-      "default": "#9e4259"
-    },
-    {
-      "type": "color",
-      "id": "text_color",
-      "label": "Heading colour",
-      "default": "#2b181d"
-    },
-    {
-      "type": "color",
-      "id": "muted_text_color",
-      "label": "Description colour",
-      "default": "#6d5a60"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_corners",
-      "label": "Show decorative corners",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "Desktop spacing"
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top spacing",
-      "min": 16,
-      "max": 96,
-      "step": 4,
-      "unit": "px",
-      "default": 28
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Bottom spacing",
-      "min": 16,
-      "max": 96,
-      "step": 4,
-      "unit": "px",
-      "default": 28
-    },
-    {
-      "type": "header",
-      "content": "Mobile spacing"
-    },
-    {
-      "type": "range",
-      "id": "mobile_padding_top",
-      "label": "Mobile top spacing",
-      "min": 12,
-      "max": 72,
-      "step": 4,
-      "unit": "px",
-      "default": 20
-    },
-    {
-      "type": "range",
-      "id": "mobile_padding_bottom",
-      "label": "Mobile bottom spacing",
-      "min": 12,
-      "max": 72,
-      "step": 4,
-      "unit": "px",
-      "default": 20
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
     }
   ],
   "blocks": [
@@ -855,61 +676,43 @@
       "type": "step",
       "name": "Step",
       "settings": [
-        {
-          "type": "text",
-          "id": "icon",
-          "label": "Icon key",
-          "default": "id"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Title",
-          "default": "Share Your Details"
-        },
-        {
-          "type": "textarea",
-          "id": "description",
-          "label": "Description",
-          "default": "Share your name and birth details so Dr. Sneha can understand your situation."
-        }
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Roughly square works best (8:7)." },
+        { "type": "text", "id": "image_alt", "label": "Image alt text" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Step title" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "One or two sentences describing this step." }
       ]
     }
   ],
   "presets": [
     {
-      "name": "SVC How It Works",
+      "name": "The Process",
       "blocks": [
         {
           "type": "step",
           "settings": {
-            "icon": "id",
-            "title": "Share Your Details",
-            "description": "Share your name and birth details so Dr. Sneha can understand your situation."
+            "title": "Reach Out",
+            "description": "Message me on WhatsApp, Instagram, or email and tell me, in a line or two, what's actually on your mind."
           }
         },
         {
           "type": "step",
           "settings": {
-            "icon": "question",
-            "title": "Ask Your Question",
-            "description": "Tell us clearly what you would like guidance about."
+            "title": "We Find Your Fit",
+            "description": "Based on what you share, I recommend the right reading — tarot, face reading, crystal healing, or a combination built around your question."
           }
         },
         {
           "type": "step",
           "settings": {
-            "icon": "cards",
-            "title": "Your Cards Are Read",
-            "description": "Dr. Sneha draws and interprets the cards for your situation."
+            "title": "The Reading",
+            "description": "We meet, online or in person, for an unhurried session with no script and no filler — just your question, worked through properly."
           }
         },
         {
           "type": "step",
           "settings": {
-            "icon": "sparkle",
-            "title": "Receive Clear Guidance",
-            "description": "Get practical answers and the next steps you can take."
+            "title": "Your Next Step",
+            "description": "You leave with a clear read on where things stand, and one practical thing to actually do about it."
           }
         }
       ]

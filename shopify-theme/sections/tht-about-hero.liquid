@@ -187,6 +187,7 @@
 
   #tht-abt-hero-{{ section.id }} .tht-abt-hero__panel-inner {
     max-width: 32rem;
+    width: 100%;
   }
 
   #tht-abt-hero-{{ section.id }} .tht-abt-hero__eyebrow {
@@ -225,11 +226,12 @@
     margin: 0 0 1.15rem;
     color: var(--tht-ink-on-light);
     font-family: var(--tht-font-display);
-    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-    font-weight: 400;
-    line-height: 1.4;
+    font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+    font-weight: 700;
+    -webkit-text-stroke: 0.4px currentColor;
+    line-height: 1.45;
     font-style: italic;
-    opacity: 0.85;
+    opacity: 1;
   }
 
   #tht-abt-hero-{{ section.id }} .tht-abt-hero__body {
@@ -312,13 +314,13 @@
   #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.25rem;
   }
 
   #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-num {
     color: var(--tht-wine);
     font-family: var(--tht-font-display);
-    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    font-size: clamp(1.7rem, 2.8vw, 2.2rem); /* Increased size */
     font-weight: 600;
     line-height: 1.1;
     letter-spacing: -0.01em;
@@ -327,7 +329,7 @@
   #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-label {
     color: var(--tht-ink-on-light-soft);
     font-family: var(--tht-font-label);
-    font-size: 0.62rem;
+    font-size: 0.72rem; /* Increased size */
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -464,17 +466,32 @@
       padding: 1.75rem 1.25rem 2.25rem;
     }
 
+    /* Heading reads punchier on small screens: heavier weight and
+       tighter letter-spacing/line-height, same font-family/size logic */
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__title {
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.03;
+    }
+
+    /* Subheading gets a touch more size on mobile since it no longer
+       has vw-based scaling working in its favour at narrow widths */
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__sub {
+      font-size: 1.32rem;
+      line-height: 1.45;
+    }
+
     #tht-abt-hero-{{ section.id }} .tht-abt-hero__stats {
       grid-template-columns: repeat(3, 1fr);
       gap: 0.75rem;
     }
 
     #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-num {
-      font-size: 1.35rem;
+      font-size: 1.55rem; /* Increased size for mobile */
     }
 
     #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-label {
-      font-size: 0.58rem;
+      font-size: 0.65rem; /* Increased size for mobile */
       letter-spacing: 0.12em;
     }
 
