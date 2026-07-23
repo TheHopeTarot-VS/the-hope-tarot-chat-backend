@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Tarot Reading</title>
+  <style>
+    /* 1. Core Setup & Layout */
+    :root {
+      --card-width: 90px;
+      --card-height: 160px;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      background: radial-gradient(circle at center, #2a2a35, #0b0c10);
+      overflow: hidden;
+      font-family: 'Georgia', serif;
+      color: #d4af37;
+    }
+
+    /* UI Controls at the top */
+    .controls {
+      position: absolute;
+      top: 50px;
+      text-align: center;
+      z-index: 300;
+    }
+
+    button {
+      background: transparent;
+      border: 2px solid #d4af37;
+      color: #d4af37;
+      padding: 12px 24px;
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #d4af37;
+      color: #0b0c10;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.8;
+      letter-spacing: 1px;
+    }
+
+    /* 2. The Deck & 3D Environment */
+    #deck {
+      position: relative;
+      width: var(--card-width);
+      height: var(--card-height);
+      margin-bottom: 40px; /* Positioned at bottom of screen */
+      perspective: 1200px; /* Gives the flip a realistic 3D depth */
+    }
+
+    /* 3. Card Base Styling */
+    .card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: bottom center;
+      /* Smooth transitions for moving, spreading, and fading */
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
+      cursor: pointer;
+
+      /* CSS Math for the Fan */
+      --offset: calc(var(--i) - 10.5); /* Centers the 22 Major Arcana cards */
+      --rot: calc(var(--offset) * 3.5deg); /* 3.5 degrees between each card (wider fan for 22) */
+    }
+
+    /* The inner wrapper that actually rotates 180deg */
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.8s ease-in-out;
+    }
+
+    /* Front and Back shared styles */
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden; /* Hides the backside when flipped */
+      border-radius: 8px;
+      border: 2px solid #d4af37;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Card Back Design */
+    .card-back {
+      background: repeating-linear-gradient(45deg, #1c2b36, #1c2b36 10px, #12121a 10px, #12121a 20px);
+    }
+    .card-back::after {
+      content: '✧';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      color: #d4af37;
+    }
+
+    /* Card Front Design */
+    .card-front {
+      background: #e2dcd3;
+      transform: rotateY(180deg); /* Flipped by default */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
+      box-sizing: border-box;
+      color: #1c2b36;
+      font-weight: bold;
+    }
+    .card-front::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px solid #1c2b36;
+      border-radius: 4px;
+    }
+
+    /* 4. Animation States */
+
+    /* STATE 1: Spreading the cards */
+    #deck.spread .card {
+      /* Rotates and pushes outward to form the fan */
+      transform: rotate(var(--rot)) translateY(-150px);
+    }
+
+    /* STATE 2: Hovering (Pop Up) */
+    /* Only allow hover pop-ups if the deck is spread and NOT in the reveal phase */
+    #deck.spread:not(.reveal-phase) .card:hover {
+      transform: rotate(var(--rot)) translateY(-190px) scale(1.05);
+      z-index: 100; /* Brings hovered card above others */
+    }
+
+    /* STATE 3: Selected Card */
+    #deck.spread .card.selected {
+      transform: rotate(var(--rot)) translateY(-220px) scale(1.1);
+      z-index: 150;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); /* Gold glow */
+    }
+
+    /* STATE 4: Reveal Phase (3 cards chosen) */
+    /* Make unselected cards vanish and drop down */
+    #deck.reveal-phase .card:not(.selected) {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(0) scale(0.5);
+    }
+
+    /* Move selected cards to the center */
+    #deck.reveal-phase .card.selected {
+      /* JS calculates a --slot of -1 (left), 0 (center), or 1 (right) */
+      transform: translate(calc(var(--slot) * 140px), -350px) rotate(0deg) scale(1.5);
+      z-index: 200;
+    }
+
+    /* Actually trigger the 3D flip */
+    #deck.reveal-phase .card.selected.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+    
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <button id="spreadBtn">Spread the Deck</button>
+    <div id="status"></div>
+  </div>
+
+  <div id="deck"></div>
+
+  <script>
+    const deckContainer = document.getElementById('deck');
+    const spreadBtn = document.getElementById('spreadBtn');
+    const statusText = document.getElementById('status');
+    
+    const TOTAL_CARDS = 22;
+    let selectedCards = [];
+    let isSpread = false;
+    let isRevealed = false;
+
+    // The 22 Major Arcana — each card IS its named card, assigned sequentially
+    const MAJOR_ARCANA = [
+      "The Fool", "The Magician", "The High Priestess", "The Empress",
+      "The Emperor", "The Hierophant", "The Lovers", "The Chariot",
+      "Strength", "The Hermit", "Wheel of Fortune", "Justice",
+      "The Hanged Man", "Death", "Temperance", "The Devil",
+      "The Tower", "The Star", "The Moon", "The Sun",
+      "Judgement", "The World"
+    ];
+
+    // 1. Build the Deck — one card per Major Arcana
+    for (let i = 0; i < TOTAL_CARDS; i++) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.setProperty('--i', i); // Pass index to CSS for math
+      card.dataset.cardIndex = i; // Store the arcana index
+      const cardName = MAJOR_ARCANA[i];
+
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="card-back"></div>
+          <div class="card-front"><span>${cardName}</span></div>
+        </div>
+      `;
+      
+      // Add click listener to each card
+      card.addEventListener('click', () => handleCardClick(card));
+      deckContainer.appendChild(card);
+    }
+
+    // 2. Spread Button Logic
+    spreadBtn.addEventListener('click', () => {
+      isSpread = true;
+      deckContainer.classList.add('spread');
+      spreadBtn.classList.add('hidden');
+      statusText.innerText = "Select 3 cards for your reading.";
+    });
+
+    // 3. Selection Logic
+    function handleCardClick(card) {
+      if (!isSpread || isRevealed) return; // Prevent clicks before spread or after reveal
+      
+      // Allow un-selecting a card if clicked again
+      if (card.classList.contains('selected')) {
+        card.classList.remove('selected');
+        selectedCards = selectedCards.filter(c => c !== card);
+        updateStatus();
+      } else {
+        // Select a new card (Max 3)
+        if (selectedCards.length < 3) {
+          card.classList.add('selected');
+          selectedCards.push(card);
+          updateStatus();
+          
+          if (selectedCards.length === 3) {
+            triggerReveal();
+          }
+        }
+      }
+    }
+
+    function updateStatus() {
+      if (selectedCards.length < 3) {
+        statusText.innerText = `Selected: ${selectedCards.length} / 3`;
+      }
+    }
+
+    // 4. Reveal Animation Logic
+    function triggerReveal() {
+      isRevealed = true;
+      statusText.innerText = "The cards are revealing...";
+      
+      // Start the phase (unselected cards disappear)
+      deckContainer.classList.add('reveal-phase');
+      
+      // Assign physical positions for the 3 selected cards
+      // Index 0 becomes -1 (Left)
+      // Index 1 becomes 0  (Center)
+      // Index 2 becomes 1  (Right)
+      selectedCards.forEach((card, index) => {
+        card.style.setProperty('--slot', index - 1);
+      });
+      
+      // Wait for the cards to move to the center (0.8 seconds), then flip them
+      setTimeout(() => {
+        selectedCards.forEach(card => card.classList.add('flipped'));
+        statusText.innerText = "Your reading is ready.";
+      }, 800);
+    }
+  </script>
+
+</body>
+</html>
