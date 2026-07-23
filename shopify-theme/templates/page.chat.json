@@ -1,77 +1,64 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
-    "chat": {
-      "type": "tht-chatbot-page",
+    "reading": {
+      "type": "tht-tarot-reading",
       "blocks": {
-        "qr_1": {
-          "type": "quick_reply",
+        "sq_1": {
+          "type": "suggested_question",
           "settings": {
-            "label": "Will my relationship work out? 💕"
+            "question_text": "Will my relationship work out? 💕"
           }
         },
-        "qr_2": {
-          "type": "quick_reply",
+        "sq_2": {
+          "type": "suggested_question",
           "settings": {
-            "label": "What does my career hold this year?"
+            "question_text": "What does my career hold this year?"
           }
         },
-        "qr_3": {
-          "type": "quick_reply",
+        "sq_3": {
+          "type": "suggested_question",
           "settings": {
-            "label": "When will my luck change?"
+            "question_text": "When will my luck change?"
           }
         },
-        "qr_4": {
-          "type": "quick_reply",
+        "sq_4": {
+          "type": "suggested_question",
           "settings": {
-            "label": "Can you read my kundali / birth chart?"
+            "question_text": "How can I attract abundance?"
           }
         },
-        "qr_5": {
-          "type": "quick_reply",
+        "sq_5": {
+          "type": "suggested_question",
           "settings": {
-            "label": "I'm going through a tough time…"
+            "question_text": "I'm going through a tough time…"
           }
         },
-        "qr_6": {
-          "type": "quick_reply",
+        "sq_6": {
+          "type": "suggested_question",
           "settings": {
-            "label": "How can I attract abundance?"
+            "question_text": "Can you read my kundali / birth chart?"
           }
         }
       },
       "block_order": [
-        "qr_1",
-        "qr_2",
-        "qr_3",
-        "qr_4",
-        "qr_5",
-        "qr_6"
+        "sq_1",
+        "sq_2",
+        "sq_3",
+        "sq_4",
+        "sq_5",
+        "sq_6"
       ],
       "settings": {
-        "endpoint": "https://the-hope-tarot-chatbot.vercel.app/",
-        "eyebrow": "Ask Anything",
+        "eyebrow": "One Free Question",
         "heading": "Your question, answered",
-        "bot_name": "Dr. Sneha Jain",
-        "bot_role": "Tarot Reader & Spiritual Guide · AI",
-        "greeting": "Namaskar 🙏 I'm Dr. Sneha — okay, so let's see what the cards say for you today. What's on your mind?",
-        "placeholder": "Ask the cards…",
-        "send_label": "Draw Card",
-        "disclaimer": "AI assistant — not Dr. Sneha herself. For guidance only.",
-        "consent_text": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you."
+        "description": "Ask any question and receive a personalized tarot reading delivered to your WhatsApp.",
+        "thank_you_message": "Thank you for your question, you will get your personalized answer on your whatsapp",
+        "services_button_text": "Explore Our Services",
+        "disclaimer": "AI assistant — not Dr. Sneha herself. For guidance only."
       }
     }
   },
   "order": [
-    "chat"
+    "reading"
   ]
 }
