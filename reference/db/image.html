@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarot Card Back Design</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #1a1a24;
+    }
+
+    .card-back {
+      position: relative;
+      width: 250px;
+      height: 430px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      background-color: #5B89C6;
+      border: 6px solid #ffffff;
+      box-sizing: border-box;
+      
+      /* Repeating background grid tile */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22.5' height='32' viewBox='0 0 45 64'%3E%3Cpath fill='%23ffffff' d='M3,3 L42,3 L42,61 L3,61 Z M6,6 L39,6 L39,58 L6,58 Z' fill-rule='evenodd'/%3E%3Cpath fill='%23ffffff' d='M22.5,12 C30,12 34,20 34,28 C34,34 26,36 22.5,44 C19,36 11,34 11,28 C11,20 15,12 22.5,12 Z M14,47 L31,47 L31,53 L14,53 Z'/%3E%3Ccircle cx='22.5' cy='26' r='5' fill='%235B89C6'/%3E%3Ccircle cx='22.5' cy='18' r='2' fill='%235B89C6'/%3E%3C/svg%3E");
+      background-size: 35px 50px;
+    }
+
+    /* Central isolated crest */
+    .card-back::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      background-color: #5B89C6;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpolygon points='30,4 56,23 46,55 14,55 4,23' fill='%235B89C6' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M30,14 C38,14 43,21 43,29 C43,38 38,45 30,45 C22,45 17,38 17,29 C17,21 22,14 30,14 Z' fill='%23ffffff'/%3E%3Cpath d='M30,22 C34,22 36,25 36,29 C36,33 34,36 30,36 C26,36 24,33 24,29 C24,25 26,22 30,22 Z' fill='%235B89C6'/%3E%3Ccircle cx='30' cy='29' r='3' fill='%23ffffff'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-back"></div>
+
+</body>
+</html>
