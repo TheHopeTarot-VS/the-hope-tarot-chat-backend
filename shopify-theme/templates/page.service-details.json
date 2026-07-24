@@ -139,7 +139,18 @@
         }
       },
       "block_order": ["r-1", "r-2", "r-3"]
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Personalized Guidance",
+        "heading": "Have questions about this session?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
     }
   },
-  "order": ["hero", "tiers", "support", "benefits", "media_reviews"]
+  "order": ["hero", "tiers", "support", "benefits", "media_reviews", "popup"]
 }
