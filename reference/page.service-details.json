@@ -1,0 +1,156 @@
+{
+  "//": "─────────────────────────────────────────────────────────────────────────",
+  "// About this template": "Master page template for a single service — Tarot, Face Reading, Crystal Healing, etc. Every service page is a page in Shopify (Content → Pages) with template = page.service-details, so one file powers many pages. All copy, pricing, and imagery live in section settings and are editable per-page from the Theme Editor. Global fields (title, intro) can also be sourced from page metafields with the same keys; the sections read metafields when their own field is blank, so if you'd rather manage service copy from the Metaobject/Metafield editor you can leave the section fields empty.",
+  "// Why a page template, not product": "The 'Book Now' flow points to WhatsApp / a booking tool / a hosted checkout link — not Shopify Cart. A page template keeps that flexible; a product template would force Cart semantics that don't fit. If in future you sell fixed-price sessions through Shopify Cart, we can add a parallel product.service-details.json that reuses the same sections (they're page/product agnostic).",
+  "//─────────────────────────────────────────────────────────────────────────": "",
+
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Tarot Reading",
+        "heading": "One question, worked through properly.",
+        "intro": "An unhurried reading built around what's actually on your mind — not a script, not a spread you saw on YouTube. You leave with a clear read on where things stand and one practical thing to do about it.",
+        "image_alt": "Tarot cards laid out on a linen cloth"
+      }
+    },
+
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Pick the session that fits.",
+        "subheading": "Every session ends with a clear next step. Longer sessions go deeper — same care, more ground covered."
+      },
+      "//": "Replace REPLACE_ME_VARIANT_ID in each tier with the real variant ID from Shopify Admin → Products → (your session product) → each variant. Cart Permalink format: /cart/{variant_id}:1 — the :1 is quantity.",
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Quick Reading",
+            "price": "₹ 4,500",
+            "duration": "for 20 minutes",
+            "features": "One focused question\nCards drawn on call\nClear next step to act on",
+            "cta_label": "Book Now",
+            "cta_link": "/cart/REPLACE_ME_VARIANT_ID:1",
+            "cta_new_tab": false,
+            "highlight": false
+          }
+        },
+        "tier-2": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Regular Session",
+            "price": "₹ 6,500",
+            "duration": "for 40 minutes",
+            "features": "Room for follow-up questions\nDeeper spread + interpretation\nPractical guidance you can use\nEmail summary after the call",
+            "cta_label": "Book Now",
+            "cta_link": "/cart/REPLACE_ME_VARIANT_ID:1",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-3": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Deep Dive",
+            "price": "₹ 9,500",
+            "duration": "for 60 minutes",
+            "features": "Multiple related questions\nRelationship, career, or life-transition focus\nWritten notes shared after\n7-day follow-up window over WhatsApp",
+            "cta_label": "Book Now",
+            "cta_link": "/cart/REPLACE_ME_VARIANT_ID:1",
+            "cta_new_tab": false,
+            "highlight": false
+          }
+        },
+        "tier-4": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Urgent Session",
+            "price": "₹ 8,500",
+            "duration": "same-day, within 3 hours",
+            "features": "Priority slot, same-day booking\nFor time-sensitive decisions\nFull 40-minute session\nDirect number for the call",
+            "cta_label": "Book Urgently",
+            "cta_link": "/cart/REPLACE_ME_VARIANT_ID:1",
+            "cta_new_tab": false,
+            "highlight": false
+          }
+        }
+      },
+      "block_order": ["tier-1", "tier-2", "tier-3", "tier-4"]
+    },
+
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Need help deciding?",
+        "text": "If you're not sure which session fits, message the team and we'll point you to the right one — no obligation to book.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/91XXXXXXXXXX",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+91XXXXXXXXXX"
+      }
+    },
+
+    "benefits": {
+      "type": "tht-svc-benefits",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "What You Leave With",
+        "heading": "Not predictions — direction.",
+        "intro": "Every reading is built to answer, not entertain. Here's what a good session actually does for you."
+      },
+      "blocks": {
+        "b-1": { "type": "benefit", "settings": { "icon": "eye", "title": "A clear read on where things stand", "text": "The full picture around your question — what's driving it, what's blocking it, and what's already in motion." } },
+        "b-2": { "type": "benefit", "settings": { "icon": "star", "title": "One practical next step", "text": "Not a list of ten things. One specific action to take this week — small enough to actually do." } },
+        "b-3": { "type": "benefit", "settings": { "icon": "heart", "title": "Space to think out loud", "text": "Sometimes the reading is a mirror. You get the room to say what you already suspect and be met with an honest response." } },
+        "b-4": { "type": "benefit", "settings": { "icon": "shield", "title": "Complete confidentiality", "text": "Nothing you share leaves the session. No screenshots, no shared notes, no mentions on social." } }
+      },
+      "block_order": ["b-1", "b-2", "b-3", "b-4"]
+    },
+
+    "media_reviews": {
+      "type": "tht-svc-media-reviews",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Client Words",
+        "heading": "What people say after a session.",
+        "intro": "Screenshots and voice notes shared with permission."
+      },
+      "blocks": {
+        "r-1": {
+          "type": "media_review",
+          "settings": {
+            "media_type": "image",
+            "caption": "After a career-transition reading",
+            "attribution": "Priya S. · Mumbai"
+          }
+        },
+        "r-2": {
+          "type": "media_review",
+          "settings": {
+            "media_type": "image",
+            "caption": "Follow-up two months after a relationship session",
+            "attribution": "Anon. · Delhi"
+          }
+        },
+        "r-3": {
+          "type": "media_review",
+          "settings": {
+            "media_type": "video_url",
+            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "caption": "Client testimonial · shared with permission",
+            "attribution": "Rhea M. · Bengaluru"
+          }
+        }
+      },
+      "block_order": ["r-1", "r-2", "r-3"]
+    }
+  },
+
+  "order": ["hero", "tiers", "support", "benefits", "media_reviews"]
+}

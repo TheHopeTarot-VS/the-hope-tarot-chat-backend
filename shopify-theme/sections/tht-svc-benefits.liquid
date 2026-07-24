@@ -1,0 +1,58 @@
+{%- comment -%}
+  The Hope Tarot — Service Benefits Section
+{%- endcomment -%}
+
+<section id="tht-svc-benefits-{{ section.id }}" class="tht-svc-benefits {{ section.settings.bg_class }}" style="padding: 4rem 1.5rem;">
+  <div class="tht-card-frame" style="max-width: 72rem; margin: 0 auto;">
+    <div style="text-align: center; max-width: 42rem; margin: 0 auto 3rem;">
+      {%- if section.settings.eyebrow != blank -%}
+        <p style="font-family: var(--tht-font-label, sans-serif); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tht-wine, #9e4259); margin: 0 0 0.5rem;">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 style="font-family: var(--tht-font-display, serif); font-size: 2.2rem; font-weight: 700; margin: 0 0 0.75rem; color: #2b181d;">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.intro != blank -%}
+        <p style="font-family: var(--tht-font-body, sans-serif); font-size: 1rem; color: #5a4b4e; margin: 0;">{{ section.settings.intro }}</p>
+      {%- endif -%}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'benefit' -%}
+          <div style="padding: 1.75rem; border: 1px solid rgba(43,24,29,0.1); border-radius: 14px; background: #fff;" {{ block.shopify_attributes }}>
+            <h3 style="font-family: var(--tht-font-display, serif); font-size: 1.25rem; font-weight: 700; margin: 0 0 0.5rem; color: #2b181d;">{{ block.settings.title }}</h3>
+            <p style="font-family: var(--tht-font-body, sans-serif); font-size: 0.95rem; line-height: 1.55; color: #5a4b4e; margin: 0;">{{ block.settings.text }}</p>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Service Benefits",
+  "tag": "section",
+  "class": "section-tht-svc-benefits",
+  "settings": [
+    { "type": "text", "id": "bg_class", "label": "Background Class", "default": "tht-bg-parchment" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "What You Leave With" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Not predictions — direction." },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Every reading is built to answer, not entertain." }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit Item",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Icon Name", "default": "star" },
+        { "type": "text", "id": "title", "label": "Title", "default": "A clear read on where things stand" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "The full picture around your question." }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Service Benefits" }
+  ]
+}
+{% endschema %}
