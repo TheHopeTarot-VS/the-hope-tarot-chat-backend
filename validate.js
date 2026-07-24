@@ -37,14 +37,26 @@ export function validateChatPayload(body) {
     ? Math.max(1, Math.min(999, Math.trunc(body.visitCount)))
     : 1;
 
+  const rawPhone = body.phone || body.contactPhone || body.contact_phone || (body.contact && body.contact.phone) || (ctx && ctx.phone) || '';
+  const phone = String(rawPhone || '').trim().slice(0, 32);
+
+  const rawEmail = body.email || body.contactEmail || body.contact_email || (body.contact && body.contact.email) || (ctx && ctx.email) || '';
+  const email = String(rawEmail || '').trim().slice(0, 254);
+
+  const rawName = body.name || body.contactName || body.contact_name || (body.contact && body.contact.name) || (ctx && ctx.name) || '';
+  const name = String(rawName || '').trim().slice(0, 80);
+
   return {
     ok: true,
     value: {
       sessionId,
       message,
       history,
-      consent: body.consent === true,
+      consent: body.consent === true || Boolean(phone || email || name),
       visitCount,
+      phone: phone || null,
+      email: email || null,
+      name: name || null,
       context: {
         sourcePage: String(ctx.sourcePage || '').slice(0, LIMITS.sourcePage),
         pageType: String(ctx.pageType || '').slice(0, 60),
@@ -66,5 +78,8 @@ export function validateEventPayload(body) {
   const event = String(body.event || '');
   if (!/^[a-z_]{3,40}$/.test(event)) return { ok: false, error: 'Invalid event.' };
 
-  return { ok: true, value: { sessionId, event } };
+  const rawPhone = body.phone || body.contactPhone || body.contact_phone || (body.contact && body.contact.phone) || '';
+  const phone = String(rawPhone || '').trim().slice(0, 32);
+
+  return { ok: true, value: { sessionId, event, phone: phone || null } };
 }

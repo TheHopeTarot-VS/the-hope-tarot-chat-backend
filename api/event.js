@@ -35,7 +35,7 @@ export default async function handler(req, res) {
   const parsed = validateEventPayload(body);
   if (!parsed.ok) return json(res, 400, { error: parsed.error });
 
-  const { sessionId, event } = parsed.value;
+  const { sessionId, event, phone } = parsed.value;
 
   // Unknown events score nothing — drop them rather than pollute the table.
   const points = pointsForEvent(event);
@@ -57,11 +57,19 @@ export default async function handler(req, res) {
     const tally = {};
     for (const name of eventNames) tally[name] = (tally[name] || 0) + 1;
     tally.message_sent = session.message_count || 0;
-    if (session.contact_email || session.contact_phone) tally.contact_provided = 1;
+    if (session.contact_email || session.contact_phone || phone) tally.contact_provided = 1;
     if ((session.visit_count || 1) > 1) tally.repeat_visitor = 1;
 
     const { score, status } = computeScore(tally);
-    await updateLead(sessionId, { lead_score: score, lead_status: status });
+    const patch = { lead_score: score, lead_status: status };
+    if (phone && (!session.contact_phone || session.contact_phone !== phone)) {
+      patch.contact_phone = phone;
+      if (!session.consent_granted) {
+        patch.consent_granted = true;
+        patch.consent_at = new Date().toISOString();
+      }
+    }
+    await updateLead(sessionId, patch);
 
     return json(res, 200, { ok: true, score, status });
   } catch (err) {

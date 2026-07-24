@@ -136,7 +136,7 @@ export default async function handler(req, res) {
   const parsed = validateChatPayload(body);
   if (!parsed.ok) return json(res, 400, { error: parsed.error });
 
-  const { sessionId, message, history, consent, visitCount, context } = parsed.value;
+  const { sessionId, message, history, consent, visitCount, context, phone, email, name } = parsed.value;
 
   try {
     // ── Rate limiting: per session + per hashed IP ──────────────────────────
@@ -171,20 +171,30 @@ export default async function handler(req, res) {
     const signals = detectSignals(message);
     const service = detectServiceInterest(message) || session?.service_interest || null;
 
-    // ── Contact capture (only with consent) ──────────────────────────────────
+    // ── Contact capture (phone, email, name) ──────────────────────────────────
     const patch = {};
     let leadCaptured = false;
 
-    if (consent) {
+    const extracted = extractContact(message);
+    const targetPhone = phone || extracted.phone || null;
+    const targetEmail = email || extracted.email || null;
+    const targetName = name || extracted.name || null;
+
+    if (targetPhone || targetEmail || targetName || consent) {
       if (!session?.consent_granted) {
         patch.consent_granted = true;
         patch.consent_at = new Date().toISOString();
       }
-      const contact = extractContact(message);
-      if (contact.email && !session?.contact_email) patch.contact_email = contact.email;
-      if (contact.phone && !session?.contact_phone) patch.contact_phone = contact.phone;
-      if (contact.name && !session?.contact_name) patch.contact_name = contact.name;
-      leadCaptured = Boolean(patch.contact_email || patch.contact_phone);
+      if (targetPhone && (!session?.contact_phone || session?.contact_phone !== targetPhone)) {
+        patch.contact_phone = targetPhone;
+      }
+      if (targetEmail && (!session?.contact_email || session?.contact_email !== targetEmail)) {
+        patch.contact_email = targetEmail;
+      }
+      if (targetName && (!session?.contact_name || session?.contact_name !== targetName)) {
+        patch.contact_name = targetName;
+      }
+      leadCaptured = Boolean(patch.contact_phone || patch.contact_email || session?.contact_phone || session?.contact_email);
     }
 
     // ── Persist transcript + scoring events in parallel ──────────────────────
