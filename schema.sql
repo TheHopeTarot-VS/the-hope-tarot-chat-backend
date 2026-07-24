@@ -36,6 +36,10 @@ create table if not exists public.chat_sessions (
   contact_name      text,
   contact_email     text,
   contact_phone     text,
+  contact_dob       text,
+  place_of_birth    text,
+  time_of_birth     text,
+  user_question     text,
 
   message_count     integer not null default 0,
   visit_count       integer not null default 1,
@@ -45,7 +49,7 @@ create table if not exists public.chat_sessions (
 
   constraint chat_sessions_contact_requires_consent check (
     consent_granted = true
-    or (contact_name is null and contact_email is null and contact_phone is null)
+    or (contact_name is null and contact_email is null and contact_phone is null and contact_dob is null)
   )
 );
 

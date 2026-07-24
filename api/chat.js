@@ -26,6 +26,7 @@ import {
   detectSignals,
   detectServiceInterest,
   extractContact,
+  isDateString,
   computeScore,
   SCORING,
 } from '../lib/scoring.js';
@@ -136,7 +137,10 @@ export default async function handler(req, res) {
   const parsed = validateChatPayload(body);
   if (!parsed.ok) return json(res, 400, { error: parsed.error });
 
-  const { sessionId, message, history, consent, visitCount, context, phone, email, name } = parsed.value;
+  const {
+    sessionId, message, history, consent, visitCount, context,
+    phone, email, name, dob, pob, tob, question
+  } = parsed.value;
 
   try {
     // ── Rate limiting: per session + per hashed IP ──────────────────────────
@@ -154,27 +158,35 @@ export default async function handler(req, res) {
     const session = await getSession(sessionId);
 
     const extracted = extractContact(message);
-    const targetPhone = phone || extracted.phone || null;
+    let targetPhone = phone;
+    if (!targetPhone && extracted.phone && !isDateString(extracted.phone)) {
+      targetPhone = extracted.phone;
+    }
     const targetEmail = email || extracted.email || null;
     const targetName = name || extracted.name || null;
 
     const patch = {};
     let leadCaptured = false;
 
-    if (targetPhone || targetEmail || targetName || consent) {
+    if (targetPhone || targetEmail || targetName || dob || consent) {
       if (!session?.consent_granted) {
         patch.consent_granted = true;
         patch.consent_at = new Date().toISOString();
       }
-      if (targetPhone && (!session?.contact_phone || session?.contact_phone !== targetPhone)) {
+      if (targetPhone && !isDateString(targetPhone) && session?.contact_phone !== targetPhone) {
         patch.contact_phone = targetPhone;
       }
-      if (targetEmail && (!session?.contact_email || session?.contact_email !== targetEmail)) {
+      if (targetEmail && session?.contact_email !== targetEmail) {
         patch.contact_email = targetEmail;
       }
-      if (targetName && (!session?.contact_name || session?.contact_name !== targetName)) {
+      if (targetName && session?.contact_name !== targetName) {
         patch.contact_name = targetName;
       }
+      if (dob) patch.contact_dob = dob;
+      if (pob) patch.place_of_birth = pob;
+      if (tob) patch.time_of_birth = tob;
+      if (question) patch.user_question = question;
+
       leadCaptured = Boolean(patch.contact_phone || patch.contact_email || session?.contact_phone || session?.contact_email);
     }
 

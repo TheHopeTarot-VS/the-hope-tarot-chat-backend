@@ -46,17 +46,33 @@ export function validateChatPayload(body) {
   const rawName = body.name || body.contactName || body.contact_name || (body.contact && body.contact.name) || (ctx && ctx.name) || '';
   const name = String(rawName || '').trim().slice(0, 80);
 
+  const rawDob = body.dob || body.contactDob || body.contact_dob || (body.contact && body.contact.dob) || '';
+  const dob = String(rawDob || '').trim().slice(0, 30);
+
+  const rawPob = body.pob || body.place_of_birth || (body.contact && body.contact.place_of_birth) || '';
+  const pob = String(rawPob || '').trim().slice(0, 100);
+
+  const rawTob = body.tob || body.time_of_birth || (body.contact && body.contact.time_of_birth) || '';
+  const tob = String(rawTob || '').trim().slice(0, 50);
+
+  const rawQuestion = body.question || body.user_question || '';
+  const question = String(rawQuestion || '').trim().slice(0, 1000);
+
   return {
     ok: true,
     value: {
       sessionId,
       message,
       history,
-      consent: body.consent === true || Boolean(phone || email || name),
+      consent: body.consent === true || Boolean(phone || email || name || dob),
       visitCount,
       phone: phone || null,
       email: email || null,
       name: name || null,
+      dob: dob || null,
+      pob: pob || null,
+      tob: tob || null,
+      question: question || null,
       context: {
         sourcePage: String(ctx.sourcePage || '').slice(0, LIMITS.sourcePage),
         pageType: String(ctx.pageType || '').slice(0, 60),

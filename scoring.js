@@ -34,30 +34,51 @@ export function detectServiceInterest(text) {
   return null;
 }
 
+export function isDateString(val) {
+  const s = String(val || '').trim();
+  // YYYY-MM-DD, YYYY/MM/DD, YYYY.MM.DD
+  if (/^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$/.test(s)) return true;
+  // DD-MM-YYYY, DD/MM/YYYY, DD.MM.YYYY
+  if (/^\d{1,2}[-/.]\d{1,2}[-/.]\d{4}$/.test(s)) return true;
+  return false;
+}
+
 /**
  * Extracts contact details from a message.
  * Only called once consent has been granted — see api/chat.js.
  */
 export function extractContact(text) {
   const out = {};
+  const str = String(text || '');
 
-  const email = text.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
+  const email = str.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
   if (email) out.email = email[0].toLowerCase().slice(0, 254);
 
-  // Loose international match, then verified by digit count to cut false
-  // positives from dates, prices and card numbers.
-  const phone = text.match(/(?:\+?\d[\d\s().-]{7,17}\d)/);
-  if (phone) {
-    const digits = phone[0].replace(/\D/g, '');
-    if (digits.length >= 8 && digits.length <= 15) out.phone = phone[0].trim().slice(0, 32);
+  // 1. Prioritize explicit labeled phone lines (Phone / WhatsApp / Mobile / Tel)
+  const labeled = str.match(/(?:phone|whatsapp|mobile|tel|contact|number)[:\s]*(\+?\d[\d\s().-]{7,17}\d)/i);
+  if (labeled && !isDateString(labeled[1])) {
+    const digits = labeled[1].replace(/\D/g, '');
+    if (digits.length >= 8 && digits.length <= 15) {
+      out.phone = labeled[1].trim().slice(0, 32);
+    }
   }
 
-  // The prefix is case-insensitive ("My name is" / "my name is"), but the
-  // captured name deliberately is NOT: requiring a capitalised word is what
-  // stops "I am confused about my career" storing "confused about" as a name.
-  // This favours precision over recall, which is the right trade for PII —
-  // a missed name costs nothing, a junk name pollutes the lead record.
-  const name = text.match(
+  // 2. Scan for candidate phone numbers, filtering out dates
+  if (!out.phone) {
+    const candidates = str.match(/(?:\+?\d[\d\s().-]{7,17}\d)/g) || [];
+    for (const cand of candidates) {
+      const trimmed = cand.trim();
+      if (isDateString(trimmed)) continue; // Ignore dates like 2004-09-05 or 05-09-2004
+
+      const digits = trimmed.replace(/\D/g, '');
+      if (digits.length >= 9 && digits.length <= 15) {
+        out.phone = trimmed.slice(0, 32);
+        break;
+      }
+    }
+  }
+
+  const name = str.match(
     /\b(?:[Mm]y name is|[Ii] am|[Ii]'m|[Tt]his is|[Nn]ame[:\s]+)\s*([A-Z][a-z'\u2019-]{1,20}(?:\s+[A-Z][a-z'\u2019-]{1,20})?)/
   );
   if (name) out.name = name[1].trim().slice(0, 80);
