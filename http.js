@@ -22,18 +22,35 @@ export function applyCors(req, res) {
 
   res.setHeader('Vary', 'Origin');
 
-  if (origin && allowed.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    res.setHeader('Access-Control-Max-Age', '86400');
-    return true;
+  let isAllowed = false;
+  if (!origin) {
+    isAllowed = true;
+  } else if (allowed.includes('*') || allowed.includes(origin)) {
+    isAllowed = true;
+  } else {
+    try {
+      const host = new URL(origin).hostname.toLowerCase();
+      if (
+        host === 'thehopetarot.in' ||
+        host.endsWith('.thehopetarot.in') ||
+        host === '1kayns-mh.myshopify.com' ||
+        host.endsWith('.myshopify.com') ||
+        host === 'localhost' ||
+        host === '127.0.0.1'
+      ) {
+        isAllowed = true;
+      }
+    } catch {}
   }
 
-  // sendBeacon from some browsers omits Origin; allow only same-site beacons.
-  if (!origin) return true;
+  if (isAllowed && origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  }
 
-  return false;
+  return isAllowed;
 }
 
 export function json(res, status, payload) {

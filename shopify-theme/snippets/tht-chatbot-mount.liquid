@@ -21,6 +21,9 @@
 
   assign endpoint = sec.settings.endpoint | default: '' | strip
   assign endpoint = endpoint | remove_last: '/'
+  if endpoint == blank
+    assign endpoint = 'https://the-hope-tarot-chat-backend.vercel.app'
+  endif
 
   assign bot_name = sec.settings.bot_name | default: 'The Hope Tarot'
   assign bot_role = sec.settings.bot_role | default: 'AI Assistant'
