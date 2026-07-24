@@ -6,9 +6,8 @@
   iframe is created on click. This saves ~500KB per video for
   every visitor who doesn't hit play — critical on mobile data.
 
-  Layout: one featured video (large) + up to 4 supporting
-  thumbnails (grid). Each is a block with its own YouTube ID,
-  title, and duration.
+  Layout: one featured video (large) + supporting thumbnails (flex grid).
+  Each is a block with its own YouTube ID, title, and duration.
 {%- endcomment -%}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
@@ -138,6 +137,15 @@
         {%- endfor -%}
       </ul>
     {%- endif -%}
+
+    {%- if section.settings.bottom_link != blank -%}
+      <div class="tht-abt-vid__bottom-cta tht-reveal" data-tht-reveal>
+        <a class="tht-abt-vid__channel" href="{{ section.settings.bottom_link }}" target="_blank" rel="noopener noreferrer">
+          <span>{{ section.settings.bottom_link_label }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -229,7 +237,8 @@
 
   /* ───────── Featured ───────── */
   #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured {
-    margin-bottom: 2rem;
+    max-width: 800px;
+    margin: 0 auto 2.5rem auto;
     border-radius: 14px;
     overflow: hidden;
     background: #fff;
@@ -245,6 +254,7 @@
   #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured-caption {
     padding: 1.25rem 1.4rem 1.4rem;
     border-top: 1px solid rgba(158, 66, 89, 0.08);
+    text-align: center;
   }
 
   #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured-caption h3 {
@@ -333,19 +343,22 @@
     border-radius: 3px;
   }
 
-  /* ───────── Grid ───────── */
+  /* ───────── Grid (Flexbox implementation for centering) ───────── */
   #tht-abt-vid-{{ section.id }} .tht-abt-vid__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
     list-style: none;
-    margin: 0;
+    margin: 0 auto;
     padding: 0;
   }
 
   #tht-abt-vid-{{ section.id }} .tht-abt-vid__item {
     display: flex;
     flex-direction: column;
+    flex: 0 0 auto;
+    width: 275px; /* Fixed width ensures completely identical sizing across all blocks */
     gap: 0.75rem;
     opacity: 0;
     transform: translateY(14px);
@@ -370,10 +383,17 @@
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.35;
+    text-align: center; /* Center-aligns the text beneath the smaller videos */
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /* Bottom CTA */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__bottom-cta {
+    text-align: center;
+    margin-top: 3rem;
   }
 
   /* ───────── Reveal ───────── */
@@ -390,15 +410,15 @@
   /* ───────── Tablet ───────── */
   @media (max-width: 899px) {
     #tht-abt-vid-{{ section.id }} .tht-abt-vid__grid {
-      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
     }
   }
 
   /* ───────── Mobile ───────── */
   @media (max-width: 560px) {
-    #tht-abt-vid-{{ section.id }} .tht-abt-vid__grid {
-      grid-template-columns: 1fr;
-      gap: 1rem;
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__item {
+      width: 100%;
+      max-width: 380px; /* Expands to take up more space on mobile */
     }
 
     #tht-abt-vid-{{ section.id }} .tht-abt-vid__play {
@@ -435,8 +455,7 @@
       }, { threshold: 0.12 }).observe(el);
     });
 
-    /* Lite YouTube — swap thumb for iframe on click. This is where the
-        page-speed win lives: nothing from youtube.com loads until here. */
+    /* Lite YouTube */
     function activate(facade) {
       var id = facade.getAttribute('data-yt-id');
       if (!id) return;
@@ -456,7 +475,7 @@
       facade.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(facade); }
       });
-      /* Warm the DNS on hover — first-click feels instant */
+      /* Warm the DNS */
       facade.addEventListener('mouseenter', function () {
         if (facade.dataset.warm) return;
         facade.dataset.warm = '1';
@@ -487,6 +506,10 @@
     { "type": "text", "id": "featured_meta",  "label": "Meta line", "default": "A recent Sunday reading — a good introduction to how I work." },
     { "type": "text", "id": "featured_date",  "label": "Upload date (YYYY-MM-DD)", "info": "Used in structured data." },
 
+    { "type": "header", "content": "Additional Links" },
+    { "type": "url",  "id": "bottom_link", "label": "Bottom link URL", "info": "Optional link at the bottom to view more videos" },
+    { "type": "text", "id": "bottom_link_label", "label": "Bottom link label", "default": "View more videos" },
+
     { "type": "header", "content": "Style" },
     {
       "type": "select", "id": "bg_class", "label": "Background",
@@ -502,7 +525,6 @@
     {
       "type": "video",
       "name": "Grid video",
-      "limit": 4,
       "settings": [
         { "type": "video_url", "accept": ["youtube"], "id": "url", "label": "YouTube URL" },
         { "type": "text", "id": "title",    "label": "Title", "default": "Video title" },

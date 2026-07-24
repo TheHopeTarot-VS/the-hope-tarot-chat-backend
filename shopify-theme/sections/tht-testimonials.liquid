@@ -1,9 +1,11 @@
 {%- comment -%}
-  The Hope Tarot — Testimonials Section
+  The Hope Tarot — Testimonials Section (Image Reviews)
 
   Features:
   - Premium editable eyebrow
-  - Responsive testimonial carousel
+  - Responsive image-based carousel
+  - Strict aspect ratio sizing for uniform cards
+  - Adjustable card max-width
   - Autoplay controls
   - Touch swipe support
   - Accessible navigation
@@ -22,6 +24,9 @@
     --tht-testimonials-card-bg: {{ section.settings.card_background }};
     --tht-testimonials-eyebrow-size: {{ section.settings.eyebrow_size }}px;
     --tht-testimonials-eyebrow-mobile-size: {{ section.settings.eyebrow_mobile_size }}px;
+    --tht-review-ratio: {{ section.settings.image_ratio }};
+    --tht-review-fit: {{ section.settings.image_fit }};
+    --tht-card-max-width: {{ section.settings.card_max_width }}px;
   "
 >
   <div
@@ -126,11 +131,6 @@
             aria-live="polite"
           >
             {%- for block in section.blocks -%}
-              {%- liquid
-                assign stars = block.settings.rating | default: 5
-                assign first_letter = block.settings.author | slice: 0
-              -%}
-
               <div
                 class="tht-testi-slide"
                 role="group"
@@ -140,51 +140,23 @@
                 {{ block.shopify_attributes }}
               >
                 <article class="tht-testi-card">
-                  <span
-                    class="tht-testi-card__quote-mark"
-                    aria-hidden="true"
-                  >
-                    “
-                  </span>
-
-                  <div
-                    class="tht-testi-stars"
-                    aria-label="{{ stars }} out of 5 stars"
-                  >
-                    {%- for index in (1..5) -%}
-                      <span
-                        class="{% if index <= stars %}is-filled{% else %}is-empty{% endif %}"
-                        aria-hidden="true"
-                      >
-                        ★
-                      </span>
-                    {%- endfor -%}
-                  </div>
-
-                  {%- if block.settings.author != blank -%}
-                    <div
-                      class="tht-testi-avatar"
-                      aria-hidden="true"
-                    >
-                      {{ first_letter }}
+                  {%- if block.settings.image != blank -%}
+                    {%- assign alt_text = block.settings.alt_text | default: 'Client review' -%}
+                    {{
+                      block.settings.image
+                      | image_url: width: 1200
+                      | image_tag:
+                        class: 'tht-testi-card__img',
+                        widths: '400, 600, 800, 1000, 1200',
+                        sizes: '(min-width: 900px) 800px, 90vw',
+                        loading: 'lazy',
+                        alt: alt_text
+                    }}
+                  {%- else -%}
+                    <div class="tht-testi-card__placeholder">
+                      {%- render 'tht-icons', icon: 'star' -%}
+                      <span>Add a review image</span>
                     </div>
-                  {%- endif -%}
-
-                  {%- if block.settings.text != blank -%}
-                    <blockquote class="tht-testi-quote">
-                      “{{ block.settings.text }}”
-                    </blockquote>
-                  {%- endif -%}
-
-                  {%- if block.settings.author != blank -%}
-                    <p class="tht-testi-who">
-                      {{ block.settings.author }}
-
-                      {%- if block.settings.location != blank -%}
-                        <span aria-hidden="true"> — </span>
-                        {{ block.settings.location }}
-                      {%- endif -%}
-                    </p>
                   {%- endif -%}
                 </article>
               </div>
@@ -213,7 +185,7 @@
       <div class="tht-testimonials-empty">
         <h3>Add testimonials</h3>
         <p>
-          Add Testimonial blocks through the Theme Editor.
+          Add Image Review blocks through the Theme Editor.
         </p>
       </div>
     {%- endif -%}
@@ -410,7 +382,8 @@
   #tht-testimonials-{{ section.id }}
   .tht-testi-carousel {
     position: relative;
-    width: min(100%, 800px);
+    /* Updated width to use the new max-width setting */
+    width: min(100%, var(--tht-card-max-width, 500px));
     margin: clamp(2.2rem, 4vw, 3.25rem) auto 0;
   }
 
@@ -440,137 +413,56 @@
   }
 
   /* ============================================================
-     TESTIMONIAL CARD
+     IMAGE TESTIMONIAL CARD
      ============================================================ */
 
   #tht-testimonials-{{ section.id }}
   .tht-testi-card {
     position: relative;
-    display: flex;
-    min-height: 290px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding:
-      clamp(2rem, 4.5vw, 3.3rem)
-      clamp(1.5rem, 5vw, 4rem);
+    display: block; 
+    width: 100%;
+    aspect-ratio: var(--tht-review-ratio, 1 / 1);
+    padding: 0;
     overflow: hidden;
     border: 1px solid rgba(158, 66, 89, 0.17);
     border-radius: 12px;
-    background:
-      radial-gradient(
-        circle at 50% 0%,
-        rgba(158, 66, 89, 0.045),
-        transparent 38%
-      ),
-      var(--tht-testimonials-card-bg);
-    box-shadow:
-      0 22px 48px -34px rgba(75, 30, 42, 0.42);
-    text-align: center;
+    background: var(--tht-testimonials-card-bg);
+    box-shadow: 0 22px 48px -34px rgba(75, 30, 42, 0.42);
   }
 
   #tht-testimonials-{{ section.id }}
-  .tht-testi-card::before {
+  .tht-testi-card__img {
     position: absolute;
-    top: 0;
-    left: 50%;
-    width: 110px;
-    height: 2px;
-    background:
-      linear-gradient(
-        90deg,
-        transparent,
-        var(--tht-testimonials-accent),
-        transparent
-      );
-    content: "";
-    opacity: 0.6;
-    transform: translateX(-50%);
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--tht-review-fit, contain);
+    background: #fdfaf6;
   }
 
   #tht-testimonials-{{ section.id }}
-  .tht-testi-card__quote-mark {
+  .tht-testi-card__placeholder {
     position: absolute;
-    top: -1.4rem;
-    right: 1.4rem;
-    color: var(--tht-testimonials-accent);
-    font-family: Georgia, serif;
-    font-size: clamp(7rem, 13vw, 11rem);
-    line-height: 1;
-    opacity: 0.045;
-    pointer-events: none;
-  }
-
-  #tht-testimonials-{{ section.id }}
-  .tht-testi-stars {
+    inset: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.14rem;
-    margin-bottom: 1rem;
-    font-size: 0.87rem;
-    line-height: 1;
-  }
-
-  #tht-testimonials-{{ section.id }}
-  .tht-testi-stars .is-filled {
-    color: var(--tht-testimonials-accent);
-  }
-
-  #tht-testimonials-{{ section.id }}
-  .tht-testi-stars .is-empty {
-    color: rgba(158, 66, 89, 0.18);
-  }
-
-  #tht-testimonials-{{ section.id }}
-  .tht-testi-avatar {
-    display: flex;
-    width: 48px;
-    height: 48px;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 0.9rem;
-    border: 1px solid rgba(158, 66, 89, 0.23);
-    border-radius: 50%;
-    background:
-      linear-gradient(
-        135deg,
-        var(--tht-parchment-dim),
-        var(--tht-parchment)
-      );
-    box-shadow:
-      0 10px 22px -16px rgba(158, 66, 89, 0.48);
-    color: var(--tht-testimonials-accent);
-    font-family: var(--tht-font-display);
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
-  #tht-testimonials-{{ section.id }}
-  .tht-testi-quote {
-    position: relative;
-    z-index: 1;
-    max-width: 620px;
-    margin: 0;
-    border: 0;
-    color: var(--tht-ink-on-light);
-    font-family: var(--tht-font-display);
-    font-size: clamp(1.15rem, 2vw, 1.45rem);
-    font-style: italic;
-    font-weight: 400;
-    line-height: 1.58;
-  }
-
-  #tht-testimonials-{{ section.id }}
-  .tht-testi-who {
-    margin: 1.15rem 0 0;
-    color: var(--tht-testimonials-accent);
-    font-family: var(--tht-font-label);
-    font-size: 0.68rem;
-    font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: 0.11em;
+    gap: 0.8rem;
+    padding: 3rem;
+    color: rgba(158, 66, 89, 0.3);
+    font-family: var(--tht-font-body);
+    font-size: 0.9rem;
     text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  #tht-testimonials-{{ section.id }}
+  .tht-testi-card__placeholder svg {
+    width: 32px;
+    height: 32px;
+    fill: currentColor;
   }
 
   /* ============================================================
@@ -812,27 +704,13 @@
     }
 
     #tht-testimonials-{{ section.id }}
-    .tht-testi-card {
-      min-height: 300px;
-      padding: 2rem 1.15rem;
-      border-radius: 10px;
-    }
-
-    #tht-testimonials-{{ section.id }}
-    .tht-testi-quote {
-      font-size: clamp(1.05rem, 5.2vw, 1.28rem);
-      line-height: 1.55;
-    }
-
-    #tht-testimonials-{{ section.id }}
-    .tht-testi-who {
-      font-size: 0.61rem;
-      letter-spacing: 0.08em;
-    }
-
-    #tht-testimonials-{{ section.id }}
     .tht-testi-nav {
       margin-top: 1.2rem;
+    }
+    
+    #tht-testimonials-{{ section.id }}
+    .tht-testi-card {
+      border-radius: 10px;
     }
   }
 
@@ -851,11 +729,6 @@
     .tht-testimonials-eyebrow__text {
       white-space: normal;
       text-align: center;
-    }
-
-    #tht-testimonials-{{ section.id }}
-    .tht-testi-card {
-      min-height: 320px;
     }
   }
 
@@ -1419,6 +1292,44 @@
     },
     {
       "type": "header",
+      "content": "Image settings"
+    },
+    {
+      "type": "range",
+      "id": "card_max_width",
+      "label": "Card maximum width",
+      "min": 300,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 500
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image card ratio",
+      "default": "1 / 1",
+      "info": "This locks the shape of all cards so they remain identical in size.",
+      "options": [
+        { "value": "16 / 9", "label": "Landscape (16:9)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "9 / 16", "label": "Portrait (9:16)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "default": "contain",
+      "options": [
+        { "value": "contain", "label": "Fit inside (no crop)" },
+        { "value": "cover", "label": "Fill container (crop)" }
+      ]
+    },
+    {
+      "type": "header",
       "content": "Carousel"
     },
     {
@@ -1462,35 +1373,19 @@
   ],
   "blocks": [
     {
-      "type": "testimonial",
-      "name": "Testimonial",
+      "type": "image_review",
+      "name": "Review Image",
       "settings": [
         {
-          "type": "textarea",
-          "id": "text",
-          "label": "Testimonial text",
-          "default": "Dr. Sneha's readings are incredibly insightful. Her accurate predictions have guided me through difficult career choices with genuine care."
+          "type": "image_picker",
+          "id": "image",
+          "label": "Review image screenshot"
         },
         {
           "type": "text",
-          "id": "author",
-          "label": "Author name",
-          "default": "Priya S."
-        },
-        {
-          "type": "text",
-          "id": "location",
-          "label": "Location",
-          "default": "Mumbai"
-        },
-        {
-          "type": "range",
-          "id": "rating",
-          "label": "Star rating",
-          "min": 1,
-          "max": 5,
-          "step": 1,
-          "default": 5
+          "id": "alt_text",
+          "label": "Alt text",
+          "info": "Describe the review for accessibility."
         }
       ]
     }
@@ -1499,51 +1394,9 @@
     {
       "name": "THT Testimonials",
       "blocks": [
-        {
-          "type": "testimonial",
-          "settings": {
-            "text": "Dr. Sneha's readings are incredibly insightful. Her accurate predictions have guided me through difficult career choices with genuine care.",
-            "author": "Priya S.",
-            "location": "Mumbai",
-            "rating": 5
-          }
-        },
-        {
-          "type": "testimonial",
-          "settings": {
-            "text": "The energy healing session was transformative. I felt a huge weight lifted off my shoulders. The genuine care she shows is unmatched.",
-            "author": "Rahul M.",
-            "location": "Delhi",
-            "rating": 5
-          }
-        },
-        {
-          "type": "testimonial",
-          "settings": {
-            "text": "I was skeptical at first, but her face reading was spot on. Highly recommend for anyone seeking clarity.",
-            "author": "Anita K.",
-            "location": "Bangalore",
-            "rating": 5
-          }
-        },
-        {
-          "type": "testimonial",
-          "settings": {
-            "text": "Absolutely astounding accuracy. She provided guidance that helped me navigate a very tough personal situation.",
-            "author": "Vikram P.",
-            "location": "Hyderabad",
-            "rating": 5
-          }
-        },
-        {
-          "type": "testimonial",
-          "settings": {
-            "text": "Her tarot reading gave me the clarity I needed to make a life-changing decision. Forever grateful.",
-            "author": "Meera T.",
-            "location": "Pune",
-            "rating": 5
-          }
-        }
+        { "type": "image_review" },
+        { "type": "image_review" },
+        { "type": "image_review" }
       ]
     }
   ]

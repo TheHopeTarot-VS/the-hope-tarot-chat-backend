@@ -163,20 +163,21 @@
             <p class="tr-cards-left-desc">{{ section.settings.left_panel_description }}</p>
           {%- endif -%}
 
-          {%- if section.settings.left_panel_bullets != blank -%}
-            <ul class="tr-cards-left-bullets">
-              {%- assign bullet_lines = section.settings.left_panel_bullets | strip | newline_to_br | split: '<br />' -%}
-              {%- for bline in bullet_lines -%}
-                {%- assign bline_trimmed = bline | strip -%}
-                {%- if bline_trimmed != blank -%}
-                  <li>
-                    <span class="tr-cards-bullet-icon">✦</span>
-                    <span>{{ bline_trimmed }}</span>
-                  </li>
-                {%- endif -%}
-              {%- endfor -%}
-            </ul>
-          {%- endif -%}
+          {%- comment -%} Rotating Spiritual Status Card {%- endcomment -%}
+          <div class="tr-cards-rotator-card" id="tr-rotator-left-{{ section.id }}">
+            <div class="tr-rotator-header">
+              <span class="tr-rotator-sparkle">✦</span>
+              <span class="tr-rotator-step-indicator" id="tr-rotator-step-{{ section.id }}">Step 1 of 5</span>
+            </div>
+            <div class="tr-rotator-msg-wrap">
+              <p class="tr-rotator-msg" id="tr-rotator-text-{{ section.id }}">
+                Drawing your tarot cards...
+              </p>
+            </div>
+            <div class="tr-rotator-progress-bar">
+              <div class="tr-rotator-progress-fill" id="tr-rotator-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -235,8 +236,11 @@
         <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
           <div class="tr-preparing-content">
             <div class="tr-preparing-orb"></div>
-            <h2 class="tr-heading">Preparing Your Reading…</h2>
-            <p class="tht-dek">Your reading is being prepared and will arrive on WhatsApp shortly.</p>
+            <p class="tr-prep-step" id="tr-prep-step-{{ section.id }}">Step 1 of 5</p>
+            <h2 class="tr-prep-heading" id="tr-prep-msg-{{ section.id }}">Drawing your tarot cards…</h2>
+            <div class="tr-prep-progress-bar">
+              <div class="tr-prep-progress-fill" id="tr-prep-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
             <div class="tr-preparing-dots-anim">
               <span></span><span></span><span></span>
             </div>
@@ -587,6 +591,77 @@
     setTimeout(triggerReveal, 300);
   });
 
+  /* ── ROTATING LOADING MESSAGES ────────────────────────────── */
+  var ROTATING_MESSAGES = [
+    "Drawing your tarot cards...",
+    "Using the Rider–Waite–Smith Tarot—the world's most widely recognized tarot deck.",
+    "Interpreting the symbolism unique to your reading...",
+    "Looking for the messages most relevant to your question...",
+    "Almost ready. Your personalized tarot guidance is being prepared."
+  ];
+
+  var rotationTimer = null;
+  var currentRotationIndex = 0;
+
+  function startMessageRotation() {
+    currentRotationIndex = 0;
+    updateRotationUI(0);
+
+    if (rotationTimer) clearInterval(rotationTimer);
+
+    rotationTimer = setInterval(function() {
+      currentRotationIndex++;
+      if (currentRotationIndex < ROTATING_MESSAGES.length) {
+        updateRotationUI(currentRotationIndex);
+      } else {
+        clearInterval(rotationTimer);
+        setTimeout(function() {
+          goTo('final');
+        }, 600);
+      }
+    }, 2800);
+  }
+
+  function updateRotationUI(idx) {
+    var msg = ROTATING_MESSAGES[idx];
+    var stepText = 'Step ' + (idx + 1) + ' of ' + ROTATING_MESSAGES.length;
+    var progressPct = Math.round(((idx + 1) / ROTATING_MESSAGES.length) * 100) + '%';
+
+    // Left Rotator Box
+    var leftText = document.getElementById('tr-rotator-text-' + sid);
+    var leftStep = document.getElementById('tr-rotator-step-' + sid);
+    var leftProg = document.getElementById('tr-rotator-progress-' + sid);
+
+    if (leftText) {
+      leftText.style.opacity = '0';
+      leftText.style.transform = 'translateY(6px)';
+      setTimeout(function() {
+        leftText.textContent = msg;
+        leftText.style.opacity = '1';
+        leftText.style.transform = 'translateY(0)';
+      }, 200);
+    }
+    if (leftStep) leftStep.textContent = stepText;
+    if (leftProg) leftProg.style.width = progressPct;
+
+    // Right Preparing Screen
+    var rightText = document.getElementById('tr-prep-msg-' + sid);
+    var rightStep = document.getElementById('tr-prep-step-' + sid);
+    var rightProg = document.getElementById('tr-prep-progress-' + sid);
+
+    if (rightText) {
+      rightText.style.opacity = '0';
+      rightText.style.transform = 'translateY(6px)';
+      setTimeout(function() {
+        rightText.textContent = msg;
+        rightText.style.opacity = '1';
+        rightText.style.transform = 'translateY(0)';
+      }, 200);
+    }
+    if (rightStep) rightStep.textContent = stepText;
+    if (rightProg) rightProg.style.width = progressPct;
+  }
+
   /* ── REVEAL ────────────────────────────────────────────────── */
   function triggerReveal() {
     isRevealed = true;
@@ -628,11 +703,11 @@
         /* Send lead details (Name, DOB, POB, TOB, Phone, Question, Cards) to Supabase backend */
         sendLeadToBackend();
 
-        // Proceed to preparing screen after a short pause
-        setTimeout(function() { goTo('preparing'); }, 3500);
+        // Start message rotation
+        startMessageRotation();
 
-        // Then to final screen
-        setTimeout(function() { goTo('final'); }, 7500);
+        // Proceed to preparing screen after short cards pause
+        setTimeout(function() { goTo('preparing'); }, 2800);
       }, 900);
     }, 800);
   }
@@ -947,14 +1022,27 @@
   align-items: center;
 }
 
+/* ── ULTRA-PREMIUM LEFT TEXT PANEL ──────────────────────────── */
 .tr-cards-left-card {
+  position: relative;
   width: 100%;
-  background: #ffffff !important;
-  border: 1.5px solid rgba(158, 66, 89, 0.25) !important;
-  border-radius: 16px !important;
-  padding: clamp(1.75rem, 3vw, 2.25rem) clamp(1.5rem, 2.5vw, 2rem) !important;
-  box-shadow: 0 14px 40px -12px rgba(43, 24, 29, 0.14), 0 2px 6px -2px rgba(43, 24, 29, 0.05) !important;
+  background: linear-gradient(165deg, #ffffff 0%, rgba(255, 252, 253, 0.98) 100%) !important;
+  border: 1.5px solid rgba(197, 160, 89, 0.42) !important;
+  border-radius: 18px !important;
+  padding: clamp(1.85rem, 3vw, 2.35rem) clamp(1.5rem, 2.5vw, 2rem) !important;
+  box-shadow: 0 18px 48px -14px rgba(43, 24, 29, 0.16), 0 0 20px rgba(197, 160, 89, 0.08) !important;
   text-align: left;
+  overflow: hidden;
+}
+
+.tr-cards-left-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #9e4259, #c5a059, #9e4259);
 }
 
 .tr-cards-left-eyebrow {
@@ -964,7 +1052,7 @@
   font-family: var(--tht-font-label) !important;
   font-size: 0.72rem !important;
   font-weight: 800 !important;
-  letter-spacing: 0.18em !important;
+  letter-spacing: 0.2em !important;
   text-transform: uppercase !important;
   color: #9e4259 !important;
   margin: 0 0 0.75rem 0;
@@ -979,7 +1067,7 @@
 
 .tr-cards-left-heading {
   font-family: var(--tht-font-display) !important;
-  font-size: clamp(1.4rem, 2.2vw, 1.8rem) !important;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem) !important;
   font-weight: 700 !important;
   line-height: 1.22 !important;
   color: #2b181d !important;
@@ -991,16 +1079,110 @@
   font-size: 0.95rem !important;
   line-height: 1.6 !important;
   color: #5a4b4e !important;
-  margin: 0 0 1.25rem 0;
+  margin: 0 0 1.5rem 0;
 }
 
-.tr-cards-left-bullets {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* ── ROTATING STATUS BOX (LEFT PANEL) ───────────────────────── */
+.tr-cards-rotator-card {
+  background: rgba(255, 248, 249, 0.85);
+  border: 1px solid rgba(158, 66, 89, 0.2);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.tr-rotator-header {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.tr-rotator-sparkle {
+  color: #c5a059;
+  font-size: 0.9rem;
+}
+
+.tr-rotator-step-indicator {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: #782a3d !important;
+}
+
+.tr-rotator-msg-wrap {
+  min-height: 3.2rem;
+  display: flex;
+  align-items: center;
+}
+
+.tr-rotator-msg {
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.93rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  color: #2b181d !important;
+  margin: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.tr-rotator-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(158, 66, 89, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.6rem;
+}
+
+.tr-rotator-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9e4259, #c5a059);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* ── PREPARING SCREEN (RIGHT COLUMN) ────────────────────────── */
+.tr-prep-step {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: #782a3d !important;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+.tr-prep-heading {
+  font-family: var(--tht-font-display) !important;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: #2b181d !important;
+  margin: 0 0 1.25rem 0;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.tr-prep-progress-bar {
+  width: 220px;
+  height: 5px;
+  background: rgba(158, 66, 89, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 auto 1.5rem auto;
+}
+
+.tr-prep-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9e4259, #c5a059);
+  border-radius: 999px;
+  transition: width 0.4s ease;
 }
 
 .tr-cards-left-bullets li {

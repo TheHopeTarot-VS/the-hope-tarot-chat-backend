@@ -216,12 +216,14 @@
   #tht-proc-{{ section.id }} .tht-proc__media {
     position: relative;
     /* Uses dynamic aspect ratio selected from schema */
-    aspect-ratio: var(--tht-image-ratio, 8 / 7);
-    border-radius: 14px;
+    aspect-ratio: var(--tht-image-ratio, 4 / 3);
+    border-radius: 16px;
     overflow: hidden;
     isolation: isolate;
-    box-shadow: 0 30px 80px -30px rgba(43, 24, 29, 0.35);
-    background: linear-gradient(145deg, rgba(255,245,247,0.9), rgba(252,232,236,0.6));
+    /* Softer, cleaner shadow for the padded card look */
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.1);
+    /* Soft transparent white background to frame the image */
+    background: rgba(255, 255, 255, 0.45);
   }
 
   /* Ornamental edge — echoes a tarot deck's spine, not literal wood-grain */
@@ -266,7 +268,7 @@
     height: 100%;
     object-position: center;
     /* Respects user choice for cover or contain */
-    object-fit: var(--tht-image-fit, cover); 
+    object-fit: var(--tht-image-fit, contain); 
   }
 
   #tht-proc-{{ section.id }} .tht-proc__slide-placeholder {
@@ -641,7 +643,7 @@
       "type": "select",
       "id": "image_ratio",
       "label": "Image container ratio",
-      "default": "8 / 7",
+      "default": "4 / 3",
       "info": "Change this to Wide Landscape (16:9) if your text is getting cut off.",
       "options": [
         { "value": "1 / 1", "label": "Square (1:1)" },
@@ -654,7 +656,7 @@
       "type": "select",
       "id": "image_fit",
       "label": "Image fit",
-      "default": "cover",
+      "default": "contain",
       "info": "Choose 'Fit inside' to prevent images from ever being cropped.",
       "options": [
         { "value": "cover", "label": "Fill container (crop)" },
@@ -663,13 +665,13 @@
     },
     {
       "type": "select", "id": "image_side", "label": "Image position (desktop)",
-      "default": "left",
+      "default": "right",
       "options": [
         { "value": "left", "label": "Left" },
         { "value": "right", "label": "Right" }
       ]
     },
-    { "type": "checkbox", "id": "show_deck_edge", "label": "Show ornamental deck-edge accent", "default": true },
+    { "type": "checkbox", "id": "show_deck_edge", "label": "Show ornamental deck-edge accent", "default": false },
 
     { "type": "header", "content": "Timing" },
     {
