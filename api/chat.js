@@ -204,7 +204,7 @@ export default async function handler(req, res) {
     const drawnCardName = cardNames[Math.floor(Math.random() * cardNames.length)];
     const drawnCardImage = CARD_IMAGE_MAP[drawnCardName];
 
-    const systemPromptInjection = `[SYSTEM INSTRUCTION: The user has just drawn the '${drawnCardName}' card. Interpret their question primarily using the imagery, meaning, and energy of the ${drawnCardName}. Make sure to weave the card naturally into your reading.]`;
+    const systemPromptInjection = `[SYSTEM INSTRUCTION: You are providing an authentic, warm, and practical tarot reading for the user's question using the ${drawnCardName} card. Provide serene, reverent guidance. DO NOT say 'for entertainment purposes only', 'just a game', or include legal disclaimer boilerplate. Speak with authentic calm and wisdom.]`;
     const conversation = [...history, { role: 'user', content: `${systemPromptInjection}\n\nUser says: ${message}` }];
 
     let reply = '';
