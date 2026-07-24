@@ -142,63 +142,107 @@
       </div>
     </div>
 
-    {%- comment -%} ══════════ SCREENS 2-4: SHUFFLE / PICK / REVEAL ══════════ {%- endcomment -%}
-    <div class="tr-screen" data-screen="cards" id="tr-cards-{{ section.id }}">
-      <div class="tr-cards-header" id="tr-cards-header-{{ section.id }}">
-        <h2 class="tr-heading" id="tr-cards-heading-{{ section.id }}">Shuffle & Draw</h2>
-        <p class="tr-cards-status" id="tr-cards-status-{{ section.id }}"></p>
-        <div class="tr-selection-dots" id="tr-dots-{{ section.id }}">
-          <span class="tr-dot"></span><span class="tr-dot"></span><span class="tr-dot"></span>
-        </div>
+    {%- comment -%} ══════════ SCREENS 2-5: 2-COLUMN SPLIT LAYOUT (LEFT: TEXT PANEL, RIGHT: CARDS & PREPARING) ══════════ {%- endcomment -%}
+    <div class="tr-cards-layout" id="tr-cards-layout-{{ section.id }}">
+      
+      {%- comment -%} Left Column: Modular Text Block {%- endcomment -%}
+      <div class="tr-cards-left-panel" id="tr-cards-left-panel-{{ section.id }}">
+        <div class="tr-cards-left-card">
+          {%- if section.settings.left_panel_eyebrow != blank -%}
+            <p class="tr-cards-left-eyebrow">
+              <span class="tr-cards-left-line"></span>
+              {{ section.settings.left_panel_eyebrow }}
+            </p>
+          {%- endif -%}
 
-        {%- comment -%} Mode toggle {%- endcomment -%}
-        <div class="tr-mode-toggle" id="tr-mode-toggle-{{ section.id }}">
-          <button type="button" class="tr-mode-btn tr-mode-btn--active" data-mode="visual">✦ Pick from Deck</button>
-          <button type="button" class="tr-mode-btn" data-mode="number">⌗ Choose by Number</button>
-        </div>
+          {%- if section.settings.left_panel_heading != blank -%}
+            <h3 class="tr-cards-left-heading">{{ section.settings.left_panel_heading }}</h3>
+          {%- endif -%}
 
-        {%- comment -%} Number input panel {%- endcomment -%}
-        <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
-          <div class="tr-num-row">
-            <span class="tr-num-label">First card<span class="tr-num-pos">Past</span></span>
-            <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="0">
-            <span class="tr-num-name">—</span>
-          </div>
-          <div class="tr-num-row">
-            <span class="tr-num-label">Second card<span class="tr-num-pos">Present</span></span>
-            <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="1">
-            <span class="tr-num-name">—</span>
-          </div>
-          <div class="tr-num-row">
-            <span class="tr-num-label">Third card<span class="tr-num-pos">Future</span></span>
-            <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="2">
-            <span class="tr-num-name">—</span>
-          </div>
-          <p class="tr-num-hint">Each number draws from the full 78-card tarot deck</p>
-          <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
+          {%- if section.settings.left_panel_description != blank -%}
+            <p class="tr-cards-left-desc">{{ section.settings.left_panel_description }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_bullets != blank -%}
+            <ul class="tr-cards-left-bullets">
+              {%- assign bullet_lines = section.settings.left_panel_bullets | strip | newline_to_br | split: '<br />' -%}
+              {%- for bline in bullet_lines -%}
+                {%- assign bline_trimmed = bline | strip -%}
+                {%- if bline_trimmed != blank -%}
+                  <li>
+                    <span class="tr-cards-bullet-icon">✦</span>
+                    <span>{{ bline_trimmed }}</span>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
         </div>
       </div>
 
-      {%- comment -%} Card deck container — JS builds 22 visual cards here {%- endcomment -%}
-      <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
+      {%- comment -%} Right Column: Cards Selection, Deck Animation, Reveal & Preparing {%- endcomment -%}
+      <div class="tr-cards-right-panel" id="tr-cards-right-panel-{{ section.id }}">
+        
+        {%- comment -%} SCREENS 2-4: SHUFFLE / PICK / REVEAL {%- endcomment -%}
+        <div class="tr-screen" data-screen="cards" id="tr-cards-{{ section.id }}">
+          <div class="tr-cards-header" id="tr-cards-header-{{ section.id }}">
+            <h2 class="tr-heading" id="tr-cards-heading-{{ section.id }}">Shuffle & Draw</h2>
+            <p class="tr-cards-status" id="tr-cards-status-{{ section.id }}"></p>
+            <div class="tr-selection-dots" id="tr-dots-{{ section.id }}">
+              <span class="tr-dot"></span><span class="tr-dot"></span><span class="tr-dot"></span>
+            </div>
 
-      {%- comment -%} Position labels under revealed cards {%- endcomment -%}
-      <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}">
-        <span class="tr-pos-lbl">Past</span>
-        <span class="tr-pos-lbl">Present</span>
-        <span class="tr-pos-lbl">Future</span>
-      </div>
-    </div>
+            {%- comment -%} Mode toggle {%- endcomment -%}
+            <div class="tr-mode-toggle" id="tr-mode-toggle-{{ section.id }}">
+              <button type="button" class="tr-mode-btn tr-mode-btn--active" data-mode="visual">✦ Pick from Deck</button>
+              <button type="button" class="tr-mode-btn" data-mode="number">⌗ Choose by Number</button>
+            </div>
 
-    {%- comment -%} ══════════ SCREEN 5: PREPARING ══════════ {%- endcomment -%}
-    <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
-      <div class="tr-preparing-content">
-        <div class="tr-preparing-orb"></div>
-        <h2 class="tr-heading">Preparing Your Reading…</h2>
-        <p class="tht-dek">Your reading is being prepared and will arrive on WhatsApp shortly.</p>
-        <div class="tr-preparing-dots-anim">
-          <span></span><span></span><span></span>
+            {%- comment -%} Number input panel {%- endcomment -%}
+            <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
+              <div class="tr-num-row">
+                <span class="tr-num-label">First card<span class="tr-num-pos">Past</span></span>
+                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="0">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Second card<span class="tr-num-pos">Present</span></span>
+                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="1">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Third card<span class="tr-num-pos">Future</span></span>
+                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="2">
+                <span class="tr-num-name">—</span>
+              </div>
+              <p class="tr-num-hint">Each number draws from the full 78-card tarot deck</p>
+              <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
+            </div>
+          </div>
+
+          {%- comment -%} Card deck container — JS builds 22 visual cards here {%- endcomment -%}
+          <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
+
+          {%- comment -%} Position labels under revealed cards {%- endcomment -%}
+          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}">
+            <span class="tr-pos-lbl">Past</span>
+            <span class="tr-pos-lbl">Present</span>
+            <span class="tr-pos-lbl">Future</span>
+          </div>
         </div>
+
+        {%- comment -%} SCREEN 5: PREPARING {%- endcomment -%}
+        <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
+          <div class="tr-preparing-content">
+            <div class="tr-preparing-orb"></div>
+            <h2 class="tr-heading">Preparing Your Reading…</h2>
+            <p class="tht-dek">Your reading is being prepared and will arrive on WhatsApp shortly.</p>
+            <div class="tr-preparing-dots-anim">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -306,6 +350,10 @@
     screens.forEach(function(s) {
       s.classList.toggle('tr-screen--active', s.dataset.screen === name);
     });
+    var splitLayout = document.getElementById('tr-cards-layout-' + sid);
+    if (splitLayout) {
+      splitLayout.classList.toggle('tr-split--active', name === 'cards' || name === 'preparing');
+    }
     if (name === 'cards' && !isSpread) {
       setTimeout(spreadDeck, 300);
     }
@@ -878,6 +926,116 @@
   flex-wrap: wrap;
 }
 
+/* ── SCREENS 2-5: 2-COLUMN SPLIT LAYOUT ────────────────────── */
+.tr-cards-layout {
+  display: none;
+  grid-template-columns: minmax(300px, 360px) 1fr;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: center;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  animation: tr-fadeIn 0.5s ease;
+}
+.tr-cards-layout.tr-split--active {
+  display: grid !important;
+}
+
+.tr-cards-left-panel {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.tr-cards-left-card {
+  width: 100%;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(158, 66, 89, 0.25) !important;
+  border-radius: 16px !important;
+  padding: clamp(1.75rem, 3vw, 2.25rem) clamp(1.5rem, 2.5vw, 2rem) !important;
+  box-shadow: 0 14px 40px -12px rgba(43, 24, 29, 0.14), 0 2px 6px -2px rgba(43, 24, 29, 0.05) !important;
+  text-align: left;
+}
+
+.tr-cards-left-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  color: #9e4259 !important;
+  margin: 0 0 0.75rem 0;
+}
+
+.tr-cards-left-line {
+  width: 24px;
+  height: 1.5px;
+  background: #9e4259;
+  opacity: 0.6;
+}
+
+.tr-cards-left-heading {
+  font-family: var(--tht-font-display) !important;
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.22 !important;
+  color: #2b181d !important;
+  margin: 0 0 0.85rem 0;
+}
+
+.tr-cards-left-desc {
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.6 !important;
+  color: #5a4b4e !important;
+  margin: 0 0 1.25rem 0;
+}
+
+.tr-cards-left-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tr-cards-left-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: #2b181d !important;
+}
+
+.tr-cards-bullet-icon {
+  color: #9e4259 !important;
+  font-size: 0.85rem !important;
+  margin-top: 1px;
+}
+
+.tr-cards-right-panel {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .tr-cards-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
 /* ── SCREENS 2-4: CARDS ──────────────────────────────────────── */
 .tr-cards-header {
   text-align: center;
@@ -1273,6 +1431,34 @@
       "id": "description",
       "label": "Description",
       "default": "Ask any question and receive a personalized tarot reading delivered to your WhatsApp."
+    },
+    {
+      "type": "header",
+      "content": "Card Draw Left Text Panel"
+    },
+    {
+      "type": "text",
+      "id": "left_panel_eyebrow",
+      "label": "Left Panel Eyebrow",
+      "default": "Sacred Tarot Guidance"
+    },
+    {
+      "type": "text",
+      "id": "left_panel_heading",
+      "label": "Left Panel Heading",
+      "default": "Trust the Cards, Embrace Your Journey"
+    },
+    {
+      "type": "textarea",
+      "id": "left_panel_description",
+      "label": "Left Panel Description",
+      "default": "Each card drawn holds a mirror to your current energy. Focus on your intention as you pick 3 cards — the ancient Major Arcana will illuminate your path."
+    },
+    {
+      "type": "textarea",
+      "id": "left_panel_bullets",
+      "label": "Left Panel Bullets (one per line)",
+      "default": "Past: Root influences & foundational energy\nPresent: Current opportunities & inner state\nFuture: Upcoming alignment & direction"
     },
     {
       "type": "header",
