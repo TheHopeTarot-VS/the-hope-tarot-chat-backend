@@ -612,7 +612,7 @@
         '• Drawn Cards: ' + cardSummary
       ].join('\n');
 
-      var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chat-backend.vercel.app').replace(/\/$/, '');
+      var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
 
       fetch(apiEndpoint + '/api/chat', {
         method: 'POST',
