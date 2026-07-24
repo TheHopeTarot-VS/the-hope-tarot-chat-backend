@@ -239,10 +239,11 @@ export default async function handler(req, res) {
 
     const { score, status } = computeScore(tally);
 
-    const finalPatch = { lead_score: score, lead_status: status };
-    if (service) finalPatch.service_interest = service;
+    patch.lead_score = score;
+    patch.lead_status = status;
+    if (service) patch.service_interest = service;
 
-    await updateLead(sessionId, finalPatch);
+    await updateLead(sessionId, patch);
 
     // ── Response ──────────────────────────────────────────────────────────────
     return json(res, 200, {
