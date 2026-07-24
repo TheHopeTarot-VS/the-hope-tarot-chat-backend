@@ -55,15 +55,15 @@ export function extractContact(text) {
   if (email) out.email = email[0].toLowerCase().slice(0, 254);
 
   // 1. Prioritize explicit labeled phone lines (Phone / WhatsApp / Mobile / Tel)
-  const labeled = str.match(/(?:phone|whatsapp|mobile|tel|contact|number)[:\s/]*(\+?\d[\d ().-]{7,17}\d)/i);
+  const labeled = str.match(/(?:phone|whatsapp|mobile|tel|contact|number|phone\s*[\/\s]+\s*whatsapp)[:\s/]*(\+?\d[\d ().-]{7,17}\d)/i);
   if (labeled && !isDateString(labeled[1])) {
     const digits = labeled[1].replace(/\D/g, '');
-    if (digits.length >= 8 && digits.length <= 15) {
+    if (digits.length >= 10 && digits.length <= 15) {
       out.phone = labeled[1].trim().slice(0, 32);
     }
   }
 
-  // 2. Scan line-by-line for candidate phone numbers, filtering out dates
+  // 2. Scan for candidate phone numbers (must have 10–15 digits to exclude 8-digit dates)
   if (!out.phone) {
     const candidates = str.match(/(?:\+?\d[\d ().-]{7,17}\d)/g) || [];
     for (const cand of candidates) {
@@ -71,7 +71,7 @@ export function extractContact(text) {
       if (isDateString(trimmed)) continue; // Ignore dates like 2004-09-05 or 05-09-2004
 
       const digits = trimmed.replace(/\D/g, '');
-      if (digits.length >= 8 && digits.length <= 15) {
+      if (digits.length >= 10 && digits.length <= 15) {
         out.phone = trimmed.slice(0, 32);
         break;
       }
