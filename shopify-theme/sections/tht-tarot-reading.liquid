@@ -597,18 +597,25 @@
         localStorage.setItem('tht_reading_session', sessId);
       }
 
+      var nameVal = (formData && formData.name) || (document.getElementById('tr-name-' + sid) ? document.getElementById('tr-name-' + sid).value.trim() : '');
+      var dobVal = (formData && formData.dob) || (document.getElementById('tr-dob-' + sid) ? document.getElementById('tr-dob-' + sid).value.trim() : '');
+      var pobVal = (formData && formData.place_of_birth) || (document.getElementById('tr-pob-' + sid) ? document.getElementById('tr-pob-' + sid).value.trim() : '');
+      var tobVal = (formData && formData.time_of_birth) || (document.getElementById('tr-tob-' + sid) ? document.getElementById('tr-tob-' + sid).value.trim() : '');
+      var phoneVal = (formData && formData.phone) || (document.getElementById('tr-phone-' + sid) ? document.getElementById('tr-phone-' + sid).value.trim() : '');
+      var questionVal = (formData && formData.question) || (document.getElementById('tr-question-' + sid) ? document.getElementById('tr-question-' + sid).value.trim() : '');
+
       var cardSummary = selectedDeck.map(function(d, i) {
         return POSITIONS[i] + ': ' + d.name;
       }).join(', ');
 
       var fullMessage = [
         'Free Question Lead Submission:',
-        '• Name: ' + (formData.name || 'Not provided'),
-        '• Date of Birth: ' + (formData.dob || 'Not provided'),
-        '• Place of Birth: ' + (formData.place_of_birth || 'Not provided'),
-        '• Time of Birth: ' + (formData.time_of_birth || 'Not provided'),
-        '• Phone / WhatsApp: ' + (formData.phone || 'Not provided'),
-        '• Question: ' + (formData.question || 'General reading'),
+        '• Name: ' + (nameVal || 'Not provided'),
+        '• Date of Birth: ' + (dobVal || 'Not provided'),
+        '• Place of Birth: ' + (pobVal || 'Not provided'),
+        '• Time of Birth: ' + (tobVal || 'Not provided'),
+        '• Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
+        '• Question: ' + (questionVal || 'General reading'),
         '• Drawn Cards: ' + cardSummary
       ].join('\n');
 
@@ -620,8 +627,12 @@
         body: JSON.stringify({
           sessionId: sessId,
           message: fullMessage,
-          phone: formData.phone || null,
-          name: formData.name || null,
+          phone: phoneVal || null,
+          name: nameVal || null,
+          dob: dobVal || null,
+          pob: pobVal || null,
+          tob: tobVal || null,
+          question: questionVal || null,
           consent: true,
           visitCount: 1,
           context: {
