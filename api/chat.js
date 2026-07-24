@@ -149,36 +149,17 @@ export default async function handler(req, res) {
     const okIp = await rateLimitOk('i:' + ipKey, IP_WINDOW_S, IP_MAX_HITS);
     if (!okIp) return json(res, 429, { error: 'Too many messages. Please slow down.' });
 
-    // ── Random Card Drawing ─────────────────────────────────────────────────
-    const cardNames = Object.keys(CARD_IMAGE_MAP);
-    const drawnCardName = cardNames[Math.floor(Math.random() * cardNames.length)];
-    const drawnCardImage = CARD_IMAGE_MAP[drawnCardName];
-    
-    // Inject drawn card instruction for the LLM
-    const systemPromptInjection = `[SYSTEM INSTRUCTION: The user has just drawn the '${drawnCardName}' card. Interpret their question primarily using the imagery, meaning, and energy of the ${drawnCardName}. Make sure to weave the card naturally into your reading.]`;
-    const conversation = [...history, { role: 'user', content: `${systemPromptInjection}\n\nUser says: ${message}` }];
-
-    const [reply] = await Promise.all([
-      askClaude(conversation, LLM_TIMEOUT_MS),
-      upsertSession(sessionId, context, visitCount),
-    ]);
-
-    // ── Read session (needed for contact/consent checks below) ───────────────
-    // Only one read per request — we use this result for everything.
+    // ── 1. Immediate Session & Lead Upsert (Zero Data Loss) ───────────────────
+    await upsertSession(sessionId, context, visitCount);
     const session = await getSession(sessionId);
-
-    // ── Detect signals from this turn ────────────────────────────────────────
-    const signals = detectSignals(message);
-    const service = detectServiceInterest(message) || session?.service_interest || null;
-
-    // ── Contact capture (phone, email, name) ──────────────────────────────────
-    const patch = {};
-    let leadCaptured = false;
 
     const extracted = extractContact(message);
     const targetPhone = phone || extracted.phone || null;
     const targetEmail = email || extracted.email || null;
     const targetName = name || extracted.name || null;
+
+    const patch = {};
+    let leadCaptured = false;
 
     if (targetPhone || targetEmail || targetName || consent) {
       if (!session?.consent_granted) {
@@ -197,45 +178,61 @@ export default async function handler(req, res) {
       leadCaptured = Boolean(patch.contact_phone || patch.contact_email || session?.contact_phone || session?.contact_email);
     }
 
-    // ── Persist transcript + scoring events in parallel ──────────────────────
-    // insertMessages and all insertEvent calls are independent writes.
+    const messageCount = (session?.message_count || 0) + 1;
+    patch.message_count = messageCount;
+
+    // Immediately update session & lead fields in Supabase
+    await updateLead(sessionId, patch);
+
+    // Save user message immediately to chat_messages
+    await insertMessages(sessionId, [{ role: 'user', content: message }]);
+
+    // ── 2. Random Card Drawing & LLM Reading Call ─────────────────────────────
+    const cardNames = Object.keys(CARD_IMAGE_MAP);
+    const drawnCardName = cardNames[Math.floor(Math.random() * cardNames.length)];
+    const drawnCardImage = CARD_IMAGE_MAP[drawnCardName];
+
+    const systemPromptInjection = `[SYSTEM INSTRUCTION: The user has just drawn the '${drawnCardName}' card. Interpret their question primarily using the imagery, meaning, and energy of the ${drawnCardName}. Make sure to weave the card naturally into your reading.]`;
+    const conversation = [...history, { role: 'user', content: `${systemPromptInjection}\n\nUser says: ${message}` }];
+
+    let reply = '';
+    try {
+      reply = await askClaude(conversation, 15000);
+    } catch (llmErr) {
+      console.error('[chat] LLM call failed or timed out:', llmErr && llmErr.message ? llmErr.message : llmErr);
+      reply = `Thank you for your question! Your details have been received and Dr. Sneha's team will connect with you on WhatsApp shortly regarding your reading on the ${drawnCardName} card.`;
+    }
+
+    // ── 3. Persist Assistant Reply & Recompute Score ──────────────────────────
+    const signals = detectSignals(message);
+    const service = detectServiceInterest(message) || session?.service_interest || null;
+
     const eventSignals = signals.filter((s) => s !== 'message_sent');
     await Promise.all([
-      insertMessages(sessionId, [
-        { role: 'user', content: message },
-        { role: 'assistant', content: reply },
-      ]),
+      insertMessages(sessionId, [{ role: 'assistant', content: reply }]),
       ...eventSignals.map((signal) =>
         insertEvent(sessionId, signal, SCORING.points[signal] || 0, {})
       ),
     ]);
 
-    // ── Recompute lead score from the full event history ─────────────────────
-    // listEventNames is called AFTER inserts finish (awaited above) so it sees
-    // the rows we just wrote — no race condition.
-    const messageCount = (session?.message_count || 0) + 1;
     const eventNames = await listEventNames(sessionId);
-
     const tally = {};
-    for (const name of eventNames) tally[name] = (tally[name] || 0) + 1;
+    for (const n of eventNames) tally[n] = (tally[n] || 0) + 1;
     tally.message_sent = messageCount;
 
     const hasContact =
-      Boolean(patch.contact_email || patch.contact_phone) ||
-      Boolean(session?.contact_email || session?.contact_phone);
+      Boolean(targetPhone || targetEmail || session?.contact_phone || session?.contact_email);
     if (hasContact) tally.contact_provided = 1;
     if (visitCount > 1) tally.repeat_visitor = 1;
 
     const { score, status } = computeScore(tally);
 
-    patch.message_count = messageCount;
-    patch.lead_score = score;
-    patch.lead_status = status;
-    if (service) patch.service_interest = service;
+    const finalPatch = { lead_score: score, lead_status: status };
+    if (service) finalPatch.service_interest = service;
 
-    await updateLead(sessionId, patch);
+    await updateLead(sessionId, finalPatch);
 
-    // ── Response — no secrets, no prompt, no internals ───────────────────────
+    // ── Response ──────────────────────────────────────────────────────────────
     return json(res, 200, {
       reply,
       drawnCard: {
@@ -248,7 +245,6 @@ export default async function handler(req, res) {
       leadCaptured,
       consultationIntent:
         signals.includes('consultation_intent') || signals.includes('booking_intent'),
-      // Ask for consent once real intent shows and we don't have it yet.
       askConsent:
         !consent &&
         !session?.consent_granted &&
