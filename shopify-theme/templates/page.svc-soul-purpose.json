@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Soul Purpose &",
+        "heading_highlight": "Spiritual Calling",
+        "heading_line2": "Reading",
+        "lede_1": "Uncover your soul's higher mission, natural spiritual gifts, and true calling in this lifetime with Dr. Sneha Jain.",
+        "lede_2": "Deep, transformative guidance for spiritual seekers and life transitions.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Soul purpose reading"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Choose Your Session",
+        "subheading": "Discover your divine calling and natural gifts.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 4,500",
+            "duration": "for 30 minutes",
+            "features": "Soul contract & gifts analysis\nLife mission roadmap\nWritten summary over WhatsApp",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Seeking your true calling?",
+        "text": "Message our team on WhatsApp to connect with Dr. Sneha.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Soul Purpose",
+        "heading": "Discover your divine calling",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}

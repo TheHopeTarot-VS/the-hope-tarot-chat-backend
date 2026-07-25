@@ -1,0 +1,82 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Yearly & Half-Yearly",
+        "heading_highlight": "Tarot",
+        "heading_line2": "Forecast",
+        "lede_1": "A detailed 6 or 12-month month-by-month strategic roadmap covering love, career, finances, and personal milestones.",
+        "lede_2": "Prepare for opportunities and challenges well in advance with Dr. Sneha Jain.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Yearly tarot forecast"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Choose Your Forecast Tier",
+        "subheading": "Comprehensive monthly breakdown of your upcoming year.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "6-Month Forecast",
+            "price": "₹ 6,500",
+            "duration": "for 45 minutes",
+            "features": "Month-by-month breakdown\nLove, career & health insights\nWritten monthly guidance notes",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-2": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Full 12-Month Forecast",
+            "price": "₹ 9,500",
+            "duration": "for 60 minutes",
+            "features": "Complete 12-month analysis\nKey energetic shift dates\nWritten roadmap & remedies\nQuarterly WhatsApp follow-ups",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1", "tier-2"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Want to plan your year ahead?",
+        "text": "Message our team on WhatsApp to schedule your annual reading.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Yearly Forecast",
+        "heading": "Plan your year with confidence",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}

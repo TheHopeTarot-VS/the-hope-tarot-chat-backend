@@ -168,7 +168,18 @@
             class="tht-free-widget__icon"
             aria-hidden="true"
           >
-            {%- render 'tht-icons', icon: 'cup' -%}
+            {%- if section.settings.widget_icon_image != blank -%}
+              {{
+                section.settings.widget_icon_image
+                | image_url: width: 200
+                | image_tag:
+                  class: 'tht-free-widget__icon-image',
+                  loading: 'lazy',
+                  alt: ''
+              }}
+            {%- else -%}
+              {%- render 'tht-icons', icon: 'cup' -%}
+            {%- endif -%}
           </span>
 
           <span class="tht-free-widget__body">
@@ -641,6 +652,13 @@
     display: block;
     width: 31px;
     height: 31px;
+  }
+
+  #{{ hero_id }} .tht-free-widget__icon-image {
+    display: block;
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
   }
 
   #{{ hero_id }} .tht-free-widget__body {
@@ -1401,6 +1419,12 @@
     {
       "type": "header",
       "content": "Free question card"
+    },
+    {
+      "type": "image_picker",
+      "id": "widget_icon_image",
+      "label": "Card icon image",
+      "info": "Optional - replaces the default cup icon. A square image with a transparent background works best."
     },
     {
       "type": "text",

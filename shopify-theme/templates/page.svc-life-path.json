@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Life Path &",
+        "heading_highlight": "Destiny",
+        "heading_line2": "Reading",
+        "lede_1": "Map your overall life journey, understand major upcoming decisions, and align with your true life purpose.",
+        "lede_2": "Comprehensive life-path tarot analysis built for clarity and direction.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Life path reading"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Choose Your Life Path Session",
+        "subheading": "Comprehensive guidance on your life direction.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 4,500",
+            "duration": "for 30 minutes",
+            "features": "Full life-path tarot spread\nMajor milestones & transition advice\nWritten summary notes over WhatsApp",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Questions about your life journey?",
+        "text": "Reach out to Dr. Sneha's team on WhatsApp for personalized session guidance.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Life Path Guidance",
+        "heading": "Want to map your future journey?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}

@@ -1,0 +1,140 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Love, Marriage &",
+        "heading_highlight": "Relationship",
+        "heading_line2": "Reading",
+        "lede_1": "Gain deep clarity on romantic connections, future marriage prospects, reconciliation, or relationship decisions with Dr. Sneha Jain.",
+        "lede_2": "Over 40,000+ relationships guided with honesty, empathy, and practical spiritual direction.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Love and relationship tarot reading"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Choose Your Session",
+        "subheading": "Every session provides clear direction for your heart and relationships.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 3,000",
+            "duration": "for 20 minutes",
+            "features": "Single relationship question\nCards drawn on call\nClear actionable guidance",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-2": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 4,500",
+            "duration": "for 30 minutes",
+            "features": "Room for follow-up questions\nDeeper relationship spread\nReconciliation / marriage clarity\nWhatsApp summary after call",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        },
+        "tier-3": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Video Call",
+            "price": "₹ 8,000",
+            "duration": "for 30 minutes",
+            "features": "In-depth video session\nFull partner compatibility reading\nRemedies & guidance shared\n7-day follow-up window",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-4": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Urgent Audio Call",
+            "price": "₹ 8,000",
+            "duration": "same-day booking, within 24 hours | for 30 minutes",
+            "features": "Priority slot for urgent decisions\nFor time-sensitive relationship choices\nFull 30-minute consultation\nDirect helpline slot",
+            "cta_label": "Book Urgently",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        }
+      },
+      "block_order": ["tier-1", "tier-2", "tier-3", "tier-4"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Need help deciding?",
+        "text": "If you're not sure which session fits your relationship question, message our team for guidance.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "benefits": {
+      "type": "tht-svc-benefits",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "What You Leave With",
+        "heading": "Not predictions — direction.",
+        "intro": "Honest clarity on your relationship patterns."
+      },
+      "blocks": {
+        "b-1": { "type": "benefit", "settings": { "icon": "eye", "title": "A clear read on your connection", "text": "Understand what is driving your relationship dynamic." } },
+        "b-2": { "type": "benefit", "settings": { "icon": "star", "title": "One practical next step", "text": "A clear action to take to heal or progress." } },
+        "b-3": { "type": "benefit", "settings": { "icon": "heart", "title": "Honest & empathetic space", "text": "A non-judgmental environment to express your feelings." } },
+        "b-4": { "type": "benefit", "settings": { "icon": "shield", "title": "Complete confidentiality", "text": "Your privacy is 100% protected." } }
+      },
+      "block_order": ["b-1", "b-2", "b-3", "b-4"]
+    },
+    "media_reviews": {
+      "type": "tht-svc-media-reviews",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Client Words",
+        "heading": "What people say after a session.",
+        "intro": "Real reviews shared with permission."
+      },
+      "blocks": {
+        "r-1": { "type": "media_review", "settings": { "media_type": "image", "caption": "Reconciliation Reading Followup", "attribution": "Priya M. · Delhi" } },
+        "r-2": { "type": "media_review", "settings": { "media_type": "image", "caption": "Marriage Clarity Session", "attribution": "Ananya R. · Mumbai" } }
+      },
+      "block_order": ["r-1", "r-2"]
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Love & Marriage Guidance",
+        "heading": "Have questions about your relationship?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "benefits", "media_reviews", "popup"]
+}

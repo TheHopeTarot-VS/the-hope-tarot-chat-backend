@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Cord Cutting &",
+        "heading_highlight": "Emotional",
+        "heading_line2": "Release",
+        "lede_1": "Energetically sever unhealthy attachments, past relationship ties, and emotional burdens to reclaim your freedom and peace.",
+        "lede_2": "Guided spiritual release work with compassionate follow-up support.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Cord cutting reading"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Select Cord Cutting Session",
+        "subheading": "Includes energetic diagnosis and release ritual guidance.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Cord Cutting Ritual & Call",
+            "price": "₹ 5,000",
+            "duration": "for 40 minutes",
+            "features": "Energetic tie identification\nCord cutting ritual guidance\nPost-ritual grounding plan",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Ready to release past attachments?",
+        "text": "Connect with our team to discuss your cord cutting session.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Cord Cutting Session",
+        "heading": "Looking to break free from past ties?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}

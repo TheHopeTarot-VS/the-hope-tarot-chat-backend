@@ -5,6 +5,22 @@
   assign logo_alt = section.settings.logo.alt | default: brand_text
   assign country_form_id = header_id | append: '-country-form'
   assign language_form_id = header_id | append: '-language-form'
+
+  assign has_social = false
+  if section.settings.show_social_icons and section.settings.instagram_url != blank
+    assign has_social = true
+  endif
+  if section.settings.show_social_icons and section.settings.youtube_url != blank
+    assign has_social = true
+  endif
+  if section.settings.show_social_icons and section.settings.facebook_url != blank
+    assign has_social = true
+  endif
+
+  assign show_cta = false
+  if section.settings.show_booking_button and section.settings.booking_button_text != blank
+    assign show_cta = true
+  endif
 -%}
 
 {%- if section.settings.show_announcement and section.settings.announcement_text != blank -%}
@@ -89,7 +105,9 @@
             loading: 'eager',
             alt: logo_alt
         -}}
-      {%- else -%}
+      {%- endif -%}
+
+      {%- if section.settings.logo == blank or section.settings.show_brand_text -%}
         <span class="tht-header-brand-text">{{ brand_text }}</span>
       {%- endif -%}
     </a>
@@ -122,8 +140,7 @@
                     <ul role="list">
                       {%- for childlink in link.links -%}
                         <li{% if childlink.links != blank %} class="has-grandchildren"{% endif %}>
-                          <a
-                            class="tht-header-dropdown-link{% if childlink.current %} is-active{% endif %}"
+                          <a class="tht-header-dropdown-link{% if childlink.current %} is-active{% endif %}"
                             href="{{ childlink.url }}"
                           >
                             {{ childlink.title }}
@@ -133,8 +150,7 @@
                             <ul class="tht-header-grandchildren" role="list">
                               {%- for grandchildlink in childlink.links -%}
                                 <li>
-                                  <a
-                                    class="{% if grandchildlink.current %}is-active{% endif %}"
+                                  <a class="{% if grandchildlink.current %}is-active{% endif %}"
                                     href="{{ grandchildlink.url }}"
                                   >
                                     {{ grandchildlink.title }}
@@ -150,8 +166,7 @@
                 </div>
               </details>
             {%- else -%}
-              <a
-                class="tht-header-menu-link{% if link.current %} is-active{% endif %}"
+              <a class="tht-header-menu-link{% if link.current %} is-active{% endif %}"
                 href="{{ link.url }}"
                 {% if link.current %}aria-current="page"{% endif %}
               >
@@ -164,6 +179,38 @@
     </nav>
 
     <div class="tht-header-actions">
+      {%- if has_social -%}
+        <div class="tht-header-social" data-tht-desktop-social>
+          {%- if section.settings.instagram_url != blank -%}
+            <a href="{{ section.settings.instagram_url }}" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4.5"/>
+                <circle cx="12" cy="12" r="3.4"/>
+                <circle cx="16.6" cy="7.4" r="0.55" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.youtube_url != blank -%}
+            <a href="{{ section.settings.youtube_url }}" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="4"/>
+                <path d="M10.4 9.6v4.8l4.3-2.4-4.3-2.4Z" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.facebook_url != blank -%}
+            <a href="{{ section.settings.facebook_url }}" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M13.7 20.3v-6.1h1.9l.3-2.4h-2.2V10c0-.68.2-1.14 1.16-1.14h1.15V6.7c-.55-.06-1.2-.1-1.9-.1-1.9 0-3.2 1.13-3.2 3.28v1.9H8.9v2.4h1.98v6.1"/>
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
       {%- if section.settings.show_search -%}
         <button
           class="tht-header-action tht-header-search-desktop"
@@ -180,8 +227,7 @@
       {%- endif -%}
 
       {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
-        <a
-          class="tht-header-action"
+        <a class="tht-header-action"
           href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
           aria-label="{% if customer %}Open account{% else %}Log in{% endif %}"
         >
@@ -210,6 +256,12 @@
           {%- endif -%}
         </a>
       {%- endif -%}
+
+      {%- if show_cta -%}
+        <a href="{{ section.settings.booking_button_url }}" class="tht-header-cta" data-tht-desktop-cta>
+          {{ section.settings.booking_button_text }}
+        </a>
+      {%- endif -%}
     </div>
   </div>
 </header>
@@ -224,6 +276,14 @@
         </svg>
       </button>
     </div>
+
+    {%- if show_cta -%}
+      <div class="tht-header-drawer-cta-wrap">
+        <a href="{{ section.settings.booking_button_url }}" class="tht-header-drawer-cta">
+          {{ section.settings.booking_button_text }}
+        </a>
+      </div>
+    {%- endif -%}
 
     <nav class="tht-header-mobile-nav" aria-label="Mobile navigation">
       <ul role="list">
@@ -270,6 +330,38 @@
     </nav>
 
     <div class="tht-header-drawer-footer">
+      {%- if has_social -%}
+        <div class="tht-header-drawer-social">
+          {%- if section.settings.instagram_url != blank -%}
+            <a href="{{ section.settings.instagram_url }}" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4.5"/>
+                <circle cx="12" cy="12" r="3.4"/>
+                <circle cx="16.6" cy="7.4" r="0.55" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.youtube_url != blank -%}
+            <a href="{{ section.settings.youtube_url }}" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="4"/>
+                <path d="M10.4 9.6v4.8l4.3-2.4-4.3-2.4Z" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.facebook_url != blank -%}
+            <a href="{{ section.settings.facebook_url }}" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M13.7 20.3v-6.1h1.9l.3-2.4h-2.2V10c0-.68.2-1.14 1.16-1.14h1.15V6.7c-.55-.06-1.2-.1-1.9-.1-1.9 0-3.2 1.13-3.2 3.28v1.9H8.9v2.4h1.98v6.1"/>
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
       {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
         <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">
           {% if customer %}My account{% else %}Log in{% endif %}
@@ -413,8 +505,9 @@
   #{{ header_id }} .tht-header-brand {
     display: inline-flex;
     width: fit-content;
-    max-width: var(--tht-header-logo-width);
+    max-width: 100%;
     align-items: center;
+    gap: 0.65rem;
     color: var(--tht-header-text);
     text-decoration: none;
   }
@@ -422,16 +515,17 @@
   #{{ header_id }} .tht-header-logo {
     display: block;
     width: auto;
-    max-width: 100%;
+    max-width: var(--tht-header-logo-width);
     max-height: calc(var(--tht-header-d-height) - 20px);
     object-fit: contain;
   }
 
   #{{ header_id }} .tht-header-brand-text {
-    font-family: var(--tht-font-label, Arial, sans-serif);
-    font-size: clamp(1rem, 1.6vw, 1.25rem);
-    font-weight: 800;
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    font-weight: 600;
     line-height: 1;
+    letter-spacing: 0.01em;
     white-space: nowrap;
   }
 
@@ -598,6 +692,66 @@
     gap: 0.45rem;
   }
 
+  #{{ header_id }} .tht-header-social {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding-right: 0.7rem;
+    margin-right: 0.15rem;
+    border-right: 1px solid var(--tht-header-border);
+  }
+
+  #{{ header_id }} .tht-header-social a {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: var(--tht-header-soft);
+    border-radius: 50%;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-social a:hover {
+    color: var(--tht-header-accent);
+    background: rgba(158, 66, 89, 0.07);
+  }
+
+  #{{ header_id }} .tht-header-social svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #{{ header_id }} .tht-header-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-left: 0.35rem;
+    padding: 0 1.35rem;
+    color: #ffffff;
+    background: var(--tht-header-accent-dark, var(--tht-header-accent));
+    border-radius: 999px;
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-cta:hover {
+    background: var(--tht-header-accent);
+    transform: translateY(-1px);
+  }
+
   #{{ header_id }} .tht-header-action,
   .tht-header-drawer .tht-header-action,
   .tht-header-search-modal .tht-header-action {
@@ -703,12 +857,33 @@
 
   .tht-header-drawer-panel {
     display: flex;
-    width: min(90vw, 390px);
-    height: 100%;
+    width: 100%;
+    max-height: min(85vh, 640px);
     flex-direction: column;
+    overflow-y: auto;
     background: var(--tht-header-bg);
-    box-shadow: 25px 0 60px -35px rgba(43, 24, 29, 0.7);
-    animation: tht-drawer-in-{{ section.id }} 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow: 0 26px 55px -30px rgba(43, 24, 29, 0.6);
+    animation: tht-drawer-in-{{ section.id }} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tht-header-drawer-cta-wrap {
+    padding: 0.9rem 1.3rem 0.2rem;
+  }
+
+  .tht-header-drawer-cta {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: var(--tht-header-accent-dark, var(--tht-header-accent));
+    border-radius: 999px;
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
   }
 
   .tht-header-drawer-head {
@@ -813,9 +988,35 @@
   .tht-header-drawer-footer {
     display: grid;
     gap: 0.85rem;
-    margin-top: auto;
     padding: 1rem 1.3rem 1.35rem;
     border-top: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-drawer-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+
+  .tht-header-drawer-social a {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    color: var(--tht-header-text);
+    border: 1px solid var(--tht-header-border);
+    border-radius: 50%;
+  }
+
+  .tht-header-drawer-social svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .tht-header-drawer-footer > a {
@@ -943,8 +1144,8 @@
   }
 
   @keyframes tht-drawer-in-{{ section.id }} {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(0); }
+    from { opacity: 0; transform: translateY(-22px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes tht-search-in-{{ section.id }} {
@@ -967,7 +1168,8 @@
     }
 
     #{{ header_id }} .tht-header-brand {
-      max-width: min(var(--tht-header-logo-width), 170px);
+      max-width: min(220px, 92vw);
+      gap: 0.45rem;
       justify-self: center;
     }
 
@@ -975,8 +1177,14 @@
       max-height: calc(var(--tht-header-m-height) - 18px);
     }
 
+    #{{ header_id }} .tht-header-brand-text {
+      font-size: 0.95rem;
+    }
+
     #{{ header_id }} .tht-header-nav,
-    #{{ header_id }} .tht-header-search-desktop {
+    #{{ header_id }} .tht-header-search-desktop,
+    #{{ header_id }} .tht-header-social,
+    #{{ header_id }} .tht-header-cta {
       display: none;
     }
 
@@ -988,6 +1196,15 @@
       width: 38px;
       height: 38px;
       flex-basis: 38px;
+    }
+
+    #{{ header_id }} {
+      --tht-header-bg: var(--tht-parchment, #f7f0e1) !important;
+    }
+
+    .tht-header-drawer-panel,
+    .tht-header-search-panel {
+      background: var(--tht-parchment, #f7f0e1);
     }
   }
 
@@ -1009,6 +1226,10 @@
 
     #{{ header_id }} .tht-header-brand {
       max-width: min(var(--tht-header-logo-width), 135px);
+    }
+
+    #{{ header_id }} .tht-header-brand-text {
+      display: none;
     }
 
     .tht-header-announcement {
@@ -1220,8 +1441,15 @@
     {
       "type": "text",
       "id": "brand_text",
-      "label": "Brand text when no logo is uploaded",
-      "default": "thehopetarot"
+      "label": "Brand text",
+      "default": "The Hope Tarot"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brand_text",
+      "label": "Show brand text next to logo",
+      "info": "When off, brand text only appears if no logo is uploaded.",
+      "default": true
     },
     {
       "type": "range",
@@ -1313,6 +1541,52 @@
       "id": "enable_shadow",
       "label": "Show shadow after scrolling",
       "default": true
+    },
+    {
+      "type": "header",
+      "content": "Social links"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_icons",
+      "label": "Show social icons",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL"
+    },
+    {
+      "type": "header",
+      "content": "Booking button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_booking_button",
+      "label": "Show booking button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "booking_button_text",
+      "label": "Button text",
+      "default": "Book a Reading"
+    },
+    {
+      "type": "url",
+      "id": "booking_button_url",
+      "label": "Button link"
     },
     {
       "type": "header",

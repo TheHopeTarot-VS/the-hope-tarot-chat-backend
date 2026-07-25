@@ -1,0 +1,82 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Crystal Energy &",
+        "heading_highlight": "Emotional",
+        "heading_line2": "Healing Session",
+        "lede_1": "Balance your chakras, clear emotional blockages, and invite loving, peaceful energy into your life with a gentle crystal healing session.",
+        "lede_2": "Handpicked high-vibration crystals tuned specifically for your emotional and energetic needs.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Crystal healing session"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Choose Your Healing Session",
+        "subheading": "Every session includes personal crystal prescription and energy balancing.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Single Healing Session",
+            "price": "₹ 3,500",
+            "duration": "for 30 minutes",
+            "features": "Chakra assessment\nEnergy cleansing call\nCustom crystal prescription",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-2": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Full Healing & Crystal Set",
+            "price": "₹ 6,500",
+            "duration": "for 45 minutes",
+            "features": "Deep emotional cleansing\nCharged crystal delivered to door\n7-day guidance window\nCustom affirmation plan",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1", "tier-2"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Need help deciding?",
+        "text": "Message our team to find out which crystal healing approach is best for your situation.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Crystal Healing",
+        "heading": "Ready to rebalance your energy?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}

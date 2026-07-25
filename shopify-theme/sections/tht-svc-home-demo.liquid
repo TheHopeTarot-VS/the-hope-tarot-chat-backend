@@ -1,16 +1,14 @@
 {%- comment -%}
-  The Hope Tarot — Our Services (v4)
+  The Hope Tarot — Our Services (v5 - Aligned CTA Buttons)
   ─────────────────────────────────────────────────────────────────
   Desktop (≥1000px): configurable-column grid (3–6 cols, editable).
   Tablet  (768–999px): 3-column grid.
   Mobile  (<768px)   : static 2-column grid. No swipe/carousel —
                        every card is visible at once, in reading
                        order, same as desktop/tablet, just narrower.
-  Card titles are larger and bolder at every breakpoint for clearer
-  at-a-glance scanning.
-  Every card gets a "Book Now" button. Set a per-card link, or
-  leave it blank to fall back to the section-wide default link.
-  All copy, columns, and images are editable from the Theme Editor.
+  
+  MODIFICATION: CTA buttons are aligned at the bottom of the cards
+  using a flex-grow container around the text elements.
 {%- endcomment -%}
 
 {%- liquid
@@ -100,13 +98,18 @@
             </div>
           {%- endif -%}
 
-          {%- if block.settings.title != blank -%}
-            <h3 class="tht-svc-card__name">{{ block.settings.title }}</h3>
-          {%- endif -%}
+          {%- comment -%} 
+            Wrapper added here to grow and push the CTA to the bottom 
+          {%- endcomment -%}
+          <div class="tht-svc-card__text-flex">
+            {%- if block.settings.title != blank -%}
+              <h3 class="tht-svc-card__name">{{ block.settings.title }}</h3>
+            {%- endif -%}
 
-          {%- if block.settings.description != blank -%}
-            <p class="tht-svc-card__desc">{{ block.settings.description }}</p>
-          {%- endif -%}
+            {%- if block.settings.description != blank -%}
+              <p class="tht-svc-card__desc">{{ block.settings.description }}</p>
+            {%- endif -%}
+          </div>
 
           <a
             class="tht-svc-card__cta"
@@ -206,8 +209,7 @@
   }
 
   /* ================================================================
-     GRID — same grid element at every breakpoint; only the column
-     count and gap change via media queries below.
+     GRID
      ================================================================ */
   #tht-svc-{{ section.id }} .tht-svc-grid {
     display: grid;
@@ -335,7 +337,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    /* gap: 0.55rem; */ /* REMOVED: Managed by text-flex and CTA margin now */
     flex: 1 1 auto;
     padding: 1.5rem 1.35rem 1.5rem;
     overflow: hidden;
@@ -363,10 +365,15 @@
     stroke-width: 1;
   }
 
-  /* ── Title — bigger + bolder at every breakpoint. The clamp's
-     floor (1.15rem) is what actually renders on narrow phones, since
-     the vw-based middle term shrinks to near-zero there; the mobile
-     media query below repeats it explicitly for clarity anyway. ── */
+  /* ── MODIFICATION: Text Flex Wrapper ── */
+  .tht-svc-card__text-flex {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* Key change: fills remaining space */
+    min-height: 0; /* Prevents text overflow issues in some browsers */
+    gap: 0.55rem; /* Original body gap applied here instead */
+  }
+
   #tht-svc-{{ section.id }} .tht-svc-card__name {
     position: relative;
     z-index: 1;
@@ -398,7 +405,8 @@
     justify-content: center;
     gap: 0.45rem;
     width: 100%;
-    margin-top: auto;
+    /* margin-top: auto; */ /* REMOVED: Managed by text-flex growth now */
+    margin-top: 0.55rem; /* Added standard spacing from text above */
     padding: 0.75rem 1rem;
     background: var(--tht-wine);
     color: #fff;
@@ -472,7 +480,7 @@
 
   @keyframes tht-ember-{{ section.id }} {
     0%, 100% { transform: translate(0,0) scale(1); }
-    50%      { transform: translate(4%,3%) scale(1.15); }
+    50%       { transform: translate(4%,3%) scale(1.15); }
   }
 
   #tht-svc-{{ section.id }} .tht-svc-particles {
@@ -484,7 +492,7 @@
   }
 
   /* ================================================================
-     TABLET — 768px – 999px : fixed 3-col grid
+     TABLET — 768px – 999px
      ================================================================ */
   @media (min-width: 768px) and (max-width: 999px) {
     #tht-svc-{{ section.id }} .tht-svc-grid {
@@ -494,18 +502,9 @@
   }
 
   /* ================================================================
-     MOBILE — < 768px : fixed 2-col grid (no swipe, everything visible)
+     MOBILE — < 768px
      ================================================================ */
   @media (max-width: 767px) {
-    /*
-     * IMPORTANT: two independent layers of horizontal padding stack here —
-     * the outer <section> (.tht-arcana-section base class carries
-     * --tht-edge, ≈20px/side) AND the .tht-card-frame div inside it
-     * (base class carries its own clamp(1.5rem,4vw,3rem) ≈24px/side).
-     * Combined that was ~44px of dead space per side (88px total) before
-     * the grid even started. Both are overridden below — the ID selector
-     * beats each base class for these longhand properties.
-     */
     #tht-svc-{{ section.id }} {
       padding-top: 1.75rem;
       padding-bottom: 1.75rem;
@@ -533,23 +532,24 @@
       margin-top: 0.5rem;
     }
 
-    /* Two real columns — every card visible, no horizontal scroll.
-       Gap trimmed slightly too, so the width saved above goes to the
-       cards themselves rather than the space between them. */
     #tht-svc-{{ section.id }} .tht-svc-grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 0.6rem;
       margin-top: 1.5rem;
     }
 
-    /* Tighter card proportions for the narrower ~150px column width. */
     #tht-svc-{{ section.id }} .tht-svc-card__body {
-      gap: 0.4rem;
+      /* gap: 0.4rem; */ /* REMOVED on mobile */
       padding: 1.05rem 1rem 1.1rem;
     }
 
+    /* MODIFICATION: Mobile Text Flex Gap */
+    #tht-svc-{{ section.id }} .tht-svc-card__text-flex {
+      gap: 0.4rem; /* Applied trimmed gap here instead */
+    }
+
     #tht-svc-{{ section.id }} .tht-svc-card__name {
-      font-size: 1.15rem; /* explicit — matches the desktop clamp's floor */
+      font-size: 1.15rem;
       line-height: 1.28;
     }
 
@@ -563,7 +563,8 @@
     }
 
     #tht-svc-{{ section.id }} .tht-svc-card__cta {
-      margin-top: 0.65rem;
+      /* margin-top: 0.65rem; */ /* REMOVED on mobile */
+      margin-top: 0.4rem; /* Use tighter mobile gap */
       padding: 0.7rem 0.5rem;
       font-size: 0.66rem;
       letter-spacing: 0.08em;
@@ -611,9 +612,7 @@
 
 
 {%- comment -%} ════════════════════════════════════════════════════
-  SCRIPT — reveal-on-scroll + decorative particles only. The mobile
-  layout is a plain CSS grid now, so no carousel/timer/touch JS is
-  needed at all.
+  SCRIPT
 ════════════════════════════════════════════════════════════════ {%- endcomment -%}
 <script>
   (function () {

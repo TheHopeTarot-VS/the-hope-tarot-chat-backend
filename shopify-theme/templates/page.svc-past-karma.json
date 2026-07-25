@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Past Life Karma &",
+        "heading_highlight": "Karmic Healing",
+        "heading_line2": "Reading",
+        "lede_1": "Uncover past life influences affecting your current journey, resolve repeating karmic cycles, and receive spiritual remedies.",
+        "lede_2": "Profound karmic insights and practical clearing guidance.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Past karma reading"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Choose Your Karmic Session",
+        "subheading": "Understand and release your karmic patterns.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 4,500",
+            "duration": "for 30 minutes",
+            "features": "Past life karmic diagnosis\nKarmic blockage clearing advice\nPersonal remedy plan over WhatsApp",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Repeating the same life patterns?",
+        "text": "Message our team on WhatsApp to book your past karma consultation.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Karmic Reading",
+        "heading": "Resolve past-life blockages",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}

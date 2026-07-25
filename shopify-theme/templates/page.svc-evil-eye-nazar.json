@@ -1,0 +1,68 @@
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Evil Eye &",
+        "heading_highlight": "Nazar Dosha",
+        "heading_line2": "Cleansing",
+        "lede_1": "Identify and cleanse negative energies, Nazar, and unseen spiritual blockages affecting your health, home, or business.",
+        "lede_2": "Authentic protective remedies and energy cleansing guidance by Dr. Sneha Jain.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Nazar and Evil Eye Protection"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Select Cleansing Session",
+        "subheading": "Includes energy scan and personalized protection remedies.",
+        "footnote": ""
+      },
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Nazar Scan & Remedial Call",
+            "price": "₹ 3,500",
+            "duration": "for 25 minutes",
+            "features": "Nazar / Evil Eye energy diagnosis\nHome or personal protection tips\nPersonalized protection remedy",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        }
+      },
+      "block_order": ["tier-1"]
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Feeling heavy energy?",
+        "text": "Message our team on WhatsApp to get an immediate energy assessment.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Nazar Cleansing",
+        "heading": "Need protection from negative energy?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": ["hero", "tiers", "support", "popup"]
+}
