@@ -294,6 +294,7 @@
 </section>
 
 <style>
+  /* ── SECTION WRAPPER ─────────────────────────────────────────── */
   .tht-home-intake-section {
     padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.5rem);
     position: relative;
@@ -302,6 +303,21 @@
     max-width: 1180px;
     margin: 0 auto;
   }
+
+  /* ── SCREEN TOGGLING (ONLY ACTIVE SCREEN SHOWS) ──────────────── */
+  #tht-home-intake-{{ section.id }} .tr-screen {
+    display: none !important;
+    animation: tr-fadeIn 0.4s ease;
+  }
+  #tht-home-intake-{{ section.id }} .tr-screen--active {
+    display: block !important;
+  }
+  @keyframes tr-fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCREEN 1: INTAKE 2-COLUMN SPLIT ─────────────────────────── */
   .tr-intake-split {
     display: grid;
     grid-template-columns: 0.95fr 1.05fr;
@@ -324,12 +340,15 @@
     margin-top: 0.25rem !important;
     margin-bottom: 1.25rem !important;
     text-align: left !important;
+    font-family: var(--tht-font-display, serif) !important;
     font-size: clamp(2.1rem, 4vw, 2.95rem) !important;
     line-height: 1.18 !important;
+    color: #2b181d !important;
   }
   .tr-intake-left .tht-dek {
     text-align: left !important;
     margin-bottom: 1.75rem !important;
+    font-family: var(--tht-font-body, sans-serif) !important;
     font-size: 1.05rem !important;
     line-height: 1.7 !important;
     color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
@@ -360,13 +379,253 @@
     width: 100%;
   }
 
+  /* ── INTAKE FORM FIELDS & MOBILE GRID ────────────────────────── */
+  .tr-form {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto;
+  }
+  .tr-form-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1.1rem !important;
+  }
+  .tr-field {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .tr-field--full {
+    grid-column: 1 / -1 !important;
+  }
+  .tr-label {
+    font-family: var(--tht-font-label, sans-serif) !important;
+    font-weight: 800 !important;
+    font-size: 0.74rem !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    color: #2b181d !important;
+    display: block !important;
+    margin-bottom: 0.4rem !important;
+  }
+  .tr-optional {
+    font-family: var(--tht-font-body, sans-serif) !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-weight: 600 !important;
+    font-size: 0.75rem !important;
+    color: #9e4259 !important;
+  }
+  .tr-input {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0.85rem 1rem !important;
+    font-family: var(--tht-font-body, sans-serif) !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    color: #2b181d !important;
+    background: #ffffff !important;
+    border: 1.5px solid rgba(158,66,89,0.35) !important;
+    border-radius: 8px !important;
+    outline: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    transition: border-color 0.25s, box-shadow 0.25s !important;
+  }
+  .tr-input:focus {
+    border-color: #782a3d !important;
+    box-shadow: 0 0 0 3px rgba(120,42,61,0.12) !important;
+  }
+  .tr-input::placeholder {
+    color: rgba(43,24,29,0.45) !important;
+    font-weight: 500 !important;
+  }
+  .tr-textarea {
+    resize: vertical !important;
+    min-height: 90px !important;
+  }
+
+  /* Suggested Question Chips */
+  .tr-suggestions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.55rem !important;
+    margin-top: 0.75rem !important;
+  }
+  .tr-chip {
+    font-family: var(--tht-font-label, sans-serif) !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    padding: 0.5rem 0.95rem !important;
+    border: 1.5px solid rgba(158,66,89,0.35) !important;
+    border-radius: 999px !important;
+    color: #782a3d !important;
+    background: #ffffff !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    box-shadow: 0 2px 6px rgba(158,66,89,0.06) !important;
+  }
+  .tr-chip:hover {
+    background: #782a3d !important;
+    color: #ffffff !important;
+    border-color: #782a3d !important;
+  }
+
+  /* Submit Button */
+  .tr-submit {
+    margin-top: 1.35rem !important;
+    width: 100% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.65rem !important;
+    padding: 1rem 1.8rem !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%) !important;
+    color: #ffffff !important;
+    font-family: var(--tht-font-label, sans-serif) !important;
+    font-size: 0.88rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    border: none !important;
+    cursor: pointer !important;
+    box-shadow: 0 10px 24px -8px rgba(120,42,61,0.45) !important;
+    transition: all 0.3s ease !important;
+  }
+  .tr-submit:hover {
+    background: linear-gradient(135deg, #5b1d2d 0%, #782a3d 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 28px -8px rgba(120,42,61,0.6) !important;
+  }
+
+  /* ── SCREEN 1.5: CONFIRM DETAILS ────────────────────────────── */
+  .tr-confirm-card {
+    max-width: 580px !important;
+    margin: 1.5rem auto !important;
+    background: #ffffff !important;
+    border: 1.5px solid rgba(197, 160, 89, 0.45) !important;
+    border-radius: 14px !important;
+    padding: 1.5rem 1.75rem !important;
+    box-shadow: 0 12px 32px -10px rgba(43, 24, 29, 0.15) !important;
+  }
+  .tr-confirm-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 0.65rem 0 !important;
+    border-bottom: 1px solid rgba(158, 66, 89, 0.12) !important;
+    font-size: 0.92rem !important;
+  }
+  .tr-confirm-row:last-child {
+    border-bottom: none !important;
+  }
+  .tr-confirm-label {
+    font-weight: 700 !important;
+    color: #782a3d !important;
+    font-family: var(--tht-font-label, sans-serif) !important;
+  }
+  .tr-confirm-value {
+    color: #2b181d !important;
+    text-align: right !important;
+    font-family: var(--tht-font-body, sans-serif) !important;
+  }
+  .tr-confirm-actions {
+    display: flex !important;
+    gap: 1rem !important;
+    justify-content: center !important;
+    margin-top: 1.5rem !important;
+  }
+
+  /* ── SCREENS 2-5: CARD DECK LAYOUT & ROTATOR ────────────────── */
+  .tr-cards-layout {
+    display: none;
+  }
+  .tr-cards-layout.tr-split--active {
+    display: grid !important;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 2.5rem;
+    max-width: 1140px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .tr-cards-left-card {
+    background: #ffffff !important;
+    border: 1.5px solid rgba(197, 160, 89, 0.45) !important;
+    border-radius: 14px !important;
+    padding: 1.5rem !important;
+    box-shadow: 0 10px 28px -8px rgba(43,24,29,0.12) !important;
+  }
+  .tr-cards-rotator-card {
+    margin-top: 1.25rem !important;
+    padding: 1rem !important;
+    background: #fff6f8 !important;
+    border-radius: 10px !important;
+    border: 1px solid rgba(158, 66, 89, 0.2) !important;
+  }
+  .tr-rotator-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    font-size: 0.78rem !important;
+    font-weight: 800 !important;
+    color: #782a3d !important;
+  }
+  .tr-rotator-msg {
+    margin: 0.5rem 0 !important;
+    font-size: 0.92rem !important;
+    color: #2b181d !important;
+    line-height: 1.5 !important;
+  }
+  .tr-rotator-progress-bar, .tr-prep-progress-bar {
+    height: 6px !important;
+    background: rgba(158, 66, 89, 0.15) !important;
+    border-radius: 999px !important;
+    overflow: hidden !important;
+    margin-top: 0.5rem !important;
+  }
+  .tr-rotator-progress-fill, .tr-prep-progress-fill {
+    height: 100% !important;
+    background: linear-gradient(90deg, #782a3d, #c5a059) !important;
+    transition: width 0.4s ease !important;
+  }
+  .tr-deck {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    height: 260px;
+    margin: 2rem auto;
+    perspective: 1000px;
+  }
+
+  /* ── SCREEN 6: FINAL CONFIRMATION ────────────────────────────── */
+  .tr-final-content {
+    text-align: center !important;
+    padding: 3rem 1rem !important;
+    max-width: 600px !important;
+    margin: 0 auto !important;
+  }
+  .tr-final-check {
+    width: 64px !important;
+    height: 64px !important;
+    margin: 0 auto 1.5rem !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%) !important;
+    color: #ffffff !important;
+    font-size: 1.8rem !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: 0 10px 24px -8px rgba(120,42,61,0.45) !important;
+  }
+
+  /* ── RESPONSIVE MOBILE OVERRIDES ─────────────────────────────── */
   @media (max-width: 900px) {
     .tr-intake-split {
-      grid-template-columns: 1fr;
-      gap: 2rem;
+      grid-template-columns: 1fr !important;
+      gap: 2rem !important;
     }
     .tr-intake-left {
-      text-align: center;
+      text-align: center !important;
     }
     .tr-intake-left .tht-eyebrow {
       justify-content: center !important;
@@ -376,9 +635,38 @@
       text-align: center !important;
     }
     .tr-intake-trust-list {
-      align-items: flex-start;
-      max-width: 420px;
-      margin: 1.25rem auto 0;
+      align-items: flex-start !important;
+      max-width: 420px !important;
+      margin: 1.25rem auto 0 !important;
+    }
+    .tr-cards-layout.tr-split--active {
+      grid-template-columns: 1fr !important;
+      gap: 1.5rem !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .tht-home-intake-section {
+      padding: 1.75rem 1rem !important;
+    }
+    .tr-form-grid {
+      grid-template-columns: 1fr !important;
+      gap: 0.85rem !important;
+    }
+    .tr-confirm-card {
+      padding: 1rem 1.25rem !important;
+    }
+    .tr-confirm-row {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.2rem !important;
+    }
+    .tr-confirm-value {
+      text-align: left !important;
+    }
+    .tr-deck {
+      height: 210px !important;
+      margin: 1.25rem auto !important;
     }
   }
 </style>
