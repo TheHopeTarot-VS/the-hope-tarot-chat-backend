@@ -1,0 +1,356 @@
+{%- comment -%}
+  The Hope Tarot — Inline Home Page Chat Intake Section
+  ─────────────────────────────────────────────────────────────
+  Minimalistic, captivating section placed right after Services.
+  Allows visitors to ask their One Free Question directly from the Home page.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign section_id = 'tht-home-intake-' | append: section.id -%}
+
+<section id="{{ section_id }}" class="tht-arcana-section tht-home-intake-section {{ section.settings.bg_class | default: 'tht-bg-velvet' }}">
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-home-intake__container">
+      <div class="tht-home-intake__head">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-home-intake__eyebrow">
+            <span class="tht-home-intake__line" aria-hidden="true"></span>
+            {{ section.settings.eyebrow }}
+            <span class="tht-home-intake__line" aria-hidden="true"></span>
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-home-intake__heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <p class="tht-home-intake__sub">{{ section.settings.description }}</p>
+        {%- endif -%}
+      </div>
+
+      <form id="tht-home-form-{{ section.id }}" class="tht-home-intake__form" autocomplete="off" novalidate>
+        <div class="tht-home-intake__grid">
+          <div class="tht-home-intake__field">
+            <label for="tht-h-name-{{ section.id }}" class="tht-home-intake__label">Full Name</label>
+            <input type="text" id="tht-h-name-{{ section.id }}" name="name" class="tht-home-intake__input" required placeholder="Enter your full name">
+          </div>
+
+          <div class="tht-home-intake__field">
+            <label for="tht-h-dob-{{ section.id }}" class="tht-home-intake__label">Date of Birth</label>
+            <input type="date" id="tht-h-dob-{{ section.id }}" name="dob" class="tht-home-intake__input" required>
+          </div>
+
+          <div class="tht-home-intake__field">
+            <label for="tht-h-pob-{{ section.id }}" class="tht-home-intake__label">Place of Birth</label>
+            <input type="text" id="tht-h-pob-{{ section.id }}" name="place_of_birth" class="tht-home-intake__input" required placeholder="City, Country">
+          </div>
+
+          <div class="tht-home-intake__field">
+            <label for="tht-h-phone-{{ section.id }}" class="tht-home-intake__label">Phone / WhatsApp</label>
+            <input type="tel" id="tht-h-phone-{{ section.id }}" name="phone" class="tht-home-intake__input" required placeholder="+91 98765 43210">
+          </div>
+
+          <div class="tht-home-intake__field tht-home-intake__field--full">
+            <label for="tht-h-question-{{ section.id }}" class="tht-home-intake__label">Your Question</label>
+            <textarea id="tht-h-question-{{ section.id }}" name="question" class="tht-home-intake__input tht-home-intake__textarea" required rows="3" placeholder="What guidance do you seek today?"></textarea>
+          </div>
+        </div>
+
+        <div id="tht-h-error-{{ section.id }}" class="tht-home-intake__error" style="display: none;"></div>
+
+        <div class="tht-home-intake__action">
+          <button type="submit" class="tht-btn tht-btn-primary tht-home-intake__submit" id="tht-h-submit-{{ section.id }}">
+            <span>{{ section.settings.button_text | default: "Ask My Free Question" }}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ section_id }} {
+    position: relative;
+    padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
+    overflow: hidden;
+  }
+
+  #{{ section_id }} .tht-home-intake__container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .tht-home-intake__head {
+    text-align: center;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  #{{ section_id }} .tht-home-intake__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 0.85rem;
+    color: var(--tht-wine, #9e4259);
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  #{{ section_id }} .tht-home-intake__line {
+    width: 28px;
+    height: 1px;
+    background: var(--tht-wine, #9e4259);
+    opacity: 0.45;
+  }
+
+  #{{ section_id }} .tht-home-intake__heading {
+    margin: 0 0 0.85rem;
+    color: var(--tht-ink-on-light, #2b181d);
+    font-family: var(--tht-font-display, serif);
+    font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  #{{ section_id }}.tht-bg-velvet .tht-home-intake__heading {
+    color: var(--tht-parchment, #fff6f8);
+  }
+
+  #{{ section_id }} .tht-home-intake__sub {
+    margin: 0 auto;
+    max-width: 580px;
+    color: var(--tht-ink-on-light-soft, #5a4b4e);
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  #{{ section_id }}.tht-bg-velvet .tht-home-intake__sub {
+    color: var(--tht-parchment-soft, rgba(255, 246, 248, 0.8));
+  }
+
+  #{{ section_id }} .tht-home-intake__form {
+    background: #ffffff;
+    border: 1.5px solid rgba(197, 160, 89, 0.35);
+    border-radius: 16px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    box-shadow: 0 20px 48px -16px rgba(43, 24, 29, 0.25);
+  }
+
+  #{{ section_id }} .tht-home-intake__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  #{{ section_id }} .tht-home-intake__field--full {
+    grid-column: span 2;
+  }
+
+  #{{ section_id }} .tht-home-intake__label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: #2b181d;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #{{ section_id }} .tht-home-intake__input {
+    width: 100%;
+    padding: 0.85rem 1.1rem;
+    border: 1.5px solid rgba(158, 66, 89, 0.25);
+    border-radius: 8px;
+    background: #fdfbfb;
+    color: #2b181d;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.25s ease;
+  }
+
+  #{{ section_id }} .tht-home-intake__input:focus {
+    border-color: #782a3d;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(120, 42, 61, 0.12);
+  }
+
+  #{{ section_id }} .tht-home-intake__textarea {
+    resize: vertical;
+    min-height: 90px;
+  }
+
+  #{{ section_id }} .tht-home-intake__error {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: rgba(192, 57, 43, 0.1);
+    border: 1px solid rgba(192, 57, 43, 0.3);
+    color: #c0392b;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.88rem;
+    text-align: center;
+  }
+
+  #{{ section_id }} .tht-home-intake__action {
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+
+  #{{ section_id }} .tht-home-intake__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    width: 100%;
+    max-width: 380px;
+    padding: 1rem 1.8rem;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%);
+    color: #ffffff;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 12px 28px -10px rgba(120, 42, 61, 0.5);
+    transition: all 0.3s ease;
+  }
+
+  #{{ section_id }} .tht-home-intake__submit:hover {
+    background: linear-gradient(135deg, #5b1d2d 0%, #782a3d 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -10px rgba(120, 42, 61, 0.65);
+  }
+
+  @media (max-width: 640px) {
+    #{{ section_id }} .tht-home-intake__grid {
+      grid-template-columns: 1fr;
+    }
+    #{{ section_id }} .tht-home-intake__field--full {
+      grid-column: span 1;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var form = document.getElementById('tht-home-form-{{ section.id }}');
+    var errorDiv = document.getElementById('tht-h-error-{{ section.id }}');
+    if (!form) return;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      var name = document.getElementById('tht-h-name-{{ section.id }}').value.trim();
+      var dob = document.getElementById('tht-h-dob-{{ section.id }}').value;
+      var pob = document.getElementById('tht-h-pob-{{ section.id }}').value.trim();
+      var phone = document.getElementById('tht-h-phone-{{ section.id }}').value.trim();
+      var question = document.getElementById('tht-h-question-{{ section.id }}').value.trim();
+
+      var missing = [];
+      if (!name) missing.push('Full Name');
+      if (!dob) missing.push('Date of Birth');
+      if (!pob) missing.push('Place of Birth');
+      if (!phone) missing.push('Phone Number');
+      if (!question) missing.push('Your Question');
+
+      if (missing.length > 0) {
+        if (errorDiv) {
+          errorDiv.style.display = 'block';
+          errorDiv.textContent = 'Please fill in: ' + missing.join(', ');
+        }
+        return;
+      }
+
+      if (errorDiv) errorDiv.style.display = 'none';
+
+      // Save form data into sessionStorage so the chat page can load it immediately
+      var intakeData = {
+        name: name,
+        dob: dob,
+        place_of_birth: pob,
+        phone: phone,
+        question: question
+      };
+      sessionStorage.setItem('tht_home_intake_data', JSON.stringify(intakeData));
+
+      // Redirect to chat page where 3D card draw begins
+      window.location.href = 'https://thehopetarot.in/pages/chat';
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Home Free Question Intake",
+  "tag": "div",
+  "class": "section-tht-home-chat-intake",
+  "settings": [
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Class",
+      "options": [
+        { "value": "tht-bg-velvet", "label": "Dark Velvet" },
+        { "value": "tht-bg-parchment", "label": "Parchment Light" }
+      ],
+      "default": "tht-bg-velvet"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "One Free Question"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Ask Your One Free Question"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Receive personalized tarot guidance directly from Dr. Sneha Jain. Enter your details below to draw your cards."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Label",
+      "default": "Draw My Cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show Background Particles",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home Free Question Intake"
+    }
+  ]
+}
+{% endschema %}

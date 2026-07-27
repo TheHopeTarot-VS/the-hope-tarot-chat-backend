@@ -1,0 +1,187 @@
+{%- comment -%}
+  The Hope Tarot — Contact Page Free Question CTA Section
+  ─────────────────────────────────────────────────────────────
+  Placed after the Contact Form section on the Contact Us Page.
+  Offers visitors an immediate free tarot reading option.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign section_id = 'tht-contact-free-' | append: section.id -%}
+
+<section id="{{ section_id }}" class="tht-arcana-section tht-contact-free-section {{ section.settings.bg_class | default: 'tht-bg-parchment' }}">
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-contact-free__container">
+      <div class="tht-contact-free__badge">
+        <span class="tht-contact-free__line"></span>
+        <span class="tht-contact-free__badge-text">{{ section.settings.eyebrow | default: "Instant Guidance" }}</span>
+        <span class="tht-contact-free__line"></span>
+      </div>
+
+      <h2 class="tht-contact-free__heading">
+        {{ section.settings.heading | default: "Looking for an Immediate Answer?" }}
+      </h2>
+
+      <p class="tht-contact-free__text">
+        {{ section.settings.description | default: "Rather than waiting for an email response, claim your One Free Question online right now to draw your tarot cards and receive instant guidance." }}
+      </p>
+
+      <div class="tht-contact-free__action">
+        <a href="{{ section.settings.redirect_url | default: 'https://thehopetarot.in/pages/chat' }}" class="tht-btn tht-btn-primary tht-contact-free__btn">
+          <span>{{ section.settings.button_label | default: "Ask Your Free Question Now" }}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ section_id }} {
+    position: relative;
+    padding: clamp(3rem, 5.5vw, 4.5rem) clamp(1.25rem, 3vw, 2.5rem);
+    text-align: center;
+  }
+
+  #{{ section_id }} .tht-contact-free__container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .tht-contact-free__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  #{{ section_id }} .tht-contact-free__badge-text {
+    color: var(--tht-wine, #9e4259);
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  #{{ section_id }} .tht-contact-free__line {
+    width: 28px;
+    height: 1px;
+    background: var(--tht-wine, #9e4259);
+    opacity: 0.4;
+  }
+
+  #{{ section_id }} .tht-contact-free__heading {
+    margin: 0 0 1rem;
+    color: var(--tht-ink-on-light, #2b181d);
+    font-family: var(--tht-font-display, serif);
+    font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  #{{ section_id }} .tht-contact-free__text {
+    margin: 0 auto 1.75rem;
+    max-width: 580px;
+    color: var(--tht-ink-on-light-soft, #5a4b4e);
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.98rem;
+    line-height: 1.62;
+  }
+
+  #{{ section_id }} .tht-contact-free__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.95rem 2rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%);
+    color: #ffffff;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 10px 24px -8px rgba(120, 42, 61, 0.45);
+    transition: all 0.3s ease;
+  }
+
+  #{{ section_id }} .tht-contact-free__btn:hover {
+    background: linear-gradient(135deg, #5b1d2d 0%, #782a3d 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -8px rgba(120, 42, 61, 0.6);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Contact Free Question CTA",
+  "tag": "div",
+  "class": "section-tht-contact-free-cta",
+  "settings": [
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Class",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment Light" },
+        { "value": "tht-bg-velvet", "label": "Dark Velvet" }
+      ],
+      "default": "tht-bg-parchment"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "Instant Guidance"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Looking for an Immediate Answer?"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Rather than waiting for an email response, claim your One Free Question online right now to draw your tarot cards and receive instant guidance."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Ask Your Free Question Now"
+    },
+    {
+      "type": "text",
+      "id": "redirect_url",
+      "label": "Redirect URL",
+      "default": "https://thehopetarot.in/pages/chat"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show Background Particles",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact Free Question CTA"
+    }
+  ]
+}
+{% endschema %}

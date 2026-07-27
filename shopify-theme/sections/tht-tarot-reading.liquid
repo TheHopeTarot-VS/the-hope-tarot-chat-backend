@@ -363,6 +363,33 @@
     }
   }
 
+  /* ── AUTO-PREFILL FROM HOME INTAKE ────────────────────────── */
+  try {
+    var rawHomeData = sessionStorage.getItem('tht_home_intake_data');
+    if (rawHomeData) {
+      var homeData = JSON.parse(rawHomeData);
+      sessionStorage.removeItem('tht_home_intake_data');
+      if (homeData && homeData.name) {
+        if (document.getElementById('tr-name-' + sid)) document.getElementById('tr-name-' + sid).value = homeData.name || '';
+        if (document.getElementById('tr-dob-' + sid)) document.getElementById('tr-dob-' + sid).value = homeData.dob || '';
+        if (document.getElementById('tr-pob-' + sid)) document.getElementById('tr-pob-' + sid).value = homeData.place_of_birth || '';
+        if (document.getElementById('tr-phone-' + sid)) document.getElementById('tr-phone-' + sid).value = homeData.phone || '';
+        if (document.getElementById('tr-question-' + sid)) document.getElementById('tr-question-' + sid).value = homeData.question || '';
+
+        formData = homeData;
+
+        document.getElementById('tr-c-name-' + sid).textContent = homeData.name || '—';
+        document.getElementById('tr-c-dob-' + sid).textContent = homeData.dob || '—';
+        document.getElementById('tr-c-pob-' + sid).textContent = homeData.place_of_birth || '—';
+        document.getElementById('tr-c-tob-' + sid).textContent = homeData.time_of_birth || 'Not provided';
+        document.getElementById('tr-c-phone-' + sid).textContent = homeData.phone || '—';
+        document.getElementById('tr-c-question-' + sid).textContent = homeData.question || '—';
+
+        setTimeout(function() { goTo('confirm'); }, 100);
+      }
+    }
+  } catch(e){}
+
   /* ── SCREEN 1: INTAKE FORM ─────────────────────────────────── */
   // Suggested question chips
   document.querySelectorAll('#tr-form-' + sid + ' .tr-chip').forEach(function(chip) {
