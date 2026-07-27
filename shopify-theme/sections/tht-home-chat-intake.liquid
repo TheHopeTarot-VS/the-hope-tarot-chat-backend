@@ -1,296 +1,763 @@
-{%- comment -%}
-  The Hope Tarot — Inline Home Page Chat Intake Section
+{% comment %}
+  The Hope Tarot — Dedicated Home Page Chat Intake Section
   ─────────────────────────────────────────────────────────────
-  Minimalistic, captivating section placed right after Services.
-  Allows visitors to ask their One Free Question directly from the Home page.
-{%- endcomment -%}
+  Standalone section for Home Page with 2-column layout:
+  - Left side (Minor Section): Heading, Description, Bullet Highlights with expanded spacing
+  - Right side (Major Section): Intake Form + Suggested Question Chips + Submit Button
+  - 100% In-Place Interactive Card Draw (zero page redirects)
+  - 100% Independent frontend copy & schema settings from the main chat page
+{% endcomment %}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
 
-{%- assign section_id = 'tht-home-intake-' | append: section.id -%}
+{%- liquid
+  assign section_id = 'tht-home-intake-' | append: section.id
 
-<section id="{{ section_id }}" class="tht-arcana-section tht-home-intake-section {{ section.settings.bg_class | default: 'tht-bg-velvet' }}">
-  {%- if section.settings.show_particles -%}
-    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
-  {%- endif -%}
+  assign eyebrow       = section.settings.eyebrow | default: 'One Free Question'
+  assign heading        = section.settings.heading | default: 'Ask Your One Free Question'
+  assign description    = section.settings.description | default: 'Receive personalized tarot guidance directly from Dr. Sneha Jain. Enter your details below to draw your cards.'
+  
+  assign bullet_1       = section.settings.bullet_1 | default: 'Personalized Rider–Waite–Smith Tarot Draw'
+  assign bullet_2       = section.settings.bullet_2 | default: '100% Free & Confidential Guidance'
+  assign bullet_3       = section.settings.bullet_3 | default: 'Direct Answer Delivered to Your WhatsApp'
 
-  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
-    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
-    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
-    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
-    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+  assign thank_you_msg  = section.settings.thank_you_message | default: 'Thank you for your question, you will get your personalized answer on your whatsapp'
+  assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
+  assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
+  assign disclaimer     = section.settings.disclaimer | default: 'AI assistant — not Dr. Sneha herself. For guidance only.'
+  assign bg_cls         = section.settings.bg_class | default: 'tht-bg-parchment'
+-%}
 
-    <div class="tht-home-intake__container">
-      <div class="tht-home-intake__head">
-        {%- if section.settings.eyebrow != blank -%}
-          <p class="tht-home-intake__eyebrow">
-            <span class="tht-home-intake__line" aria-hidden="true"></span>
-            {{ section.settings.eyebrow }}
-            <span class="tht-home-intake__line" aria-hidden="true"></span>
-          </p>
-        {%- endif -%}
+<script type="application/json" id="home-intake-config-{{ section.id }}">
+{
+  "sectionId": {{ section.id | json }},
+  "eyebrow": {{ eyebrow | json }},
+  "heading": {{ heading | json }},
+  "description": {{ description | json }},
+  "thankYouMessage": {{ thank_you_msg | json }},
+  "servicesButton": {
+    "text": {{ svc_btn_text | json }},
+    "link": {{ svc_btn_link | json }}
+  },
+  "disclaimer": {{ disclaimer | json }},
+  "suggestedQuestions": [
+    {%- assign q_blocks = section.blocks | where: 'type', 'suggested_question' -%}
+    {%- for block in q_blocks -%}
+      {{ block.settings.question_text | json }}{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
 
-        {%- if section.settings.heading != blank -%}
-          <h2 class="tht-home-intake__heading">{{ section.settings.heading }}</h2>
-        {%- endif -%}
+<section id="{{ section_id }}" class="tht-arcana-section tht-home-intake-section {{ bg_cls }}">
+  <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
 
-        {%- if section.settings.description != blank -%}
-          <p class="tht-home-intake__sub">{{ section.settings.description }}</p>
-        {%- endif -%}
+  <div class="tht-home-intake-container">
+
+    {%- comment -%} ══════════ SCREEN 1: INTAKE ══════════ {%- endcomment -%}
+    <div class="tr-screen tr-screen--active" data-screen="intake" id="tr-intake-{{ section.id }}">
+      <div class="tr-intake-split">
+        
+        {%- comment -%} Left Column: Minor Section (Headings & Description with expanded spacing) {%- endcomment -%}
+        <div class="tr-intake-left">
+          {%- if eyebrow != blank -%}
+            <p class="tht-eyebrow" style="justify-content: flex-start;">
+              <span class="tht-ornament">✿</span>
+              <span class="tht-divider"></span>
+              {{ eyebrow }}
+            </p>
+          {%- endif -%}
+
+          <h1 class="tr-heading">{{ heading }}</h1>
+
+          {%- if description != blank -%}
+            <p class="tht-dek">{{ description }}</p>
+          {%- endif -%}
+
+          <ul class="tr-intake-trust-list">
+            {%- if bullet_1 != blank -%}
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>{{ bullet_1 }}</span>
+              </li>
+            {%- endif -%}
+
+            {%- if bullet_2 != blank -%}
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>{{ bullet_2 }}</span>
+              </li>
+            {%- endif -%}
+
+            {%- if bullet_3 != blank -%}
+              <li>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>{{ bullet_3 }}</span>
+              </li>
+            {%- endif -%}
+          </ul>
+        </div>
+
+        {%- comment -%} Right Column: Major Section (The Intake Form) {%- endcomment -%}
+        <div class="tr-intake-right">
+          <form class="tr-form" id="tr-form-{{ section.id }}" autocomplete="off" novalidate>
+            <div class="tr-form-grid">
+              <div class="tr-field">
+                <label class="tr-label" for="tr-name-{{ section.id }}">Full Name</label>
+                <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="Enter your full name">
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" for="tr-dob-{{ section.id }}">Date of Birth</label>
+                <input class="tr-input" type="date" id="tr-dob-{{ section.id }}" name="dob" required>
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" for="tr-pob-{{ section.id }}">Place of Birth</label>
+                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" for="tr-tob-{{ section.id }}">Time of Birth <span class="tr-optional">(optional)</span></label>
+                <input class="tr-input" type="time" id="tr-tob-{{ section.id }}" name="time_of_birth">
+              </div>
+
+              <div class="tr-field tr-field--full">
+                <label class="tr-label" for="tr-phone-{{ section.id }}">WhatsApp / Phone Number</label>
+                <input class="tr-input" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="+91 98765 43210">
+              </div>
+
+              <div class="tr-field tr-field--full">
+                <label class="tr-label" for="tr-question-{{ section.id }}">Your Question</label>
+                <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="What guidance do you seek?" rows="3"></textarea>
+                {%- if q_blocks.size > 0 -%}
+                  <div class="tr-suggestions">
+                    {%- for block in q_blocks -%}
+                      <button type="button" class="tr-chip" data-question="{{ block.settings.question_text | escape }}" {{ block.shopify_attributes }}>
+                        {{ block.settings.question_text }}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <button type="submit" class="tht-btn tht-btn-primary tr-submit">
+              Draw My Cards
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREEN 1.5: CONFIRM ══════════ {%- endcomment -%}
+    <div class="tr-screen" data-screen="confirm" id="tr-confirm-{{ section.id }}">
+      <div class="tht-section-head tht-center">
+        <p class="tht-eyebrow" style="justify-content:center;">
+          <span class="tht-ornament">✿</span>
+          <span class="tht-divider"></span>
+          Confirm Details
+        </p>
+        <h2 class="tr-heading">Here's what I've got…</h2>
       </div>
 
-      <form id="tht-home-form-{{ section.id }}" class="tht-home-intake__form" autocomplete="off" novalidate>
-        <div class="tht-home-intake__grid">
-          <div class="tht-home-intake__field">
-            <label for="tht-h-name-{{ section.id }}" class="tht-home-intake__label">Full Name</label>
-            <input type="text" id="tht-h-name-{{ section.id }}" name="name" class="tht-home-intake__input" required placeholder="Enter your full name">
-          </div>
+      <div class="tr-confirm-card">
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Place of Birth</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Time of Birth</span><span class="tr-confirm-value" id="tr-c-tob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Phone</span><span class="tr-confirm-value" id="tr-c-phone-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
+      </div>
 
-          <div class="tht-home-intake__field">
-            <label for="tht-h-dob-{{ section.id }}" class="tht-home-intake__label">Date of Birth</label>
-            <input type="date" id="tht-h-dob-{{ section.id }}" name="dob" class="tht-home-intake__input" required>
-          </div>
-
-          <div class="tht-home-intake__field">
-            <label for="tht-h-pob-{{ section.id }}" class="tht-home-intake__label">Place of Birth</label>
-            <input type="text" id="tht-h-pob-{{ section.id }}" name="place_of_birth" class="tht-home-intake__input" required placeholder="City, Country">
-          </div>
-
-          <div class="tht-home-intake__field">
-            <label for="tht-h-phone-{{ section.id }}" class="tht-home-intake__label">Phone / WhatsApp</label>
-            <input type="tel" id="tht-h-phone-{{ section.id }}" name="phone" class="tht-home-intake__input" required placeholder="+91 98765 43210">
-          </div>
-
-          <div class="tht-home-intake__field tht-home-intake__field--full">
-            <label for="tht-h-question-{{ section.id }}" class="tht-home-intake__label">Your Question</label>
-            <textarea id="tht-h-question-{{ section.id }}" name="question" class="tht-home-intake__input tht-home-intake__textarea" required rows="3" placeholder="What guidance do you seek today?"></textarea>
-          </div>
-        </div>
-
-        <div id="tht-h-error-{{ section.id }}" class="tht-home-intake__error" style="display: none;"></div>
-
-        <div class="tht-home-intake__action">
-          <button type="submit" class="tht-btn tht-btn-primary tht-home-intake__submit" id="tht-h-submit-{{ section.id }}">
-            <span>{{ section.settings.button_text | default: "Draw My Cards" }}</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-          </button>
-        </div>
-      </form>
+      <div class="tr-confirm-actions">
+        <button type="button" class="tht-btn tht-btn-ghost" id="tr-edit-{{ section.id }}">← Edit</button>
+        <button type="button" class="tht-btn tht-btn-primary" id="tr-confirmed-{{ section.id }}">
+          Correct — Draw My Cards
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
     </div>
+
+    {%- comment -%} ══════════ SCREENS 2-5: 2-COLUMN SPLIT LAYOUT (LEFT: TEXT PANEL, RIGHT: CARDS & PREPARING) ══════════ {%- endcomment -%}
+    <div class="tr-cards-layout" id="tr-cards-layout-{{ section.id }}">
+      <div class="tr-cards-left-panel" id="tr-cards-left-panel-{{ section.id }}">
+        <div class="tr-cards-left-card">
+          {%- if section.settings.left_panel_eyebrow != blank -%}
+            <p class="tr-cards-left-eyebrow">
+              <span class="tr-cards-left-line"></span>
+              {{ section.settings.left_panel_eyebrow }}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_heading != blank -%}
+            <h3 class="tr-cards-left-heading">{{ section.settings.left_panel_heading }}</h3>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_description != blank -%}
+            <p class="tr-cards-left-desc">{{ section.settings.left_panel_description }}</p>
+          {%- endif -%}
+
+          <div class="tr-cards-rotator-card" id="tr-rotator-left-{{ section.id }}">
+            <div class="tr-rotator-header">
+              <span class="tr-rotator-sparkle">✦</span>
+              <span class="tr-rotator-step-indicator" id="tr-rotator-step-{{ section.id }}">Step 1 of 5</span>
+            </div>
+            <div class="tr-rotator-msg-wrap">
+              <p class="tr-rotator-msg" id="tr-rotator-text-{{ section.id }}">
+                Drawing your tarot cards...
+              </p>
+            </div>
+            <div class="tr-rotator-progress-bar">
+              <div class="tr-rotator-progress-fill" id="tr-rotator-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tr-cards-right-panel" id="tr-cards-right-panel-{{ section.id }}">
+        <div class="tr-screen" data-screen="cards" id="tr-cards-{{ section.id }}">
+          <div class="tr-cards-header" id="tr-cards-header-{{ section.id }}">
+            <h2 class="tr-heading" id="tr-cards-heading-{{ section.id }}">Shuffle & Draw</h2>
+            <p class="tr-cards-status" id="tr-cards-status-{{ section.id }}"></p>
+            <div class="tr-selection-dots" id="tr-dots-{{ section.id }}">
+              <span class="tr-dot"></span><span class="tr-dot"></span><span class="tr-dot"></span>
+            </div>
+
+            <div class="tr-mode-toggle" id="tr-mode-toggle-{{ section.id }}">
+              <button type="button" class="tr-mode-btn tr-mode-btn--active" data-mode="visual">✦ Pick from Deck</button>
+              <button type="button" class="tr-mode-btn" data-mode="number">⌗ Choose by Number</button>
+            </div>
+
+            <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
+              <div class="tr-num-row">
+                <span class="tr-num-label">First card<span class="tr-num-pos">Past</span></span>
+                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="0">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Second card<span class="tr-num-pos">Present</span></span>
+                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="1">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Third card<span class="tr-num-pos">Future</span></span>
+                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="2">
+                <span class="tr-num-name">—</span>
+              </div>
+              <p class="tr-num-hint">Each number draws from the full 78-card tarot deck</p>
+              <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
+            </div>
+          </div>
+
+          <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
+
+          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}">
+            <span class="tr-pos-lbl">Past</span>
+            <span class="tr-pos-lbl">Present</span>
+            <span class="tr-pos-lbl">Future</span>
+          </div>
+        </div>
+
+        <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
+          <div class="tr-preparing-content">
+            <div class="tr-preparing-orb"></div>
+            <p class="tr-prep-step" id="tr-prep-step-{{ section.id }}">Step 1 of 5</p>
+            <h2 class="tr-prep-heading" id="tr-prep-msg-{{ section.id }}">Drawing your tarot cards…</h2>
+            <div class="tr-prep-progress-bar">
+              <div class="tr-prep-progress-fill" id="tr-prep-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
+            <div class="tr-preparing-dots-anim">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
+    <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
+      <div class="tr-final-content">
+        <div class="tr-final-check">✓</div>
+        <h2 class="tr-heading">{{ thank_you_msg }}</h2>
+        <a href="{{ svc_btn_link }}" class="tht-btn tht-btn-primary tr-final-btn">
+          {{ svc_btn_text }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
   </div>
+
+  <p class="tr-disclaimer">{{ disclaimer }}</p>
 </section>
 
 <style>
-  #{{ section_id }} {
+  .tht-home-intake-section {
+    padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.5rem);
     position: relative;
-    padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
-    overflow: hidden;
   }
-
-  #{{ section_id }} .tht-home-intake__container {
-    max-width: 800px;
+  .tht-home-intake-container {
+    max-width: 1180px;
     margin: 0 auto;
   }
-
-  #{{ section_id }} .tht-home-intake__head {
-    text-align: center;
-    margin-bottom: clamp(2rem, 4vw, 3rem);
-  }
-
-  #{{ section_id }} .tht-home-intake__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0 0 0.85rem;
-    color: #782a3d !important;
-    font-family: var(--tht-font-label, sans-serif);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-  }
-
-  #{{ section_id }} .tht-home-intake__line {
-    width: 28px;
-    height: 1px;
-    background: #782a3d !important;
-    opacity: 0.5;
-  }
-
-  #{{ section_id }} .tht-home-intake__heading {
-    margin: 0 0 0.85rem;
-    color: #2b181d !important;
-    font-family: var(--tht-font-display, serif);
-    font-size: clamp(1.85rem, 3.8vw, 2.75rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
-
-  #{{ section_id }} .tht-home-intake__sub {
-    margin: 0 auto;
-    max-width: 580px;
-    color: #5a4b4e !important;
-    font-family: var(--tht-font-body, sans-serif);
-    font-size: 1rem;
-    line-height: 1.6;
-    font-weight: 500;
-  }
-
-  #{{ section_id }} .tht-home-intake__form {
-    background: #ffffff;
-    border: 1.5px solid rgba(197, 160, 89, 0.45);
-    border-radius: 16px;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    box-shadow: 0 20px 48px -16px rgba(43, 24, 29, 0.18);
-  }
-
-  #{{ section_id }} .tht-home-intake__grid {
+  .tr-intake-split {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+    max-width: 1140px;
+    margin: 0 auto;
   }
-
-  #{{ section_id }} .tht-home-intake__field--full {
-    grid-column: span 2;
+  .tr-intake-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
   }
-
-  #{{ section_id }} .tht-home-intake__label {
-    display: block;
-    margin-bottom: 0.45rem;
-    color: #2b181d !important;
-    font-family: var(--tht-font-label, sans-serif);
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .tr-intake-left .tht-eyebrow {
+    justify-content: flex-start !important;
+    margin-bottom: 1rem;
   }
-
-  #{{ section_id }} .tht-home-intake__input {
-    width: 100%;
-    padding: 0.85rem 1.1rem;
-    border: 1.5px solid rgba(158, 66, 89, 0.35);
-    border-radius: 8px;
-    background: #ffffff;
+  .tr-intake-left .tr-heading {
+    margin-top: 0.25rem !important;
+    margin-bottom: 1.25rem !important;
+    text-align: left !important;
+    font-size: clamp(2.1rem, 4vw, 2.95rem) !important;
+    line-height: 1.18 !important;
+  }
+  .tr-intake-left .tht-dek {
+    text-align: left !important;
+    margin-bottom: 1.75rem !important;
+    font-size: 1.05rem !important;
+    line-height: 1.7 !important;
+    color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
+  }
+  .tr-intake-trust-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  .tr-intake-trust-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
     color: #2b181d;
     font-family: var(--tht-font-body, sans-serif);
-    font-size: 0.95rem;
-    outline: none;
-    transition: all 0.25s ease;
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.45;
   }
-
-  #{{ section_id }} .tht-home-intake__input:focus {
-    border-color: #782a3d;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(120, 42, 61, 0.12);
+  .tr-intake-trust-list li svg {
+    color: #782a3d;
+    flex-shrink: 0;
   }
-
-  #{{ section_id }} .tht-home-intake__textarea {
-    resize: vertical;
-    min-height: 90px;
-  }
-
-  #{{ section_id }} .tht-home-intake__error {
-    margin-top: 1rem;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
-    background: rgba(192, 57, 43, 0.1);
-    border: 1px solid rgba(192, 57, 43, 0.3);
-    color: #c0392b;
-    font-family: var(--tht-font-body, sans-serif);
-    font-size: 0.88rem;
-    text-align: center;
-  }
-
-  #{{ section_id }} .tht-home-intake__action {
-    margin-top: 1.5rem;
-    text-align: center;
-  }
-
-  #{{ section_id }} .tht-home-intake__submit {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.65rem;
+  .tr-intake-right {
     width: 100%;
-    max-width: 380px;
-    padding: 1rem 1.8rem;
-    border: none;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%);
-    color: #ffffff !important;
-    font-family: var(--tht-font-label, sans-serif);
-    font-size: 0.88rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    box-shadow: 0 12px 28px -10px rgba(120, 42, 61, 0.5);
-    transition: all 0.3s ease;
   }
 
-  #{{ section_id }} .tht-home-intake__submit:hover {
-    background: linear-gradient(135deg, #5b1d2d 0%, #782a3d 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 16px 32px -10px rgba(120, 42, 61, 0.65);
-  }
-
-  @media (max-width: 640px) {
-    #{{ section_id }} .tht-home-intake__grid {
+  @media (max-width: 900px) {
+    .tr-intake-split {
       grid-template-columns: 1fr;
+      gap: 2rem;
     }
-    #{{ section_id }} .tht-home-intake__field--full {
-      grid-column: span 1;
+    .tr-intake-left {
+      text-align: center;
+    }
+    .tr-intake-left .tht-eyebrow {
+      justify-content: center !important;
+    }
+    .tr-intake-left .tr-heading,
+    .tr-intake-left .tht-dek {
+      text-align: center !important;
+    }
+    .tr-intake-trust-list {
+      align-items: flex-start;
+      max-width: 420px;
+      margin: 1.25rem auto 0;
     }
   }
 </style>
 
 <script>
-  (function () {
-    var form = document.getElementById('tht-home-form-{{ section.id }}');
-    var errorDiv = document.getElementById('tht-h-error-{{ section.id }}');
-    if (!form) return;
+(function(){
+  var DECK = [
+    {n:"The Fool",i:"m00.jpg"},{n:"The Magician",i:"m01.jpg"},{n:"The High Priestess",i:"m02.jpg"},
+    {n:"The Empress",i:"m03.jpg"},{n:"The Emperor",i:"m04.jpg"},{n:"The Hierophant",i:"m05.jpg"},
+    {n:"The Lovers",i:"m06.jpg"},{n:"The Chariot",i:"m07.jpg"},{n:"Strength",i:"m08.jpg"},
+    {n:"The Hermit",i:"m09.jpg"},{n:"Wheel of Fortune",i:"m10.jpg"},{n:"Justice",i:"m11.jpg"},
+    {n:"The Hanged Man",i:"m12.jpg"},{n:"Death",i:"m13.jpg"},{n:"Temperance",i:"m14.jpg"},
+    {n:"The Devil",i:"m15.jpg"},{n:"The Tower",i:"m16.jpg"},{n:"The Star",i:"m17.jpg"},
+    {n:"The Moon",i:"m18.jpg"},{n:"The Sun",i:"m19.jpg"},{n:"Judgement",i:"m20.jpg"},
+    {n:"The World",i:"m21.jpg"},
+    {n:"Ace of Cups",i:"c01.jpg"},{n:"Two of Cups",i:"c02.jpg"},{n:"Three of Cups",i:"c03.jpg"},
+    {n:"Four of Cups",i:"c04.jpg"},{n:"Five of Cups",i:"c05.jpg"},{n:"Six of Cups",i:"c06.jpg"},
+    {n:"Seven of Cups",i:"c07.jpg"},{n:"Eight of Cups",i:"c08.jpg"},{n:"Nine of Cups",i:"c09.jpg"},
+    {n:"Ten of Cups",i:"c10.jpg"},{n:"Page of Cups",i:"c11.jpg"},{n:"Knight of Cups",i:"c12.jpg"},
+    {n:"Queen of Cups",i:"c13.jpg"},{n:"King of Cups",i:"c14.jpg"},
+    {n:"Ace of Swords",i:"s01.jpg"},{n:"Two of Swords",i:"s02.jpg"},{n:"Three of Swords",i:"s03.jpg"},
+    {n:"Four of Swords",i:"s04.jpg"},{n:"Five of Swords",i:"s05.jpg"},{n:"Six of Swords",i:"s06.jpg"},
+    {n:"Seven of Swords",i:"s07.jpg"},{n:"Eight of Swords",i:"s08.jpg"},{n:"Nine of Swords",i:"s09.jpg"},
+    {n:"Ten of Swords",i:"s10.jpg"},{n:"Page of Swords",i:"s11.jpg"},{n:"Knight of Swords",i:"s12.jpg"},
+    {n:"Queen of Swords",i:"s13.jpg"},{n:"King of Swords",i:"s14.jpg"},
+    {n:"Ace of Wands",i:"w01.jpg"},{n:"Two of Wands",i:"w02.jpg"},{n:"Three of Wands",i:"w03.jpg"},
+    {n:"Four of Wands",i:"w04.jpg"},{n:"Five of Wands",i:"w05.jpg"},{n:"Six of Wands",i:"w06.jpg"},
+    {n:"Seven of Wands",i:"w07.jpg"},{n:"Eight of Wands",i:"w08.jpg"},{n:"Nine of Wands",i:"w09.jpg"},
+    {n:"Ten of Wands",i:"w10.jpg"},{n:"Page of Wands",i:"w11.jpg"},{n:"Knight of Wands",i:"w12.jpg"},
+    {n:"Queen of Wands",i:"w13.jpg"},{n:"King of Wands",i:"w14.jpg"},
+    {n:"Ace of Pentacles",i:"p01.jpg"},{n:"Two of Pentacles",i:"p02.jpg"},{n:"Three of Pentacles",i:"p03.jpg"},
+    {n:"Four of Pentacles",i:"p04.jpg"},{n:"Five of Pentacles",i:"p05.jpg"},{n:"Six of Pentacles",i:"p06.jpg"},
+    {n:"Seven of Pentacles",i:"p07.jpg"},{n:"Eight of Pentacles",i:"p08.jpg"},{n:"Nine of Pentacles",i:"p09.jpg"},
+    {n:"Ten of Pentacles",i:"p10.jpg"},{n:"Page of Pentacles",i:"p11.jpg"},{n:"Knight of Pentacles",i:"p12.jpg"},
+    {n:"Queen of Pentacles",i:"p13.jpg"},{n:"King of Pentacles",i:"p14.jpg"}
+  ];
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+  var CARD_IMG_PREFIX = 'tarot-';
+  function cardImgUrl(filename) {
+    return {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }} + CARD_IMG_PREFIX + filename;
+  }
 
-      var name = document.getElementById('tht-h-name-{{ section.id }}').value.trim();
-      var dob = document.getElementById('tht-h-dob-{{ section.id }}').value;
-      var pob = document.getElementById('tht-h-pob-{{ section.id }}').value.trim();
-      var phone = document.getElementById('tht-h-phone-{{ section.id }}').value.trim();
-      var question = document.getElementById('tht-h-question-{{ section.id }}').value.trim();
+  var VISUAL = 22;
+  var POSITIONS = ['Past','Present','Future'];
+  var sid = {{ section.id | json }};
 
-      var missing = [];
-      if (!name) missing.push('Full Name');
-      if (!dob) missing.push('Date of Birth');
-      if (!pob) missing.push('Place of Birth');
-      if (!phone) missing.push('Phone Number');
-      if (!question) missing.push('Your Question');
+  var screens = document.querySelectorAll('#tht-home-intake-' + sid + ' .tr-screen');
+  var form    = document.getElementById('tr-form-' + sid);
+  var deckEl  = document.getElementById('tr-deck-' + sid);
+  var dotsEl  = document.getElementById('tr-dots-' + sid);
+  var heading = document.getElementById('tr-cards-heading-' + sid);
+  var status  = document.getElementById('tr-cards-status-' + sid);
+  var modeTog = document.getElementById('tr-mode-toggle-' + sid);
+  var numPanel = document.getElementById('tr-number-panel-' + sid);
+  var posLabels = document.getElementById('tr-pos-labels-' + sid);
 
-      if (missing.length > 0) {
-        if (errorDiv) {
-          errorDiv.style.display = 'block';
-          errorDiv.textContent = 'Please fill in: ' + missing.join(', ');
+  var formData = {};
+  var selectedCards = [];
+  var selectedDeck = [];
+  var isSpread = false;
+  var isRevealed = false;
+  var mode = 'visual';
+
+  function goTo(name) {
+    screens.forEach(function(s) {
+      s.classList.toggle('tr-screen--active', s.dataset.screen === name);
+    });
+    var splitLayout = document.getElementById('tr-cards-layout-' + sid);
+    if (splitLayout) {
+      splitLayout.classList.toggle('tr-split--active', name === 'cards' || name === 'preparing');
+    }
+    if (name === 'cards' && !isSpread) {
+      setTimeout(spreadDeck, 300);
+    }
+  }
+
+  /* Suggested Question Chips */
+  document.querySelectorAll('#tr-form-' + sid + ' .tr-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var q = document.getElementById('tr-question-' + sid);
+      q.value = this.dataset.question;
+      q.focus();
+    });
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    var nameVal = document.getElementById('tr-name-' + sid).value.trim();
+    var dobVal  = document.getElementById('tr-dob-' + sid).value;
+    var pobVal  = document.getElementById('tr-pob-' + sid).value.trim();
+    var phoneVal = document.getElementById('tr-phone-' + sid).value.trim();
+    var qVal    = document.getElementById('tr-question-' + sid).value.trim();
+
+    var missing = [];
+    if (!nameVal) missing.push('Full Name');
+    if (!dobVal)  missing.push('Date of Birth');
+    if (!pobVal)  missing.push('Place of Birth');
+    if (!phoneVal) missing.push('Phone Number');
+    if (!qVal)    missing.push('Your Question');
+
+    if (missing.length > 0) {
+      form.querySelectorAll('.tr-input').forEach(function(inp) {
+        if (inp.required && !inp.value.trim()) {
+          inp.classList.add('tr-input--error');
+          inp.addEventListener('input', function handler() {
+            inp.classList.remove('tr-input--error');
+            inp.removeEventListener('input', handler);
+          });
         }
-        return;
+      });
+      return;
+    }
+
+    var fd = new FormData(form);
+    formData = {};
+    fd.forEach(function(v, k) { formData[k] = v; });
+
+    document.getElementById('tr-c-name-' + sid).textContent = formData.name || '—';
+    document.getElementById('tr-c-dob-' + sid).textContent = formData.dob || '—';
+    document.getElementById('tr-c-pob-' + sid).textContent = formData.place_of_birth || '—';
+    document.getElementById('tr-c-tob-' + sid).textContent = formData.time_of_birth || 'Not provided';
+    document.getElementById('tr-c-phone-' + sid).textContent = formData.phone || '—';
+    document.getElementById('tr-c-question-' + sid).textContent = formData.question || '—';
+
+    goTo('confirm');
+  });
+
+  document.getElementById('tr-edit-' + sid).addEventListener('click', function() {
+    goTo('intake');
+  });
+
+  document.getElementById('tr-confirmed-' + sid).addEventListener('click', function() {
+    goTo('cards');
+  });
+
+  /* Build 22 Visual Cards */
+  for (var i = 0; i < VISUAL; i++) {
+    var card = document.createElement('div');
+    card.className = 'tr-card';
+    card.style.setProperty('--i', i);
+    card.dataset.deckIndex = i;
+
+    var arcana = DECK[i];
+    card.innerHTML =
+      '<div class="tr-card-inner">' +
+        '<div class="tr-card-back"></div>' +
+        '<div class="tr-card-front">' +
+          '<span class="tr-card-name">' + arcana.n + '</span>' +
+        '</div>' +
+      '</div>';
+
+    (function(c) {
+      c.addEventListener('click', function() { handleVisualClick(c); });
+    })(card);
+    deckEl.appendChild(card);
+  }
+
+  function spreadDeck() {
+    isSpread = true;
+    var cards = deckEl.querySelectorAll('.tr-card');
+    cards.forEach(function(c, idx) {
+      setTimeout(function() {
+        c.classList.add('tr-spread');
+      }, idx * 25);
+    });
+    status.textContent = 'Pick 3 cards from the deck below';
+  }
+
+  function handleVisualClick(cardEl) {
+    if (isRevealed || selectedCards.length >= 3) return;
+    var idx = parseInt(cardEl.dataset.deckIndex, 10);
+    if (selectedCards.indexOf(idx) !== -1) return;
+
+    var slot = selectedCards.length;
+    selectedCards.push(idx);
+    selectedDeck.push(DECK[idx]);
+
+    cardEl.classList.add('tr-selected');
+    cardEl.style.setProperty('--slot', slot);
+
+    updateDots();
+
+    if (selectedCards.length === 3) {
+      setTimeout(revealVisualCards, 600);
+    }
+  }
+
+  function updateDots() {
+    var dots = dotsEl.querySelectorAll('.tr-dot');
+    dots.forEach(function(d, i) {
+      d.classList.toggle('tr-dot--filled', i < selectedCards.length);
+    });
+  }
+
+  function revealVisualCards() {
+    isRevealed = true;
+    deckEl.classList.add('tr-reveal-phase');
+
+    var cards = deckEl.querySelectorAll('.tr-card');
+    cards.forEach(function(c) {
+      var dIdx = parseInt(c.dataset.deckIndex, 10);
+      if (selectedCards.indexOf(dIdx) === -1) {
+        c.style.opacity = '0';
+        c.style.pointerEvents = 'none';
+      }
+    });
+
+    selectedCards.forEach(function(dIdx, slot) {
+      var cardEl = deckEl.querySelector('.tr-card[data-deck-index="' + dIdx + '"]');
+      if (!cardEl) return;
+      var arcana = DECK[dIdx];
+
+      var front = cardEl.querySelector('.tr-card-front');
+      front.style.backgroundImage = 'url(' + cardImgUrl(arcana.i) + ')';
+
+      setTimeout(function() {
+        cardEl.classList.add('tr-flipped');
+      }, slot * 350 + 200);
+    });
+
+    setTimeout(function() {
+      posLabels.classList.add('tr-pos-show');
+      heading.textContent = 'Your Cards Have Been Revealed';
+      status.textContent = selectedDeck.map(function(c){ return c.n; }).join(' • ');
+
+      setTimeout(function() {
+        goTo('preparing');
+        startMessageRotation();
+        sendLeadToBackend();
+      }, 2500);
+    }, 1400);
+  }
+
+  /* Mode Switch (Visual vs Number) */
+  if (modeTog) {
+    modeTog.querySelectorAll('.tr-mode-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        mode = this.dataset.mode;
+        modeTog.querySelectorAll('.tr-mode-btn').forEach(function(b){ b.classList.remove('tr-mode-btn--active'); });
+        this.classList.add('tr-mode-btn--active');
+
+        if (mode === 'number') {
+          deckEl.style.display = 'none';
+          numPanel.style.display = 'block';
+          dotsEl.style.display = 'none';
+          status.textContent = 'Enter 3 numbers between 1 and 78';
+        } else {
+          deckEl.style.display = '';
+          numPanel.style.display = 'none';
+          dotsEl.style.display = '';
+          status.textContent = 'Pick 3 cards from the deck below';
+        }
+      });
+    });
+  }
+
+  var numInputs = numPanel ? numPanel.querySelectorAll('.tr-num-input') : [];
+  var numSubmit = numPanel ? numPanel.querySelector('.tr-num-submit') : null;
+
+  numInputs.forEach(function(input) {
+    input.addEventListener('input', function() {
+      var row = this.closest('.tr-num-row');
+      var nameSpan = row.querySelector('.tr-num-name');
+      var val = parseInt(this.value, 10);
+
+      if (val >= 1 && val <= 78) {
+        var card = DECK[val - 1];
+        nameSpan.textContent = card.n;
+        nameSpan.classList.add('tr-num-valid');
+      } else {
+        nameSpan.textContent = '—';
+        nameSpan.classList.remove('tr-num-valid');
       }
 
-      if (errorDiv) errorDiv.style.display = 'none';
+      var allValid = true;
+      numInputs.forEach(function(inp) {
+        var v = parseInt(inp.value, 10);
+        if (!v || v < 1 || v > 78) allValid = false;
+      });
 
-      // Save form data into sessionStorage so the chat page can load it immediately
-      var intakeData = {
-        name: name,
-        dob: dob,
-        place_of_birth: pob,
-        phone: phone,
-        question: question
-      };
-      sessionStorage.setItem('tht_home_intake_data', JSON.stringify(intakeData));
-
-      // Redirect to chat page where 3D card draw begins
-      window.location.href = 'https://thehopetarot.in/pages/chat';
+      if (numSubmit) numSubmit.disabled = !allValid;
     });
-  })();
+  });
+
+  if (numSubmit) {
+    numSubmit.addEventListener('click', function() {
+      selectedCards = [];
+      selectedDeck = [];
+      numInputs.forEach(function(inp) {
+        var val = parseInt(inp.value, 10) - 1;
+        selectedCards.push(val);
+        selectedDeck.push(DECK[val]);
+      });
+
+      goTo('preparing');
+      startMessageRotation();
+      sendLeadToBackend();
+    });
+  }
+
+  /* Rotating Loading Messages Engine */
+  var ROTATOR_STEPS = [
+    { step: 'Step 1 of 5', text: 'Drawing your tarot cards...', pct: 20 },
+    { step: 'Step 2 of 5', text: 'Using the Rider–Waite–Smith Tarot—the world\'s most widely recognized tarot deck.', pct: 40 },
+    { step: 'Step 3 of 5', text: 'Interpreting the symbolism unique to your reading...', pct: 60 },
+    { step: 'Step 4 of 5', text: 'Looking for the messages most relevant to your question...', pct: 80 },
+    { step: 'Step 5 of 5', text: 'Almost ready. Your personalized tarot guidance is being prepared.', pct: 100 }
+  ];
+
+  function startMessageRotation() {
+    var stepEl = document.getElementById('tr-prep-step-' + sid);
+    var msgEl  = document.getElementById('tr-prep-msg-' + sid);
+    var progEl = document.getElementById('tr-prep-progress-' + sid);
+
+    var lStep = document.getElementById('tr-rotator-step-' + sid);
+    var lText = document.getElementById('tr-rotator-text-' + sid);
+    var lProg = document.getElementById('tr-rotator-progress-' + sid);
+
+    var idx = 0;
+    function showStep(i) {
+      var item = ROTATOR_STEPS[i];
+      if (stepEl) stepEl.textContent = item.step;
+      if (msgEl)  msgEl.textContent  = item.text;
+      if (progEl) progEl.style.width = item.pct + '%';
+
+      if (lStep) lStep.textContent = item.step;
+      if (lText) lText.textContent = item.text;
+      if (lProg) lProg.style.width = item.pct + '%';
+    }
+
+    showStep(0);
+    var interval = setInterval(function() {
+      idx++;
+      if (idx < ROTATOR_STEPS.length) {
+        showStep(idx);
+      } else {
+        clearInterval(interval);
+        setTimeout(function() {
+          goTo('final');
+        }, 1200);
+      }
+    }, 2400);
+  }
+
+  /* Backend API Call */
+  function sendLeadToBackend() {
+    var sessionKey = 'tht_chat_session_id';
+    var sessionId = sessionStorage.getItem(sessionKey);
+    if (!sessionId) {
+      sessionId = 'tht_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
+      sessionStorage.setItem(sessionKey, sessionId);
+    }
+
+    var cardSummary = selectedDeck.map(function(c, i){ return POSITIONS[i] + ': ' + c.n; }).join(', ');
+
+    var payload = {
+      sessionId: sessionId,
+      name: formData.name || '',
+      dob: formData.dob || '',
+      place_of_birth: formData.place_of_birth || '',
+      time_of_birth: formData.time_of_birth || '',
+      phone: formData.phone || '',
+      question: formData.question || '',
+      cards: selectedDeck,
+      cardSummary: cardSummary
+    };
+
+    fetch('https://the-hope-tarot-chatbot.vercel.app/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(res){ return res.json(); })
+      .then(function(data){ console.log('[THT Home Intake Lead Sent]', data); })
+      .catch(function(err){ console.error('[THT Lead Send Error]', err); });
+  }
+
+})();
 </script>
 
 {% schema %}
@@ -308,6 +775,10 @@
         { "value": "tht-bg-velvet", "label": "Dark Velvet" }
       ],
       "default": "tht-bg-parchment"
+    },
+    {
+      "type": "header",
+      "content": "Intake Copy (Independent from Chat Page)"
     },
     {
       "type": "text",
@@ -328,21 +799,112 @@
       "default": "Receive personalized tarot guidance directly from Dr. Sneha Jain. Enter your details below to draw your cards."
     },
     {
-      "type": "text",
-      "id": "button_text",
-      "label": "Button Label",
-      "default": "Draw My Cards"
+      "type": "header",
+      "content": "Left Panel Bullet Highlights"
     },
     {
-      "type": "checkbox",
-      "id": "show_particles",
-      "label": "Show Background Particles",
-      "default": true
+      "type": "text",
+      "id": "bullet_1",
+      "label": "Highlight Line 1",
+      "default": "Personalized Rider–Waite–Smith Tarot Draw"
+    },
+    {
+      "type": "text",
+      "id": "bullet_2",
+      "label": "Highlight Line 2",
+      "default": "100% Free & Confidential Guidance"
+    },
+    {
+      "type": "text",
+      "id": "bullet_3",
+      "label": "Highlight Line 3",
+      "default": "Direct Answer Delivered to Your WhatsApp"
+    },
+    {
+      "type": "header",
+      "content": "Card Draw Left Text Panel"
+    },
+    {
+      "type": "text",
+      "id": "left_panel_eyebrow",
+      "label": "Left Panel Eyebrow",
+      "default": "Sacred Tarot Guidance"
+    },
+    {
+      "type": "text",
+      "id": "left_panel_heading",
+      "label": "Left Panel Heading",
+      "default": "Trust the Cards, Embrace Your Journey"
+    },
+    {
+      "type": "textarea",
+      "id": "left_panel_description",
+      "label": "Left Panel Description",
+      "default": "Each card drawn holds a mirror to your current energy. Focus on your intention as you pick 3 cards — the ancient Major Arcana will illuminate your path."
+    },
+    {
+      "type": "header",
+      "content": "Final Screen & Buttons"
+    },
+    {
+      "type": "textarea",
+      "id": "thank_you_message",
+      "label": "Thank you message",
+      "default": "Thank you for your question, you will get your personalized answer on your whatsapp"
+    },
+    {
+      "type": "text",
+      "id": "services_button_text",
+      "label": "Services button label",
+      "default": "Explore Our Services"
+    },
+    {
+      "type": "url",
+      "id": "services_button_link",
+      "label": "Services button link"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Disclaimer text",
+      "default": "AI assistant — not Dr. Sneha herself. For guidance only."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "suggested_question",
+      "name": "Suggested Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question_text",
+          "label": "Question text",
+          "default": "Will my relationship work out?"
+        }
+      ]
     }
   ],
   "presets": [
     {
-      "name": "Home Free Question Intake"
+      "name": "Home Free Question Intake",
+      "blocks": [
+        {
+          "type": "suggested_question",
+          "settings": { "question_text": "Will my relationship work out?" }
+        },
+        {
+          "type": "suggested_question",
+          "settings": { "question_text": "What does my career hold this year?" }
+        },
+        {
+          "type": "suggested_question",
+          "settings": { "question_text": "When will my luck change?" }
+        },
+        {
+          "type": "suggested_question",
+          "settings": { "question_text": "How can I attract abundance?" }
+        }
+      ]
     }
   ]
 }
