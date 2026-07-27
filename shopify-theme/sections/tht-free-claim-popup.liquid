@@ -27,11 +27,13 @@
 
       <div class="tht-claim-popup-content">
         <div class="tht-claim-popup-head">
-          <p class="tht-claim-popup-eyebrow">
-            <span class="tht-claim-popup-line" aria-hidden="true"></span>
-            {{ section.settings.eyebrow | default: "✦ Limited Time Offer ✦" }}
-            <span class="tht-claim-popup-line" aria-hidden="true"></span>
-          </p>
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="tht-claim-popup-eyebrow">
+              <span class="tht-claim-popup-line" aria-hidden="true"></span>
+              {{ section.settings.eyebrow }}
+              <span class="tht-claim-popup-line" aria-hidden="true"></span>
+            </p>
+          {%- endif -%}
 
           <h3 class="tht-claim-popup-title" id="tht-claim-title-{{ section.id }}">
             {{ section.settings.heading | default: "Claim Your One Free Question" }}
@@ -304,8 +306,7 @@
     {
       "type": "text",
       "id": "eyebrow",
-      "label": "Eyebrow Text",
-      "default": "✦ Limited Time Offer ✦"
+      "label": "Eyebrow Text"
     },
     {
       "type": "text",
