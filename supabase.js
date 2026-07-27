@@ -99,16 +99,5 @@ export async function listEventNames(sessionId) {
 export async function updateLead(sessionId, patch) {
   if (!patch || Object.keys(patch).length === 0) return;
   const { error } = await db().from('chat_sessions').update(patch).eq('session_id', sessionId);
-  if (error) {
-    // If optional detailed columns fail due to missing schema columns in Supabase, retry without them
-    const fallbackPatch = { ...patch };
-    delete fallbackPatch.contact_dob;
-    delete fallbackPatch.place_of_birth;
-    delete fallbackPatch.time_of_birth;
-    delete fallbackPatch.user_question;
-    if (Object.keys(fallbackPatch).length > 0) {
-      const { error: retryErr } = await db().from('chat_sessions').update(fallbackPatch).eq('session_id', sessionId);
-      if (retryErr) console.error('[db] lead_update_failed:', retryErr.message);
-    }
-  }
+  if (error) console.error('[db] lead_update_failed:', error.message);
 }
