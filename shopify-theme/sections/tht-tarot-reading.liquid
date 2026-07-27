@@ -66,65 +66,88 @@
 
     {%- comment -%} ══════════ SCREEN 1: INTAKE ══════════ {%- endcomment -%}
     <div class="tr-screen tr-screen--active" data-screen="intake" id="tr-intake-{{ section.id }}">
-      <div class="tht-section-head tht-center">
-        {%- if eyebrow != blank -%}
-          <p class="tht-eyebrow" style="justify-content:center;">
-            <span class="tht-ornament">✿</span>
-            <span class="tht-divider"></span>
-            {{ eyebrow }}
-          </p>
-        {%- endif -%}
-        <h1 class="tr-heading">{{ heading }}</h1>
-        <p class="tht-dek">{{ description }}</p>
-      </div>
+      <div class="tr-intake-split">
+        {%- comment -%} Left Column: Minor Section (Headings & Subheadings) {%- endcomment -%}
+        <div class="tr-intake-left">
+          {%- if eyebrow != blank -%}
+            <p class="tht-eyebrow">
+              <span class="tht-ornament">✿</span>
+              <span class="tht-divider"></span>
+              {{ eyebrow }}
+            </p>
+          {%- endif -%}
+          <h1 class="tr-heading">{{ heading }}</h1>
+          {%- if description != blank -%}
+            <p class="tht-dek">{{ description }}</p>
+          {%- endif -%}
 
-      <form class="tr-form" id="tr-form-{{ section.id }}" autocomplete="off" novalidate>
-        <div class="tr-form-grid">
-          <div class="tr-field">
-            <label class="tr-label" for="tr-name-{{ section.id }}">Full Name</label>
-            <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="Enter your full name">
-          </div>
-
-          <div class="tr-field">
-            <label class="tr-label" for="tr-dob-{{ section.id }}">Date of Birth</label>
-            <input class="tr-input" type="date" id="tr-dob-{{ section.id }}" name="dob" required>
-          </div>
-
-          <div class="tr-field">
-            <label class="tr-label" for="tr-pob-{{ section.id }}">Place of Birth</label>
-            <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
-          </div>
-
-          <div class="tr-field">
-            <label class="tr-label" for="tr-tob-{{ section.id }}">Time of Birth <span class="tr-optional">(optional)</span></label>
-            <input class="tr-input" type="time" id="tr-tob-{{ section.id }}" name="time_of_birth">
-          </div>
-
-          <div class="tr-field tr-field--full">
-            <label class="tr-label" for="tr-phone-{{ section.id }}">WhatsApp / Phone Number</label>
-            <input class="tr-input" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="+91 98765 43210">
-          </div>
-
-          <div class="tr-field tr-field--full">
-            <label class="tr-label" for="tr-question-{{ section.id }}">Your Question</label>
-            <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="What guidance do you seek?" rows="3"></textarea>
-            {%- if q_blocks.size > 0 -%}
-              <div class="tr-suggestions">
-                {%- for block in q_blocks -%}
-                  <button type="button" class="tr-chip" data-question="{{ block.settings.question_text | escape }}" {{ block.shopify_attributes }}>
-                    {{ block.settings.question_text }}
-                  </button>
-                {%- endfor -%}
-              </div>
-            {%- endif -%}
-          </div>
+          <ul class="tr-intake-trust-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Personalized Rider–Waite–Smith Tarot Draw</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>100% Free & Confidential Guidance</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Direct Answer Delivered to Your WhatsApp</span>
+            </li>
+          </ul>
         </div>
 
-        <button type="submit" class="tht-btn tht-btn-primary tr-submit">
-          Continue
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-        </button>
-      </form>
+        {%- comment -%} Right Column: Major Section (The Intake Form) {%- endcomment -%}
+        <div class="tr-intake-right">
+          <form class="tr-form" id="tr-form-{{ section.id }}" autocomplete="off" novalidate>
+            <div class="tr-form-grid">
+              <div class="tr-field">
+                <label class="tr-label" for="tr-name-{{ section.id }}">Full Name</label>
+                <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="Enter your full name">
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" for="tr-dob-{{ section.id }}">Date of Birth</label>
+                <input class="tr-input" type="date" id="tr-dob-{{ section.id }}" name="dob" required>
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" for="tr-pob-{{ section.id }}">Place of Birth</label>
+                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" for="tr-tob-{{ section.id }}">Time of Birth <span class="tr-optional">(optional)</span></label>
+                <input class="tr-input" type="time" id="tr-tob-{{ section.id }}" name="time_of_birth">
+              </div>
+
+              <div class="tr-field tr-field--full">
+                <label class="tr-label" for="tr-phone-{{ section.id }}">WhatsApp / Phone Number</label>
+                <input class="tr-input" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="+91 98765 43210">
+              </div>
+
+              <div class="tr-field tr-field--full">
+                <label class="tr-label" for="tr-question-{{ section.id }}">Your Question</label>
+                <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="What guidance do you seek?" rows="3"></textarea>
+                {%- if q_blocks.size > 0 -%}
+                  <div class="tr-suggestions">
+                    {%- for block in q_blocks -%}
+                      <button type="button" class="tr-chip" data-question="{{ block.settings.question_text | escape }}" {{ block.shopify_attributes }}>
+                        {{ block.settings.question_text }}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <button type="submit" class="tht-btn tht-btn-primary tr-submit">
+              Draw My Cards
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
 
     {%- comment -%} ══════════ SCREEN 1.5: CONFIRM ══════════ {%- endcomment -%}
@@ -925,8 +948,58 @@
 }
 
 /* ── SCREEN 1: INTAKE FORM ───────────────────────────────────── */
+.tr-intake-split {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+.tr-intake-left {
+  text-align: left;
+}
+.tr-intake-left .tht-eyebrow {
+  justify-content: flex-start !important;
+}
+.tr-intake-left .tr-heading {
+  margin-top: 0.5rem !important;
+  text-align: left !important;
+  font-size: clamp(2rem, 3.6vw, 2.75rem) !important;
+}
+.tr-intake-left .tht-dek {
+  text-align: left !important;
+  margin-top: 0.85rem !important;
+  font-size: 1.05rem !important;
+  line-height: 1.65 !important;
+  color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
+}
+.tr-intake-trust-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.tr-intake-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #2b181d;
+  font-family: var(--tht-font-body, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.tr-intake-trust-list li svg {
+  color: #782a3d;
+  flex-shrink: 0;
+}
+.tr-intake-right {
+  width: 100%;
+}
 .tr-form {
-  max-width: 640px;
+  max-width: 100%;
   margin: 0 auto;
 }
 .tr-form-grid {
@@ -1623,6 +1696,26 @@
 }
 
 /* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .tr-intake-split {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  .tr-intake-left {
+    text-align: center;
+  }
+  .tr-intake-left .tht-eyebrow {
+    justify-content: center !important;
+  }
+  .tr-intake-left .tr-heading,
+  .tr-intake-left .tht-dek {
+    text-align: center !important;
+  }
+  .tr-intake-trust-list {
+    align-items: center;
+  }
+}
+
 @media (max-width: 640px) {
   .tr-form-grid { grid-template-columns: 1fr; }
   .tr-confirm-card { padding: 1rem 1.25rem; }
