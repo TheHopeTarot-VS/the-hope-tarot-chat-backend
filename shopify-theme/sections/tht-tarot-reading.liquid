@@ -42,7 +42,19 @@
 }
 </script>
 
-<section id="{{ section_id }}" class="tht-arcana-section tht-reading-section tht-bg-velvet">
+{%- liquid
+  assign bg_cls = section.settings.bg_class | default: 'tht-bg-velvet'
+  assign no_frame_cls = ''
+  if section.settings.remove_card_frame
+    assign no_frame_cls = 'tht-reading-section--no-frame'
+  endif
+  assign compact_cls = ''
+  if section.settings.reduce_padding
+    assign compact_cls = 'tht-reading-section--compact'
+  endif
+-%}
+
+<section id="{{ section_id }}" class="tht-arcana-section tht-reading-section {{ bg_cls }} {{ no_frame_cls }} {{ compact_cls }}">
   {%- comment -%} Decorative particles {%- endcomment -%}
   <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
 
@@ -55,11 +67,13 @@
     {%- comment -%} ══════════ SCREEN 1: INTAKE ══════════ {%- endcomment -%}
     <div class="tr-screen tr-screen--active" data-screen="intake" id="tr-intake-{{ section.id }}">
       <div class="tht-section-head tht-center">
-        <p class="tht-eyebrow" style="justify-content:center;">
-          <span class="tht-ornament">✿</span>
-          <span class="tht-divider"></span>
-          {{ eyebrow }}
-        </p>
+        {%- if eyebrow != blank -%}
+          <p class="tht-eyebrow" style="justify-content:center;">
+            <span class="tht-ornament">✿</span>
+            <span class="tht-divider"></span>
+            {{ eyebrow }}
+          </p>
+        {%- endif -%}
         <h1 class="tr-heading">{{ heading }}</h1>
         <p class="tht-dek">{{ description }}</p>
       </div>
@@ -864,6 +878,20 @@
   align-items: center;
   justify-content: center;
 }
+.tht-reading-section--compact {
+  min-height: auto !important;
+  padding-top: clamp(1.5rem, 3.5vw, 2.75rem) !important;
+  padding-bottom: clamp(1.5rem, 3.5vw, 2.75rem) !important;
+}
+.tht-reading-section--no-frame .tht-card-frame {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.tht-reading-section--no-frame .tht-corner {
+  display: none !important;
+}
 .tht-reading-section .tht-card-frame {
   width: 100%;
 }
@@ -1619,6 +1647,32 @@
   "name": "Tarot — Free Question",
   "tag": "div",
   "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Class",
+      "options": [
+        { "value": "tht-bg-velvet", "label": "Dark Velvet" },
+        { "value": "tht-bg-parchment", "label": "Parchment Light" }
+      ],
+      "default": "tht-bg-velvet"
+    },
+    {
+      "type": "checkbox",
+      "id": "remove_card_frame",
+      "label": "Remove outer card frame (Borderless layout)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "reduce_padding",
+      "label": "Reduce section vertical padding",
+      "default": false
+    },
     {
       "type": "header",
       "content": "Page Copy"
