@@ -1,14 +1,15 @@
 {%- comment -%}
-  The Hope Tarot — Home Page First-Person Story CTA Section
+  The Hope Tarot — Home Page First-Person Story CTA Section (with 16:9 Image Card)
   ─────────────────────────────────────────────────────────────
   Placed after Real Reviews section on Home Page.
-  Connects with the visitor in first-person narrative style.
+  Features a captivating 16:9 image card container + first-person narrative copy.
   Redirects to https://thehopetarot.in/pages/chat.
 {%- endcomment -%}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
 
 {%- assign section_id = 'tht-home-story-' | append: section.id -%}
+{%- assign img_pos = section.settings.image_position | default: 'left' -%}
 
 <section id="{{ section_id }}" class="tht-arcana-section tht-home-story-section {{ section.settings.bg_class | default: 'tht-bg-parchment' }}">
   {%- if section.settings.show_particles -%}
@@ -21,29 +22,66 @@
     <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
     <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
 
-    <div class="tht-home-story__container">
-      <div class="tht-home-story__badge">
-        <span class="tht-home-story__line"></span>
-        <span class="tht-home-story__badge-text">{{ section.settings.eyebrow | default: "Personal Invitation" }}</span>
-        <span class="tht-home-story__line"></span>
+    <div class="tht-home-story__split tht-home-story__split--img-{{ img_pos }}">
+      
+      {%- comment -%} 16:9 Captivating Image Card {%- endcomment -%}
+      <div class="tht-home-story__media-col">
+        <div class="tht-home-story__media-card">
+          <div class="tht-home-story__aspect-16-9">
+            {%- if section.settings.image != blank -%}
+              {{ section.settings.image | image_url: width: 1200 | image_tag:
+                loading: 'lazy',
+                class: 'tht-home-story__img',
+                alt: section.settings.image_alt | default: 'The Hope Tarot Free Question Guidance'
+              }}
+            {%- else -%}
+              <img
+                src="https://cdn.shopify.com/s/files/1/0742/8474/8000/files/ChatGPT_Image_Jul_24_2026_01_27_10_AM.png?v=1721784430"
+                alt="The Hope Tarot Guidance by Dr. Sneha Jain"
+                class="tht-home-story__img"
+                loading="lazy"
+                width="1200"
+                height="675"
+              >
+            {%- endif -%}
+            <div class="tht-home-story__img-overlay"></div>
+            <div class="tht-home-story__img-badge">
+              <span>50,000+ Free Answers Claimed</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <h2 class="tht-home-story__heading">
-        {{ section.settings.heading | default: "Over 50,000 people have claimed their One Free Question. What are you waiting for?" }}
-      </h2>
+      {%- comment -%} Narrative Content Column {%- endcomment -%}
+      <div class="tht-home-story__content-col">
+        <div class="tht-home-story__content-card">
+          {%- if section.settings.eyebrow != blank -%}
+            <div class="tht-home-story__badge">
+              <span class="tht-home-story__line"></span>
+              <span class="tht-home-story__badge-text">{{ section.settings.eyebrow }}</span>
+              <span class="tht-home-story__line"></span>
+            </div>
+          {%- endif -%}
 
-      <div class="tht-home-story__body">
-        <p>
-          {{ section.settings.body_text | default: "Every journey begins with a single question. When I started this practice over twenty years ago, my intention was simple: to give people a quiet, safe space to find genuine clarity without judgement. If something has been weighing on your mind today, let me help you look closer." }}
-        </p>
+          <h2 class="tht-home-story__heading">
+            {{ section.settings.heading | default: "Over 50,000 people have claimed their One Free Question. What are you waiting for?" }}
+          </h2>
+
+          <div class="tht-home-story__body">
+            <p>
+              {{ section.settings.body_text | default: "Every journey begins with a single question. When I started this practice over twenty years ago, my intention was simple: to give people a quiet, safe space to find genuine clarity without judgement. If something has been weighing on your mind today, let me help you look closer." }}
+            </p>
+          </div>
+
+          <div class="tht-home-story__action">
+            <a href="{{ section.settings.redirect_url | default: 'https://thehopetarot.in/pages/chat' }}" class="tht-btn tht-btn-primary tht-home-story__btn">
+              <span>{{ section.settings.button_label | default: "Ask Your Free Question" }}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
       </div>
 
-      <div class="tht-home-story__action">
-        <a href="{{ section.settings.redirect_url | default: 'https://thehopetarot.in/pages/chat' }}" class="tht-btn tht-btn-primary tht-home-story__btn">
-          <span>{{ section.settings.button_label | default: "Ask Your Free Question" }}</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-        </a>
-      </div>
     </div>
   </div>
 </section>
@@ -51,24 +89,108 @@
 <style>
   #{{ section_id }} {
     position: relative;
-    padding: clamp(3.5rem, 6.5vw, 5.5rem) clamp(1.25rem, 3vw, 2.5rem);
+    padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  #{{ section_id }} .tht-home-story__split {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .tht-home-story__split--img-right .tht-home-story__media-col {
+    order: 2;
+  }
+
+  #{{ section_id }} .tht-home-story__media-card {
+    position: relative;
+    border-radius: 16px;
+    border: 1.5px solid rgba(197, 160, 89, 0.45);
+    background: #ffffff;
+    padding: 6px;
+    box-shadow:
+      0 20px 48px -16px rgba(43, 24, 29, 0.2),
+      0 0 0 1px rgba(158, 66, 89, 0.1);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  #{{ section_id }} .tht-home-story__media-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 28px 56px -16px rgba(43, 24, 29, 0.28),
+      0 0 0 1px rgba(197, 160, 89, 0.6);
+  }
+
+  #{{ section_id }} .tht-home-story__aspect-16-9 {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #2b181d;
+  }
+
+  #{{ section_id }} .tht-home-story__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #{{ section_id }} .tht-home-story__media-card:hover .tht-home-story__img {
+    transform: scale(1.04);
+  }
+
+  #{{ section_id }} .tht-home-story__img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(43, 24, 29, 0) 40%,
+      rgba(43, 24, 29, 0.65) 100%
+    );
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .tht-home-story__img-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: rgba(43, 24, 29, 0.85);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(197, 160, 89, 0.5);
+    color: #fff6f8;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     text-align: center;
   }
 
-  #{{ section_id }} .tht-home-story__container {
-    max-width: 740px;
-    margin: 0 auto;
+  #{{ section_id }} .tht-home-story__content-col {
+    text-align: left;
   }
 
   #{{ section_id }} .tht-home-story__badge {
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
-    margin-bottom: 1.1rem;
+    margin-bottom: 0.85rem;
   }
 
   #{{ section_id }} .tht-home-story__badge-text {
-    color: var(--tht-wine, #9e4259);
+    color: #782a3d !important;
     font-family: var(--tht-font-label, sans-serif);
     font-size: 0.72rem;
     font-weight: 800;
@@ -77,28 +199,28 @@
   }
 
   #{{ section_id }} .tht-home-story__line {
-    width: 32px;
+    width: 28px;
     height: 1px;
-    background: var(--tht-wine, #9e4259);
-    opacity: 0.4;
+    background: #782a3d !important;
+    opacity: 0.45;
   }
 
   #{{ section_id }} .tht-home-story__heading {
-    margin: 0 0 1.25rem;
-    color: var(--tht-ink-on-light, #2b181d);
+    margin: 0 0 1rem;
+    color: #2b181d !important;
     font-family: var(--tht-font-display, serif);
-    font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
     font-weight: 700;
     line-height: 1.22;
     letter-spacing: -0.01em;
   }
 
   #{{ section_id }} .tht-home-story__body p {
-    margin: 0 0 1.85rem;
-    color: var(--tht-ink-on-light-soft, #5a4b4e);
+    margin: 0 0 1.65rem;
+    color: #5a4b4e !important;
     font-family: var(--tht-font-body, sans-serif);
-    font-size: clamp(0.98rem, 1.8vw, 1.1rem);
-    line-height: 1.68;
+    font-size: 0.98rem;
+    line-height: 1.65;
   }
 
   #{{ section_id }} .tht-home-story__btn {
@@ -106,10 +228,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.65rem;
-    padding: 1rem 2.25rem;
+    padding: 0.95rem 2rem;
     border-radius: 999px;
     background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%);
-    color: #ffffff;
+    color: #ffffff !important;
     font-family: var(--tht-font-label, sans-serif);
     font-size: 0.88rem;
     font-weight: 800;
@@ -125,6 +247,22 @@
     transform: translateY(-2px);
     box-shadow: 0 14px 30px -8px rgba(120, 42, 61, 0.6);
   }
+
+  @media (max-width: 900px) {
+    #{{ section_id }} .tht-home-story__split {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    #{{ section_id }} .tht-home-story__split--img-right .tht-home-story__media-col {
+      order: unset;
+    }
+    #{{ section_id }} .tht-home-story__content-col {
+      text-align: center;
+    }
+    #{{ section_id }} .tht-home-story__badge {
+      justify-content: center;
+    }
+  }
 </style>
 
 {% schema %}
@@ -133,6 +271,27 @@
   "tag": "div",
   "class": "section-tht-home-story-cta",
   "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Card Image (16:9 Ratio recommended)"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image Alt Text",
+      "default": "The Hope Tarot Free Question Guidance by Dr. Sneha Jain"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image Card Position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
     {
       "type": "select",
       "id": "bg_class",
