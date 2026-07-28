@@ -1,205 +1,209 @@
 -- ============================================================================
--- The Hope Tarot — chatbot schema
--- Run once in Supabase → SQL Editor → New query → Run.
--- Safe to re-run: every statement is idempotent.
+-- The Hope Tarot — Lead Capture Database Schema (v2)
+-- Project: TheHopeTarot-database
+--
+-- Run this ONCE in Supabase → SQL Editor → New query → Run.
+-- Safe to re-run: every statement uses IF NOT EXISTS / CREATE OR REPLACE.
 --
 -- SECURITY MODEL
---   RLS is ON for every table and NO policy is created for anon/authenticated.
---   Under RLS, "no policy" means "deny all". The browser therefore cannot read
---   or write these tables even with the anon key. Only the Vercel backend, which
---   holds the service_role key (and bypasses RLS), can touch them.
+--   RLS is ON for every table with NO permissive policies.
+--   Only the Vercel backend (service_role key, bypasses RLS) can read/write.
 -- ============================================================================
 
-create extension if not exists "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ---------------------------------------------------------------------------
--- Sessions: one row per visitor conversation. Carries the lead record.
+-- LEADS: One row per visitor/submission. Stores ALL user-submitted fields.
 -- ---------------------------------------------------------------------------
-create table if not exists public.chat_sessions (
-  id                uuid primary key default gen_random_uuid(),
-  session_id        text not null unique,
+CREATE TABLE IF NOT EXISTS public.leads (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id        TEXT NOT NULL UNIQUE,
 
-  lead_score        integer not null default 0 check (lead_score >= 0 and lead_score <= 100),
-  lead_status       text    not null default 'cold' check (lead_status in ('cold', 'warm', 'hot')),
-  service_interest  text,
+  -- User-submitted contact details (written directly from form)
+  full_name         TEXT,
+  phone             TEXT,
+  email             TEXT,
+  dob               TEXT,
+  place_of_birth    TEXT,
+  time_of_birth     TEXT,
 
-  source_page       text,
-  page_type         text,
-  referrer_host     text,
-  utm_source        text,
-  utm_medium        text,
-  utm_campaign      text,
+  -- Question and reading
+  question          TEXT,
+  card_1            TEXT,
+  card_2            TEXT,
+  card_3            TEXT,
+  card_summary      TEXT,
 
-  -- Contact details are only ever written after explicit consent.
-  consent_granted   boolean not null default false,
-  consent_at        timestamptz,
-  contact_name      text,
-  contact_email     text,
-  contact_phone     text,
-  contact_dob       text,
-  place_of_birth    text,
-  time_of_birth     text,
-  user_question     text,
+  -- Lead scoring
+  lead_score        INTEGER NOT NULL DEFAULT 0 CHECK (lead_score >= 0 AND lead_score <= 100),
+  lead_status       TEXT    NOT NULL DEFAULT 'new' CHECK (lead_status IN ('new', 'cold', 'warm', 'hot')),
+  service_interest  TEXT,
 
-  message_count     integer not null default 0,
-  visit_count       integer not null default 1,
+  -- Source tracking
+  source            TEXT,
+  source_page       TEXT,
+  page_type         TEXT,
+  referrer_host     TEXT,
+  utm_source        TEXT,
+  utm_medium        TEXT,
+  utm_campaign      TEXT,
 
-  created_at        timestamptz not null default now(),
-  updated_at        timestamptz not null default now(),
+  -- Counters
+  message_count     INTEGER NOT NULL DEFAULT 0,
+  visit_count       INTEGER NOT NULL DEFAULT 1,
 
-  constraint chat_sessions_contact_requires_consent check (
-    consent_granted = true
-    or (contact_name is null and contact_email is null and contact_phone is null and contact_dob is null)
-  )
+  -- Timestamps
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ---------------------------------------------------------------------------
--- Messages: the conversation transcript.
+-- CHAT MESSAGES: Conversation transcript (user + assistant messages).
 -- ---------------------------------------------------------------------------
-create table if not exists public.chat_messages (
-  id           bigint generated always as identity primary key,
-  session_id   text not null references public.chat_sessions (session_id) on delete cascade,
-  role         text not null check (role in ('user', 'assistant')),
-  content      text not null check (char_length(content) <= 8000),
-  created_at   timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.chat_messages (
+  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  session_id   TEXT NOT NULL REFERENCES public.leads (session_id) ON DELETE CASCADE,
+  role         TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+  content      TEXT NOT NULL CHECK (char_length(content) <= 8000),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ---------------------------------------------------------------------------
--- Events: scoring-relevant interactions (button clicks, detected intents).
+-- CHAT EVENTS: Scoring-relevant interactions (button clicks, intents).
 -- ---------------------------------------------------------------------------
-create table if not exists public.chat_events (
-  id           bigint generated always as identity primary key,
-  session_id   text not null references public.chat_sessions (session_id) on delete cascade,
-  event_name   text not null,
-  points       integer not null default 0,
-  meta         jsonb not null default '{}'::jsonb,
-  created_at   timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.chat_events (
+  id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  session_id   TEXT NOT NULL REFERENCES public.leads (session_id) ON DELETE CASCADE,
+  event_name   TEXT NOT NULL,
+  points       INTEGER NOT NULL DEFAULT 0,
+  meta         JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ---------------------------------------------------------------------------
--- Rate limiting: atomic, survives serverless cold starts.
+-- RATE LIMITING: Atomic fixed-window buckets.
 -- ---------------------------------------------------------------------------
-create table if not exists public.chat_rate_limit (
-  bucket_key    text primary key,
-  hits          integer not null default 0,
-  window_start  timestamptz not null default now()
+CREATE TABLE IF NOT EXISTS public.chat_rate_limit (
+  bucket_key    TEXT PRIMARY KEY,
+  hits          INTEGER NOT NULL DEFAULT 0,
+  window_start  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ---------------------------------------------------------------------------
--- Indexes
+-- INDEXES
 -- ---------------------------------------------------------------------------
-create index if not exists chat_sessions_status_idx     on public.chat_sessions (lead_status);
-create index if not exists chat_sessions_score_idx      on public.chat_sessions (lead_score desc);
-create index if not exists chat_sessions_created_idx    on public.chat_sessions (created_at desc);
-create index if not exists chat_sessions_hot_idx        on public.chat_sessions (updated_at desc)
-  where lead_status = 'hot';
+CREATE INDEX IF NOT EXISTS leads_status_idx     ON public.leads (lead_status);
+CREATE INDEX IF NOT EXISTS leads_score_idx      ON public.leads (lead_score DESC);
+CREATE INDEX IF NOT EXISTS leads_created_idx    ON public.leads (created_at DESC);
+CREATE INDEX IF NOT EXISTS leads_phone_idx      ON public.leads (phone) WHERE phone IS NOT NULL;
+CREATE INDEX IF NOT EXISTS leads_hot_idx        ON public.leads (updated_at DESC) WHERE lead_status = 'hot';
 
-create index if not exists chat_messages_session_idx    on public.chat_messages (session_id, created_at);
-create index if not exists chat_events_session_idx      on public.chat_events (session_id, created_at);
-create index if not exists chat_events_name_idx         on public.chat_events (event_name);
+CREATE INDEX IF NOT EXISTS chat_messages_session_idx ON public.chat_messages (session_id, created_at);
+CREATE INDEX IF NOT EXISTS chat_events_session_idx   ON public.chat_events (session_id, created_at);
+CREATE INDEX IF NOT EXISTS chat_events_name_idx      ON public.chat_events (event_name);
 
 -- ---------------------------------------------------------------------------
--- updated_at maintenance
+-- TRIGGER: Auto-update updated_at on row changes.
 -- ---------------------------------------------------------------------------
-create or replace function public.tht_touch_updated_at()
-returns trigger
-language plpgsql
-as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
+CREATE OR REPLACE FUNCTION public.tht_touch_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
 $$;
 
-drop trigger if exists chat_sessions_touch on public.chat_sessions;
-create trigger chat_sessions_touch
-  before update on public.chat_sessions
-  for each row
-  execute function public.tht_touch_updated_at();
+DROP TRIGGER IF EXISTS leads_touch ON public.leads;
+CREATE TRIGGER leads_touch
+  BEFORE UPDATE ON public.leads
+  FOR EACH ROW
+  EXECUTE FUNCTION public.tht_touch_updated_at();
 
 -- ---------------------------------------------------------------------------
--- Atomic fixed-window rate limiter.
--- Returns true when the caller is ALLOWED, false when the limit is exceeded.
+-- FUNCTION: Atomic fixed-window rate limiter.
+-- Returns TRUE when the caller is ALLOWED, FALSE when limit is exceeded.
 -- ---------------------------------------------------------------------------
-create or replace function public.tht_rate_limit_hit(
-  p_key             text,
-  p_window_seconds  integer,
-  p_max_hits        integer
+CREATE OR REPLACE FUNCTION public.tht_rate_limit_hit(
+  p_key             TEXT,
+  p_window_seconds  INTEGER,
+  p_max_hits        INTEGER
 )
-returns boolean
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_hits integer;
-begin
-  insert into public.chat_rate_limit as r (bucket_key, hits, window_start)
-  values (p_key, 1, now())
-  on conflict (bucket_key) do update
-    set hits = case
-                 when r.window_start < now() - make_interval(secs => p_window_seconds) then 1
-                 else r.hits + 1
-               end,
-        window_start = case
-                 when r.window_start < now() - make_interval(secs => p_window_seconds) then now()
-                 else r.window_start
-               end
-  returning r.hits into v_hits;
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_hits INTEGER;
+BEGIN
+  INSERT INTO public.chat_rate_limit AS r (bucket_key, hits, window_start)
+  VALUES (p_key, 1, now())
+  ON CONFLICT (bucket_key) DO UPDATE
+    SET hits = CASE
+                 WHEN r.window_start < now() - make_interval(secs => p_window_seconds) THEN 1
+                 ELSE r.hits + 1
+               END,
+        window_start = CASE
+                 WHEN r.window_start < now() - make_interval(secs => p_window_seconds) THEN now()
+                 ELSE r.window_start
+               END
+  RETURNING r.hits INTO v_hits;
 
-  return v_hits <= p_max_hits;
-end;
+  RETURN v_hits <= p_max_hits;
+END;
 $$;
 
--- Housekeeping: call from a scheduled job if you enable pg_cron.
-create or replace function public.tht_prune_rate_limit()
-returns void
-language sql
-as $$
-  delete from public.chat_rate_limit where window_start < now() - interval '1 day';
+-- Housekeeping
+CREATE OR REPLACE FUNCTION public.tht_prune_rate_limit()
+RETURNS VOID
+LANGUAGE sql
+AS $$
+  DELETE FROM public.chat_rate_limit WHERE window_start < now() - interval '1 day';
 $$;
 
 -- ---------------------------------------------------------------------------
--- Row Level Security — enabled with NO permissive policies, so every
--- non-service_role client is denied outright.
+-- ROW LEVEL SECURITY
 -- ---------------------------------------------------------------------------
-alter table public.chat_sessions   enable row level security;
-alter table public.chat_messages   enable row level security;
-alter table public.chat_events     enable row level security;
-alter table public.chat_rate_limit enable row level security;
+ALTER TABLE public.leads             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_messages     ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_events       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_rate_limit   ENABLE ROW LEVEL SECURITY;
 
-alter table public.chat_sessions   force row level security;
-alter table public.chat_messages   force row level security;
-alter table public.chat_events     force row level security;
-alter table public.chat_rate_limit force row level security;
+ALTER TABLE public.leads             FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_messages     FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_events       FORCE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_rate_limit   FORCE ROW LEVEL SECURITY;
 
--- Belt and braces: strip any default grants the anon/authenticated roles hold.
-revoke all on public.chat_sessions   from anon, authenticated;
-revoke all on public.chat_messages   from anon, authenticated;
-revoke all on public.chat_events     from anon, authenticated;
-revoke all on public.chat_rate_limit from anon, authenticated;
-revoke all on function public.tht_rate_limit_hit(text, integer, integer) from anon, authenticated;
+REVOKE ALL ON public.leads             FROM anon, authenticated;
+REVOKE ALL ON public.chat_messages     FROM anon, authenticated;
+REVOKE ALL ON public.chat_events       FROM anon, authenticated;
+REVOKE ALL ON public.chat_rate_limit   FROM anon, authenticated;
+REVOKE ALL ON FUNCTION public.tht_rate_limit_hit(TEXT, INTEGER, INTEGER) FROM anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Convenience view for reading hot leads in the Supabase dashboard.
+-- CONVENIENCE VIEWS
 -- ---------------------------------------------------------------------------
-create or replace view public.chat_hot_leads as
-  select
-    session_id,
-    lead_score,
-    lead_status,
-    service_interest,
-    source_page,
-    utm_source,
-    utm_campaign,
-    contact_name,
-    contact_email,
-    contact_phone,
-    message_count,
-    created_at,
-    updated_at
-  from public.chat_sessions
-  where lead_status in ('warm', 'hot')
-  order by lead_score desc, updated_at desc;
+CREATE OR REPLACE VIEW public.all_leads AS
+  SELECT
+    session_id, full_name, phone, email, dob,
+    place_of_birth, time_of_birth, question,
+    card_1, card_2, card_3, card_summary,
+    lead_score, lead_status, service_interest,
+    source, source_page, message_count,
+    created_at, updated_at
+  FROM public.leads
+  ORDER BY created_at DESC;
 
-revoke all on public.chat_hot_leads from anon, authenticated;
+CREATE OR REPLACE VIEW public.hot_leads AS
+  SELECT
+    session_id, full_name, phone, email, question,
+    card_summary, lead_score, lead_status, source,
+    created_at, updated_at
+  FROM public.leads
+  WHERE lead_status IN ('warm', 'hot')
+  ORDER BY lead_score DESC, updated_at DESC;
+
+REVOKE ALL ON public.all_leads FROM anon, authenticated;
+REVOKE ALL ON public.hot_leads FROM anon, authenticated;

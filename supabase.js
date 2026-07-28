@@ -1,8 +1,11 @@
 /**
- * Supabase access — service_role only, and only ever from the server.
+ * Supabase access — service_role only, server-side only.
  *
- * The service_role key bypasses RLS, which is exactly why it must never be
- * shipped to a browser. It is read from the environment here and nowhere else.
+ * The service_role key bypasses RLS. It is read from the environment here
+ * and nowhere else. Never ship to a browser.
+ *
+ * v2: Rewired for the `leads` table (replaces `chat_sessions`).
+ *     All user fields written directly — no guessing from message text.
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -18,7 +21,7 @@ export function db() {
 
   client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { 'X-Client-Info': 'tht-chatbot' } },
+    global: { headers: { 'X-Client-Info': 'tht-chatbot-v2' } },
   });
   return client;
 }
@@ -30,60 +33,101 @@ export async function rateLimitOk(key, windowSeconds, maxHits) {
     p_window_seconds: windowSeconds,
     p_max_hits: maxHits,
   });
-  // Fail OPEN on infrastructure errors: a limiter outage must not take the
-  // chat down. Abuse is still bounded by the other limiter tiers.
   if (error) {
     console.error('[ratelimit] rpc failed:', error.message);
-    return true;
+    return true; // fail OPEN
   }
   return data === true;
 }
 
-/** Creates the session row if absent, and refreshes its context. */
-export async function upsertSession(sessionId, ctx, visitCount) {
+/**
+ * Creates or updates a lead row. Writes ALL user fields directly.
+ * Uses upsert on session_id — first call creates, subsequent calls update.
+ */
+export async function upsertLead(sessionId, fields) {
+  const row = { session_id: sessionId };
+
+  // Map every field that's present (non-null, non-empty)
+  if (fields.name)           row.full_name      = fields.name;
+  if (fields.phone)          row.phone           = fields.phone;
+  if (fields.email)          row.email           = fields.email;
+  if (fields.dob)            row.dob             = fields.dob;
+  if (fields.pob)            row.place_of_birth  = fields.pob;
+  if (fields.tob)            row.time_of_birth   = fields.tob;
+  if (fields.question)       row.question        = fields.question;
+  if (fields.card1)          row.card_1           = fields.card1;
+  if (fields.card2)          row.card_2           = fields.card2;
+  if (fields.card3)          row.card_3           = fields.card3;
+  if (fields.cardSummary)    row.card_summary     = fields.cardSummary;
+  if (fields.source)         row.source           = fields.source;
+  if (fields.sourcePage)     row.source_page      = fields.sourcePage;
+  if (fields.pageType)       row.page_type        = fields.pageType;
+  if (fields.referrer)       row.referrer_host    = fields.referrer;
+  if (fields.utmSource)      row.utm_source       = fields.utmSource;
+  if (fields.utmMedium)      row.utm_medium       = fields.utmMedium;
+  if (fields.utmCampaign)    row.utm_campaign     = fields.utmCampaign;
+  if (fields.visitCount)     row.visit_count      = fields.visitCount;
+
   const { error } = await db()
-    .from('chat_sessions')
-    .upsert(
-      {
-        session_id: sessionId,
-        source_page: ctx.sourcePage || null,
-        page_type: ctx.pageType || null,
-        referrer_host: ctx.referrer || null,
-        utm_source: ctx.utmSource || null,
-        utm_medium: ctx.utmMedium || null,
-        utm_campaign: ctx.utmCampaign || null,
-        visit_count: visitCount,
-      },
-      { onConflict: 'session_id', ignoreDuplicates: false }
-    );
-  if (error) throw new Error('session_upsert_failed: ' + error.message);
+    .from('leads')
+    .upsert(row, { onConflict: 'session_id', ignoreDuplicates: false });
+
+  if (error) {
+    console.error('[db] lead upsert failed:', error.message, error.details);
+    throw new Error('lead_upsert_failed: ' + error.message);
+  }
 }
 
-export async function getSession(sessionId) {
+/** Reads the full lead row for a session. */
+export async function getLead(sessionId) {
   const { data, error } = await db()
-    .from('chat_sessions')
+    .from('leads')
     .select('*')
     .eq('session_id', sessionId)
     .maybeSingle();
-  if (error) throw new Error('session_read_failed: ' + error.message);
+  if (error) throw new Error('lead_read_failed: ' + error.message);
   return data;
 }
 
+/** Patches specific fields on an existing lead row. */
+export async function updateLead(sessionId, patch) {
+  if (!patch || Object.keys(patch).length === 0) return;
+  const { error } = await db()
+    .from('leads')
+    .update(patch)
+    .eq('session_id', sessionId);
+  if (error) console.error('[db] lead update failed:', error.message);
+}
+
+/** Inserts one or more chat messages. */
 export async function insertMessages(sessionId, rows) {
   if (!rows.length) return;
   const { error } = await db()
     .from('chat_messages')
-    .insert(rows.map((r) => ({ session_id: sessionId, role: r.role, content: r.content.slice(0, 8000) })));
+    .insert(
+      rows.map((r) => ({
+        session_id: sessionId,
+        role: r.role,
+        content: r.content.slice(0, 8000),
+      }))
+    );
   if (error) console.error('[db] message insert failed:', error.message);
 }
 
+/** Inserts a scoring event. */
 export async function insertEvent(sessionId, name, points, meta) {
   const { error } = await db()
     .from('chat_events')
-    .insert({ session_id: sessionId, event_name: name, points: points || 0, meta: meta || {} });
+    .insert({
+      session_id: sessionId,
+      event_name: name,
+      points: points || 0,
+      meta: meta || {},
+    });
   if (error) console.error('[db] event insert failed:', error.message);
 }
 
+/** Lists all event names for a session (for score recomputation). */
 export async function listEventNames(sessionId) {
   const { data, error } = await db()
     .from('chat_events')
@@ -94,10 +138,4 @@ export async function listEventNames(sessionId) {
     return [];
   }
   return (data || []).map((r) => r.event_name);
-}
-
-export async function updateLead(sessionId, patch) {
-  if (!patch || Object.keys(patch).length === 0) return;
-  const { error } = await db().from('chat_sessions').update(patch).eq('session_id', sessionId);
-  if (error) console.error('[db] lead_update_failed:', error.message);
 }

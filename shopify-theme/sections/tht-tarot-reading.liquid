@@ -796,13 +796,13 @@
 
       var fullMessage = [
         'Free Question Lead Submission:',
-        '• Name: ' + (nameVal || 'Not provided'),
-        '• Date of Birth: ' + (dobVal || 'Not provided'),
-        '• Place of Birth: ' + (pobVal || 'Not provided'),
-        '• Time of Birth: ' + (tobVal || 'Not provided'),
-        '• Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
-        '• Question: ' + (questionVal || 'General reading'),
-        '• Drawn Cards: ' + cardSummary
+        '\u2022 Name: ' + (nameVal || 'Not provided'),
+        '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
+        '\u2022 Place of Birth: ' + (pobVal || 'Not provided'),
+        '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
+        '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
+        '\u2022 Question: ' + (questionVal || 'General reading'),
+        '\u2022 Drawn Cards: ' + cardSummary
       ].join('\n');
 
       var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
@@ -819,18 +819,20 @@
           pob: pobVal || null,
           tob: tobVal || null,
           question: questionVal || null,
+          cards: selectedDeck.map(function(d) { return { n: d.name, i: d.image }; }),
+          cardSummary: cardSummary,
           consent: true,
           visitCount: 1,
           context: {
             sourcePage: window.location.pathname,
             pageType: 'tarot-reading',
-            referrer: document.referrer ? new URL(document.referrer).hostname : ''
+            referrer: document.referrer ? (function(){ try { return new URL(document.referrer).hostname; } catch(e) { return ''; } })() : ''
           }
         })
       }).then(function(res) {
         return res.json();
       }).then(function(data) {
-        console.log('[THT Reading] Lead saved to Supabase:', data);
+        console.log('[THT Reading] Lead saved:', data);
       }).catch(function(err) {
         console.error('[THT Reading] API call failed:', err);
       });

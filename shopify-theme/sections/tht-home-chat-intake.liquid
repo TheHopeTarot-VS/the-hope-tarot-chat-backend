@@ -1218,34 +1218,70 @@
 
   /* ── BACKEND API CALL ───────────────────────────────────────── */
   function sendLeadToBackend() {
-    var sessionKey = 'tht_chat_session_id';
-    var sessionId = sessionStorage.getItem(sessionKey);
-    if (!sessionId) {
-      sessionId = 'tht_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
-      sessionStorage.setItem(sessionKey, sessionId);
+    try {
+      var sessionKey = 'tht_reading_session';
+      var sessionId = localStorage.getItem(sessionKey);
+      if (!sessionId) {
+        sessionId = 'home-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(sessionKey, sessionId);
+      }
+
+      var nameVal     = formData.name || '';
+      var dobVal      = formData.dob || '';
+      var pobVal      = formData.place_of_birth || '';
+      var tobVal      = formData.time_of_birth || '';
+      var phoneVal    = formData.phone || '';
+      var questionVal = formData.question || '';
+
+      var cardSummary = selectedDeck.map(function(c, i) {
+        return POSITIONS[i] + ': ' + c.n;
+      }).join(', ');
+
+      var fullMessage = [
+        'Free Question Lead Submission:',
+        '\u2022 Name: ' + (nameVal || 'Not provided'),
+        '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
+        '\u2022 Place of Birth: ' + (pobVal || 'Not provided'),
+        '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
+        '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
+        '\u2022 Question: ' + (questionVal || 'General reading'),
+        '\u2022 Drawn Cards: ' + cardSummary
+      ].join('\n');
+
+      var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
+
+      fetch(apiEndpoint + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionId,
+          message: fullMessage,
+          name: nameVal || null,
+          phone: phoneVal || null,
+          dob: dobVal || null,
+          pob: pobVal || null,
+          tob: tobVal || null,
+          question: questionVal || null,
+          cards: selectedDeck.map(function(c) { return { n: c.n, i: c.i }; }),
+          cardSummary: cardSummary,
+          consent: true,
+          visitCount: 1,
+          context: {
+            sourcePage: window.location.pathname,
+            pageType: 'home-intake',
+            referrer: document.referrer ? (function(){ try { return new URL(document.referrer).hostname; } catch(e) { return ''; } })() : ''
+          }
+        })
+      }).then(function(res) {
+        return res.json();
+      }).then(function(data) {
+        console.log('[THT Home Intake] Lead saved:', data);
+      }).catch(function(err) {
+        console.error('[THT Home Intake] API call failed:', err);
+      });
+    } catch (e) {
+      console.error('[THT Home Intake] Send lead error:', e);
     }
-
-    var cardSummary = selectedDeck.map(function(c, i){ return POSITIONS[i] + ': ' + c.n; }).join(', ');
-
-    var payload = {
-      sessionId: sessionId,
-      name: formData.name || '',
-      dob: formData.dob || '',
-      place_of_birth: formData.place_of_birth || '',
-      time_of_birth: formData.time_of_birth || '',
-      phone: formData.phone || '',
-      question: formData.question || '',
-      cards: selectedDeck,
-      cardSummary: cardSummary
-    };
-
-    fetch('https://the-hope-tarot-chatbot.vercel.app/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function(res){ return res.json(); })
-      .then(function(data){ console.log('[THT Home Intake Lead Sent]', data); })
-      .catch(function(err){ console.error('[THT Lead Send Error]', err); });
   }
 
 })();
