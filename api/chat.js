@@ -152,6 +152,19 @@ export default async function handler(req, res) {
 
     await updateLead(sessionId, patch);
 
+    // ── Queue Position (credibility signal) ──────────────────────────────────
+    const queueNumber = Math.floor(Math.random() * 101) + 100; // 100–200
+    let estimatedTime;
+    if (queueNumber <= 120) {
+      estimatedTime = '30 minutes to 1 hour';
+    } else if (queueNumber <= 150) {
+      estimatedTime = '1 to 2 hours';
+    } else if (queueNumber <= 175) {
+      estimatedTime = '2 to 4 hours';
+    } else {
+      estimatedTime = '4 to 6 hours';
+    }
+
     // ── Response ───────────────────────────────────────────────────────────
     return json(res, 200, {
       reply,
@@ -161,6 +174,8 @@ export default async function handler(req, res) {
       leadCaptured: hasContact,
       consultationIntent:
         signals.includes('consultation_intent') || signals.includes('booking_intent'),
+      queueNumber,
+      estimatedTime,
     });
   } catch (err) {
     const code = err && err.message ? err.message : 'unknown';

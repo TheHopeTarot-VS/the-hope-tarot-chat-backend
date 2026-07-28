@@ -38,7 +38,7 @@
     <span>{{ section.settings.announcement_text }}</span>
 
     {%- if section.settings.announcement_link != blank -%}
-      <span aria-hidden="true">→</span></a>
+      <span aria-hidden="true">â†’</span></a>
     {%- endif -%}
   </div>
 {%- endif -%}
@@ -109,6 +109,8 @@
 
       {%- if section.settings.logo == blank or section.settings.show_brand_text -%}
         <span class="tht-header-brand-text">{{ brand_text }}</span>
+      {%- else -%}
+        <span class="tht-header-brand-text tht-header-brand-text--mobile-only">The Hope Tarot</span>
       {%- endif -%}
     </a>
 
@@ -133,7 +135,7 @@
                     {%- if section.settings.show_parent_link -%}
                       <a class="tht-header-dropdown-parent" href="{{ link.url }}">
                         View all {{ link.title }}
-                        <span aria-hidden="true">→</span>
+                        <span aria-hidden="true">â†’</span>
                       </a>
                     {%- endif -%}
 
@@ -527,6 +529,10 @@
     line-height: 1;
     letter-spacing: 0.01em;
     white-space: nowrap;
+  }
+
+  #{{ header_id }} .tht-header-brand-text--mobile-only {
+    display: none;
   }
 
   #{{ header_id }} .tht-header-nav {
@@ -1157,20 +1163,24 @@
     #{{ header_id }} .tht-header-inner {
       min-height: var(--tht-header-m-height);
       padding: 0 0.75rem;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas: "brand actions mobile-start";
       gap: 0.5rem;
     }
 
     #{{ header_id }} .tht-header-mobile-start {
       display: flex;
+      grid-area: mobile-start;
       align-items: center;
-      justify-self: start;
+      justify-self: end;
     }
 
     #{{ header_id }} .tht-header-brand {
-      max-width: min(220px, 92vw);
+      grid-area: brand;
+      min-width: 0;
+      max-width: 100%;
       gap: 0.45rem;
-      justify-self: center;
+      justify-self: start;
     }
 
     #{{ header_id }} .tht-header-logo {
@@ -1181,6 +1191,10 @@
       font-size: 0.95rem;
     }
 
+    #{{ header_id }} .tht-header-brand-text--mobile-only {
+      display: inline-block;
+    }
+
     #{{ header_id }} .tht-header-nav,
     #{{ header_id }} .tht-header-search-desktop,
     #{{ header_id }} .tht-header-social,
@@ -1189,7 +1203,9 @@
     }
 
     #{{ header_id }} .tht-header-actions {
+      grid-area: actions;
       gap: 0.05rem;
+      justify-self: end;
     }
 
     #{{ header_id }} .tht-header-action {
@@ -1225,11 +1241,14 @@
     }
 
     #{{ header_id }} .tht-header-brand {
-      max-width: min(var(--tht-header-logo-width), 135px);
+      gap: 0.4rem;
     }
 
     #{{ header_id }} .tht-header-brand-text {
-      display: none;
+      display: inline-block;
+      overflow: hidden;
+      font-size: 0.88rem;
+      text-overflow: ellipsis;
     }
 
     .tht-header-announcement {
@@ -1470,7 +1489,7 @@
     {
       "type": "checkbox",
       "id": "show_parent_link",
-      "label": "Show “View all” link in dropdowns",
+      "label": "Show â€œView allâ€ link in dropdowns",
       "default": true
     },
     {

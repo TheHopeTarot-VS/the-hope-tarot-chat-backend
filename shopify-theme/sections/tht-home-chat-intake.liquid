@@ -282,6 +282,17 @@
       <div class="tr-final-content">
         <div class="tr-final-check">✓</div>
         <h2 class="tr-heading">{{ thank_you_msg }}</h2>
+
+        <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}">
+          <div class="tr-queue-badge">
+            <span class="tr-queue-label">Queue Position</span>
+            <span class="tr-queue-number" id="tr-queue-number-{{ section.id }}">#—</span>
+          </div>
+          <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}">
+            Your reading is in queue. Dr. Sneha Jain will deliver your personalized answer on WhatsApp within <strong id="tr-queue-eta-{{ section.id }}">—</strong>.
+          </p>
+        </div>
+
         <a href="{{ svc_btn_link }}" class="tht-btn tht-btn-primary tr-final-btn">
           {{ svc_btn_text }}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
@@ -828,6 +839,53 @@
   }
   .tr-final-btn { margin-top: 2rem !important; }
 
+  /* ── Queue Info (Final Screen) ───────────────────────────────── */
+  .tr-queue-info {
+    margin: 1.75rem auto 0;
+    max-width: 400px;
+    padding: 1.25rem 1.5rem;
+    background: rgba(120, 42, 61, 0.08);
+    border: 1px solid rgba(120, 42, 61, 0.12);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .tr-queue-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+  .tr-queue-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #782a3d;
+    opacity: 0.7;
+  }
+  .tr-queue-number {
+    display: inline-block;
+    background: linear-gradient(135deg, #782a3d, #9e4259);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+  }
+  .tr-queue-message {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #5a2a3a;
+    margin: 0;
+    opacity: 0.85;
+  }
+  .tr-queue-message strong {
+    color: #782a3d;
+    font-weight: 700;
+  }
+
   /* ── RESPONSIVE ────────────────────────────────────────────── */
   @media (max-width: 900px) {
     .tr-intake-split { grid-template-columns: 1fr !important; gap: 2rem !important; }
@@ -1272,6 +1330,13 @@
         return res.json();
       }).then(function(data) {
         console.log('[THT Home Intake] Lead saved:', data);
+        // Populate queue info on the final screen
+        if (data.queueNumber) {
+          var qNumEl = document.getElementById('tr-queue-number-' + sid);
+          var qEtaEl = document.getElementById('tr-queue-eta-' + sid);
+          if (qNumEl) qNumEl.textContent = '#' + data.queueNumber;
+          if (qEtaEl) qEtaEl.textContent = data.estimatedTime || '1 to 4 hours';
+        }
       }).catch(function(err) {
         console.error('[THT Home Intake] API call failed:', err);
       });

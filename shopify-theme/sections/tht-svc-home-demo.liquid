@@ -1,5 +1,5 @@
 {%- comment -%}
-  The Hope Tarot — Our Services (v5 - Aligned CTA Buttons)
+  The Hope Tarot — Our Services (v6 - Centered Desktop Cards)
   ─────────────────────────────────────────────────────────────────
   Desktop (≥1000px): configurable-column grid (3–6 cols, editable).
   Tablet  (768–999px): 3-column grid.
@@ -7,12 +7,23 @@
                        every card is visible at once, in reading
                        order, same as desktop/tablet, just narrower.
   
-  MODIFICATION: CTA buttons are aligned at the bottom of the cards
-  using a flex-grow container around the text elements.
+  Desktop card rows are centered when fewer cards are shown than the
+  configured column count. Tablet and mobile card layouts remain unchanged.
+  Includes an editable Explore More button below the cards.
 {%- endcomment -%}
 
 {%- liquid
   assign default_cta_href = section.settings.default_booking_link
+  assign desktop_columns = section.settings.desktop_columns | default: 6
+  assign desktop_gap = section.settings.card_gap | default: 20
+  assign desktop_gap_slots = desktop_columns | minus: 1
+  assign desktop_gap_total = desktop_gap_slots | times: desktop_gap
+
+  assign explore_more_label = section.settings.explore_more_text | default: 'Explore More'
+  assign explore_more_href = section.settings.explore_more_link
+  if explore_more_href == blank
+    assign explore_more_href = '/pages/services'
+  endif
 -%}
 
 {%- comment -%} ── Build each card once ── {%- endcomment -%}
@@ -157,6 +168,19 @@
     <div class="tht-svc-grid tht-reveal" data-tht-reveal="{{ section.id }}">
       {{ grid_html }}
     </div>
+
+    {%- if section.settings.show_explore_more and explore_more_label != blank -%}
+      <div class="tht-svc-explore tht-reveal" data-tht-reveal="{{ section.id }}">
+        <a
+          class="tht-svc-explore__btn"
+          href="{{ explore_more_href }}"
+          {% if section.settings.explore_more_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >
+          <span>{{ explore_more_label }}</span>
+          <span class="tht-svc-explore__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    {%- endif -%}
   </div>
 </section>
 
@@ -213,9 +237,75 @@
      ================================================================ */
   #tht-svc-{{ section.id }} .tht-svc-grid {
     display: grid;
-    grid-template-columns: repeat({{ section.settings.desktop_columns }}, 1fr);
-    gap: {{ section.settings.card_gap }}px;
+    grid-template-columns: repeat({{ desktop_columns }}, 1fr);
+    gap: {{ desktop_gap }}px;
     margin-top: 2.25rem;
+  }
+
+  /* Desktop only: preserve configured card width and center incomplete rows. */
+  @media (min-width: 1000px) {
+    #tht-svc-{{ section.id }} .tht-svc-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card {
+      flex: 0 0 calc((100% - {{ desktop_gap_total }}px) / {{ desktop_columns }});
+      max-width: calc((100% - {{ desktop_gap_total }}px) / {{ desktop_columns }});
+    }
+  }
+
+  /* ================================================================
+     EXPLORE MORE
+     ================================================================ */
+  #tht-svc-{{ section.id }} .tht-svc-explore {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-width: 11rem;
+    padding: 0.9rem 1.8rem;
+    border-radius: 999px;
+    background: var(--tht-wine);
+    color: #ffffff;
+    font-family: var(--tht-font-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+    transition:
+      background 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.3s ease;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -10px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn:focus-visible {
+    outline: 2px solid var(--tht-wine);
+    outline-offset: 3px;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__arrow {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn:hover .tht-svc-explore__arrow {
+    transform: translateX(3px);
   }
 
   /* ================================================================
@@ -587,6 +677,16 @@
       width: 60px;
       height: 60px;
     }
+
+    #tht-svc-{{ section.id }} .tht-svc-explore {
+      margin-top: 1.5rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-explore__btn {
+      min-width: 10rem;
+      padding: 0.82rem 1.4rem;
+      font-size: 0.72rem;
+    }
   }
 
   /* ================================================================
@@ -596,7 +696,9 @@
     #tht-svc-{{ section.id }} .tht-svc-card,
     #tht-svc-{{ section.id }} .tht-svc-card__img,
     #tht-svc-{{ section.id }} .tht-svc-card__cta,
-    #tht-svc-{{ section.id }} .tht-svc-card__cta-arrow {
+    #tht-svc-{{ section.id }} .tht-svc-card__cta-arrow,
+    #tht-svc-{{ section.id }} .tht-svc-explore__btn,
+    #tht-svc-{{ section.id }} .tht-svc-explore__arrow {
       transition: none !important;
       animation: none !important;
       opacity: 1 !important;
@@ -713,6 +815,34 @@
       "id": "default_booking_link",
       "label": "Default booking link",
       "info": "Used by any card's 'Book Now' button that doesn't have its own link set below."
+    },
+    {
+      "type": "header",
+      "content": "Explore More button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_explore_more",
+      "label": "Show Explore More button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "explore_more_text",
+      "label": "Button text",
+      "default": "Explore More"
+    },
+    {
+      "type": "url",
+      "id": "explore_more_link",
+      "label": "Service page link",
+      "info": "Leave blank to use /pages/services."
+    },
+    {
+      "type": "checkbox",
+      "id": "explore_more_new_tab",
+      "label": "Open in new tab",
+      "default": false
     },
     {
       "type": "header",
