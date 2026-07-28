@@ -111,7 +111,7 @@ export default async function handler(req, res) {
 
     let reply = '';
     try {
-      reply = await askClaude(conversation, 15000);
+      reply = await askClaude(conversation, 50000);
     } catch (llmErr) {
       console.error('[chat] LLM call failed:', llmErr && llmErr.message ? llmErr.message : llmErr);
       reply = `Thank you for your question! Your details have been received and Dr. Sneha's team will connect with you on WhatsApp shortly with your personalized reading.`;
