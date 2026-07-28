@@ -1219,12 +1219,8 @@
   /* ── BACKEND API CALL ───────────────────────────────────────── */
   function sendLeadToBackend() {
     try {
-      var sessionKey = 'tht_reading_session';
-      var sessionId = localStorage.getItem(sessionKey);
-      if (!sessionId) {
-        sessionId = 'home-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        localStorage.setItem(sessionKey, sessionId);
-      }
+      // Always generate a fresh session ID per submission — each lead gets its own row
+      var sessionId = 'home-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
       var nameVal     = formData.name || '';
       var dobVal      = formData.dob || '';

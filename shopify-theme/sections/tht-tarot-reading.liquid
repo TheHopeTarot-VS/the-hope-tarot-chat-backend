@@ -777,11 +777,8 @@
 
   function sendLeadToBackend() {
     try {
-      var sessId = localStorage.getItem('tht_reading_session');
-      if (!sessId) {
-        sessId = 'reading-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-        localStorage.setItem('tht_reading_session', sessId);
-      }
+      // Always generate a fresh session ID per submission — each lead gets its own row
+      var sessId = 'reading-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
       var nameVal = (formData && formData.name) || (document.getElementById('tr-name-' + sid) ? document.getElementById('tr-name-' + sid).value.trim() : '');
       var dobVal = (formData && formData.dob) || (document.getElementById('tr-dob-' + sid) ? document.getElementById('tr-dob-' + sid).value.trim() : '');

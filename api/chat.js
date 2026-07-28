@@ -14,7 +14,7 @@ import { validateChatPayload } from '../lib/validate.js';
 import { askClaude } from '../lib/claude.js';
 import {
   rateLimitOk,
-  upsertLead,
+  insertLead,
   getLead,
   insertMessages,
   insertEvent,
@@ -68,7 +68,7 @@ export default async function handler(req, res) {
     const okIp = await rateLimitOk('i:' + ipKey, IP_WINDOW_S, IP_MAX_HITS);
     if (!okIp) return json(res, 429, { error: 'Too many messages. Please slow down.' });
 
-    // ── 1. Upsert lead with ALL fields directly ────────────────────────────
+    // ── 1. Insert lead — each submission creates a NEW row ──────────────────
     const leadFields = {
       name: name || null,
       phone: phone || null,
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
       visitCount,
     };
 
-    await upsertLead(sessionId, leadFields);
+    await insertLead(sessionId, leadFields);
 
     // Read back the lead for scoring context
     const lead = await getLead(sessionId);

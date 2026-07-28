@@ -41,10 +41,10 @@ export async function rateLimitOk(key, windowSeconds, maxHits) {
 }
 
 /**
- * Creates or updates a lead row. Writes ALL user fields directly.
- * Uses upsert on session_id — first call creates, subsequent calls update.
+ * Inserts a new lead row. Each form submission gets a unique session_id,
+ * so this always creates a NEW row — never overwrites existing data.
  */
-export async function upsertLead(sessionId, fields) {
+export async function insertLead(sessionId, fields) {
   const row = { session_id: sessionId };
 
   // Map every field that's present (non-null, non-empty)
@@ -70,11 +70,11 @@ export async function upsertLead(sessionId, fields) {
 
   const { error } = await db()
     .from('leads')
-    .upsert(row, { onConflict: 'session_id', ignoreDuplicates: false });
+    .insert(row);
 
   if (error) {
-    console.error('[db] lead upsert failed:', error.message, error.details);
-    throw new Error('lead_upsert_failed: ' + error.message);
+    console.error('[db] lead insert failed:', error.message, error.details);
+    throw new Error('lead_insert_failed: ' + error.message);
   }
 }
 
