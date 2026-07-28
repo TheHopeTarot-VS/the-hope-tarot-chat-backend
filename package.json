@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "node node_modules/vercel/dist/index.js dev",
-    "deploy": "node node_modules/vercel/dist/index.js --prod"
+    "deploy": "node node_modules/vercel/dist/index.js --prod",
+    "sync-db": "node --env-file=.env scripts/sync-db.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0"
