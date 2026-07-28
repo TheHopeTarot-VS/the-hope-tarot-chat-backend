@@ -14,7 +14,7 @@
   assign eyebrow       = section.settings.eyebrow | default: 'One Free Question'
   assign heading        = section.settings.heading | default: 'Your question, answered'
   assign description    = section.settings.description | default: 'Ask any question and receive a personalized tarot reading delivered to your WhatsApp.'
-  assign thank_you_msg  = section.settings.thank_you_message | default: 'Thank you for your question, you will get your personalized answer on your whatsapp'
+  assign thank_you_msg  = section.settings.thank_you_message | default: 'Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp'
   assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
   assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
   assign disclaimer     = section.settings.disclaimer | default: 'AI assistant — not Dr. Sneha herself. For guidance only.'
@@ -302,7 +302,6 @@
             Your reading is in queue. Dr. Sneha Jain will deliver your personalized answer on WhatsApp within <strong id="tr-queue-eta-{{ section.id }}">—</strong>.
           </p>
         </div>
-
         <a href="{{ svc_btn_link }}" class="tht-btn tht-btn-primary tr-final-btn">
           {{ svc_btn_text }}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
@@ -1887,7 +1886,7 @@
       "type": "textarea",
       "id": "thank_you_message",
       "label": "Thank you message",
-      "default": "Thank you for your question, you will get your personalized answer on your whatsapp"
+      "default": "Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp"
     },
     {
       "type": "text",
