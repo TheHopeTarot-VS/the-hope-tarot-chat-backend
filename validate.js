@@ -37,7 +37,7 @@ export function validateChatPayload(body) {
   const rawDob = body.dob || body.contactDob || body.contact_dob || '';
   const dob = String(rawDob || '').trim().slice(0, 30) || null;
 
-  const rawPob = body.pob || body.place_of_birth || '';
+  const rawPob = body.pob || body.place_of_birth || body.current_place || body.current_city || body.currently_living_in || '';
   const pob = String(rawPob || '').trim().slice(0, 100) || null;
 
   const rawTob = body.tob || body.time_of_birth || '';
@@ -64,7 +64,7 @@ export function validateChatPayload(body) {
     const lines = ['Free Question Lead Submission:'];
     lines.push('• Name: ' + (name || 'Not provided'));
     lines.push('• Date of Birth: ' + (dob || 'Not provided'));
-    lines.push('• Place of Birth: ' + (pob || 'Not provided'));
+    lines.push('• Currently Living In: ' + (pob || 'Not provided'));
     lines.push('• Time of Birth: ' + (tob || 'Not provided'));
     lines.push('• Phone / WhatsApp: ' + (phone || 'Not provided'));
     lines.push('• Question: ' + (question || 'General reading'));

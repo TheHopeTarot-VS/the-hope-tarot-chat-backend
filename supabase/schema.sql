@@ -37,7 +37,7 @@ create table if not exists public.chat_sessions (
   contact_email     text,
   contact_phone     text,
   contact_dob       text,
-  place_of_birth    text,
+  place_of_birth    text, -- Stores User's Current City / Place of Living
   time_of_birth     text,
   user_question     text,
 

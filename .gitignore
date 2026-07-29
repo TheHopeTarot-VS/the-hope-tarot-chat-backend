@@ -6,4 +6,3 @@
 node_modules
 shopify-theme/.shopify
 test-pipeline.mjs
-db-exports/

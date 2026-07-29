@@ -1,0 +1,11 @@
+id,session_id,event_name,points,meta,created_at
+1,reading-in1xick3ms47b81j,quality_message,5,{},2026-07-28T06:10:50.603484+00:00
+2,reading-in1xick3ms47b81j,service_interest,10,{},2026-07-28T06:10:50.640088+00:00
+3,reading-in1xick3ms47b81j,quality_message,5,{},2026-07-28T06:14:46.300604+00:00
+4,reading-in1xick3ms47b81j,service_interest,10,{},2026-07-28T06:14:46.32687+00:00
+5,reading-in1xick3ms47b81j,service_interest,10,{},2026-07-28T06:17:26.072397+00:00
+6,reading-in1xick3ms47b81j,quality_message,5,{},2026-07-28T06:17:26.539396+00:00
+7,reading-3speafysms4a1keg,service_interest,10,{},2026-07-28T06:31:08.94704+00:00
+8,reading-3speafysms4a1keg,quality_message,5,{},2026-07-28T06:31:09.110134+00:00
+9,reading-va80v2rhms4bed79,quality_message,5,{},2026-07-28T07:09:07.30187+00:00
+10,reading-va80v2rhms4bed79,service_interest,10,{},2026-07-28T07:09:07.7868+00:00

@@ -113,8 +113,8 @@
               </div>
 
               <div class="tr-field">
-                <label class="tr-label" for="tr-pob-{{ section.id }}">Place of Birth</label>
-                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
+                <label class="tr-label" for="tr-pob-{{ section.id }}">Current City / Place of Living</label>
+                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="e.g. Mumbai, India">
               </div>
 
               <div class="tr-field">
@@ -166,7 +166,7 @@
       <div class="tr-confirm-card">
         <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
-        <div class="tr-confirm-row"><span class="tr-confirm-label">Place of Birth</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Currently Living In</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Time of Birth</span><span class="tr-confirm-value" id="tr-c-tob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Phone</span><span class="tr-confirm-value" id="tr-c-phone-{{ section.id }}"></span></div>
         <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
@@ -1015,7 +1015,7 @@
     var missing = [];
     if (!nameVal)  missing.push('Full Name');
     if (!dobVal)   missing.push('Date of Birth');
-    if (!pobVal)   missing.push('Place of Birth');
+    if (!pobVal)   missing.push('Current City / Place of Living');
     if (!phoneVal) missing.push('Phone Number');
     if (!qVal)     missing.push('Your Question');
 
@@ -1294,7 +1294,7 @@
         'Free Question Lead Submission:',
         '\u2022 Name: ' + (nameVal || 'Not provided'),
         '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
-        '\u2022 Place of Birth: ' + (pobVal || 'Not provided'),
+        '\u2022 Currently Living In: ' + (pobVal || 'Not provided'),
         '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
         '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
         '\u2022 Question: ' + (questionVal || 'General reading'),

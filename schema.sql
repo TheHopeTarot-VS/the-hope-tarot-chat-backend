@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS public.leads (
   phone             TEXT,
   email             TEXT,
   dob               TEXT,
-  place_of_birth    TEXT,
+  place_of_birth    TEXT, -- Stores User's Current City / Place of Living
   time_of_birth     TEXT,
 
   -- Question and reading

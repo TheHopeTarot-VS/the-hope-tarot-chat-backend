@@ -106,7 +106,8 @@ export default async function handler(req, res) {
       ? cards.join(', ')
       : cardForPrompt;
 
-    const systemPromptInjection = `[SYSTEM INSTRUCTION: You are providing an authentic, warm, and practical tarot reading. The user drew these cards: ${cardList}. Provide serene, reverent guidance. DO NOT say 'for entertainment purposes only' or include legal disclaimers. Speak with authentic calm and wisdom.]`;
+    const locationContext = pob ? ` The user is currently living in/located at: ${pob}. Weave subtle, resonant insights tailored to their current place of living and environment into your reading guidance.` : '';
+    const systemPromptInjection = `[SYSTEM INSTRUCTION: You are providing an authentic, warm, and practical tarot reading. The user drew these cards: ${cardList}.${locationContext} Provide serene, reverent guidance. DO NOT say 'for entertainment purposes only' or include legal disclaimers. Speak with authentic calm and wisdom.]`;
     const conversation = [...history, { role: 'user', content: `${systemPromptInjection}\n\nUser says: ${message}` }];
 
     let reply = '';
