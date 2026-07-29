@@ -159,7 +159,7 @@ export default async function handler(req, res) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         sessionId,
-        name: fullName || name || null,
+        name: name || null,
         phone: phone || null,
         dob: dob || null,
         pob: pob || null,
@@ -172,7 +172,7 @@ export default async function handler(req, res) {
         lead_score: score,
         lead_status: status,
         service_interest: service || null,
-        source: source || null,
+        source: context?.pageType === 'tarot-reading' ? 'chat_page' : 'home_page',
         source_page: context?.sourcePage || null,
         created_at: new Date().toISOString()
       }),
