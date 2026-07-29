@@ -152,6 +152,32 @@ export default async function handler(req, res) {
 
     await updateLead(sessionId, patch);
 
+    // ── Real-Time Webhook Push (Make.com -> Google Sheets) ───────────────────
+    const webhookUrl = process.env.MAKE_WEBHOOK_URL || 'https://hook.eu1.make.com/f2t7wduck66jyu4gquecvc33og9b9j4r';
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId,
+        name: fullName || name || null,
+        phone: phone || null,
+        dob: dob || null,
+        pob: pob || null,
+        tob: tob || null,
+        question: question || message || null,
+        card_summary: cardSummary || null,
+        card1: cards[0] || null,
+        card2: cards[1] || null,
+        card3: cards[2] || null,
+        lead_score: score,
+        lead_status: status,
+        service_interest: service || null,
+        source: source || null,
+        source_page: context?.sourcePage || null,
+        created_at: new Date().toISOString()
+      }),
+    }).catch((e) => console.error('[chat] webhook notify failed:', e));
+
     // ── Queue Position (credibility signal) ──────────────────────────────────
     const queueNumber = Math.floor(Math.random() * 101) + 100; // 100–200
     let estimatedTime;
