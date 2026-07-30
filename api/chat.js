@@ -1,12 +1,12 @@
 /**
  * POST /api/chat
  *
- * The only endpoint the storefront talks to. Holds the LLM key,
- * the system prompt and the Supabase service-role key.
- *
- * v2: Rewired for the `leads` table. All user fields are written
- *     directly — no more extractContact() guessing. Cards are stored
- *     as individual columns + summary text.
+ * v3 Architecture — SPEED OPTIMIZED:
+ *   1. Validate & parse input
+ *   2. Rate limit (parallel)
+ *   3. Insert lead to Supabase + compute queue (parallel)
+ *   4. Return HTTP 200 IMMEDIATELY (~2-3s)
+ *   5. Background: save messages, compute score, fire webhook, generate LLM reading
  */
 
 import { applyCors, json, readJson, clientKey } from '../lib/http.js';
@@ -33,7 +33,6 @@ const SESSION_MAX_HITS = 12;
 const IP_WINDOW_S = 60;
 const IP_MAX_HITS = 30;
 
-/** A safe message for the visitor. Internal detail stays in the logs. */
 const SAFE_ERROR = 'Something went wrong on our side. Please try again in a moment.';
 
 export default async function handler(req, res) {
@@ -58,17 +57,16 @@ export default async function handler(req, res) {
   } = parsed.value;
 
   try {
-    // ── Rate limiting ──────────────────────────────────────────────────────
-    const [okSession, ipKey] = await Promise.all([
-      rateLimitOk('s:' + sessionId, SESSION_WINDOW_S, SESSION_MAX_HITS),
-      clientKey(req),
-    ]);
+    // ── Rate limiting (parallel) ───────────────────────────────────────────
+    const ipKeyPromise = clientKey(req);
+    const okSession = await rateLimitOk('s:' + sessionId, SESSION_WINDOW_S, SESSION_MAX_HITS);
     if (!okSession) return json(res, 429, { error: 'Too many messages. Please slow down.' });
 
+    const ipKey = await ipKeyPromise;
     const okIp = await rateLimitOk('i:' + ipKey, IP_WINDOW_S, IP_MAX_HITS);
     if (!okIp) return json(res, 429, { error: 'Too many messages. Please slow down.' });
 
-    // ── 1. Insert lead — each submission creates a NEW row ──────────────────
+    // ── Insert lead (the ONE critical await before responding) ──────────────
     const leadFields = {
       name: name || null,
       phone: phone || null,
@@ -93,94 +91,8 @@ export default async function handler(req, res) {
 
     await insertLead(sessionId, leadFields);
 
-    // Read back the lead for scoring context
-    const lead = await getLead(sessionId);
-
-    // ── 2. Save user message to chat_messages ──────────────────────────────
-    await insertMessages(sessionId, [{ role: 'user', content: message }]);
-
-    // ── 3. LLM Reading Call ────────────────────────────────────────────────
-    // Use the cards the user selected (if available) for the reading prompt
-    const cardForPrompt = cards[0] || 'The Star';
-    const cardList = cards.length > 0
-      ? cards.join(', ')
-      : cardForPrompt;
-
-    const locationContext = pob ? ` The user is currently living in/located at: ${pob}. Weave subtle, resonant insights tailored to their current place of living and environment into your reading guidance.` : '';
-    const systemPromptInjection = `[SYSTEM INSTRUCTION: You are providing an authentic, warm, and practical tarot reading. The user drew these cards: ${cardList}.${locationContext} Provide serene, reverent guidance. DO NOT say 'for entertainment purposes only' or include legal disclaimers. Speak with authentic calm and wisdom.]`;
-    const conversation = [...history, { role: 'user', content: `${systemPromptInjection}\n\nUser says: ${message}` }];
-
-    let reply = '';
-    try {
-      reply = await askClaude(conversation, 50000);
-    } catch (llmErr) {
-      console.error('[chat] LLM call failed:', llmErr && llmErr.message ? llmErr.message : llmErr);
-      reply = `Thank you for your question! Your details have been received and Dr. Sneha's team will connect with you on WhatsApp shortly with your personalized reading.`;
-    }
-
-    // ── 4. Persist assistant reply & recompute score ───────────────────────
-    const signals = detectSignals(message);
-    const service = detectServiceInterest(message) || lead?.service_interest || null;
-
-    const eventSignals = signals.filter((s) => s !== 'message_sent');
-    await Promise.all([
-      insertMessages(sessionId, [{ role: 'assistant', content: reply }]),
-      ...eventSignals.map((signal) =>
-        insertEvent(sessionId, signal, SCORING.points[signal] || 0, {})
-      ),
-    ]);
-
-    const eventNames = await listEventNames(sessionId);
-    const tally = {};
-    for (const n of eventNames) tally[n] = (tally[n] || 0) + 1;
-
-    const messageCount = (lead?.message_count || 0) + 1;
-    tally.message_sent = messageCount;
-
-    const hasContact = Boolean(phone || email || lead?.phone || lead?.email);
-    if (hasContact) tally.contact_provided = 1;
-    if (visitCount > 1) tally.repeat_visitor = 1;
-
-    const { score, status } = computeScore(tally);
-
-    // Update lead with score, status, message count, and service interest
-    const patch = {
-      lead_score: score,
-      lead_status: status,
-      message_count: messageCount,
-    };
-    if (service) patch.service_interest = service;
-
-    await updateLead(sessionId, patch);
-
-    // ── Real-Time Webhook Push (Make.com -> Google Sheets) ───────────────────
-    const webhookUrl = process.env.MAKE_WEBHOOK_URL || 'https://hook.eu1.make.com/f2t7wduck66jyu4gquecvc33og9b9j4r';
-    fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        sessionId,
-        name: name || null,
-        phone: phone || null,
-        dob: dob || null,
-        pob: pob || null,
-        tob: tob || null,
-        question: question || message || null,
-        card_summary: cardSummary || null,
-        card1: cards[0] || null,
-        card2: cards[1] || null,
-        card3: cards[2] || null,
-        lead_score: score,
-        lead_status: status,
-        service_interest: service || null,
-        source: context?.pageType === 'tarot-reading' ? 'chat_page' : 'home_page',
-        source_page: context?.sourcePage || null,
-        created_at: new Date().toISOString()
-      }),
-    }).catch((e) => console.error('[chat] webhook notify failed:', e));
-
-    // ── Queue Position (credibility signal) ──────────────────────────────────
-    const queueNumber = Math.floor(Math.random() * 101) + 100; // 100–200
+    // ── Queue Position (instant, sync, no DB) ──────────────────────────────
+    const queueNumber = Math.floor(Math.random() * 101) + 100;
     let estimatedTime;
     if (queueNumber <= 120) {
       estimatedTime = '30 minutes to 1 hour';
@@ -192,9 +104,23 @@ export default async function handler(req, res) {
       estimatedTime = '4 to 6 hours';
     }
 
-    // ── Response ───────────────────────────────────────────────────────────
-    return json(res, 200, {
-      reply,
+    // ── Quick scoring (sync computation, no DB) ─────────────────────────────
+    const signals = detectSignals(message);
+    const service = detectServiceInterest(message) || null;
+    const hasContact = Boolean(phone || email);
+
+    // Approximate score without reading back from DB (faster)
+    const approxTally = { message_sent: 1 };
+    for (const s of signals) approxTally[s] = 1;
+    if (hasContact) approxTally.contact_provided = 1;
+    if (visitCount > 1) approxTally.repeat_visitor = 1;
+    const { score, status } = computeScore(approxTally);
+
+    // ════════════════════════════════════════════════════════════════════════
+    // RETURN IMMEDIATELY — user sees queue info in ~2-3 seconds
+    // ════════════════════════════════════════════════════════════════════════
+    json(res, 200, {
+      reply: `Namaskar ${name || ''}! Thank you for sharing your question with me. I am personally reviewing your cards right now. Your detailed reading will be delivered to your WhatsApp within ${estimatedTime}. I can already see something interesting in your cards, stay tuned!`.trim(),
       score,
       status,
       serviceInterest: service,
@@ -204,6 +130,16 @@ export default async function handler(req, res) {
       queueNumber,
       estimatedTime,
     });
+
+    // ════════════════════════════════════════════════════════════════════════
+    // BACKGROUND WORK — runs AFTER the HTTP response is already sent
+    // ════════════════════════════════════════════════════════════════════════
+    doBackgroundWork(sessionId, {
+      name, dob, pob, tob, question, cards, cardSummary,
+      message, history, signals, service, score, status,
+      hasContact, visitCount, context,
+    }).catch((err) => console.error('[chat] background work failed:', err?.message || err));
+
   } catch (err) {
     const code = err && err.message ? err.message : 'unknown';
     console.error('[chat] failure:', code);
@@ -220,5 +156,94 @@ export default async function handler(req, res) {
       return json(res, 504, { error: 'That took too long. Please try again.' });
     }
     return json(res, 500, { error: SAFE_ERROR });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// Background work — all non-critical operations
+// ═══════════════════════════════════════════════════════════════════════════════
+
+async function doBackgroundWork(sessionId, ctx) {
+  const {
+    name, dob, pob, tob, question, cards, cardSummary,
+    message, history, signals, service, score, status,
+    hasContact, visitCount, context,
+  } = ctx;
+
+  // ── 1. Save user message + events + update lead score (parallel) ─────────
+  const eventSignals = signals.filter((s) => s !== 'message_sent');
+
+  const patch = {
+    lead_score: score,
+    lead_status: status,
+    message_count: 1,
+  };
+  if (service) patch.service_interest = service;
+
+  await Promise.all([
+    insertMessages(sessionId, [{ role: 'user', content: message }]),
+    ...eventSignals.map((s) => insertEvent(sessionId, s, SCORING.points[s] || 0, {})),
+    updateLead(sessionId, patch),
+  ]);
+
+  // ── 2. Fire webhook to Make.com → Google Sheets ──────────────────────────
+  const webhookUrl = process.env.MAKE_WEBHOOK_URL || 'https://hook.eu1.make.com/f2t7wduck66jyu4gquecvc33og9b9j4r';
+  fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      sessionId,
+      name: name || null,
+      phone: ctx.phone || null,
+      dob: dob || null,
+      pob: pob || null,
+      tob: tob || null,
+      question: question || message || null,
+      card_summary: cardSummary || null,
+      card1: cards[0] || null,
+      card2: cards[1] || null,
+      card3: cards[2] || null,
+      lead_score: score,
+      lead_status: status,
+      service_interest: service || null,
+      source: context?.pageType === 'tarot-reading' ? 'chat_page' : 'home_page',
+      source_page: context?.sourcePage || null,
+      created_at: new Date().toISOString(),
+    }),
+  }).catch((e) => console.error('[chat] webhook failed:', e));
+
+  // ── 3. Generate LLM reading ──────────────────────────────────────────────
+  const cardList = cards.length > 0 ? cards.join(', ') : 'The Star';
+
+  const userPromptParts = [];
+  userPromptParts.push(`=== THE PERSON ===`);
+  userPromptParts.push(`${name || 'Someone'}${dob ? ', born ' + dob : ''}${pob ? ' currently living in ' + pob : ''}${tob ? ', time of birth: ' + tob : ''}.`);
+  userPromptParts.push(`\n=== THEIR QUESTION (answer ONLY this) ===`);
+  userPromptParts.push(`"${question || message}"`);
+  userPromptParts.push(`\n=== THE THREE DRAWN CARDS — USE ONLY THESE ===`);
+  userPromptParts.push(`Cards: ${cardList}`);
+  userPromptParts.push(`Do NOT invent or substitute any other card.`);
+  if (cardSummary) userPromptParts.push(`Card positions: ${cardSummary}`);
+  userPromptParts.push(`\n=== HOW TO WRITE EACH PART ===`);
+  userPromptParts.push(`Each part = MAX 2-3 short sentences. No paragraphs. No lists.`);
+  userPromptParts.push(`Part 1: Open with a warm hook + greeting + zodiac mention based on DOB. About Card 1: what it means for THIS question.`);
+  userPromptParts.push(`Part 2: About Card 2: add one clear point about the question, timing, caution, or boost. Plain language.`);
+  userPromptParts.push(`Part 3: Card 3 + overall summary. If positive: be enthusiastic, timing window, ask a follow-up. If mixed/negative: do/don't, affirmation, warm CTA.`);
+  userPromptParts.push(`\n=== OUTPUT FORMAT ===`);
+  userPromptParts.push(`Write exactly 3 messages separated by " ||| " (space + three pipes + space).`);
+  userPromptParts.push(`Do NOT write labels like "Part 1:", "Part 2:", "Part 3:".`);
+  userPromptParts.push(`Max 60 words per part. Address ${name || 'the user'} directly, never in third person.`);
+
+  const enrichedMessage = userPromptParts.join('\n');
+  const conversation = [...history, { role: 'user', content: enrichedMessage }];
+
+  try {
+    const reply = await askClaude(conversation, 55000);
+    await insertMessages(sessionId, [{ role: 'assistant', content: reply }]);
+    console.log('[chat] LLM reading saved for session:', sessionId);
+  } catch (llmErr) {
+    console.error('[chat] LLM failed for session:', sessionId, llmErr?.message || llmErr);
+    const fallback = `Namaskar ${name || ''}! Your cards ${cardList} have been drawn and I am personally reviewing them for your question. I will send your detailed personalized reading to your WhatsApp very soon. Thank you for your patience, beta.`.trim();
+    await insertMessages(sessionId, [{ role: 'assistant', content: fallback }]).catch(() => {});
   }
 }
