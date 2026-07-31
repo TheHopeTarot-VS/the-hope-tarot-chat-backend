@@ -13,7 +13,8 @@
     "sync-db": "node --env-file=.env scripts/sync-db.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.0"
+    "@supabase/supabase-js": "^2.45.0",
+    "@vercel/functions": "^3.7.6"
   },
   "devDependencies": {
     "vercel": "^56.3.2"

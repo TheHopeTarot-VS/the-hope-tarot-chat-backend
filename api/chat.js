@@ -27,6 +27,10 @@ import {
   computeScore,
   SCORING,
 } from '../lib/scoring.js';
+import { classifyStars } from '../lib/starClassify.js';
+import { sendConfirmationTemplate } from '../lib/aisensy.js';
+import { runAfterResponse } from '../lib/background.js';
+import { randomBytes } from 'crypto';
 
 const SESSION_WINDOW_S = 60;
 const SESSION_MAX_HITS = 12;
@@ -104,6 +108,12 @@ export default async function handler(req, res) {
       estimatedTime = '4 to 6 hours';
     }
 
+    // When the reading WhatsApp becomes due — a random moment inside the same
+    // queue window the user is shown. The dispatcher (api/dispatch-readings.js)
+    // sends it then, so delivery matches the promised ETA instead of arriving
+    // instantly. Independent of any "YES" reply — the reading always goes out.
+    const readingSendAt = computeReadingSendAt(queueNumber);
+
     // ── Quick scoring (sync computation, no DB) ─────────────────────────────
     const signals = detectSignals(message);
     const service = detectServiceInterest(message) || null;
@@ -132,17 +142,27 @@ export default async function handler(req, res) {
     });
 
     // ════════════════════════════════════════════════════════════════════════
-    // BACKGROUND WORK — runs AFTER the HTTP response is already sent
+    // BACKGROUND WORK — runs AFTER the HTTP response is already sent.
+    // MUST go through runAfterResponse(): a bare fire-and-forget call is frozen
+    // by the Vercel serverless lifecycle the instant this handler returns, which
+    // silently killed the LLM + AiSensy work. See lib/background.js.
     // ════════════════════════════════════════════════════════════════════════
-    doBackgroundWork(sessionId, {
-      name, dob, pob, tob, question, cards, cardSummary,
-      message, history, signals, service, score, status,
-      hasContact, visitCount, context,
-    }).catch((err) => console.error('[chat] background work failed:', err?.message || err));
+    await runAfterResponse(
+      () => doBackgroundWork(sessionId, {
+        name, phone, dob, pob, tob, question, cards, cardSummary,
+        message, history, signals, service, score, status,
+        hasContact, visitCount, context, readingSendAt,
+      }),
+      `chat:bg:${sessionId}`
+    );
 
   } catch (err) {
     const code = err && err.message ? err.message : 'unknown';
     console.error('[chat] failure:', code);
+
+    // The 200 may already be on the wire (background stage). Never try to write
+    // a second response — that throws ERR_HTTP_HEADERS_SENT and masks the real error.
+    if (res.headersSent) return;
 
     if (
       code === 'llm_not_configured' ||
@@ -165,10 +185,13 @@ export default async function handler(req, res) {
 
 async function doBackgroundWork(sessionId, ctx) {
   const {
-    name, dob, pob, tob, question, cards, cardSummary,
+    name, phone, dob, pob, tob, question, cards, cardSummary,
     message, history, signals, service, score, status,
-    hasContact, visitCount, context,
+    hasContact, visitCount, context, readingSendAt,
   } = ctx;
+
+  const t0 = Date.now();
+  console.log(`[chat:bg] START session=${sessionId} phone=${maskPhone(phone)} hasPhone=${Boolean(phone)}`);
 
   // ── 1. Save user message + events + update lead score (parallel) ─────────
   const eventSignals = signals.filter((s) => s !== 'message_sent');
@@ -212,6 +235,32 @@ async function doBackgroundWork(sessionId, ctx) {
     }),
   }).catch((e) => console.error('[chat] webhook failed:', e));
 
+  // ── 2.5 Classify the lead (1★/2★/3★), schedule the reading, send heads-up ──
+  // The confirmation (heads-up) fires now. The reading is SCHEDULED for later
+  // (reading_send_at, within the queue window) and dispatched by
+  // api/dispatch-readings.js — it is NOT sent here and does NOT depend on a reply.
+  // Star rating is additive and independent of the 0–100 lead score.
+  const stars = classifyStars({ question, dob, place_of_birth: pob });
+  console.log(
+    `[chat:bg] CLASSIFIED session=${sessionId} stars=${stars.stars} concern=${stars.detected.concern || 'none'} matches=${JSON.stringify(stars.matches)}`
+  );
+
+  const readingSlug = randomBytes(6).toString('hex');
+  await updateLead(sessionId, {
+    star_rating: stars.stars,
+    star_matches: stars.matches,
+    reading_page_slug: readingSlug,
+    reading_send_at: readingSendAt,
+    reading_status: 'pending',
+  });
+  console.log(
+    `[chat:bg] SCHEDULED session=${sessionId} reading_send_at=${readingSendAt} status=pending`
+  );
+
+  await sendConfirmationToWhatsApp(sessionId, {
+    name, phone, pob, question, stars, score, status, context,
+  });
+
   // ── 3. Generate LLM reading ──────────────────────────────────────────────
   const cardList = cards.length > 0 ? cards.join(', ') : 'The Star';
 
@@ -237,13 +286,101 @@ async function doBackgroundWork(sessionId, ctx) {
   const enrichedMessage = userPromptParts.join('\n');
   const conversation = [...history, { role: 'user', content: enrichedMessage }];
 
+  // The reading is stored in chat_messages; the dispatcher reads it back when the
+  // scheduled send falls due (step 2.5). No WhatsApp send happens here.
+  const llmStart = Date.now();
+  const provider = process.env.NVIDIA_API_KEY ? 'nvidia' : (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'NONE_CONFIGURED');
+  console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider}`);
+
   try {
     const reply = await askClaude(conversation, 55000);
     await insertMessages(sessionId, [{ role: 'assistant', content: reply }]);
-    console.log('[chat] LLM reading saved for session:', sessionId);
+    console.log(
+      `[chat:bg] LLM_OK session=${sessionId} chars=${reply.length} ms=${Date.now() - llmStart}`
+    );
   } catch (llmErr) {
-    console.error('[chat] LLM failed for session:', sessionId, llmErr?.message || llmErr);
+    // e.g. nvidia_http_401 / nvidia_not_configured / AbortError (timeout)
+    console.error(
+      `[chat:bg] LLM_FAIL session=${sessionId} provider=${provider} ms=${Date.now() - llmStart} reason=${llmErr?.name === 'AbortError' ? 'timeout' : (llmErr?.message || 'unknown')}`
+    );
     const fallback = `Namaskar ${name || ''}! Your cards ${cardList} have been drawn and I am personally reviewing them for your question. I will send your detailed personalized reading to your WhatsApp very soon. Thank you for your patience, beta.`.trim();
     await insertMessages(sessionId, [{ role: 'assistant', content: fallback }]).catch(() => {});
+    console.log(`[chat:bg] LLM_FALLBACK_STORED session=${sessionId}`);
   }
+
+  console.log(`[chat:bg] DONE session=${sessionId} totalMs=${Date.now() - t0}`);
+}
+
+/** Masks a phone for logs — keeps only the last 4 digits. Never log the full number. */
+function maskPhone(phone) {
+  const d = String(phone || '').replace(/\D/g, '');
+  return d ? `***${d.slice(-4)}` : 'none';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// AiSensy — instant confirmation (heads-up). The reading itself is sent LATER by
+// api/dispatch-readings.js when reading_send_at falls due (30 min–6 hr).
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Message 1 — instant confirmation / heads-up. Echoes the submitted details,
+ * creates + tags the contact (so it routes to the right agent) and invites an
+ * optional YES/correction. It does NOT gate the reading — that goes out on a timer.
+ */
+async function sendConfirmationToWhatsApp(
+  sessionId,
+  { name, phone, pob, question, stars, score, status, context }
+) {
+  try {
+    const source = context?.pageType === 'tarot-reading' ? 'chat_page' : 'home_page';
+    console.log(
+      `[chat:bg] CONFIRM_SEND_ATTEMPT session=${sessionId} campaign=${process.env.AISENSY_CAMPAIGN_NAME_CONFIRMATION || 'UNSET'} keyConfigured=${Boolean(process.env.AISENSY_CAMPAIGN_API_KEY)} tag=${stars.stars}-star`
+    );
+
+    const waResult = await sendConfirmationTemplate({
+      phone,
+      name,
+      city: pob,
+      question,
+      starRating: stars.stars,
+      leadScore: score,
+      leadStatus: status,
+      source,
+      concern: stars.detected.concern,
+    });
+
+    await insertEvent(
+      sessionId,
+      waResult.ok ? 'whatsapp_confirmation_sent' : 'whatsapp_confirmation_failed',
+      0,
+      { error: waResult.error || null, msg_id: waResult.msgId || null }
+    );
+
+    if (waResult.ok) {
+      console.log(
+        `[chat:bg] CONFIRM_SENT session=${sessionId} stars=${stars.stars} msgId=${waResult.msgId || 'none'}`
+      );
+    } else {
+      console.error(
+        `[chat:bg] CONFIRM_FAILED session=${sessionId} stars=${stars.stars} error=${waResult.error || 'unknown'} httpStatus=${waResult.status ?? 'n/a'}`
+      );
+    }
+  } catch (err) {
+    console.error(`[chat:bg] CONFIRM_ERROR session=${sessionId} reason=${err?.message || String(err)}`);
+  }
+}
+
+/**
+ * Picks when the reading becomes due to send — a random moment INSIDE the same
+ * queue window shown to the user, so delivery matches the promised ETA. Returns
+ * an ISO timestamp. Buckets mirror the estimatedTime strings in the handler.
+ */
+function computeReadingSendAt(queueNumber) {
+  let loMin, hiMin;
+  if (queueNumber <= 120)      { loMin = 30;  hiMin = 60;  }  // "30 minutes to 1 hour"
+  else if (queueNumber <= 150) { loMin = 60;  hiMin = 120; }  // "1 to 2 hours"
+  else if (queueNumber <= 175) { loMin = 120; hiMin = 240; }  // "2 to 4 hours"
+  else                         { loMin = 240; hiMin = 360; }  // "4 to 6 hours"
+  const minutes = loMin + Math.random() * (hiMin - loMin);
+  return new Date(Date.now() + Math.round(minutes * 60_000)).toISOString();
 }

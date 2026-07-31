@@ -39,6 +39,17 @@ CREATE TABLE IF NOT EXISTS public.leads (
   lead_status       TEXT    NOT NULL DEFAULT 'new' CHECK (lead_status IN ('new', 'cold', 'warm', 'hot')),
   service_interest  TEXT,
 
+  -- AiSensy star routing + WhatsApp delivery (additive; see supabase/migrations/20260731_aisensy_stars.sql)
+  star_rating       SMALLINT CHECK (star_rating IN (1, 2, 3)),
+  star_matches      JSONB,
+  whatsapp_sent     BOOLEAN NOT NULL DEFAULT false,
+  whatsapp_msg_id   TEXT,
+  reading_page_slug TEXT UNIQUE,
+
+  -- Scheduled (delayed) reading delivery (see supabase/migrations/20260731_reading_scheduled_send.sql)
+  reading_send_at   TIMESTAMPTZ,
+  reading_status    TEXT NOT NULL DEFAULT 'pending' CHECK (reading_status IN ('pending', 'sending', 'sent', 'failed')),
+
   -- Source tracking
   source            TEXT,
   source_page       TEXT,
