@@ -47,17 +47,18 @@ SELECT cron.schedule(
 --    Vercel → Settings → Environment Variables. Until this runs, the cron job
 --    fires but the endpoint answers 401 (no readings are sent).
 -- ---------------------------------------------------------------------------
+--    Idempotent — safe to re-run whenever you rotate the secret:
+--
+-- DELETE FROM vault.secrets WHERE name = 'cron_secret';
 -- SELECT vault.create_secret(
 --   'PASTE_YOUR_CRON_SECRET_HERE',
 --   'cron_secret',
 --   'Bearer token used by the dispatch-tarot-readings cron job'
 -- );
 --
--- To CHANGE it later:
---   SELECT vault.update_secret(
---     (SELECT id FROM vault.secrets WHERE name = 'cron_secret'),
---     'NEW_SECRET_VALUE'
---   );
+-- ⚠️ The SAME value must also be set as CRON_SECRET in Vercel, and Vercel needs
+--    a REDEPLOY afterwards — env vars are baked into a deployment, so changing
+--    the variable alone leaves the old value live and the cron keeps 401-ing.
 
 -- ---------------------------------------------------------------------------
 -- VERIFY (run separately)
