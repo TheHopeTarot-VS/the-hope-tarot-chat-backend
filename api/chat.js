@@ -296,24 +296,39 @@ async function doBackgroundWork(sessionId, ctx) {
   // ── 3. Generate LLM reading ──────────────────────────────────────────────
   const cardList = cards.length > 0 ? cards.join(', ') : 'The Star';
 
+  // NOTE: card POSITIONS (Past/Present/Future) are deliberately NOT sent to the
+  // LLM — feeding them in made every reading a card-by-card walkthrough instead
+  // of an answer. cardSummary is still stored and still shown in the WhatsApp
+  // message; it just no longer shapes the reading.
+  const firstName = String(name || '').trim().split(/\s+/)[0] || 'there';
+
   const userPromptParts = [];
   userPromptParts.push(`=== THE PERSON ===`);
-  userPromptParts.push(`${name || 'Someone'}${dob ? ', born ' + dob : ''}${pob ? ' currently living in ' + pob : ''}${tob ? ', time of birth: ' + tob : ''}.`);
-  userPromptParts.push(`\n=== THEIR QUESTION (answer ONLY this) ===`);
+  userPromptParts.push(`Name: ${firstName}${dob ? ` (born ${dob})` : ''}${pob ? `, living in ${pob}` : ''}.`);
+  userPromptParts.push(`\n=== THEIR QUESTION — THIS IS WHAT YOU MUST ANSWER ===`);
   userPromptParts.push(`"${question || message}"`);
-  userPromptParts.push(`\n=== THE THREE DRAWN CARDS — USE ONLY THESE ===`);
-  userPromptParts.push(`Cards: ${cardList}`);
-  userPromptParts.push(`Do NOT invent or substitute any other card.`);
-  if (cardSummary) userPromptParts.push(`Card positions: ${cardSummary}`);
-  userPromptParts.push(`\n=== HOW TO WRITE EACH PART ===`);
-  userPromptParts.push(`Each part = MAX 2-3 short sentences. No paragraphs. No lists.`);
-  userPromptParts.push(`Part 1: Open with a warm hook + greeting + zodiac mention based on DOB. About Card 1: what it means for THIS question.`);
-  userPromptParts.push(`Part 2: About Card 2: add one clear point about the question, timing, caution, or boost. Plain language.`);
-  userPromptParts.push(`Part 3: Card 3 + overall summary. If positive: be enthusiastic, timing window, ask a follow-up. If mixed/negative: do/don't, affirmation, warm CTA.`);
-  userPromptParts.push(`\n=== OUTPUT FORMAT ===`);
-  userPromptParts.push(`Write exactly 3 messages separated by " ||| " (space + three pipes + space).`);
-  userPromptParts.push(`Do NOT write labels like "Part 1:", "Part 2:", "Part 3:".`);
-  userPromptParts.push(`Max 60 words per part. Address ${name || 'the user'} directly, never in third person.`);
+  userPromptParts.push(`\n=== CARDS DRAWN (use ONLY these, never invent another) ===`);
+  userPromptParts.push(cardList);
+  userPromptParts.push(`\n=== WRITE THE READING ===`);
+  userPromptParts.push(`Write EXACTLY 2 short paragraphs separated by " ||| " (space + three pipes + space). 90-130 words in total.`);
+  userPromptParts.push(`Paragraph 1 — Start with "Hi ${firstName}," then immediately give the ANSWER with genuine feeling:`);
+  userPromptParts.push(`  • If the outlook is good: open like "I am really happy to share some wonderful news with you."`);
+  userPromptParts.push(`  • If the outlook is difficult: open like "I am sorry to share that ..." — kind and honest, never blunt.`);
+  userPromptParts.push(`  Then name the ONE card that most decides the answer and say what it means for THIS question — how likely it is, and a timing window if the cards suggest one.`);
+  userPromptParts.push(`Paragraph 2 — Give the cause the cards point to (why it is likely to go this way), ONE piece of practical guidance, and a warm close.`);
+  userPromptParts.push(`\n=== RULES (follow every one) ===`);
+  userPromptParts.push(`1. Answer THEIR question. Never give a general life reading.`);
+  userPromptParts.push(`2. Never label a card by position and never structure the reading as past → then → next. Do not write "Past:", "Present:" or "Future:" anywhere. (Ordinary phrasing such as "in the near future" is perfectly fine.)`);
+  userPromptParts.push(`3. Do NOT explain what the cards mean in general. Mention at most 2 cards, and only where they carry the answer. The cards are the reason, not the subject.`);
+  userPromptParts.push(`4. Use their name ONCE, in the opening. Never write it again.`);
+  userPromptParts.push(`5. Put the emotion on the OVERALL outcome — one clear feeling for the reading as a whole, not a reaction to each card.`);
+  userPromptParts.push(`6. Be direct and concrete. No mystical filler, no lists, no headings, no labels like "Paragraph 1".`);
+  userPromptParts.push(`7. Do not mention zodiac signs or nakshatras.`);
+  userPromptParts.push(`8. Write in the first person, as the reader personally sharing the result.`);
+  userPromptParts.push(`\n=== TONE EXAMPLES ===`);
+  userPromptParts.push(`Match the SHAPE and warmth of these. Do NOT copy their sentences or their details — write fresh for this person's own question and cards.`);
+  userPromptParts.push(`"Hi Renu, I am really happy to share some wonderful news with you. The Knight of Wands came up in your reading, which shows a strong chance of a government job in the next 3 to 6 months. ||| This card points to ambition and swift progress, so your persistence is what turns the corner here. Keep applying steadily and prepare thoroughly for the interviews — the momentum is with you."`);
+  userPromptParts.push(`"Hi Kavita, I am sorry to share that the Five of Pentacles came up in your reading, which suggests the property dispute is unlikely to settle in your favour this year. ||| It points to a stretch where support feels thin and costs keep rising, so leaning on one adviser alone may cost you time. Get a second opinion on the paperwork before the next hearing, and pace yourself — this is a long road rather than a closed door."`);
 
   const enrichedMessage = userPromptParts.join('\n');
   const conversation = [...history, { role: 'user', content: enrichedMessage }];
@@ -336,7 +351,8 @@ async function doBackgroundWork(sessionId, ctx) {
   console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider} timeoutMs=${llmTimeout} elapsedMs=${elapsed}`);
 
   try {
-    const reply = await askClaude(conversation, llmTimeout);
+    const raw = await askClaude(conversation, llmTimeout);
+    const reply = normalizeReading(raw);
     await insertMessages(sessionId, [{ role: 'assistant', content: reply }]);
     console.log(
       `[chat:bg] LLM_OK session=${sessionId} chars=${reply.length} ms=${Date.now() - llmStart}`
@@ -422,6 +438,38 @@ async function sendConfirmationToWhatsApp(
   } catch (err) {
     console.error(`[chat:bg] CONFIRM_ERROR session=${sessionId} reason=${err?.message || String(err)}`);
   }
+}
+
+/**
+ * Normalises the LLM reading into exactly 2 parts joined by " ||| ".
+ *
+ * The model mostly obeys the separator, but occasionally writes a blank line
+ * instead — which would arrive on WhatsApp as one undivided wall of text. This
+ * makes the shape a guarantee of the code rather than of the model:
+ *   • blank-line paragraphs are converted to the separator
+ *   • 3+ parts are merged down into 2
+ *   • stray "Paragraph 1:" / "Part 2:" labels are stripped
+ */
+function normalizeReading(text) {
+  let s = String(text || '').trim();
+  if (!s) return s;
+
+  // Drop any label the model may have prefixed. Horizontal whitespace only —
+  // \s* here would swallow the blank line that separates the paragraphs and
+  // collapse the whole reading into one block.
+  s = s.replace(/^[ \t]*(paragraph|part)[ \t]*\d[ \t]*[:.\-—][ \t]*/gim, '');
+
+  let parts = s.includes('|||')
+    ? s.split(/\s*\|\|\|\s*/)
+    : s.split(/\n{2,}/);
+
+  parts = parts.map((p) => p.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (parts.length === 0) return s;
+
+  // Collapse to at most 2 paragraphs — everything after the first joins part 2.
+  if (parts.length > 2) parts = [parts[0], parts.slice(1).join(' ')];
+
+  return parts.join(' ||| ');
 }
 
 /**

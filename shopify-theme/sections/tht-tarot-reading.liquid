@@ -457,8 +457,58 @@
     });
   });
 
+  /* ── ONE FREE QUESTION: local claim memory ─────────────────────
+     Cookie is the FIRST gate — it stops a repeat visitor instantly, with no
+     network round-trip. The phone check on the server is the backstop for
+     cleared cookies / another device. A cookie alone is not authoritative
+     (incognito defeats it), which is why both layers exist.               */
+  var THT_CLAIM_KEY = 'tht_free_claimed';
+
+  function thtHasClaimed() {
+    try {
+      if (document.cookie.indexOf(THT_CLAIM_KEY + '=1') !== -1) return true;
+    } catch (e) {}
+    try {
+      if (window.localStorage && window.localStorage.getItem(THT_CLAIM_KEY) === '1') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function thtMarkClaimed() {
+    try {
+      document.cookie = THT_CLAIM_KEY + '=1; path=/; max-age=' + (365 * 24 * 60 * 60) + '; SameSite=Lax';
+    } catch (e) {}
+    try {
+      if (window.localStorage) window.localStorage.setItem(THT_CLAIM_KEY, '1');
+    } catch (e) {}
+  }
+
+  /* Switches the final screen into the "already claimed" state. */
+  function thtShowClaimed(message) {
+    var qInfoEl   = document.getElementById('tr-queue-info-' + sid);
+    var claimedEl = document.getElementById('tr-claimed-info-' + sid);
+    var headingEl = document.getElementById('tr-final-heading-' + sid);
+    var checkEl   = document.getElementById('tr-final-check-' + sid);
+    if (qInfoEl) qInfoEl.hidden = true;
+    if (claimedEl) claimedEl.hidden = false;
+    if (checkEl) checkEl.textContent = '!';
+    if (headingEl) headingEl.textContent = 'You have already claimed your One Free Question';
+    if (message) {
+      var msgEl = document.getElementById('tr-claimed-message-' + sid);
+      if (msgEl) msgEl.textContent = message;
+    }
+  }
+
   form.addEventListener('submit', function(e) {
     e.preventDefault();
+
+    /* Cookie gate FIRST — stop here, before cards are drawn and before any
+       API call, so a repeat visitor is stopped on the site itself. */
+    if (thtHasClaimed()) {
+      thtShowClaimed();
+      goTo('final');
+      return;
+    }
 
     /* ── Validate required fields ─────────────── */
     var nameVal = document.getElementById('tr-name-' + sid).value.trim();
@@ -852,26 +902,19 @@
       }).then(function(data) {
         console.log('[THT Reading] Lead saved:', data);
 
-        var qInfoEl    = document.getElementById('tr-queue-info-' + sid);
-        var claimedEl  = document.getElementById('tr-claimed-info-' + sid);
-        var headingEl  = document.getElementById('tr-final-heading-' + sid);
-        var checkEl    = document.getElementById('tr-final-check-' + sid);
-
-        // This number already used its One Free Question — show the "already
-        // claimed" state instead of a queue position that will never arrive.
+        // Server says this number already used its free question (cleared
+        // cookies, or a different device). Remember it locally so next time we
+        // stop them instantly, without a round-trip.
         if (data && data.duplicate) {
-          if (qInfoEl) qInfoEl.hidden = true;
-          if (claimedEl) claimedEl.hidden = false;
-          if (checkEl) checkEl.textContent = '!';
-          if (headingEl) headingEl.textContent = 'You have already claimed your One Free Question';
-          if (data.reply) {
-            var msgEl = document.getElementById('tr-claimed-message-' + sid);
-            if (msgEl) msgEl.textContent = data.reply;
-          }
+          thtMarkClaimed();
+          thtShowClaimed(data.reply);
           return;
         }
 
-        // Populate queue info on the final screen
+        // Genuine new lead — record the claim locally.
+        thtMarkClaimed();
+
+        var qInfoEl = document.getElementById('tr-queue-info-' + sid);
         if (data && data.queueNumber) {
           var qNumEl = document.getElementById('tr-queue-number-' + sid);
           var qEtaEl = document.getElementById('tr-queue-eta-' + sid);
