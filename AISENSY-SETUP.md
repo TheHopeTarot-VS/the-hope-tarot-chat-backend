@@ -181,10 +181,24 @@ stranded for more than ~24h:
 (03:30 UTC ≈ 09:00 IST.) Vercel attaches `Authorization: Bearer $CRON_SECRET`
 automatically. Check it under **Vercel → Settings → Cron Jobs**.
 
-### 3. For exact 10-minute delivery — add an external ping (optional)
-If you want every reading to land precisely inside its promised window regardless of
-traffic, add **one** of these — or upgrade to Vercel Pro and change the schedule back
-to `*/10 * * * *`:
+### 3. Supabase pg_cron — exact 10-minute delivery, free ⭐ recommended
+Vercel Hobby can't do sub-daily crons, but **Supabase can** — `pg_cron` and `pg_net`
+are included on the **free** tier, so the database that holds the queue can call the
+dispatcher itself every 10 minutes. No Make.com, no external service, no Vercel Pro,
+no GitHub push.
+
+Run `supabase/migrations/20260731_pgcron_dispatch.sql` in **Supabase → SQL Editor**,
+after replacing `PASTE_YOUR_CRON_SECRET_HERE` with your `CRON_SECRET` from Vercel.
+
+That file also contains the verification queries (`cron.job`, `cron.job_run_details`,
+`net._http_response`) and the one-liner to remove the job again.
+
+> The secret lives inside the job definition in `cron.job`, readable only with
+> database/service-role access. If you'd rather not store it there, use Supabase
+> Vault and reference it via `current_setting()`.
+
+### 4. Other free external pings (alternatives to #3)
+Any of these work equally well — pick whichever you prefer:
 
 **Make.com** — new Scenario → **HTTP → Make a request**
 - **URL:** `https://api.thehopetarot.in/api/dispatch-readings`
