@@ -16,11 +16,13 @@ import {
   rateLimitOk,
   insertLead,
   getLead,
+  findLeadByPhone,
   insertMessages,
   insertEvent,
   listEventNames,
   updateLead,
 } from '../lib/supabase.js';
+import { maskPhone } from '../lib/phone.js';
 import {
   detectSignals,
   detectServiceInterest,
@@ -30,6 +32,7 @@ import {
 import { classifyStars } from '../lib/starClassify.js';
 import { sendConfirmationTemplate } from '../lib/aisensy.js';
 import { runAfterResponse } from '../lib/background.js';
+import { dispatchDueReadings } from '../lib/dispatchReadings.js';
 import { randomBytes } from 'crypto';
 
 const SESSION_WINDOW_S = 60;
@@ -69,6 +72,26 @@ export default async function handler(req, res) {
     const ipKey = await ipKeyPromise;
     const okIp = await rateLimitOk('i:' + ipKey, IP_WINDOW_S, IP_MAX_HITS);
     if (!okIp) return json(res, 429, { error: 'Too many messages. Please slow down.' });
+
+    // ── One free question per phone number ──────────────────────────────────
+    // The free reading is once-per-person. Matching is on the last 10 digits, so
+    // '7017647487' and '+917017647487' count as the same number. Clearing cookies
+    // or using a new browser does not get around this. Fails OPEN on a DB error —
+    // a lookup outage must never block a genuine first-time lead.
+    if (phone) {
+      const priorLead = await findLeadByPhone(phone);
+      if (priorLead && priorLead.session_id !== sessionId) {
+        console.log(
+          `[chat] DUPLICATE_BLOCKED session=${sessionId} phone=${maskPhone(phone)} firstSession=${priorLead.session_id} firstSeen=${priorLead.created_at}`
+        );
+        return json(res, 200, {
+          reply: `Namaste ${name || ''}! Our records show this WhatsApp number has already claimed its One Free Question, and Dr. Sneha Jain's reading was sent there. 🔮 We would love to go deeper with you — reply to us on WhatsApp and our team will arrange a detailed personal consultation.`.replace(/\s+/g, ' ').trim(),
+          duplicate: true,
+          alreadyClaimed: true,
+          leadCaptured: true,
+        });
+      }
+    }
 
     // ── Insert lead (the ONE critical await before responding) ──────────────
     const leadFields = {
@@ -308,13 +331,19 @@ async function doBackgroundWork(sessionId, ctx) {
     console.log(`[chat:bg] LLM_FALLBACK_STORED session=${sessionId}`);
   }
 
-  console.log(`[chat:bg] DONE session=${sessionId} totalMs=${Date.now() - t0}`);
-}
+  // ── 4. Opportunistic drain of OTHER leads' due readings ───────────────────
+  // Vercel Cron only runs once a day on the Hobby plan, so site traffic is what
+  // keeps the reading queue moving: each new submission also sends up to 3
+  // readings that have come due. Small batch to stay inside maxDuration; rows
+  // are claimed atomically so this can never double-send. Never allowed to
+  // affect this lead's own flow.
+  try {
+    await dispatchDueReadings({ limit: 3, reason: 'piggyback', budgetMs: 20_000 });
+  } catch (dispatchErr) {
+    console.error(`[chat:bg] DISPATCH_ERROR session=${sessionId} reason=${dispatchErr?.message || dispatchErr}`);
+  }
 
-/** Masks a phone for logs — keeps only the last 4 digits. Never log the full number. */
-function maskPhone(phone) {
-  const d = String(phone || '').replace(/\D/g, '');
-  return d ? `***${d.slice(-4)}` : 'none';
+  console.log(`[chat:bg] DONE session=${sessionId} totalMs=${Date.now() - t0}`);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════

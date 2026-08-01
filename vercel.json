@@ -18,6 +18,12 @@
       "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/dispatch-readings",
+      "schedule": "30 3 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",

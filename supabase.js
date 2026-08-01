@@ -9,6 +9,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { last10 } from './lib/phone.js';
 
 let client = null;
 
@@ -76,6 +77,33 @@ export async function insertLead(sessionId, fields) {
     console.error('[db] lead insert failed:', error.message, error.details);
     throw new Error('lead_insert_failed: ' + error.message);
   }
+}
+
+/**
+ * Finds an EARLIER lead with the same phone number — the free-question
+ * duplicate guard. Matches on the last 10 digits so '7017647487',
+ * '+917017647487' and '917017647487' all resolve to the same person.
+ *
+ * Returns the earliest matching row, or null when the number is new.
+ * Fails OPEN (returns null) on a DB error: a lookup outage must never block a
+ * genuine first-time lead from getting their reading.
+ */
+export async function findLeadByPhone(phone) {
+  const tail = last10(phone);
+  if (!tail) return null;
+
+  const { data, error } = await db()
+    .from('leads')
+    .select('session_id, full_name, phone, created_at, whatsapp_sent')
+    .like('phone', `%${tail}`)
+    .order('created_at', { ascending: true })
+    .limit(1);
+
+  if (error) {
+    console.error('[db] duplicate phone lookup failed:', error.message);
+    return null; // fail open
+  }
+  return (data && data[0]) || null;
 }
 
 /** Reads the full lead row for a session. */

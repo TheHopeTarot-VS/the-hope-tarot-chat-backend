@@ -26,7 +26,7 @@ scheduler (Part D) or the reading will never be sent.**
 
 1. Instantly returns the queue position to the website.
 2. In the background: classifies the lead **1★ / 2★ / 3★**, sends **Message 1**
-   (`lead_confirmation_v1`), generates the reading, and stores `reading_send_at`
+   (`lead_confirmation_v2`), generates the reading, and stores `reading_send_at`
    (a time inside the queue window) with `reading_status = 'pending'`.
 3. `api/dispatch-readings.js` later sends **Message 2** (`reading_ready_v1`) when
    the reading is due, tags the contact, and marks `whatsapp_sent = true`.
@@ -43,7 +43,7 @@ non-empty fallback.
 **Manage → Tags → + New Tag.** Create exactly (lowercase, hyphen):
 `1-star`, `2-star`, `3-star`. Casing must match what the backend sends.
 
-### A2. Create Template 1 — `lead_confirmation_v1`
+### A2. Create Template 1 — `lead_confirmation_v2`
 **Manage → Template Message → + New.** Category **Utility**, language English.
 
 **Body:**
@@ -106,7 +106,7 @@ Dr. Sneha Jain brings 20+ years of experience in Tarot Card Reading, with 50,000
 
 | Campaign Name | Bind to template | Backend env var |
 | :--- | :--- | :--- |
-| `lead_confirmation_v1` | `lead_confirmation_v1` | `AISENSY_CAMPAIGN_NAME_CONFIRMATION` |
+| `lead_confirmation_v2` | `lead_confirmation_v2` | `AISENSY_CAMPAIGN_NAME_CONFIRMATION` |
 | `reading_ready_v1` | `reading_ready_v1` | `AISENSY_CAMPAIGN_NAME_READING_READY` |
 
 Names must match the env vars **exactly**.
@@ -142,7 +142,7 @@ Run both, once each, in **Supabase → SQL Editor** (idempotent):
 | Variable | Value |
 | :--- | :--- |
 | `AISENSY_CAMPAIGN_API_KEY` | *(key from A5)* |
-| `AISENSY_CAMPAIGN_NAME_CONFIRMATION` | `lead_confirmation_v1` |
+| `AISENSY_CAMPAIGN_NAME_CONFIRMATION` | `lead_confirmation_v2` |
 | `AISENSY_CAMPAIGN_NAME_READING_READY` | `reading_ready_v1` |
 | `AISENSY_ENDPOINT` | `https://backend.aisensy.com/campaign/t1/api/v2` |
 | `CRON_SECRET` | a long random string (`openssl rand -hex 32`) |
@@ -152,32 +152,50 @@ While `AISENSY_CAMPAIGN_API_KEY` is blank, sends are skipped and readings stay
 
 ---
 
-## Part D — Scheduler (REQUIRED — this is what sends the reading)
+## Part D — Scheduler (this is what actually sends the reading)
 
-Something must ping `GET https://<your-domain>/api/dispatch-readings` every ~10 min
-with the header `Authorization: Bearer <CRON_SECRET>`. Pick one:
+The reading only goes out when something calls
+`GET /api/dispatch-readings` with `Authorization: Bearer <CRON_SECRET>`.
 
-### Option 1 — Make.com (recommended; you already use it, works on any Vercel plan)
-1. **Create a new Scenario.**
-2. Add an **HTTP → Make a request** module:
-   - **URL:** `https://<your-vercel-domain>/api/dispatch-readings`
-   - **Method:** `GET`
-   - **Headers:** name `Authorization`, value `Bearer <CRON_SECRET>`
-3. Click the scenario's **clock/schedule** → run **every 10 minutes**.
-4. **Turn the scenario ON.**
+This project is on the Vercel **Hobby** plan, where cron jobs may only run **once per
+day** — far too coarse for a 30-min–6-hr window. (A `*/10 * * * *` cron is rejected
+at deploy time with "Hobby accounts are limited to daily cron jobs".) So delivery is
+driven by two mechanisms that need **no external setup**:
 
-### Option 2 — Vercel Cron (Vercel **Pro** plan only)
-Add to `vercel.json` and redeploy (Vercel auto-sends the `Bearer $CRON_SECRET`
-header for cron calls):
+### 1. Opportunistic drain — the primary driver ✅
+Every new form submission, as part of its background work, also sends up to **3**
+readings that have come due (`lib/dispatchReadings.js`, `reason=piggyback`). It rides
+the existing `waitUntil` work, so it adds **no** user-facing latency, and rows are
+claimed atomically so nothing can be sent twice.
+
+**Trade-off:** this is powered by site traffic. With steady leads the queue keeps
+moving on its own; during a quiet stretch (e.g. overnight) a due reading waits until
+either the next submission or the daily cron below.
+
+### 2. Daily cron — the safety net ✅
+`vercel.json` declares a once-daily run, which Hobby allows, so nothing is ever
+stranded for more than ~24h:
 ```json
-"crons": [{ "path": "/api/dispatch-readings", "schedule": "*/10 * * * *" }]
+"crons": [{ "path": "/api/dispatch-readings", "schedule": "30 3 * * *" }]
 ```
-> **Hobby plan** allows only **once-daily** crons, which is useless for a 30-min–6-hr
-> window — use Make.com (Option 1). Don't add a sub-daily `crons` entry on Hobby; the
-> deploy will fail.
+(03:30 UTC ≈ 09:00 IST.) Vercel attaches `Authorization: Bearer $CRON_SECRET`
+automatically. Check it under **Vercel → Settings → Cron Jobs**.
 
-### Option 3 — any external cron (e.g. cron-job.org)
-Schedule a GET to the same URL with the same `Authorization` header, every 10 min.
+### 3. For exact 10-minute delivery — add an external ping (optional)
+If you want every reading to land precisely inside its promised window regardless of
+traffic, add **one** of these — or upgrade to Vercel Pro and change the schedule back
+to `*/10 * * * *`:
+
+**Make.com** — new Scenario → **HTTP → Make a request**
+- **URL:** `https://api.thehopetarot.in/api/dispatch-readings`
+- **Method:** `GET`
+- **Header:** `Authorization` = `Bearer <CRON_SECRET>`
+- Schedule **every 10 minutes** → turn the scenario **ON**.
+
+**Or cron-job.org / UptimeRobot** — same URL, same header, every 10 min.
+
+Running any combination of these together is harmless: rows are claimed atomically
+(`pending → sending`), so a reading can never be sent twice.
 
 **Manual test / trigger:**
 ```bash
@@ -186,6 +204,28 @@ curl -s -H "Authorization: Bearer <CRON_SECRET>" https://<your-domain>/api/dispa
 Returns e.g. `{"ok":true,"due":2,"sent":2,"failed":0,"skipped":0}`.
 
 ---
+
+## Part D2 — One free question per phone number
+
+The free reading is once-per-person, enforced **server-side** in `api/chat.js`
+before the lead is inserted.
+
+- Matching is on the **last 10 digits**, so `7017647487`, `+917017647487` and
+  `917017647487` are all recognised as the same person.
+- Cookies are deliberately **not** used as the gate — clearing them, using
+  incognito, or switching browser/device would bypass it. The phone number is the
+  identity that matters, since it's where the reading is delivered.
+- A repeat submission gets HTTP 200 with `duplicate: true` and a polite message
+  pointing them to WhatsApp for a paid consultation. **No** lead row is created, no
+  WhatsApp message is sent, and no LLM call is made — so repeat submitters cost
+  nothing.
+- Fails **open**: if the lookup errors, the lead is allowed through. A database
+  hiccup must never block a genuine first-time customer.
+- Logged as `[chat] DUPLICATE_BLOCKED session=… phone=***1234 firstSession=…`
+  (number masked).
+
+> Existing duplicates in the table are left untouched — the guard applies to new
+> submissions from the moment it deploys.
 
 ## Part E — How agents follow up (the 24-hour window)
 
