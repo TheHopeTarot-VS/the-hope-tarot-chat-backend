@@ -113,8 +113,8 @@
               </div>
 
               <div class="tr-field">
-                <label class="tr-label" for="tr-pob-{{ section.id }}">Current City / Place of Living</label>
-                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="e.g. Mumbai, India">
+                <label class="tr-label" for="tr-pob-{{ section.id }}">Place of Birth</label>
+                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
               </div>
 
               <div class="tr-field">
@@ -166,7 +166,7 @@
       <div class="tr-confirm-card">
         <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
-        <div class="tr-confirm-row"><span class="tr-confirm-label">Currently Living In</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Place of Birth</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Time of Birth</span><span class="tr-confirm-value" id="tr-c-tob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Phone</span><span class="tr-confirm-value" id="tr-c-phone-{{ section.id }}"></span></div>
         <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
@@ -280,8 +280,8 @@
     {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
     <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
       <div class="tr-final-content">
-        <div class="tr-final-check">✓</div>
-        <h2 class="tr-heading">{{ thank_you_msg }}</h2>
+        <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
+        <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
 
         <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}">
           <div class="tr-queue-badge">
@@ -290,6 +290,17 @@
           </div>
           <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}">
             Your reading is in queue. Dr. Sneha Jain will deliver your personalized answer on WhatsApp within <strong id="tr-queue-eta-{{ section.id }}">—</strong>.
+          </p>
+        </div>
+
+        {%- comment -%} Shown instead of the queue when this number already used its free question {%- endcomment -%}
+        <div class="tr-claimed-info" id="tr-claimed-info-{{ section.id }}" hidden>
+          <div class="tr-claimed-badge">Already Claimed</div>
+          <p class="tr-claimed-message" id="tr-claimed-message-{{ section.id }}">
+            This WhatsApp number has already received its One Free Question. Dr. Sneha Jain’s reading was sent there earlier.
+          </p>
+          <p class="tr-claimed-sub">
+            For a deeper reading — including remedies and timing — our team would love to help you personally.
           </p>
         </div>
         <a href="{{ svc_btn_link }}" class="tht-btn tht-btn-primary tr-final-btn">
@@ -880,6 +891,43 @@
     margin: 0;
     opacity: 0.85;
   }
+  /* ── ALREADY-CLAIMED STATE (one free question per number) ────── */
+  .tr-claimed-info {
+    margin: 1.75rem auto 0;
+    max-width: 430px;
+    padding: 1.25rem 1.5rem;
+    background: rgba(139, 90, 43, 0.07);
+    border: 1px solid rgba(139, 90, 43, 0.22);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .tr-claimed-info[hidden] { display: none; }
+  .tr-claimed-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--tht-wine, #5b1e2f), var(--tht-forest-700, #4a5d3a));
+    color: var(--tht-gilt-bright, #d4a853);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    padding: 0.3rem 0.85rem;
+    border-radius: 20px;
+    margin-bottom: 0.85rem;
+  }
+  .tr-claimed-message {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--tht-forest-800, #2f4028);
+    margin: 0 0 0.6rem;
+  }
+  .tr-claimed-sub {
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--tht-forest-700, #4a5d3a);
+    opacity: 0.8;
+    margin: 0;
+  }
+
   .tr-queue-message strong {
     color: #782a3d;
     font-weight: 700;
@@ -1015,7 +1063,7 @@
     var missing = [];
     if (!nameVal)  missing.push('Full Name');
     if (!dobVal)   missing.push('Date of Birth');
-    if (!pobVal)   missing.push('Current City / Place of Living');
+    if (!pobVal)   missing.push('Place of Birth');
     if (!phoneVal) missing.push('Phone Number');
     if (!qVal)     missing.push('Your Question');
 
@@ -1294,7 +1342,7 @@
         'Free Question Lead Submission:',
         '\u2022 Name: ' + (nameVal || 'Not provided'),
         '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
-        '\u2022 Currently Living In: ' + (pobVal || 'Not provided'),
+        '\u2022 Place of Birth: ' + (pobVal || 'Not provided'),
         '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
         '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
         '\u2022 Question: ' + (questionVal || 'General reading'),
@@ -1329,15 +1377,43 @@
         return res.json();
       }).then(function(data) {
         console.log('[THT Home Intake] Lead saved:', data);
+
+        var qInfoEl   = document.getElementById('tr-queue-info-' + sid);
+        var claimedEl = document.getElementById('tr-claimed-info-' + sid);
+        var headingEl = document.getElementById('tr-final-heading-' + sid);
+        var checkEl   = document.getElementById('tr-final-check-' + sid);
+
+        // This number already used its One Free Question — show the "already
+        // claimed" state instead of a queue position that will never arrive.
+        if (data && data.duplicate) {
+          if (qInfoEl) qInfoEl.hidden = true;
+          if (claimedEl) claimedEl.hidden = false;
+          if (checkEl) checkEl.textContent = '!';
+          if (headingEl) headingEl.textContent = 'You have already claimed your One Free Question';
+          if (data.reply) {
+            var msgEl = document.getElementById('tr-claimed-message-' + sid);
+            if (msgEl) msgEl.textContent = data.reply;
+          }
+          return;
+        }
+
         // Populate queue info on the final screen
-        if (data.queueNumber) {
+        if (data && data.queueNumber) {
           var qNumEl = document.getElementById('tr-queue-number-' + sid);
           var qEtaEl = document.getElementById('tr-queue-eta-' + sid);
           if (qNumEl) qNumEl.textContent = '#' + data.queueNumber;
           if (qEtaEl) qEtaEl.textContent = data.estimatedTime || '1 to 4 hours';
+        } else {
+          // Reached the screen but the API gave us no queue data — never leave
+          // the placeholder dashes on screen.
+          var qMsgEl = document.getElementById('tr-queue-message-' + sid);
+          if (qInfoEl) qInfoEl.hidden = true;
+          if (qMsgEl) qMsgEl.textContent = '';
         }
       }).catch(function(err) {
         console.error('[THT Home Intake] API call failed:', err);
+        var qInfoElF = document.getElementById('tr-queue-info-' + sid);
+        if (qInfoElF) qInfoElF.hidden = true;
       });
     } catch (e) {
       console.error('[THT Home Intake] Send lead error:', e);

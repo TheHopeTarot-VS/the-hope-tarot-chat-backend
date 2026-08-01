@@ -42,6 +42,15 @@ const IP_MAX_HITS = 30;
 
 const SAFE_ERROR = 'Something went wrong on our side. Please try again in a moment.';
 
+// ── Background-work timeout budget ─────────────────────────────────────────
+// vercel.json sets maxDuration 60s for this function; Vercel hard-kills the
+// instance at that point, taking any unfinished background work with it.
+// We aim to finish comfortably inside it.
+const BG_BUDGET_MS = 52_000;        // total background allowance (8s under the wall)
+const POST_LLM_RESERVE_MS = 14_000; // reserved for saving the reply + draining the queue
+const LLM_MAX_TIMEOUT_MS = 32_000;  // never wait longer than this on the LLM
+const LLM_MIN_TIMEOUT_MS = 12_000;  // ...but always give it a fair chance
+
 export default async function handler(req, res) {
   if (!applyCors(req, res)) return json(res, 403, { error: 'Origin not allowed.' });
   if (req.method === 'OPTIONS') return res.status(204).end();
@@ -311,12 +320,23 @@ async function doBackgroundWork(sessionId, ctx) {
 
   // The reading is stored in chat_messages; the dispatcher reads it back when the
   // scheduled send falls due (step 2.5). No WhatsApp send happens here.
+  //
+  // TIMEOUT BUDGET — the function is hard-killed at maxDuration (60s), which
+  // previously destroyed the whole background job mid-flight: a 55s LLM timeout
+  // plus ~4s of prior work blew past the wall, so the reading was never stored
+  // and the piggyback dispatch never ran. The LLM now gets only what is actually
+  // left, capped, leaving room to save the reply and drain the queue afterwards.
   const llmStart = Date.now();
+  const elapsed = llmStart - t0;
+  const llmTimeout = Math.max(
+    LLM_MIN_TIMEOUT_MS,
+    Math.min(LLM_MAX_TIMEOUT_MS, BG_BUDGET_MS - elapsed - POST_LLM_RESERVE_MS)
+  );
   const provider = process.env.NVIDIA_API_KEY ? 'nvidia' : (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'NONE_CONFIGURED');
-  console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider}`);
+  console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider} timeoutMs=${llmTimeout} elapsedMs=${elapsed}`);
 
   try {
-    const reply = await askClaude(conversation, 55000);
+    const reply = await askClaude(conversation, llmTimeout);
     await insertMessages(sessionId, [{ role: 'assistant', content: reply }]);
     console.log(
       `[chat:bg] LLM_OK session=${sessionId} chars=${reply.length} ms=${Date.now() - llmStart}`
@@ -337,10 +357,15 @@ async function doBackgroundWork(sessionId, ctx) {
   // readings that have come due. Small batch to stay inside maxDuration; rows
   // are claimed atomically so this can never double-send. Never allowed to
   // affect this lead's own flow.
-  try {
-    await dispatchDueReadings({ limit: 3, reason: 'piggyback', budgetMs: 20_000 });
-  } catch (dispatchErr) {
-    console.error(`[chat:bg] DISPATCH_ERROR session=${sessionId} reason=${dispatchErr?.message || dispatchErr}`);
+  const remainingMs = BG_BUDGET_MS - (Date.now() - t0);
+  if (remainingMs < 4_000) {
+    console.warn(`[chat:bg] DISPATCH_SKIPPED session=${sessionId} remainingMs=${remainingMs} (no time left in budget)`);
+  } else {
+    try {
+      await dispatchDueReadings({ limit: 3, reason: 'piggyback', budgetMs: remainingMs });
+    } catch (dispatchErr) {
+      console.error(`[chat:bg] DISPATCH_ERROR session=${sessionId} reason=${dispatchErr?.message || dispatchErr}`);
+    }
   }
 
   console.log(`[chat:bg] DONE session=${sessionId} totalMs=${Date.now() - t0}`);
