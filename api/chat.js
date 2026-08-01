@@ -23,6 +23,7 @@ import {
   updateLead,
 } from '../lib/supabase.js';
 import { maskPhone } from '../lib/phone.js';
+import { screenQuestion } from '../lib/safety.js';
 import {
   detectSignals,
   detectServiceInterest,
@@ -50,6 +51,12 @@ const BG_BUDGET_MS = 52_000;        // total background allowance (8s under the 
 const POST_LLM_RESERVE_MS = 14_000; // reserved for saving the reply + draining the queue
 const LLM_MAX_TIMEOUT_MS = 32_000;  // never wait longer than this on the LLM
 const LLM_MIN_TIMEOUT_MS = 12_000;  // ...but always give it a fair chance
+
+// The pg_cron dispatcher runs every 5 minutes (see
+// supabase/migrations/20260731_pgcron_dispatch.sql). Readings are scheduled far
+// enough inside their window that this lag cannot push delivery past the ETA
+// the customer was quoted.
+const DISPATCH_LAG_MARGIN_MIN = 8;
 
 export default async function handler(req, res) {
   if (!applyCors(req, res)) return json(res, 403, { error: 'Origin not allowed.' });
@@ -126,6 +133,36 @@ export default async function handler(req, res) {
     };
 
     await insertLead(sessionId, leadFields);
+
+    // ── Safety gate ─────────────────────────────────────────────────────────
+    // Runs BEFORE the LLM, so the outcome never depends on the model behaving.
+    // Self-harm, violence toward others, child-safety disclosures, death
+    // prediction and sex-selection questions get a written response instead of
+    // a reading: no LLM call, no reading scheduled, and NO WhatsApp messages —
+    // someone in crisis must not receive "your reading is being prepared"
+    // followed by a sales follow-up. The lead row is still kept so the team can
+    // see what happened. See lib/safety.js.
+    const screened = screenQuestion(question || message);
+    if (screened.blocked) {
+      console.warn(`[chat] SAFETY_BLOCKED session=${sessionId} category=${screened.category}`);
+
+      await updateLead(sessionId, {
+        reading_status: 'sent',   // keeps the dispatcher from ever picking it up
+        lead_status: 'new',
+      }).catch(() => {});
+      await insertMessages(sessionId, [
+        { role: 'user', content: message },
+        { role: 'assistant', content: screened.response },
+      ]).catch(() => {});
+      await insertEvent(sessionId, 'safety_blocked', 0, { category: screened.category }).catch(() => {});
+
+      return json(res, 200, {
+        reply: screened.response,
+        blocked: true,
+        safetyCategory: screened.category,
+        leadCaptured: true,
+      });
+    }
 
     // ── Queue Position (instant, sync, no DB) ──────────────────────────────
     const queueNumber = Math.floor(Math.random() * 101) + 100;
@@ -483,6 +520,13 @@ function computeReadingSendAt(queueNumber) {
   else if (queueNumber <= 150) { loMin = 60;  hiMin = 120; }  // "1 to 2 hours"
   else if (queueNumber <= 175) { loMin = 120; hiMin = 240; }  // "2 to 4 hours"
   else                         { loMin = 240; hiMin = 360; }  // "4 to 6 hours"
-  const minutes = loMin + Math.random() * (hiMin - loMin);
+
+  // The dispatcher only runs every DISPATCH_INTERVAL_MIN minutes, so a reading
+  // scheduled at the very top of the window would be SENT after the window has
+  // already closed — i.e. later than the ETA the customer was quoted. Reserve
+  // that lag (plus a little slack) so the actual delivery still lands inside
+  // the promised range.
+  const usableHi = Math.max(loMin + 1, hiMin - DISPATCH_LAG_MARGIN_MIN);
+  const minutes = loMin + Math.random() * (usableHi - loMin);
   return new Date(Date.now() + Math.round(minutes * 60_000)).toISOString();
 }

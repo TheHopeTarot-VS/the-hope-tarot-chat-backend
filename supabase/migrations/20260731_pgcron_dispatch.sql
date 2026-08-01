@@ -1,9 +1,9 @@
 -- ============================================================================
--- The Hope Tarot — 10-minute reading dispatch using Supabase pg_cron
+-- The Hope Tarot — 5-minute reading dispatch using Supabase pg_cron
 --
 -- WHY: Vercel Hobby only allows once-daily cron jobs, far too coarse for a
 -- 30-min–6-hr delivery window. Supabase includes pg_cron + pg_net on the FREE
--- tier, so the database itself calls the dispatcher every 10 minutes.
+-- tier, so the database itself calls the dispatcher every 5 minutes.
 -- No Make.com, no external service, no Vercel Pro.
 --
 -- STATUS: steps 1–3 are ALREADY APPLIED to the live database (job 'dispatch-
@@ -22,12 +22,12 @@ CREATE EXTENSION IF NOT EXISTS pg_net;
 SELECT cron.unschedule('dispatch-tarot-readings')
 WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'dispatch-tarot-readings');
 
--- 3. Schedule the dispatcher every 10 minutes. [APPLIED]
+-- 3. Schedule the dispatcher every 5 minutes. [APPLIED]
 --    net.http_get is asynchronous — it queues the request and returns
 --    immediately, so the cron tick never blocks on AiSensy.
 SELECT cron.schedule(
   'dispatch-tarot-readings',
-  '*/10 * * * *',
+  '*/5 * * * *',
   $job$
     SELECT net.http_get(
       url     := 'https://api.thehopetarot.in/api/dispatch-readings',

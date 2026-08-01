@@ -1425,6 +1425,29 @@
       }).then(function(data) {
         console.log('[THT Home Intake] Lead saved:', data);
 
+        // Stopped by the safety gate — no reading and no WhatsApp are coming,
+        // so the screen must not promise one. Not marked as "claimed": they did
+        // not use up their free question.
+        if (data && data.blocked) {
+          var bq = document.getElementById('tr-queue-info-' + sid);
+          var bc = document.getElementById('tr-claimed-info-' + sid);
+          var bh = document.getElementById('tr-final-heading-' + sid);
+          var bk = document.getElementById('tr-final-check-' + sid);
+          if (bq) bq.hidden = true;
+          if (bc) {
+            bc.hidden = false;
+            var bBadge = bc.querySelector('.tr-claimed-badge');
+            if (bBadge) bBadge.textContent = 'Important';
+            var bSub = bc.querySelector('.tr-claimed-sub');
+            if (bSub) bSub.textContent = '';
+          }
+          if (bk) bk.textContent = '♡';
+          if (bh) bh.textContent = 'About your question';
+          var bm = document.getElementById('tr-claimed-message-' + sid);
+          if (bm) bm.textContent = data.reply || '';
+          return;
+        }
+
         // Server says this number already used its free question (cleared
         // cookies, or a different device). Remember it locally for next time.
         if (data && data.duplicate) {

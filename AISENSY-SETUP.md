@@ -181,10 +181,10 @@ stranded for more than ~24h:
 (03:30 UTC ≈ 09:00 IST.) Vercel attaches `Authorization: Bearer $CRON_SECRET`
 automatically. Check it under **Vercel → Settings → Cron Jobs**.
 
-### 3. Supabase pg_cron — exact 10-minute delivery, free ⭐ recommended
+### 3. Supabase pg_cron — exact 5-minute delivery, free ⭐ recommended
 Vercel Hobby can't do sub-daily crons, but **Supabase can** — `pg_cron` and `pg_net`
 are included on the **free** tier, so the database that holds the queue can call the
-dispatcher itself every 10 minutes. No Make.com, no external service, no Vercel Pro,
+dispatcher itself every 5 minutes. No Make.com, no external service, no Vercel Pro,
 no GitHub push.
 
 Run `supabase/migrations/20260731_pgcron_dispatch.sql` in **Supabase → SQL Editor**,
@@ -204,7 +204,7 @@ Any of these work equally well — pick whichever you prefer:
 - **URL:** `https://api.thehopetarot.in/api/dispatch-readings`
 - **Method:** `GET`
 - **Header:** `Authorization` = `Bearer <CRON_SECRET>`
-- Schedule **every 10 minutes** → turn the scenario **ON**.
+- Schedule **every 5 minutes** → turn the scenario **ON**.
 
 **Or cron-job.org / UptimeRobot** — same URL, same header, every 10 min.
 
