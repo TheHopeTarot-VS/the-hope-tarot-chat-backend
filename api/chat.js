@@ -47,9 +47,12 @@ const SAFE_ERROR = 'Something went wrong on our side. Please try again in a mome
 // vercel.json sets maxDuration 60s for this function; Vercel hard-kills the
 // instance at that point, taking any unfinished background work with it.
 // We aim to finish comfortably inside it.
-const BG_BUDGET_MS = 52_000;        // total background allowance (8s under the wall)
-const POST_LLM_RESERVE_MS = 14_000; // reserved for saving the reply + draining the queue
-const LLM_MAX_TIMEOUT_MS = 32_000;  // never wait longer than this on the LLM
+const BG_BUDGET_MS = 53_000;        // total background allowance (7s under the wall)
+// The piggyback drain is now only a backstop — pg_cron dispatches every 5 min —
+// so most of the budget goes to the LLM. If generation still fails here, the
+// dispatcher regenerates before sending, so nothing is lost.
+const POST_LLM_RESERVE_MS = 9_000;  // reserved for saving the reply + a short drain
+const LLM_MAX_TIMEOUT_MS = 40_000;  // never wait longer than this on the LLM
 const LLM_MIN_TIMEOUT_MS = 12_000;  // ...but always give it a fair chance
 
 // The pg_cron dispatcher runs every 5 minutes (see
@@ -340,17 +343,21 @@ async function doBackgroundWork(sessionId, ctx) {
   // TIMEOUT BUDGET — the function is hard-killed at maxDuration (60s). The LLM
   // gets only what is actually left, capped, leaving room to save the reply and
   // drain the queue afterwards.
+  // Two attempts inside the window rather than one long wait: successful
+  // generations return in 6-24s, while failures stall to the full timeout, so a
+  // quick retry beats waiting longer on a stalled request.
   const elapsed = Date.now() - t0;
-  const llmTimeout = Math.max(
-    LLM_MIN_TIMEOUT_MS,
+  const llmWindow = Math.max(
+    LLM_MIN_TIMEOUT_MS * 2,
     Math.min(LLM_MAX_TIMEOUT_MS, BG_BUDGET_MS - elapsed - POST_LLM_RESERVE_MS)
   );
+  const llmTimeout = Math.max(LLM_MIN_TIMEOUT_MS, Math.floor(llmWindow / 2));
   const provider = process.env.NVIDIA_API_KEY ? 'nvidia' : (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'NONE_CONFIGURED');
-  console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider} timeoutMs=${llmTimeout} elapsedMs=${elapsed}`);
+  console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider} perAttemptMs=${llmTimeout} windowMs=${llmWindow} elapsedMs=${elapsed}`);
 
   const reading = await generateReading(
     { name, dob, pob, question: question || message, cards },
-    { timeoutMs: llmTimeout, attempts: 1, label: `chat:bg:${sessionId}` }
+    { timeoutMs: llmTimeout, attempts: 2, label: `chat:bg:${sessionId}` }
   );
 
   if (reading) {

@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'unauthorized' });
   }
 
-  const result = await dispatchDueReadings({ limit: 15, reason: 'cron', budgetMs: 45_000 });
+  const result = await dispatchDueReadings({ limit: 15, reason: 'cron', budgetMs: 52_000 });
 
   if (!result.ok && result.error === 'supabase_not_configured') {
     return res.status(503).json({ error: 'supabase_not_configured' });
