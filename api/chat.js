@@ -168,23 +168,16 @@ export default async function handler(req, res) {
     }
 
     // ── Queue Position (instant, sync, no DB) ──────────────────────────────
+    // The queue number is cosmetic; the promise is the same for everyone —
+    // every reading is delivered inside one hour, whatever position is shown.
     const queueNumber = Math.floor(Math.random() * 101) + 100;
-    let estimatedTime;
-    if (queueNumber <= 120) {
-      estimatedTime = '30 minutes to 1 hour';
-    } else if (queueNumber <= 150) {
-      estimatedTime = '1 to 2 hours';
-    } else if (queueNumber <= 175) {
-      estimatedTime = '2 to 4 hours';
-    } else {
-      estimatedTime = '4 to 6 hours';
-    }
+    const estimatedTime = '30 minutes to 1 hour';
 
     // When the reading WhatsApp becomes due — a random moment inside the same
     // queue window the user is shown. The dispatcher (api/dispatch-readings.js)
     // sends it then, so delivery matches the promised ETA instead of arriving
     // instantly. Independent of any "YES" reply — the reading always goes out.
-    const readingSendAt = computeReadingSendAt(queueNumber);
+    const readingSendAt = computeReadingSendAt();
 
     // ── Quick scoring (sync computation, no DB) ─────────────────────────────
     const signals = detectSignals(message);
@@ -445,18 +438,13 @@ async function sendConfirmationToWhatsApp(
  * queue window shown to the user, so delivery matches the promised ETA. Returns
  * an ISO timestamp. Buckets mirror the estimatedTime strings in the handler.
  */
-function computeReadingSendAt(queueNumber) {
-  let loMin, hiMin;
-  if (queueNumber <= 120)      { loMin = 30;  hiMin = 60;  }  // "30 minutes to 1 hour"
-  else if (queueNumber <= 150) { loMin = 60;  hiMin = 120; }  // "1 to 2 hours"
-  else if (queueNumber <= 175) { loMin = 120; hiMin = 240; }  // "2 to 4 hours"
-  else                         { loMin = 240; hiMin = 360; }  // "4 to 6 hours"
+function computeReadingSendAt() {
+  const loMin = 30;
+  const hiMin = 60; // every reading is promised inside one hour
 
-  // The dispatcher only runs every DISPATCH_INTERVAL_MIN minutes, so a reading
-  // scheduled at the very top of the window would be SENT after the window has
-  // already closed — i.e. later than the ETA the customer was quoted. Reserve
-  // that lag (plus a little slack) so the actual delivery still lands inside
-  // the promised range.
+  // The dispatcher only runs every few minutes, so a reading scheduled at the
+  // very top of the window would be SENT after the hour had already passed.
+  // Reserve that lag so actual delivery still lands inside the promise.
   const usableHi = Math.max(loMin + 1, hiMin - DISPATCH_LAG_MARGIN_MIN);
   const minutes = loMin + Math.random() * (usableHi - loMin);
   return new Date(Date.now() + Math.round(minutes * 60_000)).toISOString();
