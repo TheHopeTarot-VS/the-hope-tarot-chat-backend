@@ -104,7 +104,7 @@ export default async function handler(req, res) {
           `[chat] DUPLICATE_BLOCKED session=${sessionId} phone=${maskPhone(phone)} firstSession=${priorLead.session_id} firstSeen=${priorLead.created_at}`
         );
         return json(res, 200, {
-          reply: `Namaste ${name || ''}! Our records show this WhatsApp number has already claimed its One Free Question, and Dr. Sneha Jain's reading was sent there. 🔮 We would love to go deeper with you — reply to us on WhatsApp and our team will arrange a detailed personal consultation.`.replace(/\s+/g, ' ').trim(),
+          reply: `Namaste ${name || ''}! I can see this WhatsApp number has already claimed its One Free Question, and your reading from Dr. Sneha Jain was sent there. 🔮 I would love to go deeper with you — just reply on WhatsApp and Dr. Sneha Jain will arrange a detailed personal consultation.`.replace(/\s+/g, ' ').trim(),
           duplicate: true,
           alreadyClaimed: true,
           leadCaptured: true,
