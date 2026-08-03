@@ -416,7 +416,10 @@ async function sendConfirmationToWhatsApp(
       sessionId,
       waResult.ok ? 'whatsapp_confirmation_sent' : 'whatsapp_confirmation_failed',
       0,
-      { error: waResult.error || null, msg_id: waResult.msgId || null }
+      // dest = the number AiSensy was told to deliver to. "sent" means AiSensy
+      // ACCEPTED the request; actual WhatsApp delivery has no feedback channel
+      // on the campaign API, so keep enough here to diagnose from the DB alone.
+      { error: waResult.error || null, msg_id: waResult.msgId || null, dest: waResult.dest || null }
     );
 
     if (waResult.ok) {
