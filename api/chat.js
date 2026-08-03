@@ -31,7 +31,7 @@ import {
   SCORING,
 } from '../lib/scoring.js';
 import { classifyStars } from '../lib/starClassify.js';
-import { sendConfirmationTemplate } from '../lib/aisensy.js';
+import { sendConfirmationTemplate, sendWhatsAppTemplate } from '../lib/aisensy.js';
 import { runAfterResponse } from '../lib/background.js';
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
 import { randomBytes } from 'crypto';
@@ -93,20 +93,40 @@ export default async function handler(req, res) {
     if (!okIp) return json(res, 429, { error: 'Too many messages. Please slow down.' });
 
     // ── One free question per phone number ──────────────────────────────────
-    // The free reading is once-per-person. Matching is on the last 10 digits, so
-    // '7017647487' and '+917017647487' count as the same number. Clearing cookies
-    // or using a new browser does not get around this. Fails OPEN on a DB error —
-    // a lookup outage must never block a genuine first-time lead.
+    // The free reading is once-per-person (matched on the last 10 digits, so
+    // '7017647487' and '+917017647487' are the same number). The WEB is no
+    // longer blocked — a repeat visitor sees the normal thank-you screen. We
+    // instead notify them on WhatsApp with the static 'alread_asked_question'
+    // template, create NO new lead, and generate NO reading. Fails OPEN on a DB
+    // error — a lookup outage must never block a genuine first-time lead.
     if (phone) {
       const priorLead = await findLeadByPhone(phone);
       if (priorLead && priorLead.session_id !== sessionId) {
         console.log(
-          `[chat] DUPLICATE_BLOCKED session=${sessionId} phone=${maskPhone(phone)} firstSession=${priorLead.session_id} firstSeen=${priorLead.created_at}`
+          `[chat] DUPLICATE session=${sessionId} phone=${maskPhone(phone)} firstSession=${priorLead.session_id} — sending already-asked notice`
         );
+        // Send the static "you already asked" template off the response path.
+        // The event is logged against the ORIGINAL lead (this session has no row).
+        runAfterResponse(async () => {
+          const waResult = await sendWhatsAppTemplate({
+            phone,
+            name,
+            campaign: process.env.AISENSY_CAMPAIGN_NAME_ALREADY_ASKED || 'alread_asked_question',
+            params: [],
+            tags: [],
+            attributes: {},
+          });
+          await insertEvent(
+            priorLead.session_id,
+            waResult.ok ? 'already_asked_notice_sent' : 'already_asked_notice_failed',
+            0,
+            { error: waResult.error || null, dest: waResult.dest || null, repeat_session: sessionId }
+          ).catch(() => {});
+        }, `dup:${sessionId}`);
+
+        // Same thank-you the frontend shows for a normal submission.
         return json(res, 200, {
-          reply: `Namaste ${name || ''}! I can see this WhatsApp number has already claimed its One Free Question, and your reading from Dr. Sneha Jain was sent there. 🔮 I would love to go deeper with you — just reply on WhatsApp and Dr. Sneha Jain will arrange a detailed personal consultation.`.replace(/\s+/g, ' ').trim(),
-          duplicate: true,
-          alreadyClaimed: true,
+          reply: `Namaskar ${name || ''}! Thank you for your question. You will get your personalized answer from Dr. Sneha Jain on your WhatsApp.`.replace(/\s+/g, ' ').trim(),
           leadCaptured: true,
         });
       }
@@ -442,6 +462,14 @@ async function sendConfirmationToWhatsApp(
  * an ISO timestamp. Buckets mirror the estimatedTime strings in the handler.
  */
 function computeReadingSendAt() {
+  // TESTING SWITCH: READING_DELAY_MODE=instant makes the reading due right now,
+  // so the piggyback drain (end of this same background run) sends it within
+  // seconds instead of after 30-60 min. Unset the env var to restore the
+  // production window — no code change needed.
+  if (process.env.READING_DELAY_MODE === 'instant') {
+    return new Date(Date.now() - 1000).toISOString();
+  }
+
   const loMin = 30;
   const hiMin = 60; // every reading is promised inside one hour
 

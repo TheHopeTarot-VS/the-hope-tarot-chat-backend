@@ -293,17 +293,13 @@
         <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
         <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
 
-        <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}">
-          <div class="tr-queue-badge">
-            <span class="tr-queue-label">Queue Position</span>
-            <span class="tr-queue-number" id="tr-queue-number-{{ section.id }}">#—</span>
-          </div>
-          <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}">
-            Your reading is in queue. Dr. Sneha Jain will deliver your personalized answer on WhatsApp within <strong id="tr-queue-eta-{{ section.id }}">—</strong>.
-          </p>
+        {%- comment -%} Queue box removed from view — the thank-you heading is the whole message now. {%- endcomment -%}
+        <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}" hidden>
+          <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}"></p>
+          <span id="tr-queue-number-{{ section.id }}"></span><span id="tr-queue-eta-{{ section.id }}"></span>
         </div>
 
-        {%- comment -%} Shown instead of the queue when this number already used its free question {%- endcomment -%}
+        {%- comment -%} Shown only for a safety-blocked question (see JS data.blocked). {%- endcomment -%}
         <div class="tr-claimed-info" id="tr-claimed-info-{{ section.id }}" hidden>
           <div class="tr-claimed-badge">Already Claimed</div>
           <p class="tr-claimed-message" id="tr-claimed-message-{{ section.id }}">
@@ -457,58 +453,8 @@
     });
   });
 
-  /* ── ONE FREE QUESTION: local claim memory ─────────────────────
-     Cookie is the FIRST gate — it stops a repeat visitor instantly, with no
-     network round-trip. The phone check on the server is the backstop for
-     cleared cookies / another device. A cookie alone is not authoritative
-     (incognito defeats it), which is why both layers exist.               */
-  var THT_CLAIM_KEY = 'tht_free_claimed';
-
-  function thtHasClaimed() {
-    try {
-      if (document.cookie.indexOf(THT_CLAIM_KEY + '=1') !== -1) return true;
-    } catch (e) {}
-    try {
-      if (window.localStorage && window.localStorage.getItem(THT_CLAIM_KEY) === '1') return true;
-    } catch (e) {}
-    return false;
-  }
-
-  function thtMarkClaimed() {
-    try {
-      document.cookie = THT_CLAIM_KEY + '=1; path=/; max-age=' + (365 * 24 * 60 * 60) + '; SameSite=Lax';
-    } catch (e) {}
-    try {
-      if (window.localStorage) window.localStorage.setItem(THT_CLAIM_KEY, '1');
-    } catch (e) {}
-  }
-
-  /* Switches the final screen into the "already claimed" state. */
-  function thtShowClaimed(message) {
-    var qInfoEl   = document.getElementById('tr-queue-info-' + sid);
-    var claimedEl = document.getElementById('tr-claimed-info-' + sid);
-    var headingEl = document.getElementById('tr-final-heading-' + sid);
-    var checkEl   = document.getElementById('tr-final-check-' + sid);
-    if (qInfoEl) qInfoEl.hidden = true;
-    if (claimedEl) claimedEl.hidden = false;
-    if (checkEl) checkEl.textContent = '!';
-    if (headingEl) headingEl.textContent = 'You have already claimed your One Free Question';
-    if (message) {
-      var msgEl = document.getElementById('tr-claimed-message-' + sid);
-      if (msgEl) msgEl.textContent = message;
-    }
-  }
-
   form.addEventListener('submit', function(e) {
     e.preventDefault();
-
-    /* Cookie gate FIRST — stop here, before cards are drawn and before any
-       API call, so a repeat visitor is stopped on the site itself. */
-    if (thtHasClaimed()) {
-      thtShowClaimed();
-      goTo('final');
-      return;
-    }
 
     /* ── Validate required fields ─────────────── */
     var nameVal = document.getElementById('tr-name-' + sid).value.trim();
@@ -837,11 +783,8 @@
         /* Send lead details (Name, DOB, POB, TOB, Phone, Question, Cards) to Supabase backend */
         sendLeadToBackend();
 
-        // Start message rotation
-        startMessageRotation();
-
-        // Proceed to preparing screen after short cards pause
-        setTimeout(function() { goTo('preparing'); }, 2800);
+        // Straight to the thank-you screen — no "preparing" rotator messages.
+        setTimeout(function() { goTo('final'); }, 1600);
       }, 900);
     }, 800);
   }
@@ -927,35 +870,11 @@
           return;
         }
 
-        // Server says this number already used its free question (cleared
-        // cookies, or a different device). Remember it locally so next time we
-        // stop them instantly, without a round-trip.
-        if (data && data.duplicate) {
-          thtMarkClaimed();
-          thtShowClaimed(data.reply);
-          return;
-        }
-
-        // Genuine new lead — record the claim locally.
-        thtMarkClaimed();
-
-        var qInfoEl = document.getElementById('tr-queue-info-' + sid);
-        if (data && data.queueNumber) {
-          var qNumEl = document.getElementById('tr-queue-number-' + sid);
-          var qEtaEl = document.getElementById('tr-queue-eta-' + sid);
-          if (qNumEl) qNumEl.textContent = '#' + data.queueNumber;
-          if (qEtaEl) qEtaEl.textContent = data.estimatedTime || '1 to 4 hours';
-        } else {
-          // Reached the screen but the API gave us no queue data — never leave
-          // the placeholder dashes on screen.
-          var qMsgEl = document.getElementById('tr-queue-message-' + sid);
-          if (qInfoEl) qInfoEl.hidden = true;
-          if (qMsgEl) qMsgEl.textContent = '';
-        }
+        // Normal submission (or a repeat number, which the server handles by
+        // sending a WhatsApp notice). The thank-you screen is already showing
+        // via the card flow — nothing more to do here.
       }).catch(function(err) {
         console.error('[THT Reading] API call failed:', err);
-        var qInfoElF = document.getElementById('tr-queue-info-' + sid);
-        if (qInfoElF) qInfoElF.hidden = true;
       });
     } catch (e) {
       console.error('[THT Reading] Send lead error:', e);
