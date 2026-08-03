@@ -12,6 +12,7 @@
 import { applyCors, json, readJson, clientKey } from '../lib/http.js';
 import { validateChatPayload } from '../lib/validate.js';
 import {
+  db,
   rateLimitOk,
   insertLead,
   getLead,
@@ -31,7 +32,7 @@ import {
   SCORING,
 } from '../lib/scoring.js';
 import { classifyStars } from '../lib/starClassify.js';
-import { sendConfirmationTemplate, sendWhatsAppTemplate } from '../lib/aisensy.js';
+import { sendConfirmationTemplate, sendReadingTemplate, sendWhatsAppTemplate } from '../lib/aisensy.js';
 import { runAfterResponse } from '../lib/background.js';
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
 import { randomBytes } from 'crypto';
@@ -376,6 +377,49 @@ async function doBackgroundWork(sessionId, ctx) {
   if (reading) {
     await insertMessages(sessionId, [{ role: 'assistant', content: reading }]);
     console.log(`[chat:bg] READING_STORED session=${sessionId} chars=${reading.length}`);
+
+    // TESTING (READING_DELAY_MODE=instant): deliver THIS lead's reading right
+    // here, in the same run, instead of leaving it for the dispatcher (which
+    // could be ~2 min behind on a slow LLM). Atomic claim (pending → sending)
+    // means the cron/piggyback can never also send it. Production (env unset)
+    // skips this and uses the normal scheduled dispatch.
+    if (process.env.READING_DELAY_MODE === 'instant') {
+      try {
+        const { data: claimed } = await db()
+          .from('leads')
+          .update({ reading_status: 'sending' })
+          .eq('session_id', sessionId)
+          .eq('reading_status', 'pending')
+          .select('session_id');
+        if (claimed && claimed.length) {
+          const waRes = await sendReadingTemplate({
+            phone,
+            name,
+            question: question || message,
+            cardSummary,
+            cards,
+            readingText: reading,
+            starRating: stars.stars,
+          });
+          await updateLead(sessionId, {
+            reading_status: waRes.ok ? 'sent' : 'failed',
+            whatsapp_sent: Boolean(waRes.ok),
+            whatsapp_msg_id: waRes.msgId || null,
+          });
+          await insertEvent(
+            sessionId,
+            waRes.ok ? 'whatsapp_reading_delivered' : 'whatsapp_reading_failed',
+            0,
+            { error: waRes.error || null, dest: waRes.dest || null, via: 'instant' }
+          ).catch(() => {});
+          console.log(`[chat:bg] INSTANT_SEND session=${sessionId} ok=${waRes.ok} err=${waRes.error || 'none'} dest=${waRes.dest || '-'}`);
+        }
+      } catch (instErr) {
+        // Fall back to the dispatcher — the row stays claimable / regenerable.
+        console.error(`[chat:bg] INSTANT_SEND_ERROR session=${sessionId} reason=${instErr?.message || instErr}`);
+        await updateLead(sessionId, { reading_status: 'pending' }).catch(() => {});
+      }
+    }
   } else {
     console.warn(`[chat:bg] READING_DEFERRED session=${sessionId} — dispatcher will regenerate at send time`);
   }
