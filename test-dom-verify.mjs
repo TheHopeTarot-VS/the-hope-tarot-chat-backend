@@ -5,7 +5,7 @@ const env = Object.fromEntries(
   readFileSync('.env', 'utf8')
     .split('\n')
     .filter(l => l && !l.startsWith('#') && l.includes('='))
-    .map(l => { const i = l.indexOf('='); return [l.slice(0,i).trim(), l.slice(i+1).trim()]; })
+    .map(l => { const i = l.indexOf('='); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; })
 );
 Object.assign(process.env, env);
 
@@ -13,13 +13,13 @@ const testSessId = 'dom-test-' + Date.now();
 console.log('Sending test request with session ID:', testSessId);
 
 const fullMsg = `Free Question Lead Submission:
-• Name: Vishal DOM Test
-• Date of Birth: 2004-09-05
-• Place of Birth: Agra
-• Time of Birth: 10:00 AM
-• Phone / WhatsApp: 7017647487
-• Question: Career guidance
-• Drawn Cards: Past: The Sun, Present: The Star, Future: The World`;
+• Name: 
+• Date of Birth:
+• Currently Living In: 
+• Time of Birth: 
+• Phone / WhatsApp: 
+• Question: 
+• Drawn Cards: Past: , Present: , Future: `;
 
 const res = await fetch('https://the-hope-tarot-chatbot.vercel.app/api/chat', {
   method: 'POST',

@@ -59,7 +59,7 @@ Visitor submits form (Shopify: tht-tarot-reading.liquid or tht-home-chat-intake.
         ▼
 api/chat.js  (handler)
   1. CORS + rate-limit (session + IP)
-  2. Duplicate phone?  → send 'alread_asked_question' template, return thank-you, STOP
+  2. Duplicate phone?  → send 'already_asked_question' template, return thank-you, STOP
   3. insertLead()  ← the ONE awaited DB write before responding
   4. Safety gate (screenQuestion) → if blocked, store canned reply, NO WhatsApp, return
   5. Compute queue number + estimatedTime (cosmetic)
@@ -81,7 +81,7 @@ doBackgroundWork()
   queue keeps moving even between cron ticks).
 
 Two WhatsApp messages per lead: **`lead_confirmation_v2`** (instant) and **`reading_ready_v1`**
-(scheduled). A repeat phone number gets **`alread_asked_question`** instead.
+(scheduled). A repeat phone number gets **`already_asked_question`** instead.
 
 ---
 
@@ -224,7 +224,7 @@ Dr. Sneha Jain.
 
 - Matched on the **last 10 digits** (`7017647487` == `+917017647487`). Server-side in `api/chat.js`.
 - A repeat number is **not blocked on the web** — it sees the normal thank-you screen — and
-  gets the static **`alread_asked_question`** WhatsApp template. No new lead row, no reading.
+  gets the static **`already_asked_question`** WhatsApp template. No new lead row, no reading.
 - Cookie/localStorage gating was **removed** from the theme.
 - Fails **open** (a DB lookup error never blocks a genuine first-timer).
 
@@ -245,7 +245,7 @@ git-ignored. `.env.example` documents them all.
 | `AISENSY_CAMPAIGN_API_KEY` | AiSensy send | set |
 | `AISENSY_CAMPAIGN_NAME_CONFIRMATION` | =`lead_confirmation_v2` | set |
 | `AISENSY_CAMPAIGN_NAME_READING_READY` | =`reading_ready_v1` | set |
-| `AISENSY_CAMPAIGN_NAME_ALREADY_ASKED` | =`alread_asked_question` (sic — exact name) | set |
+| `AISENSY_CAMPAIGN_NAME_ALREADY_ASKED` | =`already_asked_question` (renamed from the misspelt `alread_asked_question`) | **must be updated in Vercel** |
 | `AISENSY_CONFIRMATION_PARAMS` | =`name,name,question,phone,city` (maps the 5 vars of `lead_confirmation_v2`) | set |
 | `AISENSY_ENDPOINT` | AiSensy API base | set |
 | `CRON_SECRET` | gates `/api/dispatch-readings`; same value stored in Supabase Vault | set |
@@ -281,7 +281,7 @@ There is no test suite. Verification is `node --check <file>` for syntax + live 
 ## 12. External-service setup state
 
 - **AiSensy:** tags `1-star/2-star/3-star` created; templates + API campaigns live for
-  `lead_confirmation_v2` (5 vars), `reading_ready_v1` (4 vars), `alread_asked_question` (0 vars).
+  `lead_confirmation_v2` (5 vars), `reading_ready_v1` (4 vars), `already_asked_question` (0 vars).
   Agents A/B/C by star tier (needs Live Chat Agent role + tag rules). Full guide in `AISENSY-SETUP.md`.
 - **Supabase:** all 3 migrations applied; `pg_cron` job `dispatch-tarot-readings` runs every 5 min;
   `CRON_SECRET` stored in Vault as `cron_secret`.

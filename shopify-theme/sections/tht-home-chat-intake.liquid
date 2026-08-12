@@ -25,6 +25,7 @@
   assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
   assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
   assign disclaimer     = section.settings.disclaimer | default: 'AI assistant — not Dr. Sneha herself. For guidance only.'
+  assign business_wa    = section.settings.business_whatsapp | default: ''
   assign bg_cls         = section.settings.bg_class | default: 'tht-bg-parchment'
 -%}
 
@@ -109,12 +110,13 @@
 
               <div class="tr-field">
                 <label class="tr-label" for="tr-dob-{{ section.id }}">Date of Birth</label>
-                <input class="tr-input" type="date" id="tr-dob-{{ section.id }}" name="dob" required>
+                <input class="tr-input" type="date" id="tr-dob-{{ section.id }}" name="dob" min="1920-01-01" max="{{ 'now' | date: '%Y-%m-%d' }}" required>
               </div>
 
               <div class="tr-field">
-                <label class="tr-label" for="tr-pob-{{ section.id }}">Place of Birth</label>
-                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
+                <label class="tr-label" for="tr-pob-{{ section.id }}">CITY</label>
+                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country" data-city-autocomplete>
+                <script src="{{ 'tht-city-autocomplete.js' | asset_url }}" defer></script>
               </div>
 
               <div class="tr-field">
@@ -122,9 +124,30 @@
                 <input class="tr-input" type="time" id="tr-tob-{{ section.id }}" name="time_of_birth">
               </div>
 
-              <div class="tr-field tr-field--full">
+              <div class="tr-field">
                 <label class="tr-label" for="tr-phone-{{ section.id }}">WhatsApp / Phone Number</label>
                 <input class="tr-input" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="+91 98765 43210">
+              </div>
+
+              <div class="tr-field">
+                <label class="tr-label" id="tr-concern-label-{{ section.id }}">Concern</label>
+                <div class="tr-select" id="tr-concern-wrap-{{ section.id }}">
+                  <button type="button" class="tr-input tr-select-trigger" id="tr-concern-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tr-concern-label-{{ section.id }} tr-concern-trigger-{{ section.id }}">
+                    <span class="tr-select-text tr-select-placeholder">Select your concern</span>
+                    <svg class="tr-select-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <input type="hidden" id="tr-concern-{{ section.id }}" name="concern" value="">
+                  <ul class="tr-select-menu" id="tr-concern-menu-{{ section.id }}" role="listbox" aria-labelledby="tr-concern-label-{{ section.id }}" tabindex="-1" hidden>
+                    <li class="tr-select-option" role="option" data-value="Love/Relationships and Marriage" tabindex="-1">Love/Relationships and Marriage</li>
+                    <li class="tr-select-option" role="option" data-value="Career and Finance" tabindex="-1">Career and Finance</li>
+                    <li class="tr-select-option" role="option" data-value="Divorce" tabindex="-1">Divorce</li>
+                    <li class="tr-select-option" role="option" data-value="Visa" tabindex="-1">Visa</li>
+                    <li class="tr-select-option" role="option" data-value="Pregnancy" tabindex="-1">Pregnancy</li>
+                    <li class="tr-select-option" role="option" data-value="Health" tabindex="-1">Health</li>
+                    <li class="tr-select-option" role="option" data-value="Family" tabindex="-1">Family</li>
+                    <li class="tr-select-option" role="option" data-value="Others" tabindex="-1">Others</li>
+                  </ul>
+                </div>
               </div>
 
               <div class="tr-field tr-field--full">
@@ -166,9 +189,10 @@
       <div class="tr-confirm-card">
         <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
-        <div class="tr-confirm-row"><span class="tr-confirm-label">Place of Birth</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">CITY</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Time of Birth</span><span class="tr-confirm-value" id="tr-c-tob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Phone</span><span class="tr-confirm-value" id="tr-c-phone-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Concern</span><span class="tr-confirm-value" id="tr-c-concern-{{ section.id }}"></span></div>
         <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
       </div>
 
@@ -233,32 +257,39 @@
 
             <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
               <div class="tr-num-row">
-                <span class="tr-num-label">First card<span class="tr-num-pos">Past</span></span>
-                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="0">
+                <span class="tr-num-label">First card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="0">
                 <span class="tr-num-name">—</span>
               </div>
               <div class="tr-num-row">
-                <span class="tr-num-label">Second card<span class="tr-num-pos">Present</span></span>
-                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="1">
+                <span class="tr-num-label">Second card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="1">
                 <span class="tr-num-name">—</span>
               </div>
               <div class="tr-num-row">
-                <span class="tr-num-label">Third card<span class="tr-num-pos">Future</span></span>
-                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="2">
+                <span class="tr-num-label">Third card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="2">
                 <span class="tr-num-name">—</span>
               </div>
-              <p class="tr-num-hint">Each number draws from the full 78-card tarot deck</p>
+              <p class="tr-num-hint">Each number draws from the full 77-card tarot deck</p>
               <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
             </div>
           </div>
 
           <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
 
-          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}">
-            <span class="tr-pos-lbl">Past</span>
-            <span class="tr-pos-lbl">Present</span>
-            <span class="tr-pos-lbl">Future</span>
-          </div>
+          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}"></div>
+
+          {%- comment -%}
+            Appears after the cards are revealed. Cards stay on screen until the
+            visitor taps this — which captures the lead and opens WhatsApp with
+            their pre-filled question for our business number.
+          {%- endcomment -%}
+          <p class="tr-submit-hint" id="tr-submit-hint-{{ section.id }}" hidden>Submit your question to Dr. Sneha Jain WhatsApp</p>
+          <button type="button" class="tht-btn tht-btn-primary tr-submit-btn" id="tr-submit-btn-{{ section.id }}" hidden>
+            Submit &amp; Send on WhatsApp
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
         </div>
 
         <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
@@ -280,14 +311,31 @@
     {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
     <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
       <div class="tr-final-content">
+        {%- comment -%}
+          The three cards the visitor drew, kept in view above the thank-you
+          message. Filled by renderFinalCards() from selectedDeck; stays hidden
+          if no cards were drawn (and on the safety-blocked path).
+        {%- endcomment -%}
+        <div class="tr-final-cards" id="tr-final-cards-{{ section.id }}" hidden></div>
+
         <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
         <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
 
-        {%- comment -%} Queue box removed from view — the thank-you heading is the whole message now. {%- endcomment -%}
+        {%- comment -%} Queue position + ETA. Populated + unhidden by renderQueue() on submit. {%- endcomment -%}
         <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}" hidden>
           <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}"></p>
-          <span id="tr-queue-number-{{ section.id }}"></span><span id="tr-queue-eta-{{ section.id }}"></span>
+          <span class="tr-queue-eta" id="tr-queue-eta-{{ section.id }}"></span>
         </div>
+
+        {%- comment -%}
+          Primary post-submit action. handleSubmit() sets the href to the wa.me
+          link and unhides this; also the reliable fallback if the auto
+          window.open was blocked by the browser.
+        {%- endcomment -%}
+        <a href="#" class="tht-btn tht-btn-primary tr-wa-btn" id="tr-wa-btn-{{ section.id }}" target="_blank" rel="noopener" hidden>
+          Send my question on WhatsApp
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
 
         {%- comment -%} Shown only for a safety-blocked question (see JS data.blocked). {%- endcomment -%}
         <div class="tr-claimed-info" id="tr-claimed-info-{{ section.id }}" hidden>
@@ -429,6 +477,74 @@
     75%     { transform: translateX(4px); }
   }
   .tr-textarea { resize: vertical !important; min-height: 90px !important; }
+
+  /* ── Concern custom dropdown (themed, not a native <select>) ─────────── */
+  .tr-select { position: relative; }
+  .tr-select-trigger {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .tr-select-text {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tr-select-placeholder { color: rgba(43,24,29,0.45) !important; font-weight: 600 !important; }
+  .tr-select-caret {
+    flex: 0 0 auto;
+    color: var(--tht-wine, #9e4259);
+    transition: transform 0.2s ease;
+  }
+  .tr-select--open .tr-select-caret { transform: rotate(180deg); }
+  .tr-select--open .tr-select-trigger {
+    border-color: var(--tht-wine) !important;
+    box-shadow: 0 0 0 3px rgba(158,66,89,0.15) !important;
+  }
+  .tr-select-menu {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    max-height: 264px;
+    overflow-y: auto;
+    background: #ffffff;
+    border: 1.5px solid rgba(158,66,89,0.35);
+    border-radius: 10px;
+    box-shadow: 0 18px 44px rgba(43,24,29,0.20);
+    -webkit-overflow-scrolling: touch;
+  }
+  .tr-select-option {
+    padding: 0.7rem 0.85rem;
+    border-radius: 7px;
+    font-family: var(--tht-font-body) !important;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2b181d;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tr-select-option--active { background: rgba(158,66,89,0.10); }
+  .tr-select-option--selected,
+  .tr-select-option--selected.tr-select-option--active {
+    background: var(--tht-wine, #9e4259);
+    color: #ffffff;
+  }
+  @media (max-width: 600px) {
+    .tr-select-menu { max-height: 232px; }
+    .tr-select-option { padding: 0.8rem 0.85rem; font-size: 1rem; }
+  }
 
   /* Suggested Question Chips */
   .tr-suggestions {
@@ -845,6 +961,88 @@
   }
   .tr-final-btn { margin-top: 2rem !important; }
 
+  /* ── Submit button (after card reveal) + WhatsApp CTA ────────── */
+  /* The .tht-btn base sets display, so the `hidden` attribute needs an override
+     or these would show before their JS reveals them. */
+  .tr-submit-btn[hidden],
+  .tr-wa-btn[hidden] { display: none !important; }
+  .tr-submit-hint[hidden] { display: none !important; }
+  .tr-submit-hint {
+    text-align: center;
+    margin: 1.75rem 0 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--tht-forest-800, #2f4028);
+  }
+  .tr-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 auto;
+  }
+  .tr-wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem !important;
+  }
+  .tr-queue-eta {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  /* ── Drawn cards on the final screen ───────────────────────── */
+  .tr-final-cards {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: clamp(0.6rem, 2vw, 1.25rem);
+    margin: 0 auto 2rem;
+  }
+  .tr-final-cards[hidden] { display: none; }
+  .tr-fc-item {
+    margin: 0;
+    width: clamp(84px, 22vw, 124px);
+    text-align: center;
+    animation: trFcIn 0.5s ease both;
+  }
+  .tr-fc-item:nth-child(2) { animation-delay: 0.09s; }
+  .tr-fc-item:nth-child(3) { animation-delay: 0.18s; }
+  .tr-fc-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 45 / 78;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #c9a227;
+    box-shadow: 0 8px 22px rgba(120, 42, 61, 0.28);
+  }
+  .tr-fc-cap { display: block; margin-top: 0.5rem; }
+  .tr-fc-pos {
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+  .tr-fc-name {
+    display: block;
+    font-size: 0.74rem;
+    line-height: 1.25;
+    margin-top: 0.15rem;
+  }
+  @keyframes trFcIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tr-fc-item { animation: none; }
+  }
+
   /* ── Queue Info (Final Screen) ───────────────────────────────── */
   .tr-queue-info {
     margin: 1.75rem auto 0;
@@ -968,7 +1166,7 @@
     {n:"The Empress",i:"m03.jpg"},{n:"The Emperor",i:"m04.jpg"},{n:"The Hierophant",i:"m05.jpg"},
     {n:"The Lovers",i:"m06.jpg"},{n:"The Chariot",i:"m07.jpg"},{n:"Strength",i:"m08.jpg"},
     {n:"The Hermit",i:"m09.jpg"},{n:"Wheel of Fortune",i:"m10.jpg"},{n:"Justice",i:"m11.jpg"},
-    {n:"The Hanged Man",i:"m12.jpg"},{n:"Death",i:"m13.jpg"},{n:"Temperance",i:"m14.jpg"},
+    {n:"The Hanged Man",i:"m12.jpg"},{n:"Temperance",i:"m14.jpg"},
     {n:"The Devil",i:"m15.jpg"},{n:"The Tower",i:"m16.jpg"},{n:"The Star",i:"m17.jpg"},
     {n:"The Moon",i:"m18.jpg"},{n:"The Sun",i:"m19.jpg"},{n:"Judgement",i:"m20.jpg"},
     {n:"The World",i:"m21.jpg"},
@@ -999,9 +1197,12 @@
     return {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }} + CARD_IMG_PREFIX + filename;
   }
 
-  var VISUAL = 22;
+  var VISUAL = 21;
   var POSITIONS = ['Past','Present','Future'];
   var sid = {{ section.id | json }};
+  /* Business WhatsApp number the pre-filled form is sent to (digits only). Set
+     in the theme editor; if blank, wa.me opens with no recipient pre-selected. */
+  var BUSINESS_WA = {{ business_wa | json }};
 
   var screens   = document.querySelectorAll('#tht-home-intake-' + sid + ' .tr-screen');
   var form      = document.getElementById('tr-form-' + sid);
@@ -1019,6 +1220,7 @@
   var isSpread = false;
   var isRevealed = false;
   var mode = 'visual';
+  var queueNo = null;
 
   /* ── SCREEN MANAGER ─────────────────────────────────────────── */
   function goTo(name) {
@@ -1032,9 +1234,29 @@
     if (name === 'cards' && !isSpread) {
       setTimeout(spreadDeck, 300);
     }
+    /* Carry the drawn cards onto the thank-you screen. Hooked here rather than
+       at each goTo('final') call site so every path shows them. */
+    if (name === 'final') renderFinalCards();
     /* Scroll section into view */
     var section = document.getElementById('tht-home-intake-' + sid);
     if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ── FINAL SCREEN: the cards the visitor drew ─────────────── */
+  /* selectedDeck holds raw DECK entries here ({n, i}), not the reading page's
+     {name, img} shape. Names come from the hardcoded DECK, never user input. */
+  function renderFinalCards() {
+    var wrap = document.getElementById('tr-final-cards-' + sid);
+    if (!wrap || !selectedDeck.length) return;
+    wrap.innerHTML = selectedDeck.map(function(d, i) {
+      return '<figure class="tr-fc-item">'
+        +      '<img class="tr-fc-img" src="' + cardImgUrl(d.i) + '" alt="' + d.n + '" loading="lazy">'
+        +      '<figcaption class="tr-fc-cap">'
+        +        '<span class="tr-fc-name">' + d.n + '</span>'
+        +      '</figcaption>'
+        +    '</figure>';
+    }).join('');
+    wrap.hidden = false;
   }
 
   /* ── SUGGESTED QUESTION CHIPS ───────────────────────────────── */
@@ -1055,12 +1277,14 @@
     var pobVal   = document.getElementById('tr-pob-' + sid).value.trim();
     var phoneVal = document.getElementById('tr-phone-' + sid).value.trim();
     var qVal     = document.getElementById('tr-question-' + sid).value.trim();
+    var concernVal = document.getElementById('tr-concern-' + sid).value.trim();
 
     var missing = [];
     if (!nameVal)  missing.push('Full Name');
     if (!dobVal)   missing.push('Date of Birth');
-    if (!pobVal)   missing.push('Place of Birth');
+    if (!pobVal)   missing.push('City');
     if (!phoneVal) missing.push('Phone Number');
+    if (!concernVal) missing.push('Concern');
     if (!qVal)     missing.push('Your Question');
 
     if (missing.length > 0) {
@@ -1072,6 +1296,31 @@
             inp.removeEventListener('input', handler);
           });
         }
+      });
+      if (!concernVal) {
+        var ctrig = document.getElementById('tr-concern-trigger-' + sid);
+        if (ctrig) ctrig.classList.add('tr-input--error');
+      }
+      return;
+    }
+
+    /* Validate the DOB is a real, plausible past date — a type=date field still
+       accepts a mistyped 5-digit year (e.g. 57546). */
+    var dobEl = document.getElementById('tr-dob-' + sid);
+    var dobParts = String(dobVal).split('-');
+    var dobDate = new Date(dobVal);
+    var dobBad = dobParts[0].length !== 4
+      || isNaN(dobDate.getTime())
+      || dobDate.getFullYear() < 1920
+      || dobDate > new Date();
+    if (dobBad) {
+      dobEl.classList.add('tr-input--error');
+      dobEl.setCustomValidity('Please enter a valid date of birth.');
+      dobEl.reportValidity();
+      dobEl.addEventListener('input', function h() {
+        dobEl.classList.remove('tr-input--error');
+        dobEl.setCustomValidity('');
+        dobEl.removeEventListener('input', h);
       });
       return;
     }
@@ -1085,6 +1334,7 @@
     document.getElementById('tr-c-pob-' + sid).textContent = formData.place_of_birth || '—';
     document.getElementById('tr-c-tob-' + sid).textContent = formData.time_of_birth || 'Not provided';
     document.getElementById('tr-c-phone-' + sid).textContent = formData.phone || '—';
+    document.getElementById('tr-c-concern-' + sid).textContent = formData.concern || '—';
     document.getElementById('tr-c-question-' + sid).textContent = formData.question || '—';
 
     goTo('confirm');
@@ -1205,11 +1455,169 @@
       status.textContent = selectedDeck.map(function(c){ return c.n; }).join(' • ');
 
       setTimeout(function() {
-        sendLeadToBackend();
-        goTo('final'); // straight to thank-you — no "preparing" rotator
+        // Cards stay revealed. Show the submit button; nothing is submitted
+        // until the visitor taps it (handleSubmit).
+        var shint = document.getElementById('tr-submit-hint-' + sid);
+        if (shint) shint.hidden = false;
+        var sbtn = document.getElementById('tr-submit-btn-' + sid);
+        if (sbtn) sbtn.hidden = false;
       }, 2000);
     }, 1400);
   }
+
+  /* ── FORM FIELDS ───────────────────────────────────────────── */
+  /* One reader used by both the backend POST and the WhatsApp message, so the
+     two can never drift apart. formData is populated from the intake form. */
+  function readForm() {
+    function v(id, key) {
+      if (formData && formData[key]) return String(formData[key]).trim();
+      var el = document.getElementById(id + '-' + sid);
+      return el ? el.value.trim() : '';
+    }
+    return {
+      name: v('tr-name', 'name'),
+      dob: v('tr-dob', 'dob'),
+      pob: v('tr-pob', 'place_of_birth'),
+      tob: v('tr-tob', 'time_of_birth'),
+      phone: v('tr-phone', 'phone'),
+      question: v('tr-question', 'question'),
+      concern: v('tr-concern', 'concern')
+    };
+  }
+
+  /* ── CONCERN custom dropdown (themed, keyboard + touch friendly) ─── */
+  function initConcern() {
+    var wrap = document.getElementById('tr-concern-wrap-' + sid);
+    if (!wrap) return;
+    var trigger = document.getElementById('tr-concern-trigger-' + sid);
+    var menu = document.getElementById('tr-concern-menu-' + sid);
+    var hidden = document.getElementById('tr-concern-' + sid);
+    var textEl = trigger.querySelector('.tr-select-text');
+    var options = Array.prototype.slice.call(menu.querySelectorAll('.tr-select-option'));
+    var activeIdx = -1;
+
+    function isOpen() { return !menu.hidden; }
+    function onDocClick(e) { if (!wrap.contains(e.target)) close(); }
+    function open() {
+      if (isOpen()) return;
+      menu.hidden = false;
+      wrap.classList.add('tr-select--open');
+      trigger.setAttribute('aria-expanded', 'true');
+      var sel = -1;
+      options.forEach(function(o, i) { if (o.getAttribute('aria-selected') === 'true') sel = i; });
+      setActive(sel >= 0 ? sel : 0);
+      document.addEventListener('click', onDocClick, true);
+    }
+    function close() {
+      if (!isOpen()) return;
+      menu.hidden = true;
+      wrap.classList.remove('tr-select--open');
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', onDocClick, true);
+    }
+    function setActive(i) {
+      if (i < 0 || i >= options.length) return;
+      options.forEach(function(o) { o.classList.remove('tr-select-option--active'); });
+      activeIdx = i;
+      options[i].classList.add('tr-select-option--active');
+      options[i].scrollIntoView({ block: 'nearest' });
+    }
+    function choose(opt) {
+      hidden.value = opt.getAttribute('data-value');
+      textEl.textContent = opt.textContent;
+      textEl.classList.remove('tr-select-placeholder');
+      options.forEach(function(o) {
+        var on = o === opt;
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+        o.classList.toggle('tr-select-option--selected', on);
+      });
+      trigger.classList.remove('tr-input--error');
+      close();
+      trigger.focus();
+    }
+
+    trigger.addEventListener('click', function() { isOpen() ? close() : open(); });
+    trigger.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!isOpen()) open(); else setActive(Math.min(activeIdx + 1, options.length - 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (isOpen()) setActive(Math.max(activeIdx - 1, 0)); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (isOpen() && activeIdx >= 0) choose(options[activeIdx]); else open(); }
+    });
+    options.forEach(function(opt, i) {
+      opt.addEventListener('click', function() { choose(opt); });
+      opt.addEventListener('mousemove', function() { setActive(i); });
+    });
+  }
+  initConcern();
+
+  /* wa.me deep link carrying the visitor's details as the message THEY send to
+     our business number. Sending it themselves opens the 24h WhatsApp window,
+     which is what makes the reading reply (15–30 min later) deliver reliably. */
+  function buildWhatsAppLink() {
+    var f = readForm();
+    var cn = selectedDeck.map(function(d) { return d.n; });
+    var msg = [
+      "Here's my information for the one free question.",
+      'Name: ' + (f.name || 'Not provided'),
+      'Date of Birth: ' + (f.dob || 'Not provided'),
+      'CITY: ' + (f.pob || 'Not provided'),
+      'Time of Birth: ' + (f.tob || 'Not provided'),
+      'Ph. No: ' + (f.phone || 'Not provided'),
+      'Concern: ' + (f.concern || 'Not provided'),
+      'Question: ' + (f.question || 'Not provided'),
+      'Cards Drew: ',
+      'Card 1- ' + (cn[0] || 'Not provided'),
+      'Card 2- ' + (cn[1] || 'Not provided'),
+      'Card 3- ' + (cn[2] || 'Not provided')
+    ].join('\n');
+    var num = String(BUSINESS_WA || '').replace(/\D/g, '');
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+  }
+
+  /* Cosmetic queue position, 90–150, shown on the thank-you screen. */
+  function renderQueue() {
+    var qn = queueNo || (90 + Math.floor(Math.random() * 61));
+    var box = document.getElementById('tr-queue-info-' + sid);
+    var msg = document.getElementById('tr-queue-message-' + sid);
+    var eta = document.getElementById('tr-queue-eta-' + sid);
+    if (msg) msg.textContent = 'You are number ' + qn + " in today's reading queue.";
+    if (eta) eta.textContent = 'Send the WhatsApp message now — your personalised reading from Dr. Sneha Jain arrives within 15–30 minutes.';
+    if (box) box.hidden = false;
+  }
+
+  /* ── SUBMIT → capture lead + open WhatsApp ─────────────────── */
+  var submitted = false;
+  function handleSubmit() {
+    if (submitted) return;
+    submitted = true;
+
+    /* Queue number generated ONCE here so the web thank-you screen and the
+       WhatsApp thank-you (thank_you_reply_v1, sent by the backend) show the
+       SAME number. Passed to the backend in sendLeadToBackend(). */
+    queueNo = 90 + Math.floor(Math.random() * 61);
+
+    var btn = document.getElementById('tr-submit-btn-' + sid);
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening WhatsApp…'; }
+
+    var waLink = buildWhatsAppLink();
+
+    /* Capture the lead + kick off reading generation on the backend. NOT the
+       first WhatsApp message any more — the visitor sends that themselves. */
+    sendLeadToBackend();
+
+    /* Thank-you screen: queue, the drawn cards, and the WhatsApp button. */
+    renderQueue();
+    var wa = document.getElementById('tr-wa-btn-' + sid);
+    if (wa) { wa.href = waLink; wa.hidden = false; }
+    goTo('final');
+
+    /* Best-effort auto-open (still inside the click gesture). The visible
+       button above is the guaranteed path if a browser blocks this. */
+    window.open(waLink, '_blank');
+  }
+
+  var submitBtn = document.getElementById('tr-submit-btn-' + sid);
+  if (submitBtn) submitBtn.addEventListener('click', handleSubmit);
 
   /* ── MODE TOGGLE (Visual vs Number) ─────────────────────────── */
   modeTog.querySelectorAll('.tr-mode-btn').forEach(function(btn) {
@@ -1222,7 +1630,7 @@
       if (mode === 'number') {
         numPanel.style.display = 'flex';
         deckEl.classList.add('tr-dimmed');
-        status.textContent = 'Enter card numbers 1–78';
+        status.textContent = 'Enter card numbers 1–77';
       } else {
         numPanel.style.display = 'none';
         deckEl.classList.remove('tr-dimmed');
@@ -1241,7 +1649,7 @@
       var nameSpan = row.querySelector('.tr-num-name');
       var val = parseInt(this.value, 10);
 
-      if (val >= 1 && val <= 78) {
+      if (val >= 1 && val <= 77) {
         var card = DECK[val - 1];
         nameSpan.textContent = card.n;
         nameSpan.classList.add('tr-num-name--active');
@@ -1253,7 +1661,7 @@
       var allValid = true;
       numInputs.forEach(function(inp) {
         var v = parseInt(inp.value, 10);
-        if (!v || v < 1 || v > 78) allValid = false;
+        if (!v || v < 1 || v > 77) allValid = false;
       });
       numSubmit.disabled = !allValid;
     });
@@ -1268,8 +1676,17 @@
       selectedDeck.push(DECK[val]);
     });
 
-    sendLeadToBackend();
-    goTo('final'); // straight to thank-you — no "preparing" rotator
+    // Show the chosen cards + the submit button; the visitor submits when ready
+    // (handleSubmit), which captures the lead and opens WhatsApp. The card
+    // images appear on the thank-you screen via renderFinalCards().
+    numPanel.style.display = 'none';
+    modeTog.style.display = 'none';
+    heading.textContent = 'Your Cards Are Ready';
+    status.textContent = selectedDeck.map(function(c){ return c.n; }).join(' • ');
+    var shint = document.getElementById('tr-submit-hint-' + sid);
+    if (shint) shint.hidden = false;
+    var sbtn = document.getElementById('tr-submit-btn-' + sid);
+    if (sbtn) sbtn.hidden = false;
   });
 
   /* ── ROTATING LOADING MESSAGES ──────────────────────────────── */
@@ -1321,32 +1738,34 @@
       // Always generate a fresh session ID per submission — each lead gets its own row
       var sessionId = 'home-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-      var nameVal     = formData.name || '';
-      var dobVal      = formData.dob || '';
-      var pobVal      = formData.place_of_birth || '';
-      var tobVal      = formData.time_of_birth || '';
-      var phoneVal    = formData.phone || '';
-      var questionVal = formData.question || '';
+      var f = readForm();
+      var nameVal = f.name, dobVal = f.dob, pobVal = f.pob,
+          tobVal = f.tob, phoneVal = f.phone, questionVal = f.question,
+          concernVal = f.concern;
 
       var cardSummary = selectedDeck.map(function(c, i) {
-        return POSITIONS[i] + ': ' + c.n;
+        return (i + 1) + '. ' + c.n;
       }).join(', ');
 
       var fullMessage = [
         'Free Question Lead Submission:',
         '\u2022 Name: ' + (nameVal || 'Not provided'),
         '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
-        '\u2022 Place of Birth: ' + (pobVal || 'Not provided'),
+        '\u2022 CITY: ' + (pobVal || 'Not provided'),
         '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
         '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
+        '\u2022 Concern: ' + (concernVal || 'Not provided'),
         '\u2022 Question: ' + (questionVal || 'General reading'),
         '\u2022 Drawn Cards: ' + cardSummary
       ].join('\n');
 
       var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
 
+      // keepalive: the request must survive the tab losing focus when WhatsApp
+      // opens right after this call.
       fetch(apiEndpoint + '/api/chat', {
         method: 'POST',
+        keepalive: true,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId: sessionId,
@@ -1357,6 +1776,8 @@
           pob: pobVal || null,
           tob: tobVal || null,
           question: questionVal || null,
+          concern: concernVal || null,
+          queueNumber: queueNo,
           cards: selectedDeck.map(function(c) { return { n: c.n, i: c.i }; }),
           cardSummary: cardSummary,
           consent: true,
@@ -1380,7 +1801,13 @@
           var bc = document.getElementById('tr-claimed-info-' + sid);
           var bh = document.getElementById('tr-final-heading-' + sid);
           var bk = document.getElementById('tr-final-check-' + sid);
+          var bwa = document.getElementById('tr-wa-btn-' + sid);
           if (bq) bq.hidden = true;
+          if (bwa) bwa.hidden = true;
+          // No reading is coming on this path, so the drawn cards would imply
+          // something that will not arrive.
+          var bfc = document.getElementById('tr-final-cards-' + sid);
+          if (bfc) bfc.hidden = true;
           if (bc) {
             bc.hidden = false;
             var bBadge = bc.querySelector('.tr-claimed-badge');
@@ -1489,6 +1916,17 @@
       "id": "left_panel_description",
       "label": "Left Panel Description",
       "default": "Each card drawn holds a mirror to your current energy. Focus on your intention as you pick 3 cards — the ancient Major Arcana will illuminate your path."
+    },
+    {
+      "type": "header",
+      "content": "WhatsApp"
+    },
+    {
+      "type": "text",
+      "id": "business_whatsapp",
+      "label": "Business WhatsApp number",
+      "info": "International format, digits only (e.g. 919812345678). The visitor's pre-filled question is sent here when they tap Submit.",
+      "default": "917428474800"
     },
     {
       "type": "header",

@@ -1,1 +1,89 @@
-{"sections":{"reading":{"type":"tht-tarot-reading","blocks":{"suggested_question_EEaAwP":{"type":"suggested_question","settings":{"question_text":"will my visa be approved?"}},"sq_1":{"type":"suggested_question","settings":{"question_text":"Will I Get married to my partner?"}},"sq_2":{"type":"suggested_question","settings":{"question_text":"will my ex come back into my life?"}},"sq_3":{"type":"suggested_question","settings":{"question_text":"When will my finances Improve?"}},"sq_4":{"type":"suggested_question","settings":{"question_text":"will I get my desired job?"}},"sq_5":{"type":"suggested_question","settings":{"question_text":"will my business be profitable?"}},"sq_6":{"type":"suggested_question","settings":{"question_text":"Is my partner loyal to me?"}}},"block_order":["suggested_question_EEaAwP","sq_1","sq_2","sq_3","sq_4","sq_5","sq_6"],"settings":{"eyebrow":"","heading":"Find the Clarity You Need Today","description":"Ask any question and receive a personalized tarot reading from Dr. Sneha Jain, delivered directly to your WhatsApp.","thank_you_message":"Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp","services_button_text":"Explore Our Services","services_button_link":"shopify:\/\/pages\/services","disclaimer":""}}},"order":["reading"]}
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "reading": {
+      "type": "tht-tarot-reading",
+      "blocks": {
+        "suggested_question_EEaAwP": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will my visa be approved?"
+          }
+        },
+        "sq_1": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "Will I Get married to my partner?"
+          }
+        },
+        "sq_2": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will my ex come back into my life?"
+          }
+        },
+        "sq_3": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "When will my finances Improve?"
+          }
+        },
+        "sq_4": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will I get my desired job?"
+          }
+        },
+        "sq_5": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will my business be profitable?"
+          }
+        },
+        "sq_6": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "Is my partner loyal to me?"
+          }
+        }
+      },
+      "block_order": [
+        "suggested_question_EEaAwP",
+        "sq_1",
+        "sq_2",
+        "sq_3",
+        "sq_4",
+        "sq_5",
+        "sq_6"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-velvet",
+        "remove_card_frame": false,
+        "reduce_padding": false,
+        "eyebrow": "",
+        "heading": "Find the Clarity You Need Today",
+        "description": "Ask any question and receive a personalized tarot reading from Dr. Sneha Jain, delivered directly to your WhatsApp.",
+        "left_panel_eyebrow": "Sacred Tarot Guidance",
+        "left_panel_heading": "Trust the Cards, Embrace Your Journey",
+        "left_panel_description": "Each card drawn holds a mirror to your current energy. Focus on your intention as you pick 3 cards — the ancient Major Arcana will illuminate your path.",
+        "left_panel_bullets": "Past: Root influences & foundational energy\nPresent: Current opportunities & inner state\nFuture: Upcoming alignment & direction",
+        "business_whatsapp": "917428474800",
+        "thank_you_message": "Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp",
+        "services_button_text": "Explore Our Services",
+        "services_button_link": "shopify://pages/services",
+        "disclaimer": ""
+      }
+    }
+  },
+  "order": [
+    "reading"
+  ]
+}

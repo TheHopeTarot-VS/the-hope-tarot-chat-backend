@@ -46,6 +46,9 @@ export function validateChatPayload(body) {
   const rawQuestion = body.question || body.user_question || '';
   const question = String(rawQuestion || '').trim().slice(0, 1000) || null;
 
+  const rawConcern = body.concern || '';
+  const concern = String(rawConcern || '').trim().slice(0, 60) || null;
+
   // ── Cards (array of {n, i} or {name, image} objects) ─────────────────────
   const rawCards = Array.isArray(body.cards) ? body.cards : [];
   const cards = rawCards.slice(0, 3).map((c) => {
@@ -64,15 +67,15 @@ export function validateChatPayload(body) {
     const lines = ['Free Question Lead Submission:'];
     lines.push('• Name: ' + (name || 'Not provided'));
     lines.push('• Date of Birth: ' + (dob || 'Not provided'));
-    lines.push('• Currently Living In: ' + (pob || 'Not provided'));
+    lines.push('• CITY: ' + (pob || 'Not provided'));
     lines.push('• Time of Birth: ' + (tob || 'Not provided'));
     lines.push('• Phone / WhatsApp: ' + (phone || 'Not provided'));
     lines.push('• Question: ' + (question || 'General reading'));
+    if (concern) lines.push('• Concern: ' + concern);
     if (cardSummary) {
       lines.push('• Drawn Cards: ' + cardSummary);
     } else if (cards.length > 0) {
-      const positions = ['Past', 'Present', 'Future'];
-      lines.push('• Drawn Cards: ' + cards.map((c, i) => positions[i] + ': ' + c).join(', '));
+      lines.push('• Drawn Cards: ' + cards.map((c, i) => (i + 1) + '. ' + c).join(', '));
     }
     message = lines.join('\n');
   }
@@ -97,6 +100,12 @@ export function validateChatPayload(body) {
     ? Math.max(1, Math.min(999, Math.trunc(body.visitCount)))
     : 1;
 
+  // The queue number the web thank-you screen showed the visitor, echoed back so
+  // the WhatsApp thank-you (thank_you_reply_v1) can display the SAME number.
+  const queueNumber = Number.isFinite(body.queueNumber)
+    ? Math.max(1, Math.min(9999, Math.trunc(body.queueNumber)))
+    : null;
+
   return {
     ok: true,
     value: {
@@ -105,6 +114,7 @@ export function validateChatPayload(body) {
       history,
       consent: body.consent === true || Boolean(phone || email || name || dob),
       visitCount,
+      queueNumber,
       phone,
       email,
       name,
@@ -112,6 +122,7 @@ export function validateChatPayload(body) {
       pob,
       tob,
       question,
+      concern,
       cards,
       cardSummary,
       context: {

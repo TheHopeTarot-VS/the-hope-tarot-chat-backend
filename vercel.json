@@ -17,6 +17,10 @@
     "api/dispatch-readings.js": {
       "memory": 512,
       "maxDuration": 60
+    },
+    "api/whatsapp-incoming.js": {
+      "memory": 512,
+      "maxDuration": 30
     }
   },
   "crons": [

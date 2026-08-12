@@ -18,6 +18,7 @@
   assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
   assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
   assign disclaimer     = section.settings.disclaimer | default: 'AI assistant — not Dr. Sneha herself. For guidance only.'
+  assign business_wa    = section.settings.business_whatsapp | default: ''
 -%}
 
 {%- comment -%} Config JSON — JS reads from here, never from hardcoded strings {%- endcomment -%}
@@ -92,7 +93,7 @@
             </li>
             <li>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Direct Answer Delivered to Your WhatsApp</span>
+              <span>A Direct, Private Answer — Just for You</span>
             </li>
           </ul>
         </div>
@@ -100,51 +101,126 @@
         {%- comment -%} Right Column: Major Section (The Intake Form) {%- endcomment -%}
         <div class="tr-intake-right">
           <form class="tr-form" id="tr-form-{{ section.id }}" autocomplete="off" novalidate>
-            <div class="tr-form-grid">
-              <div class="tr-field">
-                <label class="tr-label" for="tr-name-{{ section.id }}">Full Name</label>
-                <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="Enter your full name">
-              </div>
+            {%- comment -%} Progress indicator {%- endcomment -%}
+            <div class="tr-steps" id="tr-steps-{{ section.id }}" aria-hidden="true">
+              <span class="tr-step is-active" data-step="1"><b>1</b></span>
+              <span class="tr-step-line"></span>
+              <span class="tr-step" data-step="2"><b>2</b></span>
+            </div>
+            <p class="tr-form-status" id="tr-form-status-{{ section.id }}" role="alert" aria-live="polite"></p>
 
-              <div class="tr-field">
-                <label class="tr-label" for="tr-dob-{{ section.id }}">Date of Birth</label>
-                <input class="tr-input" type="date" id="tr-dob-{{ section.id }}" name="dob" required>
-              </div>
+            {%- comment -%} ── PHASE 1 — Name · Concern · Question ── {%- endcomment -%}
+            <div class="tr-phase is-active" data-phase="1">
+              {%- if section.settings.phase1_heading != blank -%}
+                <p class="tr-phase-title">{{ section.settings.phase1_heading }}</p>
+              {%- endif -%}
+              <div class="tr-form-grid">
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-name-{{ section.id }}">{{ section.settings.label_name | default: 'Name' }}</label>
+                  <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="{{ section.settings.ph_name | default: 'Enter your full name' | escape }}">
+                </div>
 
-              <div class="tr-field">
-                <label class="tr-label" for="tr-pob-{{ section.id }}">Current City</label>
-                <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country">
-              </div>
-
-              <div class="tr-field">
-                <label class="tr-label" for="tr-tob-{{ section.id }}">Time of Birth <span class="tr-optional">(optional)</span></label>
-                <input class="tr-input" type="time" id="tr-tob-{{ section.id }}" name="time_of_birth">
-              </div>
-
-              <div class="tr-field tr-field--full">
-                <label class="tr-label" for="tr-phone-{{ section.id }}">WhatsApp / Phone Number</label>
-                <input class="tr-input" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="+91 98765 43210">
-              </div>
-
-              <div class="tr-field tr-field--full">
-                <label class="tr-label" for="tr-question-{{ section.id }}">Your Question</label>
-                <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="What guidance do you seek?" rows="3"></textarea>
-                {%- if q_blocks.size > 0 -%}
-                  <div class="tr-suggestions">
-                    {%- for block in q_blocks -%}
-                      <button type="button" class="tr-chip" data-question="{{ block.settings.question_text | escape }}" {{ block.shopify_attributes }}>
-                        {{ block.settings.question_text }}
-                      </button>
-                    {%- endfor -%}
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" id="tr-concern-label-{{ section.id }}">{{ section.settings.label_concern | default: 'Concern' }}</label>
+                  <div class="tr-select" id="tr-concern-wrap-{{ section.id }}">
+                    <button type="button" class="tr-input tr-select-trigger" id="tr-concern-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tr-concern-label-{{ section.id }} tr-concern-trigger-{{ section.id }}">
+                      <span class="tr-select-text tr-select-placeholder">{{ section.settings.ph_concern | default: 'Select your concern' }}</span>
+                      <svg class="tr-select-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <input type="hidden" id="tr-concern-{{ section.id }}" name="concern" value="">
+                    <ul class="tr-select-menu" id="tr-concern-menu-{{ section.id }}" role="listbox" aria-labelledby="tr-concern-label-{{ section.id }}" tabindex="-1" hidden>
+                      <li class="tr-select-option" role="option" data-value="Love/Relationships and Marriage" tabindex="-1">Love/Relationships and Marriage</li>
+                      <li class="tr-select-option" role="option" data-value="Career and Finance" tabindex="-1">Career and Finance</li>
+                      <li class="tr-select-option" role="option" data-value="Divorce" tabindex="-1">Divorce</li>
+                      <li class="tr-select-option" role="option" data-value="Visa" tabindex="-1">Visa</li>
+                      <li class="tr-select-option" role="option" data-value="Pregnancy" tabindex="-1">Pregnancy</li>
+                      <li class="tr-select-option" role="option" data-value="Health" tabindex="-1">Health</li>
+                      <li class="tr-select-option" role="option" data-value="Family" tabindex="-1">Family</li>
+                      <li class="tr-select-option" role="option" data-value="Others" tabindex="-1">Others</li>
+                    </ul>
                   </div>
-                {%- endif -%}
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-question-{{ section.id }}">{{ section.settings.label_question | default: 'Your Question' }}</label>
+                  <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="{{ section.settings.ph_question | default: 'What guidance do you seek?' | escape }}" rows="3"></textarea>
+                  {%- if q_blocks.size > 0 -%}
+                    <div class="tr-select tr-suggest" id="tr-suggest-wrap-{{ section.id }}">
+                      <button type="button" class="tr-input tr-select-trigger tr-suggest-trigger" id="tr-suggest-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="tr-select-text tr-select-placeholder">Need ideas? Pick a suggested question</span>
+                        <svg class="tr-select-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                      <ul class="tr-select-menu tr-suggest-menu" id="tr-suggest-menu-{{ section.id }}" role="listbox" tabindex="-1" hidden>
+                        {%- for block in q_blocks -%}
+                          <li class="tr-select-option tr-suggest-option" role="option" data-question="{{ block.settings.question_text | escape }}" tabindex="-1" {{ block.shopify_attributes }}>{{ block.settings.question_text }}</li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+              <div class="tr-phase-nav">
+                <button type="button" class="tht-btn tht-btn-primary tr-phase-next" data-next>
+                  {{ section.settings.btn_continue | default: 'Continue' }}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
               </div>
             </div>
 
-            <button type="submit" class="tht-btn tht-btn-primary tr-submit">
-              Draw My Cards
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-            </button>
+            {%- comment -%} ── PHASE 2 — Date of Birth · Time of Birth · City ── {%- endcomment -%}
+            <div class="tr-phase" data-phase="2" hidden>
+              {%- if section.settings.phase2_heading != blank -%}
+                <p class="tr-phase-title">{{ section.settings.phase2_heading }}</p>
+              {%- endif -%}
+              <div class="tr-form-grid">
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label">{{ section.settings.label_dob | default: 'Date of Birth' }}</label>
+                  <div class="tr-wheels" id="tr-dobwheels-{{ section.id }}" data-dobwheels>
+                    <div class="tr-wheels-caps"><span>Day</span><span>Month</span><span>Year</span></div>
+                    <div class="tr-wheels-row">
+                      <div class="tr-wheel" data-wheel="day" role="listbox" aria-label="Day" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="month" role="listbox" aria-label="Month" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="year" role="listbox" aria-label="Year" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheels-band" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="tr-dob-{{ section.id }}" name="dob" value="">
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label">{{ section.settings.label_tob | default: 'Time of Birth' }} <span class="tr-optional">(optional)</span></label>
+                  <div class="tr-wheels" id="tr-tobwheels-{{ section.id }}" data-tobwheels>
+                    <div class="tr-wheels-caps"><span>Hour</span><span>Min</span><span>AM/PM</span></div>
+                    <div class="tr-wheels-row">
+                      <div class="tr-wheel" data-wheel="hour" role="listbox" aria-label="Hour" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="minute" role="listbox" aria-label="Minute" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="ampm" role="listbox" aria-label="AM or PM" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheels-band" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="tr-tob-{{ section.id }}" name="time_of_birth" value="">
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-pob-{{ section.id }}">{{ section.settings.label_city | default: 'City' }}</label>
+                  <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="{{ section.settings.ph_city | default: 'City, Country' | escape }}" autocomplete="off" data-city-autocomplete>
+                  <script src="{{ 'tht-city-autocomplete.js' | asset_url }}" defer></script>
+                </div>
+              </div>
+              <div class="tr-phase-nav">
+                <button type="button" class="tht-btn tht-btn-ghost tr-phase-back" data-back>Back</button>
+                <button type="submit" class="tht-btn tht-btn-primary tr-phase-next">
+                  {{ section.settings.btn_continue | default: 'Continue' }}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            {%- comment -%}
+              Phone was PHASE 3 here; it now lives on the final card screen
+              (#tr-final-phone, after the cards are drawn), so it is captured right
+              before the WhatsApp hand-off. Phase 2's button submits the form.
+            {%- endcomment -%}
           </form>
         </div>
       </div>
@@ -164,9 +240,9 @@
       <div class="tr-confirm-card">
         <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
-        <div class="tr-confirm-row"><span class="tr-confirm-label">Current City / Place of Living</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">CITY</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
         <div class="tr-confirm-row"><span class="tr-confirm-label">Time of Birth</span><span class="tr-confirm-value" id="tr-c-tob-{{ section.id }}"></span></div>
-        <div class="tr-confirm-row"><span class="tr-confirm-label">Phone</span><span class="tr-confirm-value" id="tr-c-phone-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Concern</span><span class="tr-confirm-value" id="tr-c-concern-{{ section.id }}"></span></div>
         <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
       </div>
 
@@ -185,6 +261,9 @@
       {%- comment -%} Left Column: Modular Text Block {%- endcomment -%}
       <div class="tr-cards-left-panel" id="tr-cards-left-panel-{{ section.id }}">
         <div class="tr-cards-left-card">
+          {%- if section.settings.left_panel_image != blank -%}
+            <img class="tr-cards-left-img" src="{{ section.settings.left_panel_image | image_url: width: 640 }}" alt="{{ section.settings.left_panel_heading | escape }}" loading="lazy">
+          {%- endif -%}
           {%- if section.settings.left_panel_eyebrow != blank -%}
             <p class="tr-cards-left-eyebrow">
               <span class="tr-cards-left-line"></span>
@@ -224,6 +303,7 @@
         {%- comment -%} SCREENS 2-4: SHUFFLE / PICK / REVEAL {%- endcomment -%}
         <div class="tr-screen" data-screen="cards" id="tr-cards-{{ section.id }}">
           <div class="tr-cards-header" id="tr-cards-header-{{ section.id }}">
+            <button type="button" class="tr-cards-back" id="tr-cards-back-{{ section.id }}">← Edit my details</button>
             <h2 class="tr-heading" id="tr-cards-heading-{{ section.id }}">Shuffle & Draw</h2>
             <p class="tr-cards-status" id="tr-cards-status-{{ section.id }}"></p>
             <div class="tr-selection-dots" id="tr-dots-{{ section.id }}">
@@ -239,21 +319,21 @@
             {%- comment -%} Number input panel {%- endcomment -%}
             <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
               <div class="tr-num-row">
-                <span class="tr-num-label">First card<span class="tr-num-pos">Past</span></span>
-                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="0">
+                <span class="tr-num-label">First card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="0">
                 <span class="tr-num-name">—</span>
               </div>
               <div class="tr-num-row">
-                <span class="tr-num-label">Second card<span class="tr-num-pos">Present</span></span>
-                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="1">
+                <span class="tr-num-label">Second card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="1">
                 <span class="tr-num-name">—</span>
               </div>
               <div class="tr-num-row">
-                <span class="tr-num-label">Third card<span class="tr-num-pos">Future</span></span>
-                <input class="tr-num-input" type="number" min="1" max="78" placeholder="1–78" data-slot="2">
+                <span class="tr-num-label">Third card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="2">
                 <span class="tr-num-name">—</span>
               </div>
-              <p class="tr-num-hint">Each number draws from the full 78-card tarot deck</p>
+              <p class="tr-num-hint">Each number draws from the full 77-card tarot deck</p>
               <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
             </div>
           </div>
@@ -261,12 +341,53 @@
           {%- comment -%} Card deck container — JS builds 22 visual cards here {%- endcomment -%}
           <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
 
-          {%- comment -%} Position labels under revealed cards {%- endcomment -%}
-          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}">
-            <span class="tr-pos-lbl">Past</span>
-            <span class="tr-pos-lbl">Present</span>
-            <span class="tr-pos-lbl">Future</span>
+          {%- comment -%} Position-label row kept (empty) so the reveal JS refs stay valid {%- endcomment -%}
+          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}"></div>
+
+          {%- comment -%}
+            Appears after the cards are revealed. The cards stay on screen until
+            the visitor taps this — which captures the lead and opens WhatsApp
+            with their pre-filled question for our business number.
+          {%- endcomment -%}
+          {%- comment -%}
+            Phone is collected HERE now — after the cards are drawn, right before the
+            WhatsApp hand-off. Revealed together with the submit button by triggerReveal().
+          {%- endcomment -%}
+          <div class="tr-final-phone" id="tr-final-phone-{{ section.id }}" hidden>
+            {%- if section.settings.phone_step_heading != blank -%}
+              <p class="tr-final-phone-title">{{ section.settings.phone_step_heading }}</p>
+            {%- endif -%}
+            <label class="tr-label" for="tr-phone-{{ section.id }}">{{ section.settings.phone_step_label | default: 'Your WhatsApp Number' }}</label>
+            <div class="tr-phone-row">
+              <select class="tr-input tr-cc" id="tr-cc-{{ section.id }}" aria-label="Country code">
+                <option value="91" selected>🇮🇳 +91</option>
+                <option value="1">🇺🇸 +1</option>
+                <option value="44">🇬🇧 +44</option>
+                <option value="971">🇦🇪 +971</option>
+                <option value="966">🇸🇦 +966</option>
+                <option value="974">🇶🇦 +974</option>
+                <option value="968">🇴🇲 +968</option>
+                <option value="973">🇧🇭 +973</option>
+                <option value="965">🇰🇼 +965</option>
+                <option value="61">🇦🇺 +61</option>
+                <option value="64">🇳🇿 +64</option>
+                <option value="65">🇸🇬 +65</option>
+                <option value="60">🇲🇾 +60</option>
+                <option value="977">🇳🇵 +977</option>
+                <option value="880">🇧🇩 +880</option>
+              </select>
+              <input class="tr-input tr-phone-local" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="98765 43210" inputmode="numeric" maxlength="10" autocomplete="tel-national">
+            </div>
+            <span class="tr-phone-pop" id="tr-phone-pop-{{ section.id }}" hidden>Invalid phone No.</span>
+            {%- if section.settings.phone_step_note != blank -%}
+              <p class="tr-final-phone-note">{{ section.settings.phone_step_note }}</p>
+            {%- endif -%}
           </div>
+          <p class="tr-submit-hint" id="tr-submit-hint-{{ section.id }}" hidden>Submit your question to Dr. Sneha Jain WhatsApp</p>
+          <button type="button" class="tht-btn tht-btn-primary tr-submit-btn" id="tr-submit-btn-{{ section.id }}" hidden>
+            {{ section.settings.btn_submit | default: 'Submit &amp; Send on WhatsApp' }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
         </div>
 
         {%- comment -%} SCREEN 5: PREPARING {%- endcomment -%}
@@ -290,14 +411,31 @@
     {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
     <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
       <div class="tr-final-content">
+        {%- comment -%}
+          The three cards the visitor drew, kept in view above the thank-you
+          message. Filled by renderFinalCards() from selectedDeck; stays hidden
+          if no cards were drawn (and on the safety-blocked path).
+        {%- endcomment -%}
+        <div class="tr-final-cards" id="tr-final-cards-{{ section.id }}" hidden></div>
+
         <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
         <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
 
-        {%- comment -%} Queue box removed from view — the thank-you heading is the whole message now. {%- endcomment -%}
+        {%- comment -%} Queue position + ETA. Populated + unhidden by renderQueue() on submit. {%- endcomment -%}
         <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}" hidden>
           <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}"></p>
-          <span id="tr-queue-number-{{ section.id }}"></span><span id="tr-queue-eta-{{ section.id }}"></span>
+          <span class="tr-queue-eta" id="tr-queue-eta-{{ section.id }}"></span>
         </div>
+
+        {%- comment -%}
+          Primary post-submit action. handleSubmit() sets the href to the wa.me
+          link and unhides this; it is also the reliable fallback if the auto
+          window.open was blocked by the browser.
+        {%- endcomment -%}
+        <a href="#" class="tht-btn tht-btn-primary tr-wa-btn" id="tr-wa-btn-{{ section.id }}" target="_blank" rel="noopener" hidden>
+          Send my question on WhatsApp
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
 
         {%- comment -%} Shown only for a safety-blocked question (see JS data.blocked). {%- endcomment -%}
         <div class="tr-claimed-info" id="tr-claimed-info-{{ section.id }}" hidden>
@@ -341,13 +479,13 @@
 {%- comment -%} ══════════ MAIN JS ENGINE ══════════ {%- endcomment -%}
 <script>
 (function(){
-  /* ── FULL 78-CARD DECK ─────────────────────────────────────── */
+  /* ── FULL 77-CARD DECK (Death removed) ─────────────────────── */
   var DECK = [
     {n:"The Fool",i:"m00.jpg"},{n:"The Magician",i:"m01.jpg"},{n:"The High Priestess",i:"m02.jpg"},
     {n:"The Empress",i:"m03.jpg"},{n:"The Emperor",i:"m04.jpg"},{n:"The Hierophant",i:"m05.jpg"},
     {n:"The Lovers",i:"m06.jpg"},{n:"The Chariot",i:"m07.jpg"},{n:"Strength",i:"m08.jpg"},
     {n:"The Hermit",i:"m09.jpg"},{n:"Wheel of Fortune",i:"m10.jpg"},{n:"Justice",i:"m11.jpg"},
-    {n:"The Hanged Man",i:"m12.jpg"},{n:"Death",i:"m13.jpg"},{n:"Temperance",i:"m14.jpg"},
+    {n:"The Hanged Man",i:"m12.jpg"},{n:"Temperance",i:"m14.jpg"},
     {n:"The Devil",i:"m15.jpg"},{n:"The Tower",i:"m16.jpg"},{n:"The Star",i:"m17.jpg"},
     {n:"The Moon",i:"m18.jpg"},{n:"The Sun",i:"m19.jpg"},{n:"Judgement",i:"m20.jpg"},
     {n:"The World",i:"m21.jpg"},
@@ -379,9 +517,12 @@
     return {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }} + CARD_IMG_PREFIX + filename;
   }
 
-  var VISUAL = 22;
+  var VISUAL = 21;
   var POSITIONS = ['Past','Present','Future'];
   var sid = {{ section.id | json }};
+  /* Business WhatsApp number the pre-filled form is sent to (digits only). Set
+     in the theme editor; if blank, wa.me opens with no recipient pre-selected. */
+  var BUSINESS_WA = {{ business_wa | json }};
 
   /* ── DOM refs ──────────────────────────────────────────────── */
   var screens = document.querySelectorAll('#tht-reading-' + sid + ' .tr-screen');
@@ -401,6 +542,8 @@
   var isSpread = false;
   var isRevealed = false;
   var mode = 'visual';
+  var queueNo = null;
+
 
   /* ── SCREEN NAVIGATION ─────────────────────────────────────── */
   function goTo(name) {
@@ -414,6 +557,25 @@
     if (name === 'cards' && !isSpread) {
       setTimeout(spreadDeck, 300);
     }
+    /* Carry the drawn cards onto the thank-you screen. Hooked here rather than
+       at each goTo('final') call site so every path shows them. */
+    if (name === 'final') renderFinalCards();
+  }
+
+  /* ── FINAL SCREEN: the cards the visitor drew ─────────────── */
+  /* Names come from the hardcoded DECK, never from user input. */
+  function renderFinalCards() {
+    var wrap = document.getElementById('tr-final-cards-' + sid);
+    if (!wrap || !selectedDeck.length) return;
+    wrap.innerHTML = selectedDeck.map(function(d, i) {
+      return '<figure class="tr-fc-item">'
+        +      '<img class="tr-fc-img" src="' + cardImgUrl(d.img) + '" alt="' + d.name + '" loading="lazy">'
+        +      '<figcaption class="tr-fc-cap">'
+        +        '<span class="tr-fc-name">' + d.name + '</span>'
+        +      '</figcaption>'
+        +    '</figure>';
+    }).join('');
+    wrap.hidden = false;
   }
 
   /* ── AUTO-PREFILL FROM HOME INTAKE ────────────────────────── */
@@ -428,6 +590,11 @@
         if (document.getElementById('tr-pob-' + sid)) document.getElementById('tr-pob-' + sid).value = homeData.place_of_birth || '';
         if (document.getElementById('tr-phone-' + sid)) document.getElementById('tr-phone-' + sid).value = homeData.phone || '';
         if (document.getElementById('tr-question-' + sid)) document.getElementById('tr-question-' + sid).value = homeData.question || '';
+        if (document.getElementById('tr-concern-' + sid) && homeData.concern) {
+          document.getElementById('tr-concern-' + sid).value = homeData.concern;
+          var chTxt = document.querySelector('#tr-concern-trigger-' + sid + ' .tr-select-text');
+          if (chTxt) { chTxt.textContent = homeData.concern; chTxt.classList.remove('tr-select-placeholder'); }
+        }
 
         formData = homeData;
 
@@ -435,75 +602,227 @@
         document.getElementById('tr-c-dob-' + sid).textContent = homeData.dob || '—';
         document.getElementById('tr-c-pob-' + sid).textContent = homeData.place_of_birth || '—';
         document.getElementById('tr-c-tob-' + sid).textContent = homeData.time_of_birth || 'Not provided';
-        document.getElementById('tr-c-phone-' + sid).textContent = homeData.phone || '—';
+        document.getElementById('tr-c-concern-' + sid).textContent = homeData.concern || '—';
         document.getElementById('tr-c-question-' + sid).textContent = homeData.question || '—';
 
-        setTimeout(function() { goTo('confirm'); }, 100);
+        setTimeout(function() { goTo('cards'); }, 100);
       }
     }
   } catch(e){}
 
   /* ── SCREEN 1: INTAKE FORM ─────────────────────────────────── */
-  // Suggested question chips
-  document.querySelectorAll('#tr-form-' + sid + ' .tr-chip').forEach(function(chip) {
-    chip.addEventListener('click', function() {
-      var q = document.getElementById('tr-question-' + sid);
-      q.value = this.dataset.question;
-      q.focus();
+  // Suggested questions dropdown → fills the Question field on select.
+  (function initSuggest() {
+    var wrap = document.getElementById('tr-suggest-wrap-' + sid);
+    if (!wrap) return;
+    var trigger = document.getElementById('tr-suggest-trigger-' + sid);
+    var menu = document.getElementById('tr-suggest-menu-' + sid);
+    var textEl = trigger.querySelector('.tr-select-text');
+    var qInput = document.getElementById('tr-question-' + sid);
+    var options = Array.prototype.slice.call(menu.querySelectorAll('.tr-suggest-option'));
+    function isOpen() { return !menu.hidden; }
+    function onDoc(e) { if (!wrap.contains(e.target)) close(); }
+    function open() { menu.hidden = false; wrap.classList.add('tr-select--open'); trigger.setAttribute('aria-expanded', 'true'); document.addEventListener('click', onDoc, true); }
+    function close() { menu.hidden = true; wrap.classList.remove('tr-select--open'); trigger.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', onDoc, true); }
+    trigger.addEventListener('click', function () { isOpen() ? close() : open(); });
+    trigger.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { close(); }
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); open(); }
     });
+    options.forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        qInput.value = opt.getAttribute('data-question');
+        textEl.textContent = opt.textContent;
+        textEl.classList.remove('tr-select-placeholder');
+        close();
+        qInput.focus();
+      });
+      opt.addEventListener('mousemove', function () {
+        options.forEach(function (o) { o.classList.remove('tr-select-option--active'); });
+        opt.classList.add('tr-select-option--active');
+      });
+    });
+  })();
+
+  /* ── Three-phase navigation + per-phase validation ───────────── */
+  var trPhases = form.querySelectorAll('.tr-phase');
+  var trSteps = form.querySelectorAll('#tr-steps-' + sid + ' .tr-step');
+  var formStatus = document.getElementById('tr-form-status-' + sid);
+  var currentPhase = 1;
+
+  var FIELD_DEFS = [
+    { id: 'tr-name',     label: 'Full Name',     phase: 1 },
+    { id: 'tr-concern',  label: 'Concern',       phase: 1, trigger: 'tr-concern-trigger' },
+    { id: 'tr-question', label: 'Your Question', phase: 1 },
+    { id: 'tr-dob',      label: 'Date of Birth', phase: 2 },
+    { id: 'tr-tob',      label: 'Time of Birth', phase: 2, optional: true },
+    { id: 'tr-pob',      label: 'City',          phase: 2 }
+  ];
+
+  function setFormStatus(msg) { if (formStatus) formStatus.textContent = msg || ''; }
+
+  function showPhase(n) {
+    n = Math.max(1, Math.min(2, n));
+    currentPhase = n;
+    trPhases.forEach(function (p) {
+      var on = String(p.getAttribute('data-phase')) === String(n);
+      p.hidden = !on;
+      p.classList.toggle('is-active', on);
+    });
+    trSteps.forEach(function (s) {
+      var step = Number(s.getAttribute('data-step'));
+      s.classList.toggle('is-active', step === n);
+      s.classList.toggle('is-done', step < n);
+    });
+    setFormStatus('');
+    try { form.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { form.dispatchEvent(new CustomEvent('tr:phaseshow', { detail: n })); } catch (e) {}
+  }
+
+  function flagError(def) {
+    var el = document.getElementById(def.id + '-' + sid);
+    var target = def.trigger ? document.getElementById(def.trigger + '-' + sid) : el;
+    if (!target) return;
+    target.classList.add('tr-input--error');
+    var watch = el || target;
+    watch.addEventListener('input', function h() { target.classList.remove('tr-input--error'); watch.removeEventListener('input', h); });
+  }
+
+  function validatePhase(n) {
+    var missing = [];
+    FIELD_DEFS.forEach(function (def) {
+      if (def.phase !== n || def.optional) return;
+      var el = document.getElementById(def.id + '-' + sid);
+      var val = el ? String(el.value || '').trim() : '';
+      if (!val) { missing.push(def.label); flagError(def); }
+    });
+    if (n === 2 && missing.indexOf('Date of Birth') === -1) {
+      /* A type=date field still accepts a mistyped 5-digit year, so guard it. */
+      var dobEl = document.getElementById('tr-dob-' + sid);
+      var dv = dobEl ? dobEl.value : '';
+      var parts = String(dv).split('-');
+      var d = new Date(dv);
+      if (parts[0].length !== 4 || isNaN(d.getTime()) || d.getFullYear() < 1920 || d > new Date()) {
+        dobEl.classList.add('tr-input--error');
+        dobEl.addEventListener('input', function h() { dobEl.classList.remove('tr-input--error'); dobEl.removeEventListener('input', h); });
+        setFormStatus('Please enter a valid date of birth.');
+        return false;
+      }
+    }
+    if (missing.length) { setFormStatus('Please fill in: ' + missing.join(', ')); return false; }
+    return true;
+  }
+
+  form.querySelectorAll('[data-next]').forEach(function (btn) {
+    btn.addEventListener('click', function () { if (validatePhase(currentPhase)) showPhase(currentPhase + 1); });
+  });
+  form.querySelectorAll('[data-back]').forEach(function (btn) {
+    btn.addEventListener('click', function () { showPhase(currentPhase - 1); });
   });
 
-  form.addEventListener('submit', function(e) {
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
 
-    /* ── Validate required fields ─────────────── */
-    var nameVal = document.getElementById('tr-name-' + sid).value.trim();
-    var dobVal  = document.getElementById('tr-dob-' + sid).value;
-    var pobVal  = document.getElementById('tr-pob-' + sid).value.trim();
-    var phoneVal = document.getElementById('tr-phone-' + sid).value.trim();
-    var qVal    = document.getElementById('tr-question-' + sid).value.trim();
-
-    var missing = [];
-    if (!nameVal) missing.push('Full Name');
-    if (!dobVal)  missing.push('Date of Birth');
-    if (!pobVal)  missing.push('Current City / Place of Living');
-    if (!phoneVal) missing.push('Phone Number');
-    if (!qVal)    missing.push('Your Question');
-
-    if (missing.length > 0) {
-      /* Highlight empty fields */
-      form.querySelectorAll('.tr-input').forEach(function(inp) {
-        if (inp.required && !inp.value.trim()) {
-          inp.classList.add('tr-input--error');
-          inp.addEventListener('input', function handler() {
-            inp.classList.remove('tr-input--error');
-            inp.removeEventListener('input', handler);
-          });
-        }
-      });
-      status.textContent = 'Please fill in: ' + missing.join(', ');
-      return;
+    /* Re-check every phase; jump to the first with a gap. */
+    for (var p = 1; p <= 2; p++) {
+      if (!validatePhase(p)) { showPhase(p); return; }
     }
 
     var fd = new FormData(form);
     formData = {};
-    fd.forEach(function(v, k) { formData[k] = v; });
+    fd.forEach(function (v, k) { formData[k] = v; });
 
-    // Populate confirm screen
-    document.getElementById('tr-c-name-' + sid).textContent = formData.name || '—';
-    document.getElementById('tr-c-dob-' + sid).textContent = formData.dob || '—';
-    document.getElementById('tr-c-pob-' + sid).textContent = formData.place_of_birth || '—';
-    document.getElementById('tr-c-tob-' + sid).textContent = formData.time_of_birth || 'Not provided';
-    document.getElementById('tr-c-phone-' + sid).textContent = formData.phone || '—';
-    document.getElementById('tr-c-question-' + sid).textContent = formData.question || '—';
-
-    goTo('confirm');
+    // Straight to the cards — the review/confirm screen was removed. Visitors
+    // correct anything via the phase Back buttons or "Edit my details" on the
+    // cards screen.
+    goTo('cards');
   });
 
   /* ── SCREEN 1.5: CONFIRM ───────────────────────────────────── */
   document.getElementById('tr-edit-' + sid).addEventListener('click', function() {
     goTo('intake');
   });
+
+  /* "Edit my details" on the cards screen → back to the intake form. This is the
+     correction path now that the confirm/review screen is gone. */
+  (function () {
+    var cb = document.getElementById('tr-cards-back-' + sid);
+    if (cb) cb.addEventListener('click', function () { goTo('intake'); showPhase(1); });
+  })();
+
+  /* Phone: digits only, capped at 10 (the country code is chosen separately). */
+  (function () {
+    var loc = document.getElementById('tr-phone-' + sid);
+    if (!loc) return;
+    loc.addEventListener('input', function () {
+      var d = loc.value.replace(/\D/g, '').slice(0, 10);
+      if (loc.value !== d) loc.value = d;
+
+    });
+  })();
+
+  /* ── OTP verification (4-digit WhatsApp code) ─────────────────── */
+  (function () {
+    if (!OTP_ENABLED) return;
+    var sendBtn = document.getElementById('tr-otp-send-' + sid);
+    if (!sendBtn) return;
+    var verifyWrap = document.getElementById('tr-otp-verify-' + sid);
+    var codeInput = document.getElementById('tr-otp-code-' + sid);
+    var doBtn = document.getElementById('tr-otp-do-' + sid);
+    var statusEl = document.getElementById('tr-otp-status-' + sid);
+    var apiBase = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
+
+    function localDigits() { var el = document.getElementById('tr-phone-' + sid); return el ? String(el.value).replace(/\D/g, '') : ''; }
+    function ccDigits() { var el = document.getElementById('tr-cc-' + sid); return el ? String(el.value).replace(/\D/g, '') : '91'; }
+    function fullPhone() { var l = localDigits(); return l ? (ccDigits() + l) : ''; }
+    function say(msg, kind) { if (statusEl) { statusEl.hidden = false; statusEl.className = 'tr-otp-status' + (kind ? ' tr-otp-status--' + kind : ''); statusEl.textContent = msg; } }
+    function invalidPop() { var pop = document.getElementById('tr-phone-pop-' + sid); if (pop) { pop.hidden = false; clearTimeout(pop._t); pop._t = setTimeout(function () { pop.hidden = true; }, 2600); } }
+
+    var cd = 0, tmr = null;
+    function cooldown() {
+      cd = 30; sendBtn.disabled = true; sendBtn.textContent = 'Resend in ' + cd + 's';
+      clearInterval(tmr);
+      tmr = setInterval(function () { cd--; if (cd <= 0) { clearInterval(tmr); sendBtn.disabled = false; sendBtn.textContent = 'Resend code'; } else sendBtn.textContent = 'Resend in ' + cd + 's'; }, 1000);
+    }
+
+    sendBtn.addEventListener('click', function () {
+      if (localDigits().length !== 10) { invalidPop(); return; }
+      say('Sending code…');
+      sendBtn.disabled = true;
+      fetch(apiBase + '/api/otp-send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: fullPhone() }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok) { if (verifyWrap) verifyWrap.hidden = false; say('We sent a 4-digit code to your WhatsApp — enter it above.', 'ok'); cooldown(); try { codeInput.focus(); } catch (e) {} setTimeout(function () { var sk = document.getElementById('tr-otp-skip-' + sid); if (sk && !otpVerified) sk.hidden = false; }, 8000); }
+          else { otpBypass = true; say('Couldn’t send a code right now — you can still continue.', 'warn'); sendBtn.disabled = false; sendBtn.textContent = 'Send verification code'; }
+        })
+        .catch(function () { otpBypass = true; say('Couldn’t send a code right now — you can still continue.', 'warn'); sendBtn.disabled = false; sendBtn.textContent = 'Send verification code'; });
+    });
+
+    if (codeInput) codeInput.addEventListener('input', function () { codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 4); });
+
+    if (doBtn) doBtn.addEventListener('click', function () {
+      var code = (codeInput ? codeInput.value : '').replace(/\D/g, '');
+      if (code.length !== 4) { say('Enter the 4-digit code.', 'warn'); return; }
+      doBtn.disabled = true; say('Verifying…');
+      fetch(apiBase + '/api/otp-verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: fullPhone(), code: code }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          doBtn.disabled = false;
+          if (d && d.ok) { otpVerified = true; otpToken = d.token || null; if (verifyWrap) verifyWrap.hidden = true; sendBtn.hidden = true; say('✓ Number verified.', 'ok'); }
+          else { say(d && d.error === 'wrong_code' ? 'Incorrect code — please try again.' : (d && d.error === 'expired' ? 'Code expired — tap resend.' : 'Verification failed — please resend the code.'), 'warn'); }
+        })
+        .catch(function () { doBtn.disabled = false; say('Verification failed — please try again.', 'warn'); });
+    });
+
+    /* Escape hatch so a non-delivering OTP never blocks the funnel. */
+    var skipBtn = document.getElementById('tr-otp-skip-' + sid);
+    if (skipBtn) skipBtn.addEventListener('click', function () {
+      otpBypass = true;
+      if (verifyWrap) verifyWrap.hidden = true;
+      sendBtn.hidden = true; skipBtn.hidden = true;
+      say('Continuing without verification — tap “Submit & Send on WhatsApp”.', 'warn');
+    });
+  })();
 
   document.getElementById('tr-confirmed-' + sid).addEventListener('click', function() {
     goTo('cards');
@@ -565,7 +884,7 @@
       if (mode === 'number') {
         numPanel.style.display = 'flex';
         deckEl.classList.add('tr-dimmed');
-        status.textContent = 'Enter card numbers 1–78';
+        status.textContent = 'Enter card numbers 1–77';
       } else {
         numPanel.style.display = 'none';
         deckEl.classList.remove('tr-dimmed');
@@ -609,6 +928,10 @@
     });
   }
 
+  /* ── SUBMIT BUTTON (shown after the cards are revealed) ─────── */
+  var submitBtn = document.getElementById('tr-submit-btn-' + sid);
+  if (submitBtn) submitBtn.addEventListener('click', handleSubmit);
+
   /* ── NUMBER SELECTION ──────────────────────────────────────── */
   var numInputs = numPanel.querySelectorAll('.tr-num-input');
   var nameSpans = numPanel.querySelectorAll('.tr-num-name');
@@ -619,7 +942,7 @@
       var v = parseInt(inp.value, 10);
       inp.classList.remove('tr-num-error');
       /* Don't show card names — keep it a surprise */
-      if (v >= 1 && v <= 78) {
+      if (v >= 1 && v <= 77) {
         nameSpans[i].textContent = '✓';
         nameSpans[i].classList.add('tr-num-name--active');
       } else {
@@ -642,7 +965,7 @@
     numInputs.forEach(function(inp) {
       var v = parseInt(inp.value, 10);
       vals.push(v);
-      if (isNaN(v) || v < 1 || v > 78) allOk = false;
+      if (isNaN(v) || v < 1 || v > 77) allOk = false;
     });
     var unique = new Set(vals.filter(function(v) { return !isNaN(v); }));
     var noDupes = unique.size === vals.filter(function(v) { return !isNaN(v); }).length;
@@ -774,19 +1097,312 @@
 
       setTimeout(function() {
         heading.textContent = 'Your Reading Is Ready';
-        var names = selectedDeck.map(function(d, i) { return POSITIONS[i] + ': ' + d.name; });
+        var names = selectedDeck.map(function(d) { return d.name; });
         status.innerHTML = names.join(' &nbsp;·&nbsp; ');
 
         /* Move heading + status BELOW the cards */
         var hdr = document.getElementById('tr-cards-header-' + sid);
         hdr.style.order = '2';
-        /* Send lead details (Name, DOB, POB, TOB, Phone, Question, Cards) to Supabase backend */
-        sendLeadToBackend();
 
-        // Straight to the thank-you screen — no "preparing" rotator messages.
-        setTimeout(function() { goTo('final'); }, 1600);
+        /* Cards stay revealed on screen. Nothing is submitted yet — the visitor
+           reviews their cards, then taps Submit (handleSubmit), which captures
+           the lead and opens WhatsApp with their pre-filled question. */
+        var sphone = document.getElementById('tr-final-phone-' + sid);
+        if (sphone) sphone.hidden = false;
+        var shint = document.getElementById('tr-submit-hint-' + sid);
+        if (shint) shint.hidden = false;
+        var sbtn = document.getElementById('tr-submit-btn-' + sid);
+        if (sbtn) sbtn.hidden = false;
       }, 900);
     }, 800);
+  }
+
+  /* ── FORM FIELDS ───────────────────────────────────────────── */
+  /* One reader used by both the backend POST and the WhatsApp message, so the
+     two can never drift apart. Falls back to the live inputs when formData
+     (set by the home-intake handoff) is absent. */
+  function readForm() {
+    function v(id, key) {
+      if (formData && formData[key]) return String(formData[key]).trim();
+      var el = document.getElementById(id + '-' + sid);
+      return el ? el.value.trim() : '';
+    }
+    return {
+      name: v('tr-name', 'name'),
+      dob: v('tr-dob', 'dob'),
+      pob: v('tr-pob', 'place_of_birth'),
+      tob: v('tr-tob', 'time_of_birth'),
+      phone: (function () {
+        if (formData && formData.phone) return String(formData.phone).trim();
+        var ccEl = document.getElementById('tr-cc-' + sid);
+        var locEl = document.getElementById('tr-phone-' + sid);
+        var cc = ccEl ? String(ccEl.value).replace(/\D/g, '') : '91';
+        var loc = locEl ? String(locEl.value).replace(/\D/g, '') : '';
+        return loc ? (cc + loc) : '';
+      })(),
+      question: v('tr-question', 'question'),
+      concern: v('tr-concern', 'concern')
+    };
+  }
+
+  /* ── CONCERN custom dropdown (themed, keyboard + touch friendly) ─── */
+  function initConcern() {
+    var wrap = document.getElementById('tr-concern-wrap-' + sid);
+    if (!wrap) return;
+    var trigger = document.getElementById('tr-concern-trigger-' + sid);
+    var menu = document.getElementById('tr-concern-menu-' + sid);
+    var hidden = document.getElementById('tr-concern-' + sid);
+    var textEl = trigger.querySelector('.tr-select-text');
+    var options = Array.prototype.slice.call(menu.querySelectorAll('.tr-select-option'));
+    var activeIdx = -1;
+
+    function isOpen() { return !menu.hidden; }
+    function onDocClick(e) { if (!wrap.contains(e.target)) close(); }
+    function open() {
+      if (isOpen()) return;
+      menu.hidden = false;
+      wrap.classList.add('tr-select--open');
+      trigger.setAttribute('aria-expanded', 'true');
+      var sel = -1;
+      options.forEach(function(o, i) { if (o.getAttribute('aria-selected') === 'true') sel = i; });
+      setActive(sel >= 0 ? sel : 0);
+      document.addEventListener('click', onDocClick, true);
+    }
+    function close() {
+      if (!isOpen()) return;
+      menu.hidden = true;
+      wrap.classList.remove('tr-select--open');
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', onDocClick, true);
+    }
+    function setActive(i) {
+      if (i < 0 || i >= options.length) return;
+      options.forEach(function(o) { o.classList.remove('tr-select-option--active'); });
+      activeIdx = i;
+      options[i].classList.add('tr-select-option--active');
+      options[i].scrollIntoView({ block: 'nearest' });
+    }
+    function choose(opt) {
+      hidden.value = opt.getAttribute('data-value');
+      textEl.textContent = opt.textContent;
+      textEl.classList.remove('tr-select-placeholder');
+      options.forEach(function(o) {
+        var on = o === opt;
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+        o.classList.toggle('tr-select-option--selected', on);
+      });
+      trigger.classList.remove('tr-input--error');
+      close();
+      trigger.focus();
+    }
+
+    trigger.addEventListener('click', function() { isOpen() ? close() : open(); });
+    trigger.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!isOpen()) open(); else setActive(Math.min(activeIdx + 1, options.length - 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (isOpen()) setActive(Math.max(activeIdx - 1, 0)); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (isOpen() && activeIdx >= 0) choose(options[activeIdx]); else open(); }
+    });
+    options.forEach(function(opt, i) {
+      opt.addEventListener('click', function() { choose(opt); });
+      opt.addEventListener('mousemove', function() { setActive(i); });
+    });
+  }
+  initConcern();
+
+  /* ── Wheel pickers: Date of Birth & Time of Birth ─────────────────── */
+  (function initWheels() {
+    var ROW = 36;
+    var wheels = [];
+
+    function makeWheel(wheelEl, onChange) {
+      var track = wheelEl.querySelector('.tr-wheel-track');
+      var values = [], lastIdx = 0;
+      function selIdx() { return Math.max(0, Math.min(values.length - 1, Math.round(wheelEl.scrollTop / ROW))); }
+      function highlight(idx) { var cs = track.children; for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('is-selected', i === idx); }
+      var cur = -1, t;
+      function settle(fire) { var idx = selIdx(); highlight(idx); if (idx !== cur) { cur = idx; if (fire && values[idx]) onChange(values[idx].value, idx); } }
+      wheelEl.addEventListener('scroll', function () { highlight(selIdx()); clearTimeout(t); t = setTimeout(function () { settle(true); }, 90); }, { passive: true });
+      wheelEl.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setIndex(selIdx() + 1, true); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setIndex(selIdx() - 1, true); }
+      });
+      track.addEventListener('click', function (e) {
+        var li = e.target && e.target.closest ? e.target.closest('.tr-wheel-cell') : null;
+        if (li) setIndex(Array.prototype.indexOf.call(track.children, li), true);
+      });
+      function setIndex(idx, fire) { idx = Math.max(0, Math.min(values.length - 1, idx)); lastIdx = idx; wheelEl.scrollTop = idx * ROW; cur = -1; settle(fire); }
+      function setValues(vals, idx) {
+        values = vals; lastIdx = idx || 0;
+        var h = '';
+        for (var i = 0; i < vals.length; i++) h += '<li class="tr-wheel-cell">' + vals[i].label + '</li>';
+        track.innerHTML = h;
+        setIndex(lastIdx, false);
+      }
+      var api = { setValues: setValues, setIndex: setIndex, reapply: function () { wheelEl.scrollTop = lastIdx * ROW; highlight(lastIdx); } };
+      wheels.push(api);
+      return api;
+    }
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    // ── Date of Birth ──
+    var dobRoot = document.getElementById('tr-dobwheels-' + sid);
+    if (dobRoot) {
+      var dobHidden = document.getElementById('tr-dob-' + sid);
+      var touchedDob = false;
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        dobRoot.addEventListener(ev, function () { touchedDob = true; writeDob(); }, { passive: true });
+      });
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      // Cap the newest selectable birth year at 18 years ago, so under-18s can't
+      // be captured as leads (auto-adjusts each year).
+      var nowY = new Date().getFullYear() - 18;
+      var yearVals = []; for (var yy = nowY; yy >= 1920; yy--) yearVals.push({ value: yy, label: String(yy) });
+      var st = { d: 1, m: 0, y: 2000 };
+      function dim(m, y) { return new Date(y, m + 1, 0).getDate(); }
+      function writeDob() { if (!touchedDob) return; dobHidden.value = st.y + '-' + pad(st.m + 1) + '-' + pad(st.d); }
+      var dayW = makeWheel(dobRoot.querySelector('[data-wheel="day"]'), function (v) { st.d = v; writeDob(); });
+      var monW = makeWheel(dobRoot.querySelector('[data-wheel="month"]'), function (v) { st.m = v; refreshDays(); writeDob(); });
+      var yrW = makeWheel(dobRoot.querySelector('[data-wheel="year"]'), function (v) { st.y = v; refreshDays(); writeDob(); });
+      function refreshDays() {
+        var n = dim(st.m, st.y);
+        if (st.d > n) st.d = n;
+        var dv = []; for (var i = 1; i <= n; i++) dv.push({ value: i, label: String(i) });
+        dayW.setValues(dv, st.d - 1);
+      }
+      monW.setValues(MONTHS.map(function (mn, i) { return { value: i, label: mn }; }), st.m);
+      var yIdx = 0; for (var k = 0; k < yearVals.length; k++) { if (yearVals[k].value === st.y) { yIdx = k; break; } }
+      yrW.setValues(yearVals, yIdx);
+      refreshDays();
+    }
+
+    // ── Time of Birth (optional) ──
+    var tobRoot = document.getElementById('tr-tobwheels-' + sid);
+    if (tobRoot) {
+      var tobHidden = document.getElementById('tr-tob-' + sid);
+      var touchedTob = false;
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        tobRoot.addEventListener(ev, function () { touchedTob = true; writeTob(); }, { passive: true });
+      });
+      var ts = { h: 12, mi: 0, ap: 'PM' };
+      function writeTob() {
+        if (!touchedTob) return;
+        var H = ts.h; if (ts.ap === 'PM' && H < 12) H += 12; if (ts.ap === 'AM' && H === 12) H = 0;
+        tobHidden.value = pad(H) + ':' + pad(ts.mi);
+      }
+      var hW = makeWheel(tobRoot.querySelector('[data-wheel="hour"]'), function (v) { ts.h = v; writeTob(); });
+      var miW = makeWheel(tobRoot.querySelector('[data-wheel="minute"]'), function (v) { ts.mi = v; writeTob(); });
+      var apW = makeWheel(tobRoot.querySelector('[data-wheel="ampm"]'), function (v) { ts.ap = v; writeTob(); });
+      var hVals = []; for (var hh = 1; hh <= 12; hh++) hVals.push({ value: hh, label: String(hh) });
+      var miVals = []; for (var mm = 0; mm < 60; mm++) miVals.push({ value: mm, label: pad(mm) });
+      hW.setValues(hVals, 11);
+      miW.setValues(miVals, 0);
+      apW.setValues([{ value: 'AM', label: 'AM' }, { value: 'PM', label: 'PM' }], 1);
+    }
+
+    // The wheels live in Phase 2, which is display:none until reached — scrollTop
+    // can't be applied while hidden, so re-apply once when Phase 2 first shows.
+    var synced = false;
+    form.addEventListener('tr:phaseshow', function (e) {
+      if (e.detail === 2 && !synced) { synced = true; wheels.forEach(function (w) { w.reapply(); }); }
+    });
+  })();
+
+  /* wa.me deep link carrying the visitor's details as the message THEY send to
+     our business number. Sending it themselves opens the 24h WhatsApp window,
+     which is what makes the reading reply (15–30 min later) deliver reliably. */
+  function buildWhatsAppLink() {
+    var f = readForm();
+    var cn = selectedDeck.map(function(d) { return d.name; });
+    var msg = [
+      "Here's my information for the one free question.",
+      'Name: ' + (f.name || 'Not provided'),
+      'Date of Birth: ' + (f.dob || 'Not provided'),
+      'CITY: ' + (f.pob || 'Not provided'),
+      'Time of Birth: ' + (f.tob || 'Not provided'),
+      'Ph. No: ' + (f.phone || 'Not provided'),
+      'Concern: ' + (f.concern || 'Not provided'),
+      'Question: ' + (f.question || 'Not provided'),
+      'Cards Drew: ',
+      'Card 1- ' + (cn[0] || 'Not provided'),
+      'Card 2- ' + (cn[1] || 'Not provided'),
+      'Card 3- ' + (cn[2] || 'Not provided')
+    ].join('\n');
+    var num = String(BUSINESS_WA || '').replace(/\D/g, '');
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+  }
+
+  /* Cosmetic queue position, 90–150, shown on the thank-you screen. */
+  function renderQueue() {
+    var qn = queueNo || (90 + Math.floor(Math.random() * 61));
+    var box = document.getElementById('tr-queue-info-' + sid);
+    var msg = document.getElementById('tr-queue-message-' + sid);
+    var eta = document.getElementById('tr-queue-eta-' + sid);
+    if (msg) msg.textContent = 'You are number ' + qn + " in today's reading queue.";
+    if (eta) eta.textContent = 'Send the WhatsApp message now — your personalised reading from Dr. Sneha Jain arrives within 15–30 minutes.';
+    if (box) box.hidden = false;
+  }
+
+  /* ── SUBMIT → capture lead + open WhatsApp ─────────────────── */
+  var submitted = false;
+  function handleSubmit() {
+    if (submitted) return;
+
+    /* Phone is collected on this final screen now (after the cards). Validate it
+       here before capturing the lead / opening WhatsApp, so a mistyped or empty
+       number can't slip through to the reading delivery. */
+    var phoneEl = document.getElementById('tr-phone-' + sid);
+    var localDigits = phoneEl ? String(phoneEl.value || '').replace(/\D/g, '') : '';
+    var handoffDigits = (formData && formData.phone) ? String(formData.phone).replace(/\D/g, '') : '';
+    // The phone must be exactly 10 digits (the country code is picked separately).
+    // A home-handoff number that already carries its country code is accepted.
+    if (localDigits.length !== 10 && handoffDigits.length < 10) {
+      if (phoneEl) {
+        phoneEl.classList.add('tr-input--error');
+        try { phoneEl.focus(); } catch (e) {}
+        phoneEl.addEventListener('input', function h(){ phoneEl.classList.remove('tr-input--error'); phoneEl.removeEventListener('input', h); });
+      }
+      var pop = document.getElementById('tr-phone-pop-' + sid);
+      if (pop) { pop.hidden = false; clearTimeout(pop._t); pop._t = setTimeout(function () { pop.hidden = true; }, 2600); }
+      return;
+    }
+
+    /* OTP gate — the number must be verified (unless a send failure has let them
+       bypass, so the funnel is never blocked). */
+    if (OTP_ENABLED && !otpVerified && !otpBypass) {
+      var os0 = document.getElementById('tr-otp-status-' + sid);
+      if (os0) { os0.hidden = false; os0.className = 'tr-otp-status tr-otp-status--warn'; os0.textContent = 'Please verify your WhatsApp number first — tap “Send verification code”.'; }
+      var ob0 = document.getElementById('tr-otp-' + sid);
+      if (ob0 && ob0.scrollIntoView) ob0.scrollIntoView({ block: 'center' });
+      return;
+    }
+
+    submitted = true;
+
+    /* Queue number generated ONCE here so the web thank-you screen and the
+       WhatsApp thank-you (thank_you_reply_v1, sent by the backend) show the
+       SAME number. Passed to the backend in sendLeadToBackend(). */
+    queueNo = 90 + Math.floor(Math.random() * 61);
+
+    var btn = document.getElementById('tr-submit-btn-' + sid);
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening WhatsApp…'; }
+
+    var waLink = buildWhatsAppLink();
+
+    /* Capture the lead + kick off reading generation on the backend. NOT the
+       first WhatsApp message any more — the visitor sends that themselves. */
+    sendLeadToBackend();
+
+    /* Thank-you screen: queue, the drawn cards, and the WhatsApp button. */
+    renderQueue();
+    var wa = document.getElementById('tr-wa-btn-' + sid);
+    if (wa) { wa.href = waLink; wa.hidden = false; }
+    goTo('final');
+
+    /* Best-effort auto-open (still inside the click gesture). The visible
+       button above is the guaranteed path if a browser blocks this. */
+    window.open(waLink, '_blank');
   }
 
   function sendLeadToBackend() {
@@ -794,32 +1410,34 @@
       // Always generate a fresh session ID per submission — each lead gets its own row
       var sessId = 'reading-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-      var nameVal = (formData && formData.name) || (document.getElementById('tr-name-' + sid) ? document.getElementById('tr-name-' + sid).value.trim() : '');
-      var dobVal = (formData && formData.dob) || (document.getElementById('tr-dob-' + sid) ? document.getElementById('tr-dob-' + sid).value.trim() : '');
-      var pobVal = (formData && formData.place_of_birth) || (document.getElementById('tr-pob-' + sid) ? document.getElementById('tr-pob-' + sid).value.trim() : '');
-      var tobVal = (formData && formData.time_of_birth) || (document.getElementById('tr-tob-' + sid) ? document.getElementById('tr-tob-' + sid).value.trim() : '');
-      var phoneVal = (formData && formData.phone) || (document.getElementById('tr-phone-' + sid) ? document.getElementById('tr-phone-' + sid).value.trim() : '');
-      var questionVal = (formData && formData.question) || (document.getElementById('tr-question-' + sid) ? document.getElementById('tr-question-' + sid).value.trim() : '');
+      var f = readForm();
+      var nameVal = f.name, dobVal = f.dob, pobVal = f.pob,
+          tobVal = f.tob, phoneVal = f.phone, questionVal = f.question,
+          concernVal = f.concern;
 
       var cardSummary = selectedDeck.map(function(d, i) {
-        return POSITIONS[i] + ': ' + d.name;
+        return (i + 1) + '. ' + d.name;
       }).join(', ');
 
       var fullMessage = [
         'Free Question Lead Submission:',
         '\u2022 Name: ' + (nameVal || 'Not provided'),
         '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
-        '\u2022 Current City / Place of Living: ' + (pobVal || 'Not provided'),
+        '\u2022 CITY: ' + (pobVal || 'Not provided'),
         '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
         '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
+        '\u2022 Concern: ' + (concernVal || 'Not provided'),
         '\u2022 Question: ' + (questionVal || 'General reading'),
         '\u2022 Drawn Cards: ' + cardSummary
       ].join('\n');
 
       var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
 
+      // keepalive: the request must survive the tab losing focus when WhatsApp
+      // opens right after this call.
       fetch(apiEndpoint + '/api/chat', {
         method: 'POST',
+        keepalive: true,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId: sessId,
@@ -830,7 +1448,9 @@
           pob: pobVal || null,
           tob: tobVal || null,
           question: questionVal || null,
-          cards: selectedDeck.map(function(d) { return { n: d.name, i: d.image }; }),
+          concern: concernVal || null,
+          queueNumber: queueNo,
+          cards: selectedDeck.map(function(d) { return { n: d.name, i: d.img }; }),
           cardSummary: cardSummary,
           consent: true,
           visitCount: 1,
@@ -855,7 +1475,13 @@
           var bc = document.getElementById('tr-claimed-info-' + sid);
           var bh = document.getElementById('tr-final-heading-' + sid);
           var bk = document.getElementById('tr-final-check-' + sid);
+          var bwa = document.getElementById('tr-wa-btn-' + sid);
           if (bq) bq.hidden = true;
+          if (bwa) bwa.hidden = true;
+          // No reading is coming on this path, so the drawn cards would imply
+          // something that will not arrive.
+          var bfc = document.getElementById('tr-final-cards-' + sid);
+          if (bfc) bfc.hidden = true;
           if (bc) {
             bc.hidden = false;
             var bBadge = bc.querySelector('.tr-claimed-badge');
@@ -908,6 +1534,28 @@
     border-radius: 2px !important;
     font-size: 0 !important;
   }
+
+  /* Modular left-panel image + phone-step heading + "Edit my details" back link */
+  .tr-cards-left-img { display: block; width: 100%; max-width: 320px; margin: 0 0 1rem; border-radius: 14px; object-fit: cover; box-shadow: 0 14px 32px -14px rgba(43,24,29,0.4); }
+  .tr-final-phone-title { margin: 0 0 0.5rem; font-family: var(--tht-font-display, serif); font-size: 1.15rem; color: #2b181d; }
+  .tr-cards-back { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0 0 0.6rem; padding: 0.3rem 0.5rem; background: none; border: 0; color: #9e4259; font-family: var(--tht-font-label, sans-serif); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; cursor: pointer; }
+  .tr-cards-back:hover { text-decoration: underline; }
+
+  /* Phone step shown on the final card screen (after the cards are drawn) */
+  .tr-final-phone { max-width: 420px; margin: 0.5rem auto 0.25rem; text-align: left; }
+  .tr-final-phone .tr-label { display: block; margin-bottom: 0.4rem; }
+  .tr-final-phone-note { margin: 0.5rem 2px 0; font-size: 0.8rem; line-height: 1.4; color: #8a6b72; }
+  .tr-phone-row { display: flex; gap: 0.5rem; align-items: stretch; }
+  .tr-phone-row .tr-cc { flex: 0 0 auto; width: auto; min-width: 96px; cursor: pointer; }
+  .tr-phone-row .tr-phone-local { flex: 1 1 auto; }
+  .tr-phone-pop { display: inline-block; margin-top: 0.5rem; padding: 0.35rem 0.7rem; border-radius: 8px; background: #c0392b; color: #fff; font-size: 0.8rem; font-weight: 700; animation: tr-pop-in 0.2s ease; }
+  .tr-phone-pop[hidden] { display: none; }
+  @keyframes tr-pop-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  /* Tighten the gap between the drawn cards and the phone block */
+  .tr-deck { margin-bottom: 1.5rem !important; }
+  .tr-pos-labels { margin-top: 0 !important; }
+
+
 
   /* Validation error highlight */
   .tr-input--error {
@@ -1050,6 +1698,88 @@
 }
 .tr-field--full { grid-column: 1 / -1; }
 
+/* ── Three-phase intake: progress · panels · nav ───────────────────── */
+.tr-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 300px;
+  margin: 0 auto 1.4rem;
+}
+.tr-step {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(158, 66, 89, 0.28);
+  background: #ffffff;
+  color: rgba(43, 24, 29, 0.5);
+  font-family: var(--tht-font-label) !important;
+  font-weight: 800 !important;
+  font-size: 0.9rem;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.tr-step b { line-height: 1; }
+.tr-step.is-active {
+  border-color: var(--tht-wine);
+  background: var(--tht-wine);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(158, 66, 89, 0.14);
+}
+.tr-step.is-done {
+  border-color: var(--tht-wine);
+  background: rgba(158, 66, 89, 0.12);
+  color: var(--tht-wine);
+}
+.tr-step-line {
+  flex: 1 1 auto;
+  max-width: 56px;
+  height: 2px;
+  background: rgba(158, 66, 89, 0.2);
+}
+
+.tr-form-status {
+  margin: 0 0 0.9rem;
+  min-height: 1.1em;
+  text-align: center;
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tht-wine);
+}
+.tr-form-status:empty { margin: 0; min-height: 0; }
+
+.tr-phase { display: none; }
+.tr-phase.is-active { display: block; animation: tr-phase-in 0.4s ease; }
+@keyframes tr-phase-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.tr-phase-title {
+  margin: 0 0 1.25rem;
+  text-align: center;
+  font-family: var(--tht-font-display) !important;
+  font-size: clamp(1.4rem, 3vw, 1.95rem);
+  font-weight: 600 !important;
+  line-height: 1.15;
+  color: #2b181d;
+}
+.tr-phase-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+.tr-phase[data-phase="1"] .tr-phase-nav { justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-phase.is-active { animation: none; }
+}
+
 .tr-label {
   font-family: var(--tht-font-label) !important;
   font-weight: 800 !important;
@@ -1091,6 +1821,153 @@
   font-weight: 600 !important;
 }
 .tr-textarea { resize: vertical; min-height: 85px; }
+
+/* ── Concern custom dropdown (themed, not a native <select>) ─────────── */
+.tr-select { position: relative; }
+.tr-select-trigger {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.tr-select-text {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-select-placeholder { color: rgba(43,24,29,0.45) !important; font-weight: 600 !important; }
+.tr-select-caret {
+  flex: 0 0 auto;
+  color: var(--tht-wine, #9e4259);
+  transition: transform 0.2s ease;
+}
+.tr-select--open .tr-select-caret { transform: rotate(180deg); }
+.tr-select--open .tr-select-trigger {
+  border-color: var(--tht-wine) !important;
+  box-shadow: 0 0 0 3px rgba(158,66,89,0.15) !important;
+}
+.tr-select-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  max-height: 264px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1.5px solid rgba(158,66,89,0.35);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(43,24,29,0.20);
+  -webkit-overflow-scrolling: touch;
+}
+.tr-select-option {
+  padding: 0.7rem 0.85rem;
+  border-radius: 7px;
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2b181d;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tr-select-option--active { background: rgba(158,66,89,0.10); }
+.tr-select-option--selected,
+.tr-select-option--selected.tr-select-option--active {
+  background: var(--tht-wine, #9e4259);
+  color: #ffffff;
+}
+@media (max-width: 600px) {
+  .tr-select-menu { max-height: 232px; }
+  .tr-select-option { padding: 0.8rem 0.85rem; font-size: 1rem; }
+}
+.tr-suggest { margin-top: 0.65rem; }
+
+/* ── Wheel pickers (Date & Time of Birth) ──────────────────────────── */
+.tr-wheels { margin-top: 0.35rem; }
+.tr-wheels-caps { display: flex; gap: 0.4rem; margin-bottom: 0.35rem; }
+.tr-wheels-caps span {
+  flex: 1;
+  text-align: center;
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(43, 24, 29, 0.55);
+}
+.tr-wheels-row {
+  position: relative;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0 0.4rem;
+  border: 1.5px solid rgba(158, 66, 89, 0.3);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.tr-wheel {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 180px;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 68%, transparent 100%);
+}
+.tr-wheel::-webkit-scrollbar { display: none; }
+.tr-wheel:focus { outline: none; }
+.tr-wheel:focus-visible { outline: none; box-shadow: none; }
+.tr-wheel-track { list-style: none !important; margin: 0 !important; padding: 72px 0 !important; }
+.tr-wheel-cell {
+  height: 36px;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  font-family: var(--tht-font-body) !important;
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(43, 24, 29, 0.34);
+  cursor: pointer;
+  transition: color 0.12s ease, font-size 0.12s ease, font-weight 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tr-wheel-cell.is-selected {
+  color: #2b181d;
+  font-weight: 800;
+  font-size: 1.18rem;
+}
+.tr-wheels-band {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  top: 50%;
+  height: 36px;
+  transform: translateY(-50%);
+  border-top: 1px solid rgba(158, 66, 89, 0.35);
+  border-bottom: 1px solid rgba(158, 66, 89, 0.35);
+  background: rgba(158, 66, 89, 0.06);
+  pointer-events: none;
+  z-index: 0;
+}
+@media (max-width: 600px) {
+  .tr-wheel-cell { font-size: 1.05rem; }
+  .tr-wheel-cell.is-selected { font-size: 1.22rem; }
+}
+
 .tr-submit {
   margin-top: 1.5rem;
   display: flex !important;
@@ -1736,6 +2613,91 @@
   margin-top: 2rem !important;
 }
 
+/* ── Submit button (after card reveal) + WhatsApp CTA ────────── */
+/* The .tht-btn base sets display, so the `hidden` attribute needs an override
+   or these would show before their JS reveals them. */
+.tr-submit-btn[hidden],
+.tr-wa-btn[hidden] { display: none !important; }
+.tr-submit-hint[hidden] { display: none !important; }
+.tr-submit-hint {
+  text-align: center;
+  margin: 1.75rem 0 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tht-forest-800, #2f4028);
+}
+.tr-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 auto;
+}
+.tr-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem !important;
+}
+.tr-queue-eta {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* ── Drawn cards on the final screen ─────────────────────────── */
+.tr-final-cards {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: clamp(0.6rem, 2vw, 1.25rem);
+  margin: 0 auto 2rem;
+}
+.tr-final-cards[hidden] { display: none; }
+.tr-fc-item {
+  margin: 0;
+  width: clamp(84px, 22vw, 124px);
+  text-align: center;
+  animation: trFcIn 0.5s ease both;
+}
+.tr-fc-item:nth-child(2) { animation-delay: 0.09s; }
+.tr-fc-item:nth-child(3) { animation-delay: 0.18s; }
+.tr-fc-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 45 / 78;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--tht-gilt-bright, #c9a227);
+  box-shadow: 0 8px 22px rgba(48, 23, 34, 0.28);
+}
+.tr-fc-cap {
+  display: block;
+  margin-top: 0.5rem;
+}
+.tr-fc-pos {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.tr-fc-name {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.25;
+  margin-top: 0.15rem;
+}
+@keyframes trFcIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-fc-item { animation: none; }
+}
+
 /* ── Queue Info (Final Screen) ───────────────────────────────── */
 .tr-queue-info {
   margin: 1.75rem auto 0;
@@ -1826,7 +2788,11 @@
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
+  /* On mobile show the FORM first, the intro text below it, so the visitor
+     lands straight on what they act on. Desktop order is unchanged. */
+  .tr-intake-right { order: 1; }
   .tr-intake-left {
+    order: 2;
     text-align: center;
   }
   .tr-intake-left .tht-eyebrow {
@@ -1915,7 +2881,71 @@
     },
     {
       "type": "header",
+      "content": "Intake — Phase Headings"
+    },
+    {
+      "type": "text",
+      "id": "phase1_heading",
+      "label": "Phase 1 heading (Name · Concern · Question)",
+      "default": "You Name It, We Solve It!"
+    },
+    {
+      "type": "text",
+      "id": "phase2_heading",
+      "label": "Phase 2 heading (Date · Time · City)"
+    },
+    {
+      "type": "text",
+      "id": "phase3_heading",
+      "label": "Phase 3 heading (Contact) — legacy, unused"
+    },
+    {
+      "type": "header",
+      "content": "Field Labels, Placeholders & Buttons"
+    },
+    { "type": "text", "id": "label_name", "label": "Name — label", "default": "Name" },
+    { "type": "text", "id": "ph_name", "label": "Name — placeholder", "default": "Enter your full name" },
+    { "type": "text", "id": "label_concern", "label": "Concern — label", "default": "Concern" },
+    { "type": "text", "id": "ph_concern", "label": "Concern — placeholder", "default": "Select your concern" },
+    { "type": "text", "id": "label_question", "label": "Question — label", "default": "Your Question" },
+    { "type": "text", "id": "ph_question", "label": "Question — placeholder", "default": "What guidance do you seek?" },
+    { "type": "text", "id": "label_dob", "label": "Date of Birth — label", "default": "Date of Birth" },
+    { "type": "text", "id": "label_tob", "label": "Time of Birth — label", "default": "Time of Birth" },
+    { "type": "text", "id": "label_city", "label": "City — label", "default": "City" },
+    { "type": "text", "id": "ph_city", "label": "City — placeholder", "default": "City, Country" },
+    { "type": "text", "id": "btn_continue", "label": "Continue button text", "default": "Continue" },
+    { "type": "text", "id": "btn_submit", "label": "Submit button text", "default": "Submit & Send on WhatsApp" },
+    {
+      "type": "header",
+      "content": "Phone Step (last step — after cards)"
+    },
+    {
+      "type": "text",
+      "id": "phone_step_heading",
+      "label": "Phone step heading (optional)"
+    },
+    {
+      "type": "text",
+      "id": "phone_step_label",
+      "label": "Phone field label",
+      "default": "Your WhatsApp Number"
+    },
+    {
+      "type": "textarea",
+      "id": "phone_step_note",
+      "label": "Phone step note",
+      "default": "Your reading is delivered here on WhatsApp — please enter it correctly."
+    },
+
+    {
+      "type": "header",
       "content": "Card Draw Left Text Panel"
+    },
+    {
+      "type": "image_picker",
+      "id": "left_panel_image",
+      "label": "Left panel image (optional)",
+      "info": "A photo (e.g. Dr. Sneha Jain) shown in the guidance card, above the text."
     },
     {
       "type": "text",
@@ -1932,14 +2962,24 @@
     {
       "type": "textarea",
       "id": "left_panel_description",
-      "label": "Left Panel Description",
-      "default": "Each card drawn holds a mirror to your current energy. Focus on your intention as you pick 3 cards — the ancient Major Arcana will illuminate your path."
+      "label": "Left Panel Description"
     },
     {
       "type": "textarea",
       "id": "left_panel_bullets",
       "label": "Left Panel Bullets (one per line)",
       "default": "Past: Root influences & foundational energy\nPresent: Current opportunities & inner state\nFuture: Upcoming alignment & direction"
+    },
+    {
+      "type": "header",
+      "content": "WhatsApp"
+    },
+    {
+      "type": "text",
+      "id": "business_whatsapp",
+      "label": "Business WhatsApp number",
+      "info": "International format, digits only (e.g. 919812345678). The visitor's pre-filled question is sent here when they tap Submit.",
+      "default": "917428474800"
     },
     {
       "type": "header",

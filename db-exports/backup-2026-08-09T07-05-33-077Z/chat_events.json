@@ -1,0 +1,905 @@
+[
+  {
+    "id": 202,
+    "session_id": "reading-nqkyz7brmsg2eioz",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-05T12:30:14.226167+00:00"
+  },
+  {
+    "id": 203,
+    "session_id": "reading-nqkyz7brmsg2eioz",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-05T12:30:14.270869+00:00"
+  },
+  {
+    "id": 204,
+    "session_id": "reading-nqkyz7brmsg2eioz",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "917017647487",
+      "msg_id": "0e681cae-d018-4037-b16e-893752300a42"
+    },
+    "created_at": "2026-08-05T12:50:01.529168+00:00"
+  },
+  {
+    "id": 205,
+    "session_id": "reading-hue6lw6nmsg8vs38",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-05T15:31:36.603471+00:00"
+  },
+  {
+    "id": 206,
+    "session_id": "reading-hue6lw6nmsg8vs38",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-05T15:31:36.941306+00:00"
+  },
+  {
+    "id": 207,
+    "session_id": "reading-hue6lw6nmsg8vs38",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919818339345",
+      "msg_id": "1d68f80d-dcca-458a-9055-77d268ea40d8"
+    },
+    "created_at": "2026-08-05T15:50:02.079566+00:00"
+  },
+  {
+    "id": 208,
+    "session_id": "reading-nqkyz7brmsg2eioz",
+    "event_name": "already_asked_notice_sent",
+    "points": 0,
+    "meta": {
+      "dest": "917017647487",
+      "error": null,
+      "repeat_session": "reading-a0nw2zpwmsha6bwm"
+    },
+    "created_at": "2026-08-06T08:55:35.379096+00:00"
+  },
+  {
+    "id": 209,
+    "session_id": "reading-v4mh9qdqmsimxd6y",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-07T07:40:18.864291+00:00"
+  },
+  {
+    "id": 210,
+    "session_id": "reading-v4mh9qdqmsimxd6y",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-07T07:40:18.981787+00:00"
+  },
+  {
+    "id": 211,
+    "session_id": "reading-v4mh9qdqmsimxd6y",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "918448717522",
+      "error": null,
+      "msg_id": "c3230284-38d2-4d8f-ab55-0f213f7783f5",
+      "queue_no": 121
+    },
+    "created_at": "2026-08-07T07:40:19.188064+00:00"
+  },
+  {
+    "id": 212,
+    "session_id": "reading-v4mh9qdqmsimxd6y",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "918448717522",
+      "msg_id": "3bd9a57c-f923-480a-bca0-92e37ab111bc"
+    },
+    "created_at": "2026-08-07T08:05:01.142029+00:00"
+  },
+  {
+    "id": 213,
+    "session_id": "reading-thm5gcv9msirz2fh",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-07T10:01:36.473486+00:00"
+  },
+  {
+    "id": 214,
+    "session_id": "reading-thm5gcv9msirz2fh",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-07T10:01:36.586759+00:00"
+  },
+  {
+    "id": 215,
+    "session_id": "reading-thm5gcv9msirz2fh",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "919064639436",
+      "error": null,
+      "msg_id": "20822a3a-1e29-4410-9d31-c0f22ae2e81b",
+      "queue_no": 134
+    },
+    "created_at": "2026-08-07T10:01:37.090063+00:00"
+  },
+  {
+    "id": 216,
+    "session_id": "reading-thm5gcv9msirz2fh",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919064639436",
+      "msg_id": "ba524918-b9b3-4442-9f66-02195054aad8"
+    },
+    "created_at": "2026-08-07T10:20:01.666167+00:00"
+  },
+  {
+    "id": 217,
+    "session_id": "reading-hg4hkqo0mskbhm87",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T11:55:41.149413+00:00"
+  },
+  {
+    "id": 218,
+    "session_id": "reading-hg4hkqo0mskbhm87",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T11:55:41.188106+00:00"
+  },
+  {
+    "id": 219,
+    "session_id": "reading-hg4hkqo0mskbhm87",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "919876543211",
+      "error": null,
+      "msg_id": "9c748cd6-ed90-47a2-91cc-c2144908b184",
+      "queue_no": 146
+    },
+    "created_at": "2026-08-08T11:55:41.650723+00:00"
+  },
+  {
+    "id": 220,
+    "session_id": "reading-hg4hkqo0mskbhm87",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919876543211",
+      "msg_id": "8f3449f1-25a5-4d55-a614-bb5768b3767b"
+    },
+    "created_at": "2026-08-08T12:20:02.119292+00:00"
+  },
+  {
+    "id": 221,
+    "session_id": "reading-oekl13x5mskmtfac",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T17:12:46.244867+00:00"
+  },
+  {
+    "id": 222,
+    "session_id": "reading-oekl13x5mskmtfac",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T17:12:46.359259+00:00"
+  },
+  {
+    "id": 223,
+    "session_id": "reading-oekl13x5mskmtfac",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "918178393028",
+      "error": null,
+      "msg_id": "43ec46ac-53d2-4d8c-a822-5e55c953de67",
+      "queue_no": 133
+    },
+    "created_at": "2026-08-08T17:12:46.684804+00:00"
+  },
+  {
+    "id": 224,
+    "session_id": "reading-19nlmbn1mskn1i4d",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T17:19:04.809682+00:00"
+  },
+  {
+    "id": 225,
+    "session_id": "reading-19nlmbn1mskn1i4d",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T17:19:04.957002+00:00"
+  },
+  {
+    "id": 226,
+    "session_id": "reading-19nlmbn1mskn1i4d",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "918377947737",
+      "error": null,
+      "msg_id": "0ea71037-6346-41f0-a0e6-9cdd88e6fe1b",
+      "queue_no": 140
+    },
+    "created_at": "2026-08-08T17:19:05.267382+00:00"
+  },
+  {
+    "id": 227,
+    "session_id": "reading-3eqmjr01mskn85ka",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T17:24:09.386313+00:00"
+  },
+  {
+    "id": 228,
+    "session_id": "reading-3eqmjr01mskn85ka",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T17:24:09.563925+00:00"
+  },
+  {
+    "id": 229,
+    "session_id": "reading-3eqmjr01mskn85ka",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "919999371785",
+      "error": null,
+      "msg_id": "257de932-86e5-411b-b273-8f6c6f7eb9e2",
+      "queue_no": 127
+    },
+    "created_at": "2026-08-08T17:24:09.74349+00:00"
+  },
+  {
+    "id": 230,
+    "session_id": "reading-oekl13x5mskmtfac",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "918178393028",
+      "msg_id": "4226fc82-f40f-4b11-a83b-0e6c7506432e"
+    },
+    "created_at": "2026-08-08T17:35:01.59107+00:00"
+  },
+  {
+    "id": 231,
+    "session_id": "reading-19nlmbn1mskn1i4d",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "918377947737",
+      "msg_id": "a5e2169f-78b5-4a36-85f5-6942be6e09b9"
+    },
+    "created_at": "2026-08-08T17:40:00.991748+00:00"
+  },
+  {
+    "id": 232,
+    "session_id": "reading-3eqmjr01mskn85ka",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919999371785",
+      "msg_id": "cc1ada9c-2fca-47f8-b2f6-926bfa68e19b"
+    },
+    "created_at": "2026-08-08T17:45:01.621472+00:00"
+  },
+  {
+    "id": 233,
+    "session_id": "reading-cb3ri04bmsko1ues",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T17:47:18.747056+00:00"
+  },
+  {
+    "id": 234,
+    "session_id": "reading-cb3ri04bmsko1ues",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T17:47:18.864841+00:00"
+  },
+  {
+    "id": 235,
+    "session_id": "reading-cb3ri04bmsko1ues",
+    "event_name": "thank_you_failed",
+    "points": 0,
+    "meta": {
+      "dest": null,
+      "error": "invalid_phone",
+      "msg_id": null,
+      "queue_no": 101
+    },
+    "created_at": "2026-08-08T17:47:19.109486+00:00"
+  },
+  {
+    "id": 236,
+    "session_id": "reading-cb3ri04bmsko1ues",
+    "event_name": "whatsapp_reading_failed",
+    "points": 0,
+    "meta": {
+      "dest": null,
+      "error": "invalid_phone"
+    },
+    "created_at": "2026-08-08T18:10:01.092893+00:00"
+  },
+  {
+    "id": 237,
+    "session_id": "reading-upohyfhmmskp4bgu",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:17:14.764109+00:00"
+  },
+  {
+    "id": 238,
+    "session_id": "reading-upohyfhmmskp4bgu",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:17:14.891681+00:00"
+  },
+  {
+    "id": 239,
+    "session_id": "reading-upohyfhmmskp4bgu",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "dest": "917678361634",
+      "error": null,
+      "msg_id": "f35920d8-d238-4443-990a-3e33b211fdcf",
+      "queue_no": 100
+    },
+    "created_at": "2026-08-08T18:17:15.157952+00:00"
+  },
+  {
+    "id": 240,
+    "session_id": "reading-uheujjp7mskprwwb",
+    "event_name": "pricing_question",
+    "points": 15,
+    "meta": {},
+    "created_at": "2026-08-08T18:35:34.76548+00:00"
+  },
+  {
+    "id": 241,
+    "session_id": "reading-uheujjp7mskprwwb",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:35:34.936025+00:00"
+  },
+  {
+    "id": 242,
+    "session_id": "reading-uheujjp7mskprwwb",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:35:34.949289+00:00"
+  },
+  {
+    "id": 243,
+    "session_id": "reading-429c2x20mskpv2tm",
+    "event_name": "urgency",
+    "points": 20,
+    "meta": {},
+    "created_at": "2026-08-08T18:38:03.130732+00:00"
+  },
+  {
+    "id": 244,
+    "session_id": "reading-429c2x20mskpv2tm",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:38:03.130691+00:00"
+  },
+  {
+    "id": 245,
+    "session_id": "reading-429c2x20mskpv2tm",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:38:03.134322+00:00"
+  },
+  {
+    "id": 246,
+    "session_id": "reading-nqkyz7brmsg2eioz",
+    "event_name": "already_asked_notice_sent",
+    "points": 0,
+    "meta": {
+      "dest": "917017647487",
+      "error": null,
+      "repeat_session": "reading-qns1tyknmskpvw3j"
+    },
+    "created_at": "2026-08-08T18:38:39.128638+00:00"
+  },
+  {
+    "id": 247,
+    "session_id": "reading-pop8cpaemskpyqav",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:40:50.033703+00:00"
+  },
+  {
+    "id": 248,
+    "session_id": "reading-pop8cpaemskpyqav",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:40:50.035732+00:00"
+  },
+  {
+    "id": 249,
+    "session_id": "reading-ki09y53mmskpyw93",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:40:58.254468+00:00"
+  },
+  {
+    "id": 250,
+    "session_id": "reading-ki09y53mmskpyw93",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:40:58.262785+00:00"
+  },
+  {
+    "id": 251,
+    "session_id": "reading-jydwfcbtmskq2gml",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:43:45.503831+00:00"
+  },
+  {
+    "id": 252,
+    "session_id": "reading-jydwfcbtmskq2gml",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:43:45.728497+00:00"
+  },
+  {
+    "id": 253,
+    "session_id": "reading-wyt0leq5mskqhfw8",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T18:55:25.986652+00:00"
+  },
+  {
+    "id": 254,
+    "session_id": "reading-wyt0leq5mskqhfw8",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T18:55:26.122403+00:00"
+  },
+  {
+    "id": 255,
+    "session_id": "reading-8o15ddnnmskrc8iv",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-08T19:19:23.908906+00:00"
+  },
+  {
+    "id": 256,
+    "session_id": "reading-8o15ddnnmskrc8iv",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-08T19:19:23.974536+00:00"
+  },
+  {
+    "id": 257,
+    "session_id": "reading-upohyfhmmskp4bgu",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "917678361634",
+      "error": null,
+      "msg_id": "3e783230-5090-47a4-b833-9216367b0047",
+      "queue_no": null
+    },
+    "created_at": "2026-08-09T04:30:02.029635+00:00"
+  },
+  {
+    "id": 258,
+    "session_id": "reading-upohyfhmmskp4bgu",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "917678361634",
+      "msg_id": "0eab7bdd-2c3f-4186-8591-144fc6ed4654"
+    },
+    "created_at": "2026-08-09T04:30:02.553584+00:00"
+  },
+  {
+    "id": 259,
+    "session_id": "reading-wyt0leq5mskqhfw8",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919868272091",
+      "error": null,
+      "msg_id": "58939027-5bea-4cd0-9692-6dce9bd5915a",
+      "queue_no": 119
+    },
+    "created_at": "2026-08-09T04:35:01.7344+00:00"
+  },
+  {
+    "id": 260,
+    "session_id": "reading-wyt0leq5mskqhfw8",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919868272091",
+      "msg_id": "7d5aecf9-c735-4500-928f-5c6f8ae68a8e"
+    },
+    "created_at": "2026-08-09T04:35:02.241852+00:00"
+  },
+  {
+    "id": 261,
+    "session_id": "reading-429c2x20mskpv2tm",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919281706076",
+      "error": null,
+      "msg_id": "45253a9c-7c47-42a7-bb21-f0825eaecb07",
+      "queue_no": 147
+    },
+    "created_at": "2026-08-09T04:50:01.282512+00:00"
+  },
+  {
+    "id": 262,
+    "session_id": "reading-429c2x20mskpv2tm",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919281706076",
+      "msg_id": "a5ba9f51-7303-4e4a-96da-c0e8e97fda7b"
+    },
+    "created_at": "2026-08-09T04:50:01.550878+00:00"
+  },
+  {
+    "id": 263,
+    "session_id": "reading-8o15ddnnmskrc8iv",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919871960867",
+      "error": null,
+      "msg_id": "c1ee760c-80a2-40eb-994a-0dcb351216c6",
+      "queue_no": 100
+    },
+    "created_at": "2026-08-09T04:50:01.812634+00:00"
+  },
+  {
+    "id": 264,
+    "session_id": "reading-8o15ddnnmskrc8iv",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919871960867",
+      "msg_id": "b12b70b2-acbe-45f5-97dd-25adaef696ee"
+    },
+    "created_at": "2026-08-09T04:50:02.183977+00:00"
+  },
+  {
+    "id": 265,
+    "session_id": "reading-jydwfcbtmskq2gml",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919654753492",
+      "error": null,
+      "msg_id": "d4fa2ba6-1850-4c67-b207-466c69b3bfed",
+      "queue_no": 114
+    },
+    "created_at": "2026-08-09T04:50:02.560188+00:00"
+  },
+  {
+    "id": 266,
+    "session_id": "reading-jydwfcbtmskq2gml",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919654753492",
+      "msg_id": "fa77c722-9c72-440c-ad04-185b3089af81"
+    },
+    "created_at": "2026-08-09T04:50:02.81525+00:00"
+  },
+  {
+    "id": 267,
+    "session_id": "reading-pop8cpaemskpyqav",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919540663087",
+      "error": null,
+      "msg_id": "563b69f0-a8ad-425c-b792-950687c83a56",
+      "queue_no": 95
+    },
+    "created_at": "2026-08-09T04:50:03.065842+00:00"
+  },
+  {
+    "id": 268,
+    "session_id": "reading-pop8cpaemskpyqav",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919540663087",
+      "msg_id": "1480c013-bc37-4897-879d-cc6fa134bdd0"
+    },
+    "created_at": "2026-08-09T04:50:03.318083+00:00"
+  },
+  {
+    "id": 269,
+    "session_id": "reading-k7rxlshlmslc2djd",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-09T04:59:33.767865+00:00"
+  },
+  {
+    "id": 270,
+    "session_id": "reading-k7rxlshlmslc2djd",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-09T04:59:33.773081+00:00"
+  },
+  {
+    "id": 271,
+    "session_id": "reading-ki09y53mmskpyw93",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919818874032",
+      "error": null,
+      "msg_id": "a9164730-fd9d-4bda-a575-377daa18b65e",
+      "queue_no": 115
+    },
+    "created_at": "2026-08-09T05:05:01.965839+00:00"
+  },
+  {
+    "id": 272,
+    "session_id": "reading-ki09y53mmskpyw93",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919818874032",
+      "msg_id": "c7413341-14bb-407b-86e8-a9130fe935cd"
+    },
+    "created_at": "2026-08-09T05:05:02.3775+00:00"
+  },
+  {
+    "id": 273,
+    "session_id": "reading-uheujjp7mskprwwb",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919355460641",
+      "error": null,
+      "msg_id": "9265baa4-21a6-4d8c-b57c-0453d239681a",
+      "queue_no": 126
+    },
+    "created_at": "2026-08-09T05:05:02.784485+00:00"
+  },
+  {
+    "id": 274,
+    "session_id": "reading-uheujjp7mskprwwb",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919355460641",
+      "msg_id": "c2d83c91-f44a-4787-bea6-032d529fe758"
+    },
+    "created_at": "2026-08-09T05:05:03.063475+00:00"
+  },
+  {
+    "id": 275,
+    "session_id": "reading-k7rxlshlmslc2djd",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "917217665966",
+      "error": null,
+      "msg_id": "28bc619a-d2ba-45fc-a9fa-8c0937cf5708",
+      "queue_no": 99
+    },
+    "created_at": "2026-08-09T05:25:01.186964+00:00"
+  },
+  {
+    "id": 276,
+    "session_id": "reading-k7rxlshlmslc2djd",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "917217665966",
+      "msg_id": "5bf410b4-c0f6-4309-8c03-71fca09c5f8d"
+    },
+    "created_at": "2026-08-09T05:25:01.757327+00:00"
+  },
+  {
+    "id": 277,
+    "session_id": "reading-0lmn0oxbmsldjj0l",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-09T05:40:55.327218+00:00"
+  },
+  {
+    "id": 278,
+    "session_id": "reading-0lmn0oxbmsldjj0l",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-09T05:40:55.343008+00:00"
+  },
+  {
+    "id": 279,
+    "session_id": "reading-6j6wqqv1msldpmri",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-09T05:45:38.556493+00:00"
+  },
+  {
+    "id": 280,
+    "session_id": "reading-6j6wqqv1msldpmri",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-09T05:45:38.616195+00:00"
+  },
+  {
+    "id": 281,
+    "session_id": "reading-0lmn0oxbmsldjj0l",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "918920890059",
+      "error": null,
+      "msg_id": "5e50b64f-95fd-47b6-8862-4f3107ce3511",
+      "queue_no": 138
+    },
+    "created_at": "2026-08-09T06:00:01.288495+00:00"
+  },
+  {
+    "id": 282,
+    "session_id": "reading-0lmn0oxbmsldjj0l",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "918920890059",
+      "msg_id": "e067a7b6-ea05-4a3b-9d60-31d72cb478b1"
+    },
+    "created_at": "2026-08-09T06:00:01.679731+00:00"
+  },
+  {
+    "id": 283,
+    "session_id": "reading-6j6wqqv1msldpmri",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "919015293662",
+      "error": null,
+      "msg_id": "fb4e30dd-b99d-47b1-92c3-d9ab7ef9f272",
+      "queue_no": 117
+    },
+    "created_at": "2026-08-09T06:05:01.924724+00:00"
+  },
+  {
+    "id": 284,
+    "session_id": "reading-6j6wqqv1msldpmri",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "919015293662",
+      "msg_id": "3c9c0525-e789-4dd1-ae30-60288c2833e8"
+    },
+    "created_at": "2026-08-09T06:05:02.327699+00:00"
+  },
+  {
+    "id": 285,
+    "session_id": "reading-nqkyz7brmsg2eioz",
+    "event_name": "already_asked_notice_sent",
+    "points": 0,
+    "meta": {
+      "dest": "917017647487",
+      "error": null,
+      "repeat_session": "reading-zwn4tfnqmslf982t"
+    },
+    "created_at": "2026-08-09T06:28:52.998454+00:00"
+  },
+  {
+    "id": 286,
+    "session_id": "reading-hx0ggggcmslfack6",
+    "event_name": "quality_message",
+    "points": 5,
+    "meta": {},
+    "created_at": "2026-08-09T06:29:45.033377+00:00"
+  },
+  {
+    "id": 287,
+    "session_id": "reading-hx0ggggcmslfack6",
+    "event_name": "service_interest",
+    "points": 10,
+    "meta": {},
+    "created_at": "2026-08-09T06:29:45.03492+00:00"
+  },
+  {
+    "id": 290,
+    "session_id": "reading-hx0ggggcmslfack6",
+    "event_name": "thank_you_sent",
+    "points": 0,
+    "meta": {
+      "via": "dispatch:cron",
+      "dest": "918383943925",
+      "error": null,
+      "msg_id": "c7828149-43d3-4683-b498-36da2023498a",
+      "queue_no": 131
+    },
+    "created_at": "2026-08-09T06:50:01.319891+00:00"
+  },
+  {
+    "id": 291,
+    "session_id": "reading-hx0ggggcmslfack6",
+    "event_name": "whatsapp_reading_delivered",
+    "points": 0,
+    "meta": {
+      "dest": "918383943925",
+      "msg_id": "e6825299-a302-4b86-966c-fb148c8457f3"
+    },
+    "created_at": "2026-08-09T06:50:01.714769+00:00"
+  },
+  {
+    "id": 293,
+    "session_id": "reading-hx0ggggcmslfack6",
+    "event_name": "already_asked_notice_sent",
+    "points": 0,
+    "meta": {
+      "dest": "918383943925",
+      "error": null,
+      "repeat_session": "reading-7zovlxp2mslgiv6j"
+    },
+    "created_at": "2026-08-09T07:04:22.776959+00:00"
+  }
+]

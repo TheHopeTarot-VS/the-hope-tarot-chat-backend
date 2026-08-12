@@ -25,6 +25,7 @@ import {
 import { maskPhone } from '../lib/phone.js';
 import { screenQuestion } from '../lib/safety.js';
 import { generateReading } from '../lib/reading.js';
+import { activeProvider } from '../lib/claude.js';
 import {
   detectSignals,
   detectServiceInterest,
@@ -32,9 +33,14 @@ import {
   SCORING,
 } from '../lib/scoring.js';
 import { classifyStars } from '../lib/starClassify.js';
-import { sendConfirmationTemplate, sendReadingTemplate, sendWhatsAppTemplate } from '../lib/aisensy.js';
+// The thank-you (thank_you_reply_v1) is NOT sent from here — api/whatsapp-incoming.js
+// sends it when the visitor's own WhatsApp message arrives, so it lands AFTER
+// their message instead of before it. sendConfirmationTemplate/sendThankYouTemplate
+// are intentionally not imported here.
+import { sendReadingTemplate, sendWhatsAppTemplate } from '../lib/aisensy.js';
 import { runAfterResponse } from '../lib/background.js';
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
+import { releaseTime } from '../lib/quietHours.js';
 import { randomBytes } from 'crypto';
 
 const SESSION_WINDOW_S = 60;
@@ -81,7 +87,10 @@ export default async function handler(req, res) {
   const {
     sessionId, message, history, consent, visitCount, context,
     phone, email, name, dob, pob, tob, question, cards, cardSummary,
+    queueNumber: clientQueueNumber,
   } = parsed.value;
+  // `concern` (from the dropdown) rides along in `message`/`cardSummary` and is
+  // stored with the lead transcript; it isn't needed as a separate field here.
 
   try {
     // ── Rate limiting (parallel) ───────────────────────────────────────────
@@ -97,7 +106,7 @@ export default async function handler(req, res) {
     // The free reading is once-per-person (matched on the last 10 digits, so
     // '7017647487' and '+917017647487' are the same number). The WEB is no
     // longer blocked — a repeat visitor sees the normal thank-you screen. We
-    // instead notify them on WhatsApp with the static 'alread_asked_question'
+    // instead notify them on WhatsApp with the static 'already_asked_question'
     // template, create NO new lead, and generate NO reading. Fails OPEN on a DB
     // error — a lookup outage must never block a genuine first-time lead.
     if (phone) {
@@ -112,7 +121,7 @@ export default async function handler(req, res) {
           const waResult = await sendWhatsAppTemplate({
             phone,
             name,
-            campaign: process.env.AISENSY_CAMPAIGN_NAME_ALREADY_ASKED || 'alread_asked_question',
+            campaign: process.env.AISENSY_CAMPAIGN_NAME_ALREADY_ASKED || 'already_asked_question',
             params: [],
             tags: [],
             attributes: {},
@@ -190,9 +199,14 @@ export default async function handler(req, res) {
 
     // ── Queue Position (instant, sync, no DB) ──────────────────────────────
     // The queue number is cosmetic; the promise is the same for everyone —
-    // every reading is delivered inside one hour, whatever position is shown.
-    const queueNumber = Math.floor(Math.random() * 101) + 100;
-    const estimatedTime = '30 minutes to 1 hour';
+    // every reading is delivered inside half an hour, whatever position is shown.
+    // (The frontend renders its own 90–150 number on the thank-you screen; this
+    // is kept for the response payload + logs.)
+    // Prefer the queue number the web thank-you screen already showed the
+    // visitor, so the WhatsApp thank-you (thank_you_reply_v1) displays the SAME
+    // number. Falls back to a fresh 90–150 if the client didn't send one.
+    const queueNumber = clientQueueNumber || (Math.floor(Math.random() * 61) + 90);
+    const estimatedTime = '15 to 30 minutes';
 
     // When the reading WhatsApp becomes due — a random moment inside the same
     // queue window the user is shown. The dispatcher (api/dispatch-readings.js)
@@ -237,7 +251,7 @@ export default async function handler(req, res) {
       () => doBackgroundWork(sessionId, {
         name, phone, dob, pob, tob, question, cards, cardSummary,
         message, history, signals, service, score, status,
-        hasContact, visitCount, context, readingSendAt,
+        hasContact, visitCount, context, readingSendAt, queueNumber,
       }),
       `chat:bg:${sessionId}`
     );
@@ -273,7 +287,7 @@ async function doBackgroundWork(sessionId, ctx) {
   const {
     name, phone, dob, pob, tob, question, cards, cardSummary,
     message, history, signals, service, score, status,
-    hasContact, visitCount, context, readingSendAt,
+    hasContact, visitCount, context, readingSendAt, queueNumber,
   } = ctx;
 
   const t0 = Date.now();
@@ -321,10 +335,13 @@ async function doBackgroundWork(sessionId, ctx) {
     }),
   }).catch((e) => console.error('[chat] webhook failed:', e));
 
-  // ── 2.5 Classify the lead (1★/2★/3★), schedule the reading, send heads-up ──
-  // The confirmation (heads-up) fires now. The reading is SCHEDULED for later
-  // (reading_send_at, within the queue window) and dispatched by
-  // api/dispatch-readings.js — it is NOT sent here and does NOT depend on a reply.
+  // ── 2.5 Classify the lead (1★/2★/3★) and schedule the reading ─────────────
+  // NO confirmation WhatsApp is sent from here any more. In the current flow the
+  // visitor sends the FIRST WhatsApp message themselves (the web redirects them
+  // to wa.me with a pre-filled form). Their message opens the 24h WhatsApp
+  // window, which is what makes the scheduled reading reply deliver reliably.
+  // The reading is SCHEDULED for later (reading_send_at, 15–30 min) and
+  // dispatched by api/dispatch-readings.js; the star tag is applied on that send.
   // Star rating is additive and independent of the 0–100 lead score.
   const stars = classifyStars({ question, dob, place_of_birth: pob });
   console.log(
@@ -334,7 +351,9 @@ async function doBackgroundWork(sessionId, ctx) {
   const readingSlug = randomBytes(6).toString('hex');
   await updateLead(sessionId, {
     star_rating: stars.stars,
-    star_matches: stars.matches,
+    // queue_number rides inside star_matches so api/whatsapp-incoming.js can echo
+    // the SAME number the web thank-you screen showed — no schema change needed.
+    star_matches: { ...stars.matches, queue_number: queueNumber },
     reading_page_slug: readingSlug,
     reading_send_at: readingSendAt,
     reading_status: 'pending',
@@ -343,9 +362,10 @@ async function doBackgroundWork(sessionId, ctx) {
     `[chat:bg] SCHEDULED session=${sessionId} reading_send_at=${readingSendAt} status=pending`
   );
 
-  await sendConfirmationToWhatsApp(sessionId, {
-    name, phone, pob, question, stars, score, status, context,
-  });
+  // NOTE: the thank-you (thank_you_reply_v1) is NOT sent here any more. It is
+  // sent by api/whatsapp-incoming.js when the visitor's own WhatsApp message
+  // arrives, so it lands AFTER their message. The queue number was stored in
+  // star_matches (above) so that webhook can echo the same one.
 
   // ── 3. Generate the reading ──────────────────────────────────────────────
   // On failure NOTHING is stored. The old code saved a placeholder ("your cards
@@ -366,7 +386,7 @@ async function doBackgroundWork(sessionId, ctx) {
     Math.min(LLM_MAX_TIMEOUT_MS, BG_BUDGET_MS - elapsed - POST_LLM_RESERVE_MS)
   );
   const llmTimeout = Math.max(LLM_MIN_TIMEOUT_MS, Math.floor(llmWindow / 2));
-  const provider = process.env.NVIDIA_API_KEY ? 'nvidia' : (process.env.ANTHROPIC_API_KEY ? 'anthropic' : 'NONE_CONFIGURED');
+  const provider = activeProvider();
   console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider} perAttemptMs=${llmTimeout} windowMs=${llmWindow} elapsedMs=${elapsed}`);
 
   const reading = await generateReading(
@@ -445,60 +465,11 @@ async function doBackgroundWork(sessionId, ctx) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// AiSensy — instant confirmation (heads-up). The reading itself is sent LATER by
-// api/dispatch-readings.js when reading_send_at falls due (30 min–6 hr).
+// NOTE: the outbound "confirmation / heads-up" WhatsApp was REMOVED. The visitor
+// now sends the first WhatsApp message themselves (the web redirects them to
+// wa.me with a pre-filled form). Only the reading (api/dispatch-readings.js) is
+// sent by us, 15–30 min later, once their message has opened the 24h window.
 // ═══════════════════════════════════════════════════════════════════════════════
-
-/**
- * Message 1 — instant confirmation / heads-up. Echoes the submitted details,
- * creates + tags the contact (so it routes to the right agent) and invites an
- * optional YES/correction. It does NOT gate the reading — that goes out on a timer.
- */
-async function sendConfirmationToWhatsApp(
-  sessionId,
-  { name, phone, pob, question, stars, score, status, context }
-) {
-  try {
-    const source = context?.pageType === 'tarot-reading' ? 'chat_page' : 'home_page';
-    console.log(
-      `[chat:bg] CONFIRM_SEND_ATTEMPT session=${sessionId} campaign=${process.env.AISENSY_CAMPAIGN_NAME_CONFIRMATION || 'UNSET'} keyConfigured=${Boolean(process.env.AISENSY_CAMPAIGN_API_KEY)} tag=${stars.stars}-star`
-    );
-
-    const waResult = await sendConfirmationTemplate({
-      phone,
-      name,
-      city: pob,
-      question,
-      starRating: stars.stars,
-      leadScore: score,
-      leadStatus: status,
-      source,
-      concern: stars.detected.concern,
-    });
-
-    await insertEvent(
-      sessionId,
-      waResult.ok ? 'whatsapp_confirmation_sent' : 'whatsapp_confirmation_failed',
-      0,
-      // dest = the number AiSensy was told to deliver to. "sent" means AiSensy
-      // ACCEPTED the request; actual WhatsApp delivery has no feedback channel
-      // on the campaign API, so keep enough here to diagnose from the DB alone.
-      { error: waResult.error || null, msg_id: waResult.msgId || null, dest: waResult.dest || null }
-    );
-
-    if (waResult.ok) {
-      console.log(
-        `[chat:bg] CONFIRM_SENT session=${sessionId} stars=${stars.stars} msgId=${waResult.msgId || 'none'}`
-      );
-    } else {
-      console.error(
-        `[chat:bg] CONFIRM_FAILED session=${sessionId} stars=${stars.stars} error=${waResult.error || 'unknown'} httpStatus=${waResult.status ?? 'n/a'}`
-      );
-    }
-  } catch (err) {
-    console.error(`[chat:bg] CONFIRM_ERROR session=${sessionId} reason=${err?.message || String(err)}`);
-  }
-}
 
 /**
  * Picks when the reading becomes due to send — a random moment INSIDE the same
@@ -508,19 +479,26 @@ async function sendConfirmationToWhatsApp(
 function computeReadingSendAt() {
   // TESTING SWITCH: READING_DELAY_MODE=instant makes the reading due right now,
   // so the piggyback drain (end of this same background run) sends it within
-  // seconds instead of after 30-60 min. Unset the env var to restore the
-  // production window — no code change needed.
+  // seconds. NOTE for the current flow: instant mode sends the reading before
+  // the visitor has messaged our number, so the 24h window is not open yet and
+  // the template can silently fail to deliver — leave this UNSET in production
+  // so the 15–30 min delay gives them time to send their message first.
   if (process.env.READING_DELAY_MODE === 'instant') {
     return new Date(Date.now() - 1000).toISOString();
   }
 
-  const loMin = 30;
-  const hiMin = 60; // every reading is promised inside one hour
+  const loMin = 15;
+  const hiMin = 30; // every reading is promised inside half an hour
 
   // The dispatcher only runs every few minutes, so a reading scheduled at the
-  // very top of the window would be SENT after the hour had already passed.
+  // very top of the window would be SENT after the half hour had already passed.
   // Reserve that lag so actual delivery still lands inside the promise.
   const usableHi = Math.max(loMin + 1, hiMin - DISPATCH_LAG_MARGIN_MIN);
   const minutes = loMin + Math.random() * (usableHi - loMin);
-  return new Date(Date.now() + Math.round(minutes * 60_000)).toISOString();
+  const candidate = new Date(Date.now() + Math.round(minutes * 60_000));
+
+  // Quiet hours: if the reading would fall due at night (8 PM–8 AM IST), hold it
+  // to a staggered ~8 AM IST release, so it reads as Dr. Sneha answering in the
+  // morning. Daytime submissions are returned unchanged. See lib/quietHours.js.
+  return releaseTime(candidate).toISOString();
 }

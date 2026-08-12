@@ -1,0 +1,357 @@
+{%- comment -%}
+  The Hope Tarot — "One Free Question" CTA banner.
+  A background image with an overlay carrying the CTA content. Everything is
+  editable in the Theme Editor, and it is block-driven so extra highlight lines
+  or extra links/services can be added later without touching the code.
+{%- endcomment -%}
+
+{%- liquid
+  assign ov = section.settings.overlay_color
+  assign ov_alpha = section.settings.overlay_opacity | times: 1.0 | divided_by: 100.0
+  assign bg_alt = section.settings.image_alt
+  if bg_alt == blank
+    assign bg_alt = 'Ask Dr. Sneha Jain your one free tarot question'
+  endif
+  assign align = section.settings.content_alignment
+-%}
+
+<section
+  id="tht-fqcta-{{ section.id }}"
+  class="tht-arcana-section tht-fqcta tht-fqcta--{{ align }}"
+>
+  <div class="tht-fqcta__bg" aria-hidden="true">
+    {%- if section.settings.image != blank -%}
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'tht-fqcta__img',
+          widths: '600, 900, 1200, 1600, 2000, 2400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: bg_alt
+      }}
+    {%- endif -%}
+    <div class="tht-fqcta__overlay"></div>
+  </div>
+
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-fqcta__inner tht-reveal" data-tht-reveal="{{ section.id }}">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="tht-eyebrow tht-fqcta__eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="tht-fqcta__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if section.settings.description != blank -%}
+      <p class="tht-fqcta__desc">{{ section.settings.description }}</p>
+    {%- endif -%}
+
+    {%- assign highlight_blocks = section.blocks | where: 'type', 'highlight' -%}
+    {%- if highlight_blocks.size > 0 -%}
+      <ul class="tht-fqcta__highlights">
+        {%- for block in highlight_blocks -%}
+          <li class="tht-fqcta__highlight" {{ block.shopify_attributes }}>
+            <svg class="tht-fqcta__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>{{ block.settings.text }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="tht-fqcta__actions">
+      {%- if section.settings.button_text != blank -%}
+        <a
+          class="tht-fqcta__btn tht-fqcta__btn--primary"
+          href="{{ section.settings.button_link | default: '/pages/chat' }}"
+          {% if section.settings.button_new_tab %}target="_blank" rel="noopener"{% endif %}
+        >
+          {{ section.settings.button_text }}
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      {%- endif -%}
+
+      {%- assign link_blocks = section.blocks | where: 'type', 'link' -%}
+      {%- for block in link_blocks -%}
+        {%- if block.settings.label != blank -%}
+          <a
+            class="tht-fqcta__btn tht-fqcta__btn--ghost"
+            href="{{ block.settings.url | default: '#' }}"
+            {% if block.settings.new_tab %}target="_blank" rel="noopener"{% endif %}
+            {{ block.shopify_attributes }}
+          >{{ block.settings.label }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-fqcta-{{ section.id }} {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-height: clamp(360px, 46vw, 560px);
+    padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 4rem);
+    /* Premium fallback when no background image is chosen yet. */
+    background:
+      radial-gradient(130% 100% at 80% 12%, rgba(201, 166, 87, 0.18), transparent 55%),
+      linear-gradient(135deg, #3a1622 0%, #2b181d 52%, #24321f 100%);
+  }
+
+  /* Background image + overlay */
+  #tht-fqcta-{{ section.id }} .tht-fqcta__bg { position: absolute; inset: 0; z-index: 0; }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: {{ section.settings.image_focus | default: 'center center' }};
+    display: block;
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__overlay {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(120% 90% at 82% 18%, {{ '#c9a657' | color_modify: 'alpha', 0.16 }}, transparent 55%),
+      linear-gradient(180deg,
+        {{ ov | color_modify: 'alpha', ov_alpha | times: 0.72 }} 0%,
+        {{ ov | color_modify: 'alpha', ov_alpha }} 100%);
+  }
+
+  /* Content */
+  #tht-fqcta-{{ section.id }} .tht-fqcta__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: min(64ch, var(--tht-container, 1200px));
+    margin: 0 auto;
+    color: #fdf3ee;
+  }
+  #tht-fqcta-{{ section.id }}.tht-fqcta--center .tht-fqcta__inner { text-align: center; }
+  #tht-fqcta-{{ section.id }}.tht-fqcta--left .tht-fqcta__inner { text-align: left; margin-left: 0; }
+
+  #tht-fqcta-{{ section.id }} .tht-fqcta__eyebrow {
+    color: #e7c56e !important;
+    margin-bottom: 1rem;
+  }
+  #tht-fqcta-{{ section.id }}.tht-fqcta--center .tht-fqcta__eyebrow { justify-content: center; }
+
+  #tht-fqcta-{{ section.id }} .tht-fqcta__heading {
+    margin: 0;
+    font-family: var(--tht-font-display, serif);
+    font-weight: 600;
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: #fffaf4;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.28);
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__desc {
+    margin: 1.15rem auto 0;
+    max-width: 52ch;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+    line-height: 1.7;
+    color: rgba(253, 243, 238, 0.9);
+  }
+  #tht-fqcta-{{ section.id }}.tht-fqcta--left .tht-fqcta__desc { margin-left: 0; }
+
+  /* Highlight lines (block-driven) */
+  #tht-fqcta-{{ section.id }} .tht-fqcta__highlights {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+  }
+  #tht-fqcta-{{ section.id }}.tht-fqcta--center .tht-fqcta__highlights { justify-content: center; }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fdf3ee;
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__check { color: #e7c56e; flex: 0 0 auto; }
+
+  /* Actions */
+  #tht-fqcta-{{ section.id }} .tht-fqcta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 2rem;
+  }
+  #tht-fqcta-{{ section.id }}.tht-fqcta--center .tht-fqcta__actions { justify-content: center; }
+
+  #tht-fqcta-{{ section.id }} .tht-fqcta__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.95rem 1.7rem;
+    border-radius: 999px;
+    font-family: var(--tht-font-label, sans-serif);
+    font-weight: 800;
+    font-size: 0.86rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__btn--primary {
+    color: #3a1220;
+    background: linear-gradient(135deg, #e7c56e 0%, #c9a657 55%, #b9922f 100%);
+    box-shadow: 0 16px 34px -12px rgba(201, 166, 87, 0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__btn--primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 44px -12px rgba(201, 166, 87, 0.7), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__btn--ghost {
+    color: #fdf3ee;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(253, 243, 238, 0.5);
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__btn--ghost:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(253, 243, 238, 0.85);
+  }
+  #tht-fqcta-{{ section.id }} .tht-fqcta__btn:focus-visible {
+    outline: 3px solid #e7c56e;
+    outline-offset: 3px;
+  }
+
+  @media screen and (max-width: 640px) {
+    #tht-fqcta-{{ section.id }} { min-height: clamp(320px, 78vw, 460px); padding: 2.75rem 1.15rem; }
+    #tht-fqcta-{{ section.id }}.tht-fqcta--left .tht-fqcta__inner { text-align: center; }
+    #tht-fqcta-{{ section.id }}.tht-fqcta--left .tht-fqcta__eyebrow,
+    #tht-fqcta-{{ section.id }}.tht-fqcta--left .tht-fqcta__highlights,
+    #tht-fqcta-{{ section.id }}.tht-fqcta--left .tht-fqcta__actions { justify-content: center; }
+    #tht-fqcta-{{ section.id }} .tht-fqcta__desc { margin-left: auto; margin-right: auto; }
+    #tht-fqcta-{{ section.id }} .tht-fqcta__actions { flex-direction: column; align-items: stretch; }
+    #tht-fqcta-{{ section.id }} .tht-fqcta__btn { width: 100%; justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-fqcta-{{ section.id }} .tht-fqcta__btn { transition: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-fqcta-{{ section.id }}');
+    if (!root || root.dataset.thtInit === 'true') return;
+    root.dataset.thtInit = 'true';
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var reveals = root.querySelectorAll('.tht-reveal');
+    if ('IntersectionObserver' in window && !reduce) {
+      var ro = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.15 });
+      reveals.forEach(function (el) { ro.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('tht-visible'); });
+    }
+
+    var stars = root.querySelector('[data-tht-stars]');
+    if (stars && !reduce && !stars.children.length) {
+      for (var i = 0; i < 16; i++) {
+        var p = document.createElement('span');
+        p.style.left = (Math.random() * 100) + '%';
+        p.style.top = (Math.random() * 100) + '%';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        stars.appendChild(p);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Free Question CTA",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "header", "content": "Background" },
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "image_alt", "label": "Background image alt text" },
+    {
+      "type": "select",
+      "id": "image_focus",
+      "label": "Image focal point",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
+    },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#2b181d" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 60 },
+    { "type": "header", "content": "Content" },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "Content alignment (desktop)",
+      "options": [
+        { "value": "center", "label": "Center" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "center"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "One Free Question" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your one free question, answered by Dr. Sneha Jain" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Ask what's weighing on you and receive honest, personal tarot guidance — delivered straight to your WhatsApp. No cost, no pressure." },
+    { "type": "header", "content": "Primary button" },
+    { "type": "text", "id": "button_text", "label": "Button text", "default": "Ask Your Free Question" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Point this at your chat page." },
+    { "type": "checkbox", "id": "button_new_tab", "label": "Open in new tab", "default": false },
+    { "type": "header", "content": "Effects" },
+    { "type": "checkbox", "id": "show_particles", "label": "Show floating petals", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "highlight",
+      "name": "Highlight line",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "100% free & confidential" }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "Extra link / service",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Explore Services" },
+        { "type": "url", "id": "url", "label": "Link" },
+        { "type": "checkbox", "id": "new_tab", "label": "Open in new tab", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Free Question CTA",
+      "blocks": [
+        { "type": "highlight", "settings": { "text": "100% free & confidential" } },
+        { "type": "highlight", "settings": { "text": "Answered on WhatsApp" } },
+        { "type": "highlight", "settings": { "text": "Personal, honest guidance" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

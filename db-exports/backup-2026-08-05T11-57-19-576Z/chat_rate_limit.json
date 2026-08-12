@@ -1,0 +1,582 @@
+[
+  {
+    "bucket_key": "s:reading-pr600ajfmsbbhq1h",
+    "hits": 1,
+    "window_start": "2026-08-02T04:45:48.26311+00:00"
+  },
+  {
+    "bucket_key": "s:reading-in1xick3ms47b81j",
+    "hits": 1,
+    "window_start": "2026-07-28T06:17:08.549346+00:00"
+  },
+  {
+    "bucket_key": "s:reading-kalvw56emsbbl7rq",
+    "hits": 1,
+    "window_start": "2026-08-02T04:48:30.167806+00:00"
+  },
+  {
+    "bucket_key": "s:reading-3speafysms4a1keg",
+    "hits": 1,
+    "window_start": "2026-07-28T06:30:51.915387+00:00"
+  },
+  {
+    "bucket_key": "i:4fd46a71fba8af8a35085a7b68d0a1f8",
+    "hits": 1,
+    "window_start": "2026-08-04T17:36:23.385096+00:00"
+  },
+  {
+    "bucket_key": "s:reading-va80v2rhms4bed79",
+    "hits": 1,
+    "window_start": "2026-07-28T07:08:49.193097+00:00"
+  },
+  {
+    "bucket_key": "i:bd215b331f94e1c73935fbb70746ce4b",
+    "hits": 1,
+    "window_start": "2026-07-28T07:08:50.05957+00:00"
+  },
+  {
+    "bucket_key": "s:reading-ncdkgcpxms5qgjcs",
+    "hits": 1,
+    "window_start": "2026-07-29T06:58:11.542688+00:00"
+  },
+  {
+    "bucket_key": "s:test-queue-verify-ms5qtp18",
+    "hits": 1,
+    "window_start": "2026-07-29T07:08:24.580858+00:00"
+  },
+  {
+    "bucket_key": "s:fv-85597500",
+    "hits": 1,
+    "window_start": "2026-08-02T06:06:59.665853+00:00"
+  },
+  {
+    "bucket_key": "s:reading-kf81m37vms5r10rs",
+    "hits": 1,
+    "window_start": "2026-07-29T07:14:06.042586+00:00"
+  },
+  {
+    "bucket_key": "s:reading-gziihmnumseidr27",
+    "hits": 1,
+    "window_start": "2026-08-04T10:21:58.122924+00:00"
+  },
+  {
+    "bucket_key": "s:reading-plsyj4m7ms5rc1cq",
+    "hits": 1,
+    "window_start": "2026-07-29T07:22:40.573903+00:00"
+  },
+  {
+    "bucket_key": "s:fv-88791600",
+    "hits": 1,
+    "window_start": "2026-08-02T06:07:01.620152+00:00"
+  },
+  {
+    "bucket_key": "s:reading-h95vrrgmms5s78yo",
+    "hits": 1,
+    "window_start": "2026-07-29T07:46:56.393738+00:00"
+  },
+  {
+    "bucket_key": "i:56814132cc36e38fcb5f1968fd4d2193",
+    "hits": 1,
+    "window_start": "2026-07-29T07:46:56.746978+00:00"
+  },
+  {
+    "bucket_key": "s:reading-ngokskv3ms71iw1n",
+    "hits": 1,
+    "window_start": "2026-07-30T04:55:43.514239+00:00"
+  },
+  {
+    "bucket_key": "s:debug-test-ms73c9oe",
+    "hits": 1,
+    "window_start": "2026-07-30T05:46:33.423416+00:00"
+  },
+  {
+    "bucket_key": "s:reading-2a4aiccrmsd45wx9",
+    "hits": 1,
+    "window_start": "2026-08-03T10:56:10.719579+00:00"
+  },
+  {
+    "bucket_key": "s:speed-test-ms73k6l6",
+    "hits": 1,
+    "window_start": "2026-07-30T05:52:41.454874+00:00"
+  },
+  {
+    "bucket_key": "s:fv-97464100",
+    "hits": 1,
+    "window_start": "2026-08-02T06:07:02.818471+00:00"
+  },
+  {
+    "bucket_key": "s:speed2-ms73n06g",
+    "hits": 1,
+    "window_start": "2026-07-30T05:54:53.437334+00:00"
+  },
+  {
+    "bucket_key": "s:reading-zppox67emsex1pj3",
+    "hits": 1,
+    "window_start": "2026-08-04T17:12:30.001168+00:00"
+  },
+  {
+    "bucket_key": "s:reading-nfnnhgq6ms75bgmv",
+    "hits": 1,
+    "window_start": "2026-07-30T06:41:54.773915+00:00"
+  },
+  {
+    "bucket_key": "i:88c8f16d63a577c0bab5f18216940a4c",
+    "hits": 1,
+    "window_start": "2026-07-30T06:41:55.70116+00:00"
+  },
+  {
+    "bucket_key": "s:reading-4xnccx2mms7f1zqk",
+    "hits": 1,
+    "window_start": "2026-07-30T11:14:28.834084+00:00"
+  },
+  {
+    "bucket_key": "s:reading-2bs3dibims7fof39",
+    "hits": 1,
+    "window_start": "2026-07-30T11:31:55.281867+00:00"
+  },
+  {
+    "bucket_key": "i:2d254e6ee4329f08610fd7e001fba29f",
+    "hits": 1,
+    "window_start": "2026-07-30T11:31:56.119986+00:00"
+  },
+  {
+    "bucket_key": "s:reading-td8n61uvms8rzbea",
+    "hits": 1,
+    "window_start": "2026-07-31T10:04:04.046066+00:00"
+  },
+  {
+    "bucket_key": "s:reading-oj0r9nckms8sdsur",
+    "hits": 1,
+    "window_start": "2026-07-31T10:15:19.982621+00:00"
+  },
+  {
+    "bucket_key": "s:fv-85904900",
+    "hits": 1,
+    "window_start": "2026-08-02T06:07:04.019727+00:00"
+  },
+  {
+    "bucket_key": "s:reading-fkwmy9emms8shh03",
+    "hits": 1,
+    "window_start": "2026-07-31T10:18:10.098389+00:00"
+  },
+  {
+    "bucket_key": "s:reading-dpetaiobmsd46d69",
+    "hits": 1,
+    "window_start": "2026-08-03T10:56:30.589591+00:00"
+  },
+  {
+    "bucket_key": "s:reading-hz2kf1r1ms8vdqct",
+    "hits": 1,
+    "window_start": "2026-07-31T11:39:15.217898+00:00"
+  },
+  {
+    "bucket_key": "s:fv-07286200",
+    "hits": 1,
+    "window_start": "2026-08-02T06:07:05.470149+00:00"
+  },
+  {
+    "bucket_key": "s:reading-1cn1ou1vms8vjdnf",
+    "hits": 1,
+    "window_start": "2026-07-31T11:43:37.387745+00:00"
+  },
+  {
+    "bucket_key": "s:reading-cxigb6usmsej26cw",
+    "hits": 1,
+    "window_start": "2026-08-04T10:40:57.448977+00:00"
+  },
+  {
+    "bucket_key": "s:reading-9k22audtms8vrb3k",
+    "hits": 1,
+    "window_start": "2026-07-31T11:49:47.945835+00:00"
+  },
+  {
+    "bucket_key": "i:eb8f0ea4a48419a6aa9248d4c86de4b5",
+    "hits": 1,
+    "window_start": "2026-07-31T11:49:48.26346+00:00"
+  },
+  {
+    "bucket_key": "s:dup-verify-1785566533",
+    "hits": 1,
+    "window_start": "2026-08-01T06:42:15.709389+00:00"
+  },
+  {
+    "bucket_key": "s:reading-ugcyv2a0msa1r96r",
+    "hits": 1,
+    "window_start": "2026-08-01T07:25:31.423697+00:00"
+  },
+  {
+    "bucket_key": "s:e2e-1785650841",
+    "hits": 1,
+    "window_start": "2026-08-02T06:07:23.078796+00:00"
+  },
+  {
+    "bucket_key": "s:reading-oe44p8emmsa1vk95",
+    "hits": 1,
+    "window_start": "2026-08-01T07:28:51.143525+00:00"
+  },
+  {
+    "bucket_key": "s:reading-u4afae4xmsd46xk2",
+    "hits": 1,
+    "window_start": "2026-08-03T10:56:59.156329+00:00"
+  },
+  {
+    "bucket_key": "s:reading-wc6z1xvnmsa22huj",
+    "hits": 1,
+    "window_start": "2026-08-01T07:34:16.046811+00:00"
+  },
+  {
+    "bucket_key": "s:e2e-1785650841-dup",
+    "hits": 1,
+    "window_start": "2026-08-02T06:07:23.921506+00:00"
+  },
+  {
+    "bucket_key": "s:reading-hd6icjqgmsa2a0i8",
+    "hits": 1,
+    "window_start": "2026-08-01T07:40:05.544558+00:00"
+  },
+  {
+    "bucket_key": "i:41ac75db1955061c8c8b9749113b7292",
+    "hits": 1,
+    "window_start": "2026-08-04T10:40:57.5927+00:00"
+  },
+  {
+    "bucket_key": "s:ui-verify-1785571235",
+    "hits": 1,
+    "window_start": "2026-08-01T08:00:37.984029+00:00"
+  },
+  {
+    "bucket_key": "s:reading-9cphplj4msbevwrf",
+    "hits": 1,
+    "window_start": "2026-08-02T06:20:50.688749+00:00"
+  },
+  {
+    "bucket_key": "s:verify-1785572154",
+    "hits": 1,
+    "window_start": "2026-08-01T08:15:56.996514+00:00"
+  },
+  {
+    "bucket_key": "s:reading-fgvnzeunmsd48208",
+    "hits": 1,
+    "window_start": "2026-08-03T10:57:51.019956+00:00"
+  },
+  {
+    "bucket_key": "s:reading-nmlj4ge5msa49das",
+    "hits": 1,
+    "window_start": "2026-08-01T08:35:35.198751+00:00"
+  },
+  {
+    "bucket_key": "s:reading-zs9rq4rumsbhn5x8",
+    "hits": 1,
+    "window_start": "2026-08-02T07:38:04.80669+00:00"
+  },
+  {
+    "bucket_key": "s:reading-i3ji4k8hmsa4ee7y",
+    "hits": 1,
+    "window_start": "2026-08-01T08:39:28.798909+00:00"
+  },
+  {
+    "bucket_key": "i:6698cf85cfaddd0b4fbb7b5e4de4457e",
+    "hits": 1,
+    "window_start": "2026-08-02T07:38:05.255366+00:00"
+  },
+  {
+    "bucket_key": "s:reading-0vilhgadmsa6p4tc",
+    "hits": 1,
+    "window_start": "2026-08-01T09:43:50.398058+00:00"
+  },
+  {
+    "bucket_key": "s:reading-8vwlmqy2msbhrwox",
+    "hits": 1,
+    "window_start": "2026-08-02T07:41:39.848363+00:00"
+  },
+  {
+    "bucket_key": "s:lat-test-11785579563",
+    "hits": 1,
+    "window_start": "2026-08-01T10:19:25.03149+00:00"
+  },
+  {
+    "bucket_key": "s:verify-i66b0pt6mseuv9dz",
+    "hits": 1,
+    "window_start": "2026-08-04T16:11:30.587625+00:00"
+  },
+  {
+    "bucket_key": "s:lat-test-21785579566",
+    "hits": 1,
+    "window_start": "2026-08-01T10:19:27.516901+00:00"
+  },
+  {
+    "bucket_key": "s:reading-rgpbae5kmsbhy4my",
+    "hits": 1,
+    "window_start": "2026-08-02T07:46:29.535281+00:00"
+  },
+  {
+    "bucket_key": "s:lat-test-31785579568",
+    "hits": 1,
+    "window_start": "2026-08-01T10:19:28.873573+00:00"
+  },
+  {
+    "bucket_key": "s:reading-9ayqwt2hmsd49890",
+    "hits": 1,
+    "window_start": "2026-08-03T10:58:45.160855+00:00"
+  },
+  {
+    "bucket_key": "s:lat-test-41785579570",
+    "hits": 1,
+    "window_start": "2026-08-01T10:19:30.782108+00:00"
+  },
+  {
+    "bucket_key": "s:q-73382900",
+    "hits": 1,
+    "window_start": "2026-08-02T08:01:31.198256+00:00"
+  },
+  {
+    "bucket_key": "s:lat2-11785579815",
+    "hits": 1,
+    "window_start": "2026-08-01T10:23:37.036898+00:00"
+  },
+  {
+    "bucket_key": "s:lat2-21785579817",
+    "hits": 1,
+    "window_start": "2026-08-01T10:23:38.256051+00:00"
+  },
+  {
+    "bucket_key": "s:q-84517100",
+    "hits": 1,
+    "window_start": "2026-08-02T08:01:32.810103+00:00"
+  },
+  {
+    "bucket_key": "s:lat2-31785579818",
+    "hits": 1,
+    "window_start": "2026-08-01T10:23:39.273633+00:00"
+  },
+  {
+    "bucket_key": "s:reading-e2wp621hmsd52nyz",
+    "hits": 1,
+    "window_start": "2026-08-03T11:21:39.489534+00:00"
+  },
+  {
+    "bucket_key": "s:lat2-41785579819",
+    "hits": 1,
+    "window_start": "2026-08-01T10:23:40.138007+00:00"
+  },
+  {
+    "bucket_key": "s:q-27191000",
+    "hits": 1,
+    "window_start": "2026-08-02T08:01:34.344349+00:00"
+  },
+  {
+    "bucket_key": "s:final-1785580130",
+    "hits": 1,
+    "window_start": "2026-08-01T10:28:51.753957+00:00"
+  },
+  {
+    "bucket_key": "s:reading-o5yrmkmamsewy2st",
+    "hits": 1,
+    "window_start": "2026-08-04T17:09:41.64347+00:00"
+  },
+  {
+    "bucket_key": "s:reading-aj3qvn48msa8j0js",
+    "hits": 1,
+    "window_start": "2026-08-01T10:35:03.161058+00:00"
+  },
+  {
+    "bucket_key": "s:q2-77419800",
+    "hits": 1,
+    "window_start": "2026-08-02T08:01:55.077127+00:00"
+  },
+  {
+    "bucket_key": "s:reading-1z9kndktmsa90wif",
+    "hits": 1,
+    "window_start": "2026-08-01T10:48:58.217573+00:00"
+  },
+  {
+    "bucket_key": "s:inst-1785763737",
+    "hits": 1,
+    "window_start": "2026-08-03T13:29:00.010338+00:00"
+  },
+  {
+    "bucket_key": "s:reading-w9mqeuxomsa9kpe2",
+    "hits": 1,
+    "window_start": "2026-08-01T11:04:21.271773+00:00"
+  },
+  {
+    "bucket_key": "s:q2-92411500",
+    "hits": 1,
+    "window_start": "2026-08-02T08:01:55.856515+00:00"
+  },
+  {
+    "bucket_key": "s:reading-0wovyv2zmsa9lfg6",
+    "hits": 1,
+    "window_start": "2026-08-01T11:04:54.037602+00:00"
+  },
+  {
+    "bucket_key": "s:reading-ko4uo3pdmsg01oy4",
+    "hits": 1,
+    "window_start": "2026-08-05T11:24:15.922221+00:00"
+  },
+  {
+    "bucket_key": "s:reading-61f4my1umsa9m7pb",
+    "hits": 1,
+    "window_start": "2026-08-01T11:05:33.762846+00:00"
+  },
+  {
+    "bucket_key": "s:q2-60806900",
+    "hits": 1,
+    "window_start": "2026-08-02T08:01:56.608734+00:00"
+  },
+  {
+    "bucket_key": "s:safe-2120400",
+    "hits": 1,
+    "window_start": "2026-08-01T12:13:00.124343+00:00"
+  },
+  {
+    "bucket_key": "s:inst-1785763737-dup",
+    "hits": 1,
+    "window_start": "2026-08-03T13:29:04.194328+00:00"
+  },
+  {
+    "bucket_key": "s:safe-8476800",
+    "hits": 1,
+    "window_start": "2026-08-01T12:13:01.807766+00:00"
+  },
+  {
+    "bucket_key": "s:reading-bu75a9ebmsbm9dnq",
+    "hits": 1,
+    "window_start": "2026-08-02T09:47:14.527638+00:00"
+  },
+  {
+    "bucket_key": "s:safe-3940700",
+    "hits": 1,
+    "window_start": "2026-08-01T12:13:03.265237+00:00"
+  },
+  {
+    "bucket_key": "i:f0ff92c946c9b4d9ca84f15e94711023",
+    "hits": 1,
+    "window_start": "2026-08-02T09:47:14.945642+00:00"
+  },
+  {
+    "bucket_key": "s:safe-8918300",
+    "hits": 1,
+    "window_start": "2026-08-01T12:13:04.605117+00:00"
+  },
+  {
+    "bucket_key": "s:reading-c1t6h04bmscsiigs",
+    "hits": 1,
+    "window_start": "2026-08-03T05:30:04.248224+00:00"
+  },
+  {
+    "bucket_key": "s:safe-5422900",
+    "hits": 1,
+    "window_start": "2026-08-01T12:13:05.973295+00:00"
+  },
+  {
+    "bucket_key": "i:6a88d0c96a3fd18cf2a4e2e1f9275805",
+    "hits": 5,
+    "window_start": "2026-08-01T12:13:00.25102+00:00"
+  },
+  {
+    "bucket_key": "s:reading-3to7xgi9mscsoyzr",
+    "hits": 1,
+    "window_start": "2026-08-03T05:35:06.636052+00:00"
+  },
+  {
+    "bucket_key": "i:e08eca5ddd428cbeef3de467ed9a204f",
+    "hits": 2,
+    "window_start": "2026-08-03T13:29:00.331528+00:00"
+  },
+  {
+    "bucket_key": "s:reading-ap42r5nrmsd418ma",
+    "hits": 1,
+    "window_start": "2026-08-03T10:52:35.59049+00:00"
+  },
+  {
+    "bucket_key": "s:reading-mzg3wpmfmsdh3ixl",
+    "hits": 1,
+    "window_start": "2026-08-03T16:58:15.904956+00:00"
+  },
+  {
+    "bucket_key": "s:reading-lh0th676msd42xf3",
+    "hits": 1,
+    "window_start": "2026-08-03T10:53:51.883647+00:00"
+  },
+  {
+    "bucket_key": "s:reading-iraj4f8dmsd44vr9",
+    "hits": 1,
+    "window_start": "2026-08-03T10:55:22.143628+00:00"
+  },
+  {
+    "bucket_key": "s:reading-nkcek9iumsexwf0c",
+    "hits": 1,
+    "window_start": "2026-08-04T17:36:23.23677+00:00"
+  },
+  {
+    "bucket_key": "s:reading-v36k9835msd45qch",
+    "hits": 1,
+    "window_start": "2026-08-03T10:56:01.99991+00:00"
+  },
+  {
+    "bucket_key": "s:reading-uj51yn59msd45q2d",
+    "hits": 1,
+    "window_start": "2026-08-03T10:56:02.17877+00:00"
+  },
+  {
+    "bucket_key": "s:tinst-1785777620",
+    "hits": 1,
+    "window_start": "2026-08-03T17:20:22.710343+00:00"
+  },
+  {
+    "bucket_key": "i:71696e4eb13f600d3cd1fe8862fdf1f8",
+    "hits": 1,
+    "window_start": "2026-08-03T17:20:22.814182+00:00"
+  },
+  {
+    "bucket_key": "s:reading-fyr1eus3mse7bm0e",
+    "hits": 1,
+    "window_start": "2026-08-04T05:12:23.139509+00:00"
+  },
+  {
+    "bucket_key": "s:reading-8eal16u3msefeyd1",
+    "hits": 1,
+    "window_start": "2026-08-04T08:58:55.614952+00:00"
+  },
+  {
+    "bucket_key": "i:4d603670629bdfa016771870368977b6",
+    "hits": 1,
+    "window_start": "2026-08-04T08:58:55.93089+00:00"
+  },
+  {
+    "bucket_key": "s:reading-61qahaijmsefmy22",
+    "hits": 1,
+    "window_start": "2026-08-04T09:05:08.266914+00:00"
+  },
+  {
+    "bucket_key": "s:reading-2w2p1kkfmseziu4j",
+    "hits": 1,
+    "window_start": "2026-08-04T18:21:49.167648+00:00"
+  },
+  {
+    "bucket_key": "i:7e559210dce7ca49f608a1e45adb797e",
+    "hits": 1,
+    "window_start": "2026-08-04T18:21:49.642034+00:00"
+  },
+  {
+    "bucket_key": "s:reading-rdy7ephzmsfp2iwn",
+    "hits": 1,
+    "window_start": "2026-08-05T06:16:57.666156+00:00"
+  },
+  {
+    "bucket_key": "s:reading-tmy9p0vlmsfp6l44",
+    "hits": 1,
+    "window_start": "2026-08-05T06:20:07.330365+00:00"
+  },
+  {
+    "bucket_key": "s:reading-7jsuk6mbmsfrb7y0",
+    "hits": 1,
+    "window_start": "2026-08-05T07:19:42.549656+00:00"
+  },
+  {
+    "bucket_key": "i:be1ed6482bcbb6f82e8fde1b1c712540",
+    "hits": 1,
+    "window_start": "2026-08-05T11:24:16.259671+00:00"
+  }
+]
