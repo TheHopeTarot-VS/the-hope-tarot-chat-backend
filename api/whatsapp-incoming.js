@@ -69,7 +69,7 @@ function extractText(body) {
   return '';
 }
 
-export default async function handler(req, res) {
+async function legacyHandler(req, res) {
   // A setup/health ping (or AiSensy's URL verification) — acknowledge, no work.
   if (req.method === 'GET') return json(res, 200, { ok: true, service: 'whatsapp-incoming' });
   if (req.method !== 'POST') return json(res, 405, { error: 'method_not_allowed' });
@@ -186,3 +186,12 @@ export default async function handler(req, res) {
 
   return json(res, 200, { ok: true, action: waRes.ok ? 'sent' : 'failed' });
 }
+
+// The active implementation is isolated in lib so its protocol parsing and
+// security logic can be tested independently from the Vercel route wrapper.
+// Keep this configuration declared on the entry file so Vercel preserves the
+// original request bytes required for AiSensy's HMAC signature verification.
+import whatsappIncomingHandler from '../lib/whatsappIncomingHandler.js';
+
+export const config = { api: { bodyParser: false } };
+export default whatsappIncomingHandler;

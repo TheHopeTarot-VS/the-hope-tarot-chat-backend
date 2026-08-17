@@ -60,6 +60,8 @@
             src="https://i.ytimg.com/vi/{{ feat_id }}/hqdefault.jpg"
             srcset="https://i.ytimg.com/vi/{{ feat_id }}/mqdefault.jpg 320w, https://i.ytimg.com/vi/{{ feat_id }}/hqdefault.jpg 480w, https://i.ytimg.com/vi/{{ feat_id }}/sddefault.jpg 640w, https://i.ytimg.com/vi/{{ feat_id }}/maxresdefault.jpg 1280w"
             sizes="(min-width: 900px) 65vw, 96vw"
+            width="1280"
+            height="720"
             loading="lazy"
             alt="{{ section.settings.featured_title | escape }}"
           />
@@ -118,6 +120,8 @@
                     src="https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg"
                     srcset="https://i.ytimg.com/vi/{{ yt_id }}/mqdefault.jpg 320w, https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg 480w"
                     sizes="(min-width: 900px) 22vw, 45vw"
+                    width="480"
+                    height="270"
                     loading="lazy"
                     alt="{{ block.settings.title | escape }}"
                   />

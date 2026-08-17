@@ -150,8 +150,9 @@ stored here as the latest `assistant` message.
 `{ error, dest, msg_id, via }`. **`dest`** = the exact number handed to AiSensy — use it to
 diagnose "sent but not received".
 
-> **`reading_status` semantics:** `sent` means *AiSensy accepted the request* — **not** that
-> WhatsApp delivered it. There is no delivery feedback (would need the AiSensy Project API key).
+> **`reading_status` semantics:** `sent` initially means *AiSensy accepted the request*.
+> `message.status.updated` adds later delivery/read/failure evidence; a final reading failure
+> corrects the lead to `failed`.
 
 ---
 

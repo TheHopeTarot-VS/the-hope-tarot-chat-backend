@@ -244,10 +244,12 @@ Atomic claim pattern: `UPDATE leads SET reading_status='sending' WHERE reading_s
 - Stuck claims (>8 min) are auto-released.
 - Overdue readings (>3 hours) get a graceful fallback message.
 
-### `POST /api/whatsapp-incoming` — AiSensy Inbound Webhook
-- **Auth**: `?token=<WHATSAPP_INBOUND_SECRET>`
-- When visitor sends their pre-filled WhatsApp message -> sends `thank_you_reply_v1` with queue number
-- If the phone has NO existing lead -> routes to `handleDirectContact()` (lib/waDirect.js)
+### `POST /api/whatsapp-incoming` - AiSensy Inbound Webhook
+- **Auth**: official `X-AiSensy-Signature` HMAC; transitional `?token=<WHATSAPP_INBOUND_SECRET>`
+- `message.sender.user` is the only inbound automation trigger; `message.created` is observational
+- Website leads receive `thank_you_reply_v1`; completed direct returns receive `already_asked_question` once
+- If the phone has NO existing lead -> routes to `handleDirectContact()` (`lib/waDirect.js`)
+- Status/intervened/closed topics record delivery evidence and suppress automation during agent takeover
 
 ### `POST /api/event` — Client Event Tracking
 - Records scoring events (button clicks, intents)
@@ -361,7 +363,9 @@ See `.env.example` for full documentation. Critical ones:
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Database auth (bypasses RLS) |
 | `ALLOWED_ORIGINS` | Yes | CORS allow-list |
 | `AISENSY_CAMPAIGN_API_KEY` | Yes (for WhatsApp) | AiSensy Campaign API key |
-| `WHATSAPP_INBOUND_SECRET` | Yes (for incoming WA) | Webhook auth secret |
+| `AISENSY_WEBHOOK_SHARED_SECRET` | Preferred | AiSensy Custom App signature secret |
+| `AISENSY_PROJECT_ID` | Optional | Reject webhook events from a different project |
+| `WHATSAPP_INBOUND_SECRET` | Transitional | Private URL-token webhook authentication |
 | `MAKE_WEBHOOK_URL` | Optional | Google Sheets sync |
 | `CRON_SECRET` | Yes (for dispatch) | Dispatch endpoint auth |
 | `READING_DELAY_MODE` | Testing only | Set to `instant` for immediate delivery |
