@@ -11,7 +11,7 @@
     "dev": "node node_modules/vercel/dist/index.js dev",
     "deploy": "node node_modules/vercel/dist/index.js --prod",
     "sync-db": "node --env-file=.env scripts/sync-db.mjs",
-    "test": "node --test \"tests/*.test.js\""
+    "test": "node --experimental-test-module-mocks --test \"tests/*.test.js\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

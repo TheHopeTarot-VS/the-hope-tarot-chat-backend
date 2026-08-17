@@ -68,6 +68,9 @@ export async function insertLead(sessionId, fields) {
   if (fields.utmMedium)      row.utm_medium       = fields.utmMedium;
   if (fields.utmCampaign)    row.utm_campaign     = fields.utmCampaign;
   if (fields.visitCount)     row.visit_count      = fields.visitCount;
+  if (fields.readingSendAt)  row.reading_send_at  = fields.readingSendAt;
+  if (fields.readingStatus)  row.reading_status   = fields.readingStatus;
+  if (fields.starMatches)    row.star_matches     = fields.starMatches;
 
   const { error } = await db()
     .from('leads')

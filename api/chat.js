@@ -143,6 +143,16 @@ export default async function handler(req, res) {
     }
 
     // ── Insert lead (the ONE critical await before responding) ──────────────
+    // Establish the delivery state in the same critical write as the lead. A
+    // fast visitor can send the pre-filled WhatsApp message before background
+    // enrichment runs; the inbound webhook must already see the queue number
+    // and reading schedule so it can send the immediate thank-you.
+    const screened = screenQuestion(question || message);
+    const queueNumber = screened.blocked
+      ? null
+      : (clientQueueNumber || (Math.floor(Math.random() * 61) + 90));
+    const readingSendAt = screened.blocked ? null : computeReadingSendAt();
+
     const leadFields = {
       name: name || null,
       phone: phone || null,
@@ -163,6 +173,9 @@ export default async function handler(req, res) {
       utmMedium: context.utmMedium || null,
       utmCampaign: context.utmCampaign || null,
       visitCount,
+      readingSendAt,
+      readingStatus: readingSendAt ? 'pending' : null,
+      starMatches: readingSendAt ? { queue_number: queueNumber } : null,
     };
 
     await insertLead(sessionId, leadFields);
@@ -175,7 +188,6 @@ export default async function handler(req, res) {
     // someone in crisis must not receive "your reading is being prepared"
     // followed by a sales follow-up. The lead row is still kept so the team can
     // see what happened. See lib/safety.js.
-    const screened = screenQuestion(question || message);
     if (screened.blocked) {
       console.warn(`[chat] SAFETY_BLOCKED session=${sessionId} category=${screened.category}`);
 
@@ -205,15 +217,12 @@ export default async function handler(req, res) {
     // Prefer the queue number the web thank-you screen already showed the
     // visitor, so the WhatsApp thank-you (thank_you_reply_v1) displays the SAME
     // number. Falls back to a fresh 90–150 if the client didn't send one.
-    const queueNumber = clientQueueNumber || (Math.floor(Math.random() * 61) + 90);
     const estimatedTime = '15 to 30 minutes';
 
     // When the reading WhatsApp becomes due — a random moment inside the same
     // queue window the user is shown. The dispatcher (api/dispatch-readings.js)
     // sends it then, so delivery matches the promised ETA instead of arriving
     // instantly. Independent of any "YES" reply — the reading always goes out.
-    const readingSendAt = computeReadingSendAt();
-
     // ── Quick scoring (sync computation, no DB) ─────────────────────────────
     const signals = detectSignals(message);
     const service = detectServiceInterest(message) || null;
