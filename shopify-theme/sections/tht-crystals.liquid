@@ -45,7 +45,8 @@
 
   assign visible_concern_count = 0
   for concern_block in concern_blocks
-    if concern_block.settings.label != blank and concern_block.settings.link != blank
+    assign concern_label_normalized = concern_block.settings.label | strip | downcase
+    if concern_block.settings.label != blank and concern_block.settings.link != blank and concern_label_normalized != 'health' and concern_label_normalized != 'pregnancy'
       assign visible_concern_count = visible_concern_count | plus: 1
     endif
   endfor
@@ -335,7 +336,10 @@
         {%- if show_concern_navigation -%}
           <nav class="tht-crystals-concern-links" aria-label="Shop crystals by concern">
             {%- for block in concern_blocks -%}
-              {%- if block.settings.label != blank and block.settings.link != blank -%}
+              {%- assign concern_label_normalized = block.settings.label | strip | downcase -%}
+              {%- if concern_label_normalized == 'health' or concern_label_normalized == 'pregnancy' -%}
+                {%- continue -%}
+              {%- elsif block.settings.label != blank and block.settings.link != blank -%}
                 <a
                   class="tht-crystals-concern-link"
                   href="{{ block.settings.link }}"
@@ -1641,7 +1645,7 @@
       "blocks": [
         { "type": "concern_link", "settings": { "label": "Love" } },
         { "type": "concern_link", "settings": { "label": "Career" } },
-        { "type": "concern_link", "settings": { "label": "Health" } },
+        { "type": "concern_link", "settings": { "label": "Personal Growth" } },
         { "type": "trust_badge", "settings": { "icon": "sparkle", "text": "Hand-Selected" } },
         { "type": "trust_badge", "settings": { "icon": "star", "text": "Cleansed & Charged" } },
         { "type": "trust_badge", "settings": { "icon": "shield", "text": "Premium Quality" } },

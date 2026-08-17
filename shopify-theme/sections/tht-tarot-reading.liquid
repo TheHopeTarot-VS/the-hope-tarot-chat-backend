@@ -4,11 +4,11 @@
   Responsibilities:
   - This file: Liquid assignments, accessible markup, runtime configuration, schema.
   - assets/tht-tarot-reading.css: component presentation and overrides.
-  - assets/tht-tarot-reading.js: card flow, form state, backend hand-off.
+  - assets/tht-tarot-intake.js: intake state, automatic card draw, backend and WhatsApp hand-off.
 
-  Live flow: intake -> shuffle -> pick 3 -> reveal -> WhatsApp hand-off -> final screen.
-  Future implementations intentionally retained: suggested questions, review screen,
-  and preparing screen. They are labelled so they are not mistaken for accidental dead code.
+  Live flow: single intake -> automatic three-card draw -> WhatsApp hand-off -> final screen.
+  The hidden manual card-picker markup and suggested-question blocks are retained
+  only as future implementation scaffolding; the active flow never opens them.
 {% endcomment %}
 
 {{ 'tht-base.css' | asset_url | stylesheet_tag }}
@@ -19,19 +19,18 @@
 
   assign eyebrow       = section.settings.eyebrow | default: '✦ 100% FREE · NO SIGN-UP · SENT TO WHATSAPP'
   assign heading        = section.settings.heading | default: 'Your First Question Is On Us'
-  assign description    = section.settings.description | default: 'A personalized tarot reading From Dr. Sneha Jain, delivered to your WhatsApp within [TURNAROUND TIME].'
+  assign description    = section.settings.description | default: 'A personalized tarot reading from Dr. Sneha Jain, delivered to your WhatsApp within 15–30 minutes.'
   assign thank_you_msg  = section.settings.thank_you_message | default: 'Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp'
   assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
   assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
   assign business_wa    = section.settings.business_whatsapp | default: ''
 -%}
 
-{%- comment -%} Runtime-only values consumed by tht-tarot-reading.js. {%- endcomment -%}
+{%- comment -%} Runtime-only values consumed by tht-tarot-intake.js. {%- endcomment -%}
 <script type="application/json" id="tarot-reading-config-{{ section.id }}">
 {
   "sectionId": {{ section.id | json }},
   "businessWhatsApp": {{ business_wa | json }},
-  "cardsChosenHeading": {{ section.settings.cards_chosen_heading | default: 'Cards You Choose' | json }},
   "cardAssetBase": {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }}
 }
 </script>
@@ -67,27 +66,35 @@
             <p class="tht-eyebrow">{{ eyebrow }}</p>
           {%- endif -%}
           <h1 class="tr-heading">{{ heading }}</h1>
-          {%- if description != blank -%}
-            <p class="tht-dek">{{ description }}</p>
-          {%- endif -%}
 
           {%- if section.settings.intake_guide_image != blank or section.settings.intake_guide_credit != blank -%}
             <div class="tr-intake-guide">
               {%- if section.settings.intake_guide_image != blank -%}
                 {{
                   section.settings.intake_guide_image
-                  | image_url: width: 144
+                  | image_url: width: 520
                   | image_tag:
                     class: 'tr-intake-guide-image',
-                    widths: '72, 96, 144',
-                    sizes: '56px',
-                    loading: 'lazy',
+                    widths: '240, 360, 520',
+                    sizes: '(max-width: 749px) 180px, 220px',
+                    loading: 'eager',
                     alt: 'Dr. Sneha Jain'
                 }}
               {%- endif -%}
               {%- if section.settings.intake_guide_credit != blank -%}
                 <p class="tr-intake-guide-credit">{{ section.settings.intake_guide_credit }}</p>
               {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if description != blank -%}
+            <p class="tht-dek">{{ description }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.automatic_draw_note != blank -%}
+            <div class="tr-auto-draw-note">
+              <span class="tr-auto-draw-icon" aria-hidden="true">✦</span>
+              <p>{{ section.settings.automatic_draw_note }}</p>
             </div>
           {%- endif -%}
 
@@ -119,12 +126,12 @@
                 <p class="tr-phase-title">{{ section.settings.phase1_heading }}</p>
               {%- endif -%}
               <div class="tr-form-grid">
-                <div class="tr-field tr-field--full">
+                <div class="tr-field">
                   <label class="tr-label" for="tr-name-{{ section.id }}">{{ section.settings.label_name | default: 'Name' }}</label>
                   <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="{{ section.settings.ph_name | default: 'Enter Your Name' | escape }}">
                 </div>
 
-                <div class="tr-field tr-field--full">
+                <div class="tr-field">
                   <label class="tr-label" id="tr-concern-label-{{ section.id }}">{{ section.settings.label_concern | default: 'Concern' }}</label>
                   <div class="tr-select" id="tr-concern-wrap-{{ section.id }}">
                     <button type="button" class="tr-input tr-select-trigger" id="tr-concern-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tr-concern-label-{{ section.id }} tr-concern-trigger-{{ section.id }}">
@@ -137,8 +144,6 @@
                       <li class="tr-select-option" role="option" data-value="Career and Finance" tabindex="-1">Career and Finance</li>
                       <li class="tr-select-option" role="option" data-value="Divorce" tabindex="-1">Divorce</li>
                       <li class="tr-select-option" role="option" data-value="Visa" tabindex="-1">Visa</li>
-                      <li class="tr-select-option" role="option" data-value="Pregnancy" tabindex="-1">Pregnancy</li>
-                      <li class="tr-select-option" role="option" data-value="Health" tabindex="-1">Health</li>
                       <li class="tr-select-option" role="option" data-value="Family" tabindex="-1">Family</li>
                       <li class="tr-select-option" role="option" data-value="Others" tabindex="-1">Others</li>
                     </ul>
@@ -150,7 +155,7 @@
                   <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="{{ section.settings.ph_question | default: 'What would you like clarity on?' | escape }}" rows="3"></textarea>
                 </div>
 
-                <div class="tr-field tr-field--full tr-dob-field">
+                <div class="tr-field tr-dob-field">
                   <label class="tr-label">{{ section.settings.label_dob | default: 'Date of Birth' }}</label>
                   <div class="tr-wheels" id="tr-dobwheels-{{ section.id }}" data-dobwheels>
                     <div class="tr-wheels-caps"><span>Day</span><span>Month</span><span>Year</span></div>
@@ -163,16 +168,45 @@
                   </div>
                   <input type="hidden" id="tr-dob-{{ section.id }}" name="dob" value="">
                 </div>
+
+                <div class="tr-field tr-phone-field">
+                  <label class="tr-label" for="tr-phone-{{ section.id }}">{{ section.settings.phone_step_label | default: 'Your WhatsApp Number' }}</label>
+                  <div class="tr-phone-row">
+                    <select class="tr-input tr-cc" id="tr-cc-{{ section.id }}" aria-label="Country code">
+                      <option value="91" selected>IN +91</option>
+                      <option value="1">US +1</option>
+                      <option value="44">UK +44</option>
+                      <option value="971">UAE +971</option>
+                      <option value="966">SA +966</option>
+                      <option value="974">QA +974</option>
+                      <option value="968">OM +968</option>
+                      <option value="973">BH +973</option>
+                      <option value="965">KW +965</option>
+                      <option value="61">AU +61</option>
+                      <option value="64">NZ +64</option>
+                      <option value="65">SG +65</option>
+                      <option value="60">MY +60</option>
+                      <option value="977">NP +977</option>
+                      <option value="880">BD +880</option>
+                    </select>
+                    <input class="tr-input tr-phone-local" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="98765 43210" inputmode="numeric" maxlength="10" autocomplete="tel-national">
+                  </div>
+                  <span class="tr-phone-pop" id="tr-phone-pop-{{ section.id }}" hidden>Enter a valid 10-digit phone number.</span>
+                  {%- if section.settings.phone_step_note != blank -%}
+                    <p class="tr-final-phone-note">{{ section.settings.phone_step_note }}</p>
+                  {%- endif -%}
+                </div>
               </div>
               <div class="tr-phase-nav">
                 <button type="submit" class="tht-btn tht-btn-primary tr-phase-next">
-                  {{ section.settings.btn_continue | default: 'Continue' }}
+                  {{ section.settings.btn_submit | default: 'Submit' }}
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
                 </button>
               </div>
+              {%- if section.settings.submit_trust_microcopy != blank -%}
+                <p class="tr-intake-submit-trust">{{ section.settings.submit_trust_microcopy }}</p>
+              {%- endif -%}
             </div>
-
-            {%- comment -%} Phone is captured after the cards are drawn, immediately before the WhatsApp hand-off. {%- endcomment -%}
           </form>
         </div>
       </div>
@@ -291,40 +325,6 @@
             the visitor taps this — which captures the lead and opens WhatsApp
             with their pre-filled question for our business number.
           {%- endcomment -%}
-          {%- comment -%}
-            Phone is collected HERE now — after the cards are drawn, right before the
-            WhatsApp hand-off. Revealed together with the submit button by triggerReveal().
-          {%- endcomment -%}
-          <div class="tr-final-phone" id="tr-final-phone-{{ section.id }}" hidden>
-            {%- if section.settings.phone_step_heading != blank -%}
-              <p class="tr-final-phone-title">{{ section.settings.phone_step_heading }}</p>
-            {%- endif -%}
-            <label class="tr-label" for="tr-phone-{{ section.id }}">{{ section.settings.phone_step_label | default: 'Your WhatsApp Number' }}</label>
-            <div class="tr-phone-row">
-              <select class="tr-input tr-cc" id="tr-cc-{{ section.id }}" aria-label="Country code">
-                <option value="91" selected>🇮🇳 +91</option>
-                <option value="1">🇺🇸 +1</option>
-                <option value="44">🇬🇧 +44</option>
-                <option value="971">🇦🇪 +971</option>
-                <option value="966">🇸🇦 +966</option>
-                <option value="974">🇶🇦 +974</option>
-                <option value="968">🇴🇲 +968</option>
-                <option value="973">🇧🇭 +973</option>
-                <option value="965">🇰🇼 +965</option>
-                <option value="61">🇦🇺 +61</option>
-                <option value="64">🇳🇿 +64</option>
-                <option value="65">🇸🇬 +65</option>
-                <option value="60">🇲🇾 +60</option>
-                <option value="977">🇳🇵 +977</option>
-                <option value="880">🇧🇩 +880</option>
-              </select>
-              <input class="tr-input tr-phone-local" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="98765 43210" inputmode="numeric" maxlength="10" autocomplete="tel-national">
-            </div>
-            <span class="tr-phone-pop" id="tr-phone-pop-{{ section.id }}" hidden>Invalid phone No.</span>
-            {%- if section.settings.phone_step_note != blank -%}
-              <p class="tr-final-phone-note">{{ section.settings.phone_step_note }}</p>
-            {%- endif -%}
-          </div>
           <p class="tr-submit-hint" id="tr-submit-hint-{{ section.id }}" hidden>Submit your question to Dr. Sneha Jain WhatsApp</p>
           <button type="button" class="tht-btn tht-btn-primary tr-submit-btn" id="tr-submit-btn-{{ section.id }}" hidden>
             {{ section.settings.btn_submit | default: 'Submit' }}
@@ -356,11 +356,10 @@
     {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
     <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
       <div class="tr-final-content">
-        {%- comment -%}
-          The three cards the visitor drew, kept in view above the thank-you
-          message. Filled by renderFinalCards() from selectedDeck; stays hidden
-          if no cards were drawn (and on the safety-blocked path).
-        {%- endcomment -%}
+        {%- comment -%} Automatically selected cards, hidden on the safety-blocked path. {%- endcomment -%}
+        {%- if section.settings.final_cards_heading != blank -%}
+          <p class="tr-final-cards-heading" id="tr-final-cards-heading-{{ section.id }}">{{ section.settings.final_cards_heading }}</p>
+        {%- endif -%}
         <div class="tr-final-cards" id="tr-final-cards-{{ section.id }}" hidden></div>
 
         <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
@@ -403,7 +402,7 @@
 
 </section>
 
-<script src="{{ 'tht-tarot-reading.js' | asset_url }}" defer></script>
+<script src="{{ 'tht-tarot-intake.js' | asset_url }}" defer></script>
 
 {% schema %}
 {
@@ -456,7 +455,7 @@
       "type": "textarea",
       "id": "description",
       "label": "Description",
-      "default": "A personalized tarot reading From Dr. Sneha Jain, delivered to your WhatsApp within [TURNAROUND TIME]."
+      "default": "A personalized tarot reading from Dr. Sneha Jain, delivered to your WhatsApp within 15–30 minutes."
     },
     {
       "type": "image_picker",
@@ -467,13 +466,19 @@
       "type": "text",
       "id": "intake_guide_credit",
       "label": "Guide credit line",
-      "default": "Guided by Dr. Sneha Jain — [X YEARS] · [X READINGS GIVEN]"
+      "default": "Guided by Dr. Sneha Jain — 20+ years · 5,00,000+ readings given"
+    },
+    {
+      "type": "textarea",
+      "id": "automatic_draw_note",
+      "label": "Automatic card selection note",
+      "default": "Submit your details and three cards will be selected automatically for Dr. Sneha Jain's reading."
     },
     {
       "type": "text",
       "id": "trust_bullet_1",
       "label": "Trust bullet 1",
-      "default": "Genuine Rider-Waite-Smith tarot draw, not a random generator"
+      "default": "Three Rider–Waite–Smith cards selected for your question"
     },
     {
       "type": "text",
@@ -485,7 +490,7 @@
       "type": "text",
       "id": "trust_bullet_3",
       "label": "Trust bullet 3",
-      "default": "No WhatsApp spam — one reading, one message"
+      "default": "No WhatsApp spam — only your confirmation and reading"
     },
     {
       "type": "header",
@@ -494,8 +499,8 @@
     {
       "type": "text",
       "id": "phase1_heading",
-      "label": "Form heading (Name · Concern · Question · DOB)",
-      "default": "You Name It, We Solve It!"
+      "label": "Form heading (Name · Concern · Question · DOB · Phone)",
+      "default": "Share Your Question"
     },
     {
       "type": "header",
@@ -508,22 +513,16 @@
     { "type": "text", "id": "label_question", "label": "Question — label", "default": "Your Question" },
     { "type": "text", "id": "ph_question", "label": "Question - placeholder", "default": "What would you like clarity on?" },
     { "type": "text", "id": "label_dob", "label": "Date of Birth — label", "default": "Date of Birth" },
-    { "type": "text", "id": "btn_continue", "label": "Continue button text", "default": "Continue" },
     { "type": "text", "id": "btn_submit", "label": "Submit button text", "default": "Submit" },
     {
       "type": "text",
       "id": "submit_trust_microcopy",
-      "label": "Text below final submit button",
+      "label": "Text below submit button",
       "default": "No spam. No card required. Just your reading."
     },
     {
       "type": "header",
-      "content": "Phone Step (last step — after cards)"
-    },
-    {
-      "type": "text",
-      "id": "phone_step_heading",
-      "label": "Phone step heading (optional)"
+      "content": "WhatsApp Contact"
     },
     {
       "type": "text",
@@ -539,37 +538,10 @@
     },
 
     {
-      "type": "header",
-      "content": "Card Draw Left Text Panel"
-    },
-    {
-      "type": "image_picker",
-      "id": "left_panel_image",
-      "label": "Left panel image (optional)",
-      "info": "A photo (e.g. Dr. Sneha Jain) shown in the guidance card, above the text."
-    },
-    {
       "type": "text",
-      "id": "left_panel_eyebrow",
-      "label": "Left Panel Eyebrow",
-      "default": "Sacred Tarot Guidance"
-    },
-    {
-      "type": "text",
-      "id": "left_panel_heading",
-      "label": "Left Panel Heading",
-      "default": "Now you may choose your card, and I will decode them to answer your question"
-    },
-    {
-      "type": "textarea",
-      "id": "left_panel_description",
-      "label": "Left Panel Description (optional)"
-    },
-    {
-      "type": "text",
-      "id": "cards_chosen_heading",
-      "label": "Heading shown after cards are chosen",
-      "default": "Cards You Choose"
+      "id": "final_cards_heading",
+      "label": "Heading above automatically selected cards",
+      "default": "Your cards for Dr. Sneha Jain's reading"
     },
     {
       "type": "header",

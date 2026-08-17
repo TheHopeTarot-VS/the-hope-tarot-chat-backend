@@ -27,8 +27,14 @@
       {%- endif -%}
 
       {%- if section.settings.lede_1 != blank -%}
+        {%- assign public_lede_1 = section.settings.lede_1
+          | replace: ', health,', ', personal growth,'
+          | replace: ', Health,', ', Personal Growth,'
+          | replace: 'pregnancy', 'family planning'
+          | replace: 'Pregnancy', 'Family Planning'
+        -%}
         <p class="tht-svc-hero__lede">
-          {{ section.settings.lede_1 }}
+          {{ public_lede_1 }}
         </p>
       {%- endif -%}
 
@@ -395,7 +401,7 @@
       "type": "textarea",
       "id": "lede_1",
       "label": "Paragraph 1",
-      "default": "From love and career to family, health, and spiritual growth, explore the tarot reading, face reading, and spiritual healing sessions offered at The Hope Tarot."
+      "default": "From love and career to family, personal growth, and spiritual clarity, explore the tarot reading, face reading, and spiritual healing sessions offered at The Hope Tarot."
     },
     {
       "type": "textarea",

@@ -62,7 +62,12 @@
         <figure class="tht-abt-tst__card" {{ block.shopify_attributes }}>
           <div class="tht-abt-tst__card-top">
             {%- if block.settings.tag != blank -%}
-              <span class="tht-abt-tst__tag">{{ block.settings.tag }}</span>
+              {%- assign public_tag = block.settings.tag -%}
+              {%- assign public_tag_normalized = public_tag | strip | downcase -%}
+              {%- if public_tag_normalized == 'health' -%}
+                {%- assign public_tag = 'Life Guidance' -%}
+              {%- endif -%}
+              <span class="tht-abt-tst__tag">{{ public_tag }}</span>
             {%- endif -%}
             {%- if block.settings.rating > 0 -%}
               <span class="tht-abt-tst__card-rating" aria-label="Rating {{ block.settings.rating }} out of 5">
@@ -93,7 +98,12 @@
         <figure class="tht-abt-tst__card" {{ block.shopify_attributes }}>
           <div class="tht-abt-tst__card-top">
             {%- if block.settings.tag != blank -%}
-              <span class="tht-abt-tst__tag">{{ block.settings.tag }}</span>
+              {%- assign public_tag = block.settings.tag -%}
+              {%- assign public_tag_normalized = public_tag | strip | downcase -%}
+              {%- if public_tag_normalized == 'health' -%}
+                {%- assign public_tag = 'Life Guidance' -%}
+              {%- endif -%}
+              <span class="tht-abt-tst__tag">{{ public_tag }}</span>
             {%- endif -%}
             {%- if block.settings.rating > 0 -%}
               <span class="tht-abt-tst__card-rating" aria-label="Rating {{ block.settings.rating }} out of 5">
@@ -122,7 +132,12 @@
         <figure class="tht-abt-tst__card" {{ block.shopify_attributes }}>
           <div class="tht-abt-tst__card-top">
             {%- if block.settings.tag != blank -%}
-              <span class="tht-abt-tst__tag">{{ block.settings.tag }}</span>
+              {%- assign public_tag = block.settings.tag -%}
+              {%- assign public_tag_normalized = public_tag | strip | downcase -%}
+              {%- if public_tag_normalized == 'health' -%}
+                {%- assign public_tag = 'Life Guidance' -%}
+              {%- endif -%}
+              <span class="tht-abt-tst__tag">{{ public_tag }}</span>
             {%- endif -%}
             {%- if block.settings.rating > 0 -%}
               <span class="tht-abt-tst__card-rating" aria-label="Rating {{ block.settings.rating }} out of 5">
@@ -643,7 +658,7 @@
         {
           "type": "testimonial",
           "settings": {
-            "tag": "Health",
+            "tag": "Life Guidance",
             "rating": 5,
             "quote": "She caught something in the reading I hadn't told her about — and gently suggested I follow up medically. I did. It mattered.",
             "name": "Vandana T.",

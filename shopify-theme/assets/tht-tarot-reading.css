@@ -117,56 +117,99 @@
 /* ── SCREEN 1: INTAKE FORM ───────────────────────────────────── */
 .tr-intake-split {
   display: grid;
-  grid-template-columns: 0.95fr 1.05fr;
-  gap: clamp(2rem, 4vw, 3.5rem);
-  align-items: center;
-  max-width: 1140px;
+  grid-template-columns: minmax(340px, 0.82fr) minmax(560px, 1.18fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: start;
+  max-width: 1240px;
   margin: 0 auto;
 }
 .tr-intake-left {
-  text-align: left;
+  text-align: center;
+  position: sticky;
+  top: 96px;
+  padding: clamp(0.25rem, 1.5vw, 1.25rem) 0;
 }
 .tr-intake-left .tht-eyebrow {
-  justify-content: flex-start !important;
+  justify-content: center !important;
 }
 .tr-intake-left .tr-heading {
   margin-top: 0.5rem !important;
-  text-align: left !important;
+  text-align: center !important;
   font-size: clamp(2rem, 3.6vw, 2.75rem) !important;
 }
 .tr-intake-left .tht-dek {
-  text-align: left !important;
-  margin-top: 0.85rem !important;
+  text-align: center !important;
+  max-width: 520px;
+  margin: 1.15rem auto 0 !important;
   font-size: 1.05rem !important;
   line-height: 1.65 !important;
   color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
 }
 .tr-intake-guide {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.7rem;
-  margin-top: 1rem;
+  justify-content: center;
+  gap: 0.8rem;
+  margin: 1.35rem auto 0;
 }
 .tr-intake-guide-image {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
+  width: clamp(180px, 18vw, 224px);
+  height: clamp(180px, 18vw, 224px);
+  flex: 0 0 auto;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(158, 66, 89, 0.25);
+  object-position: center top;
+  border: 5px solid rgba(255, 255, 255, 0.96);
+  outline: 2px solid rgba(197, 160, 89, 0.75);
+  box-shadow: 0 20px 50px -20px rgba(43, 24, 29, 0.55), 0 0 0 10px rgba(158, 66, 89, 0.06);
 }
 .tr-intake-guide-credit {
   margin: 0;
   color: var(--tht-ink-on-light, #2b181d);
   font-family: var(--tht-font-body, sans-serif);
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   line-height: 1.45;
-  font-weight: 600;
+  font-weight: 700;
+  text-align: center;
+}
+.tr-auto-draw-note {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 520px;
+  margin: 1.15rem auto 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,248,241,0.72));
+  box-shadow: 0 10px 28px -22px rgba(43, 24, 29, 0.55);
+  text-align: left;
+}
+.tr-auto-draw-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  background: var(--tht-wine, #9e4259);
+  color: #fff7e7;
+  box-shadow: 0 6px 16px rgba(158, 66, 89, 0.25);
+}
+.tr-auto-draw-note p {
+  margin: 0;
+  color: #4f3c41;
+  font-family: var(--tht-font-body, sans-serif);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  font-weight: 650;
 }
 .tr-intake-trust-list {
   list-style: none;
   padding: 0;
-  margin: 1.75rem 0 0;
+  max-width: 520px;
+  margin: 1.35rem auto 0;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
@@ -186,6 +229,23 @@
 }
 .tr-intake-right {
   width: 100%;
+  position: relative;
+  padding: clamp(1.35rem, 2.5vw, 2.2rem);
+  border: 1px solid rgba(197, 160, 89, 0.38);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 24px 70px -34px rgba(43, 24, 29, 0.42);
+  backdrop-filter: blur(4px);
+}
+.tr-intake-right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, #9e4259 22%, #c5a059 50%, #9e4259 78%, transparent);
 }
 .tr-form {
   max-width: 100%;
@@ -275,6 +335,18 @@
   margin-top: 1.6rem;
 }
 .tr-phase[data-phase="1"] .tr-phase-nav { justify-content: flex-end; }
+.tr-phase[data-phase="1"] .tr-phase-next {
+  width: 100%;
+  justify-content: center;
+  min-height: 52px;
+}
+.tr-intake-submit-trust {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  color: var(--tht-ink-on-light-soft, #5a4b4e);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tr-phase.is-active { animation: none; }
@@ -392,7 +464,7 @@
 .tr-suggest { margin-top: 0.65rem; }
 
 /* ── Compact Date of Birth wheel picker ───────────────────── */
-.tr-dob-field { width: min(100%, 420px); }
+.tr-dob-field { width: 100%; }
 .tr-wheels { margin-top: 0.2rem; }
 .tr-wheels-caps { display: flex; gap: 0.3rem; margin-bottom: 0.15rem; }
 .tr-wheels-caps span {
@@ -1083,6 +1155,18 @@
 }
 
 /* ── Drawn cards on the final screen ─────────────────────────── */
+.tr-final-cards-heading {
+  margin: 0 auto 1rem;
+  max-width: 560px;
+  color: var(--tht-wine, #9e4259);
+  font-family: var(--tht-font-label, sans-serif);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tr-final-cards-heading[hidden] { display: none; }
 .tr-final-cards {
   display: flex;
   justify-content: center;
@@ -1225,12 +1309,12 @@
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
-  /* On mobile show the FORM first, the intro text below it, so the visitor
-     lands straight on what they act on. Desktop order is unchanged. */
-  .tr-intake-right { order: 1; }
+  .tr-intake-right { order: 2; }
   .tr-intake-left {
-    order: 2;
+    order: 1;
     text-align: center;
+    position: static;
+    padding-top: 0;
   }
   .tr-intake-left .tht-eyebrow {
     justify-content: center !important;
@@ -1239,13 +1323,14 @@
   .tr-intake-left .tht-dek {
     text-align: center !important;
   }
-  .tr-intake-trust-list {
-    align-items: center;
-  }
+  .tr-intake-trust-list { align-items: stretch; text-align: left; }
 }
 
 @media (max-width: 640px) {
   .tr-form-grid { grid-template-columns: 1fr; }
+  .tr-intake-right { padding: 1.2rem 1rem; border-radius: 16px; }
+  .tr-intake-guide-image { width: 180px; height: 180px; }
+  .tr-phone-row .tr-cc { min-width: 88px; padding-left: 0.65rem !important; padding-right: 0.65rem !important; }
   .tr-confirm-card { padding: 1rem 1.25rem; }
   .tr-num-row { flex-wrap: wrap; gap: 6px; }
   .tr-num-label { min-width: auto; text-align: left; }
