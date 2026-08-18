@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildReadingPrompt,
   checkReadingQuality,
+  hasOutcomeToneOpening,
   mentionsDrawnCard,
   prepareReadingText,
   readingWordCount,
@@ -10,13 +11,19 @@ import {
 import { stripReadingGreeting } from '../lib/readingText.js';
 
 const words = (count) => Array.from({ length: count }, (_, index) => `word${index + 1}`).join(' ');
+const tonedWords = (count) => `I am happy to share that ${words(count - 6)}`;
 
-test('v5 reading length is accepted only from 45 through 65 words', () => {
-  assert.equal(checkReadingQuality(words(44), []).ok, false);
-  assert.equal(checkReadingQuality(words(45), []).ok, true);
-  assert.equal(checkReadingQuality(words(55), []).ok, true);
-  assert.equal(checkReadingQuality(words(65), []).ok, true);
-  assert.equal(checkReadingQuality(words(66), []).ok, false);
+test('reading length is accepted only from 45 through 65 words with an outcome-tone opening', () => {
+  assert.equal(checkReadingQuality(tonedWords(44), []).ok, false);
+  assert.equal(checkReadingQuality(tonedWords(45), []).ok, true);
+  assert.equal(checkReadingQuality(tonedWords(55), []).ok, true);
+  assert.equal(checkReadingQuality(tonedWords(65), []).ok, true);
+  assert.equal(checkReadingQuality(tonedWords(66), []).ok, false);
+  assert.ok(checkReadingQuality(words(55), []).problems.includes('outcome_tone_opening_missing'));
+  assert.equal(hasOutcomeToneOpening('I am sorry to tell you that there is a delay.'), true);
+  assert.equal(hasOutcomeToneOpening('I want to share honestly that this looks mixed.'), true);
+  assert.equal(hasOutcomeToneOpening('I am really happy to share some good news with you. Things look better.'), true);
+  assert.equal(hasOutcomeToneOpening('I am really sorry to share some disappointing news with you. There is a delay.'), true);
 });
 
 test('old greetings and repeated names are removed before delivery', () => {
@@ -27,7 +34,7 @@ test('old greetings and repeated names are removed before delivery', () => {
 });
 
 test('preparation flattens old separators and validates after stripping greeting', () => {
-  const prepared = prepareReadingText(`Hello Asha, ${words(50)} ||| ${words(5)}`, { name: 'Asha', cards: [] });
+  const prepared = prepareReadingText(`Hello Asha, I am happy to share that ${words(44)} ||| ${words(5)}`, { name: 'Asha', cards: [] });
   assert.equal(prepared.usable, true);
   assert.equal(readingWordCount(prepared.text), 55);
   assert.doesNotMatch(prepared.text, /Hello|\|\|\|/);
@@ -51,6 +58,7 @@ test('few-shot prompt requests a balanced 55-word answer without a greeting', ()
   assert.match(prompt, /Write 45-65 words TOTAL\. Aim for about 55 words/);
   assert.match(prompt, /not a full detailed life reading, but not vague or useless/);
   assert.match(prompt, /NO GREETING OR NAME/);
+  assert.match(prompt, /START WITH THE OUTCOME TONE, NOT A GREETING/);
   assert.match(prompt, /NEVER name a card/);
   assert.doesNotMatch(examples, /\b(?:Hi|Hello|Namaskar|Namaste)\b/);
 });

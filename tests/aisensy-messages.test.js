@@ -2,6 +2,7 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildCardSummary,
+  normalizeYouTubeVideoUrl,
   readingRecipientName,
   sendAlreadyAskedTemplate,
   sendReadingTemplate,
@@ -19,11 +20,20 @@ test('phone and template variable normalization reject unsafe values', () => {
   assert.equal(readingRecipientName('Test User'), 'Test');
   assert.equal(readingRecipientName(''), 'Dear');
   assert.equal(readingRecipientName('Unknown'), 'Dear');
+  assert.equal(normalizeYouTubeVideoUrl('https://youtu.be/dQw4w9WgXcQ'), 'https://youtu.be/dQw4w9WgXcQ');
+  assert.equal(normalizeYouTubeVideoUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(normalizeYouTubeVideoUrl('https://www.youtube.com/VIDEO_ID'), '');
+  assert.equal(normalizeYouTubeVideoUrl('https://www.youtube.com/@thehopetarot'), '');
+  assert.equal(normalizeYouTubeVideoUrl('http://youtu.be/dQw4w9WgXcQ'), '');
 });
 
 test('outbound templates use the required campaigns and variable order', { concurrency: false }, async () => {
   const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
+  const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+  const previousHoroscope = process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
   process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v7';
+  process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL = 'https://youtu.be/dQw4w9WgXcQ';
   const calls = [];
   const fetchMock = mock.method(globalThis, 'fetch', async (_url, options) => {
     calls.push(JSON.parse(options.body));
@@ -50,21 +60,104 @@ test('outbound templates use the required campaigns and variable order', { concu
     fetchMock.mock.restore();
     if (previousKey === undefined) delete process.env.AISENSY_CAMPAIGN_API_KEY;
     else process.env.AISENSY_CAMPAIGN_API_KEY = previousKey;
+    if (previousCampaign === undefined) delete process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+    else process.env.AISENSY_CAMPAIGN_NAME_READING_READY = previousCampaign;
+    if (previousHoroscope === undefined) delete process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
+    else process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL = previousHoroscope;
   }
 
   assert.equal(calls.length, 3);
   assert.equal(calls[0].campaignName, 'thank_you_reply_v1');
   assert.deepEqual(calls[0].templateParams, ['126']);
 
-  assert.equal(calls[1].campaignName, 'reading_ready_v5');
+  assert.equal(calls[1].campaignName, 'reading_ready_v7');
   assert.deepEqual(calls[1].templateParams, [
     'Test',
     'What comes next?',
     '1. The Fool, 2. The Star, 3. The World',
     'First paragraph. Second paragraph.',
+    'https://youtu.be/dQw4w9WgXcQ',
   ]);
 
   assert.equal(calls[2].campaignName, 'already_asked_question');
   assert.deepEqual(calls[2].templateParams, []);
   assert.ok(calls.every((body) => body.destination === '919876543210'));
+});
+
+test('an invalid v7 monthly URL safely falls back to the live four-variable campaign', { concurrency: false }, async () => {
+  const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
+  const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+  const previousFallback = process.env.AISENSY_CAMPAIGN_NAME_READING_READY_FALLBACK;
+  process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v7';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY_FALLBACK = 'reading_ready_v5';
+  let body;
+  const fetchMock = mock.method(globalThis, 'fetch', async (_url, options) => {
+    body = JSON.parse(options.body);
+    return new Response(JSON.stringify({ success: true, submitted_message_id: 'mock-fallback' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+
+  try {
+    const result = await sendReadingTemplate({
+      phone: '919876543210',
+      name: 'Test User',
+      question: 'What comes next?',
+      cards: ['The Fool', 'The Star', 'The World'],
+      readingText: 'A valid concise reading is supplied for the outbound template.',
+      monthlyHoroscopeUrl: 'https://www.youtube.com/VIDEO_ID',
+    });
+    assert.equal(result.ok, true);
+    assert.equal(fetchMock.mock.callCount(), 1);
+    assert.equal(body.campaignName, 'reading_ready_v5');
+    assert.equal(body.templateParams.length, 4);
+  } finally {
+    fetchMock.mock.restore();
+    if (previousKey === undefined) delete process.env.AISENSY_CAMPAIGN_API_KEY;
+    else process.env.AISENSY_CAMPAIGN_API_KEY = previousKey;
+    if (previousCampaign === undefined) delete process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+    else process.env.AISENSY_CAMPAIGN_NAME_READING_READY = previousCampaign;
+    if (previousFallback === undefined) delete process.env.AISENSY_CAMPAIGN_NAME_READING_READY_FALLBACK;
+    else process.env.AISENSY_CAMPAIGN_NAME_READING_READY_FALLBACK = previousFallback;
+  }
+});
+
+test('the current four-variable reading campaign remains compatible until v7 activation', { concurrency: false }, async () => {
+  const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
+  const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+  const previousHoroscope = process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
+  process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v5';
+  delete process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
+  let body;
+  const fetchMock = mock.method(globalThis, 'fetch', async (_url, options) => {
+    body = JSON.parse(options.body);
+    return new Response(JSON.stringify({ success: true, submitted_message_id: 'mock-v5' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+
+  try {
+    const result = await sendReadingTemplate({
+      phone: '919876543210',
+      name: 'Test User',
+      question: 'Will my business improve?',
+      cards: ['The Fool', 'The Star', 'The World'],
+      readingText: 'I am happy to share that the direction looks positive after a short delay.',
+    });
+    assert.equal(result.ok, true);
+    assert.equal(body.campaignName, 'reading_ready_v5');
+    assert.equal(body.templateParams.length, 4);
+  } finally {
+    fetchMock.mock.restore();
+    if (previousKey === undefined) delete process.env.AISENSY_CAMPAIGN_API_KEY;
+    else process.env.AISENSY_CAMPAIGN_API_KEY = previousKey;
+    if (previousCampaign === undefined) delete process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+    else process.env.AISENSY_CAMPAIGN_NAME_READING_READY = previousCampaign;
+    if (previousHoroscope === undefined) delete process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
+    else process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL = previousHoroscope;
+  }
 });

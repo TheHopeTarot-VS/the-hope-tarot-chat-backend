@@ -122,6 +122,39 @@ test('Meta ad default and one-word acknowledgements never become questions', { c
   assert.equal(state.sessions.get('9876543210').extracted_question, undefined);
 });
 
+test('misspelled Meta ad default is blocked before extraction, lead creation, or thank-you', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: '', dob: '', question: 'Hello! Can I get more inhaifo on this?' };
+
+  const result = await handleDirectContact({
+    phone: '919876543210',
+    text: 'Hello! Can I get more inhaifo on this?',
+    messageId: 'msg-typo-default',
+  });
+
+  assert.equal(result.action, 'entry_message_ignored');
+  assert.deepEqual(state.insertedLeads, []);
+  assert.deepEqual(state.thankYous, []);
+  assert.equal(state.sessions.get('9876543210').status, 'awaiting_info');
+});
+
+test('name and DOB without a real question never create a lead or send thank-you', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: 'Priyanka', dob: '1990-08-12', question: '' };
+
+  const result = await handleDirectContact({
+    phone: '919876543210',
+    text: 'Priyanka\n12 August 1990',
+    messageId: 'msg-details-no-question',
+  });
+
+  assert.equal(result.action, 'insufficient_info');
+  assert.deepEqual(state.insertedLeads, []);
+  assert.deepEqual(state.thankYous, []);
+  assert.equal(state.sessions.get('9876543210').extracted_name, 'Priyanka');
+  assert.equal(state.sessions.get('9876543210').extracted_question, null);
+});
+
 test('a complete question typed directly from an ad works without name or DOB', { concurrency: false }, async () => {
   reset();
   state.extracted = { name: '', dob: '', question: 'When will I get a new job?' };
@@ -277,6 +310,7 @@ test('pending website lead receives thank-you once when its WhatsApp message arr
   const lead = {
     session_id: 'website-lead-1',
     full_name: 'Website User',
+    question: 'Will my business become profitable?',
     star_rating: 2,
     star_matches: { queue_number: 131 },
     reading_send_at: new Date(Date.now() + 20 * 60_000).toISOString(),
@@ -288,6 +322,54 @@ test('pending website lead receives thank-you once when its WhatsApp message arr
   assert.equal(state.thankYous.length, 1);
   assert.equal(state.thankYous[0].queueNo, 131);
   assert.ok(state.updates.some((entry) => entry.patch.star_matches?.thank_you_sent === true));
+});
+
+test('legacy lead without a verified question cannot trigger the thank-you template', { concurrency: false }, async () => {
+  reset();
+  const result = await handleExistingLead({
+    phone: '919876543210',
+    text: 'sent',
+    messageId: 'msg-no-question',
+  }, {
+    session_id: 'invalid-lead-1',
+    full_name: 'Invalid Lead',
+    question: 'Hello! Can I get more inhaifo on this?',
+    star_matches: { queue_number: 132 },
+    reading_send_at: new Date(Date.now() + 20 * 60_000).toISOString(),
+    whatsapp_sent: false,
+  });
+
+  assert.equal(result.action, 'no_verified_question');
+  assert.deepEqual(state.thankYous, []);
+  assert.ok(state.events.some((event) => event.name === 'thank_you_blocked_no_verified_question'));
+});
+
+test('unrelated greeting or acknowledgement cannot release a pending website thank-you', { concurrency: false }, async () => {
+  reset();
+  const lead = {
+    session_id: 'website-lead-waiting',
+    full_name: 'Website User',
+    question: 'Will my business become profitable?',
+    star_rating: 2,
+    star_matches: { queue_number: 133 },
+    reading_send_at: new Date(Date.now() + 20 * 60_000).toISOString(),
+    whatsapp_sent: false,
+  };
+
+  for (const [index, text] of ['Hello', 'sent', 'Priyanka 12 August 1990'].entries()) {
+    const result = await handleExistingLead({
+      phone: '919876543210',
+      text,
+      messageId: `msg-unrelated-${index}`,
+    }, lead);
+    assert.equal(result.action, 'awaiting_question_message');
+  }
+
+  assert.deepEqual(state.thankYous, []);
+  assert.equal(
+    state.events.filter((event) => event.name === 'thank_you_blocked_inbound_without_question').length,
+    3,
+  );
 });
 
 test('completed old lead receives already_asked_question for a direct message, but not for website redirect', { concurrency: false }, async () => {

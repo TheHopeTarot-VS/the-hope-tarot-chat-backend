@@ -211,7 +211,7 @@ test('permanently invalid destination stops both messages', { concurrency: false
 
 test('Meta ad placeholder is blocked before thank-you, reading, or LLM delivery', { concurrency: false }, async () => {
   reset();
-  state.lead.question = 'Can I get more info on this?';
+  state.lead.question = 'Hello! Can I get more inhaifo on this?';
 
   const result = await dispatchDueReadings({ reason: 'test-placeholder', budgetMs: 52_000 });
 
@@ -249,4 +249,20 @@ test('agent intervention during reading generation aborts the external send', { 
   assert.equal(state.lead.reading_status, 'failed');
   assert.equal(state.readings.length, 0);
   assert.ok(state.events.some((event) => event.name === 'reading_cancelled_agent_intervened'));
+});
+
+test('a missing monthly horoscope URL holds the reading for a configuration retry', { concurrency: false }, async () => {
+  reset();
+  state.lead.star_matches = { queue_number: 120, thank_you_sent: true };
+  state.readingResult = { ok: false, error: 'monthly_horoscope_url_not_configured' };
+
+  const result = await dispatchDueReadings({ reason: 'test-config', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 0);
+  assert.equal(result.failed, 0);
+  assert.equal(result.skipped, 1);
+  assert.equal(state.readings.length, 1);
+  assert.equal(state.lead.reading_status, 'pending');
+  assert.equal(state.lead.whatsapp_sent, false);
+  assert.equal(state.events.some((event) => event.name === 'whatsapp_reading_failed'), false);
 });

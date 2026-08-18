@@ -430,8 +430,13 @@ async function doBackgroundWork(sessionId, ctx) {
             readingText: reading,
             starRating: stars.stars,
           });
+          const retryableConfigError = [
+            'aisensy_not_configured',
+            'monthly_horoscope_url_not_configured',
+            'campaign_name_not_configured',
+          ].includes(waRes.error);
           await updateLead(sessionId, {
-            reading_status: waRes.ok ? 'sent' : 'failed',
+            reading_status: waRes.ok ? 'sent' : (retryableConfigError ? 'pending' : 'failed'),
             whatsapp_sent: Boolean(waRes.ok),
             whatsapp_msg_id: waRes.msgId || null,
           });
