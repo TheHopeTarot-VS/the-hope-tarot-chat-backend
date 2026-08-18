@@ -1,9 +1,11 @@
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
+const VALID_READING = Array.from({ length: 55 }, (_, index) => `plain${index + 1}`).join(' ');
+
 const state = {
   lead: null,
-  assistantMessage: 'A complete mocked tarot interpretation.',
+  assistantMessage: VALID_READING,
   thankYouResult: { ok: true, msgId: 'thank-1', dest: '919876543210' },
   readingResult: { ok: true, msgId: 'reading-1', dest: '919876543210' },
   thankYous: [],
@@ -11,6 +13,7 @@ const state = {
   events: [],
   chatState: 'bot',
   onGenerate: null,
+  storedUsable: true,
 };
 
 function makeLead() {
@@ -36,7 +39,7 @@ function makeLead() {
 
 function reset() {
   state.lead = makeLead();
-  state.assistantMessage = 'A complete mocked tarot interpretation.';
+  state.assistantMessage = VALID_READING;
   state.thankYouResult = { ok: true, msgId: 'thank-1', dest: state.lead.phone };
   state.readingResult = { ok: true, msgId: 'reading-1', dest: state.lead.phone };
   state.thankYous.length = 0;
@@ -44,6 +47,7 @@ function reset() {
   state.events.length = 0;
   state.chatState = 'bot';
   state.onGenerate = null;
+  state.storedUsable = true;
 }
 
 class Query {
@@ -126,9 +130,16 @@ mock.module('../lib/reading.js', {
   exports: {
     generateReading: async () => {
       if (state.onGenerate) await state.onGenerate();
-      return 'Regenerated mocked reading.';
+      return VALID_READING;
     },
-    isPlaceholderReading: (value) => !String(value || '').trim(),
+    prepareReadingText: (value) => ({
+      text: String(value || ''),
+      quality: {
+        ok: state.storedUsable && Boolean(String(value || '').trim()),
+        problems: state.storedUsable ? [] : ['too_long_90w'],
+      },
+      usable: state.storedUsable && Boolean(String(value || '').trim()),
+    }),
     GRACEFUL_FALLBACK: 'Graceful mocked fallback.',
   },
 });
@@ -173,6 +184,19 @@ test('successful deferred flow enforces thank-you then gap then reading', { conc
   assert.equal(state.lead.whatsapp_sent, true);
   assert.equal(state.readings[0].question, state.lead.question);
   assert.equal(state.readings[0].readingText, state.assistantMessage);
+});
+
+test('an old-format stored reading is regenerated before v5 delivery', { concurrency: false }, async () => {
+  reset();
+  state.lead.star_matches = { queue_number: 120, thank_you_sent: true };
+  state.assistantMessage = 'Good Morning Queue, an old oversized reading.';
+  state.storedUsable = false;
+
+  const result = await dispatchDueReadings({ reason: 'test-v5-regenerate', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 1);
+  assert.equal(state.readings.length, 1);
+  assert.equal(state.readings[0].readingText, VALID_READING);
 });
 
 test('permanently invalid destination stops both messages', { concurrency: false }, async () => {
