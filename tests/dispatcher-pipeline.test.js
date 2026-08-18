@@ -9,6 +9,8 @@ const state = {
   thankYous: [],
   readings: [],
   events: [],
+  chatState: 'bot',
+  onGenerate: null,
 };
 
 function makeLead() {
@@ -40,6 +42,8 @@ function reset() {
   state.thankYous.length = 0;
   state.readings.length = 0;
   state.events.length = 0;
+  state.chatState = 'bot';
+  state.onGenerate = null;
 }
 
 class Query {
@@ -55,14 +59,19 @@ class Query {
   select() { this.returnRows = true; return this; }
   update(patch) { this.operation = 'update'; this.patch = patch; return this; }
   eq(field, value) { this.filters.push((row) => row[field] === value); return this; }
+  in(field, values) { this.filters.push((row) => values.includes(row[field])); return this; }
   lt(field, value) { this.filters.push((row) => String(row[field] || '') < String(value)); return this; }
   lte(field, value) { this.filters.push((row) => String(row[field] || '') <= String(value)); return this; }
   order() { return this; }
   limit(value) { this.max = value; return this; }
 
   rows() {
-    if (this.table !== 'leads' || !state.lead) return [];
-    return this.filters.every((filter) => filter(state.lead)) ? [state.lead] : [];
+    let rows = [];
+    if (this.table === 'leads' && state.lead) rows = [state.lead];
+    if (this.table === 'wa_direct_sessions') {
+      rows = [{ phone_tail: '9876543210', chat_state: state.chatState }];
+    }
+    return rows.filter((row) => this.filters.every((filter) => filter(row)));
   }
 
   execute() {
@@ -76,7 +85,13 @@ class Query {
     return { data: this.returnRows ? rows : null, error: null };
   }
 
-  async maybeSingle() { return this.execute(); }
+  async maybeSingle() {
+    const result = this.execute();
+    if (this.table === 'leads' || this.table === 'wa_direct_sessions') {
+      return { ...result, data: Array.isArray(result.data) ? (result.data[0] || null) : result.data };
+    }
+    return result;
+  }
   then(resolve, reject) { return Promise.resolve(this.execute()).then(resolve, reject); }
 }
 
@@ -109,13 +124,16 @@ mock.module('../lib/aisensy.js', {
 });
 mock.module('../lib/reading.js', {
   exports: {
-    generateReading: async () => 'Regenerated mocked reading.',
+    generateReading: async () => {
+      if (state.onGenerate) await state.onGenerate();
+      return 'Regenerated mocked reading.';
+    },
     isPlaceholderReading: (value) => !String(value || '').trim(),
     GRACEFUL_FALLBACK: 'Graceful mocked fallback.',
   },
 });
 mock.module('../lib/quietHours.js', {
-  exports: { isQuietHours: () => false },
+  exports: { isQuietHours: () => false, releaseTime: (date) => date },
 });
 
 const { dispatchDueReadings } = await import('../lib/dispatchReadings.js');
@@ -178,4 +196,33 @@ test('Meta ad placeholder is blocked before thank-you, reading, or LLM delivery'
   assert.equal(state.thankYous.length, 0);
   assert.equal(state.readings.length, 0);
   assert.ok(state.events.some((event) => event.name === 'reading_blocked_invalid_question'));
+});
+
+test('an intervened chat cancels a due reading before any template or LLM work', { concurrency: false }, async () => {
+  reset();
+  state.chatState = 'intervened';
+
+  const result = await dispatchDueReadings({ reason: 'test-agent-before', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 0);
+  assert.equal(result.skipped, 1);
+  assert.equal(state.lead.reading_status, 'failed');
+  assert.equal(state.thankYous.length, 0);
+  assert.equal(state.readings.length, 0);
+  assert.ok(state.events.some((event) => event.name === 'reading_cancelled_agent_intervened'));
+});
+
+test('agent intervention during reading generation aborts the external send', { concurrency: false }, async () => {
+  reset();
+  state.lead.star_matches = { queue_number: 120, thank_you_sent: true };
+  state.assistantMessage = '';
+  state.onGenerate = async () => { state.chatState = 'intervened'; };
+
+  const result = await dispatchDueReadings({ reason: 'test-agent-race', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 0);
+  assert.equal(result.skipped, 1);
+  assert.equal(state.lead.reading_status, 'failed');
+  assert.equal(state.readings.length, 0);
+  assert.ok(state.events.some((event) => event.name === 'reading_cancelled_agent_intervened'));
 });
