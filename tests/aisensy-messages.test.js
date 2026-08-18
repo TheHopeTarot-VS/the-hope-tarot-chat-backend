@@ -32,7 +32,7 @@ test('outbound templates use the required campaigns and variable order', { concu
   const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
   const previousHoroscope = process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
   process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
-  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v7';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v8';
   process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL = 'https://youtu.be/dQw4w9WgXcQ';
   const calls = [];
   const fetchMock = mock.method(globalThis, 'fetch', async (_url, options) => {
@@ -70,7 +70,7 @@ test('outbound templates use the required campaigns and variable order', { concu
   assert.equal(calls[0].campaignName, 'thank_you_reply_v1');
   assert.deepEqual(calls[0].templateParams, ['126']);
 
-  assert.equal(calls[1].campaignName, 'reading_ready_v7');
+  assert.equal(calls[1].campaignName, 'reading_ready_v8');
   assert.deepEqual(calls[1].templateParams, [
     'Test',
     'What comes next?',
@@ -109,12 +109,12 @@ test('a failed final state guard prevents the external AiSensy request', { concu
   }
 });
 
-test('an invalid v7 monthly URL safely falls back to the live four-variable campaign', { concurrency: false }, async () => {
+test('an invalid v8 monthly URL safely falls back to the live four-variable campaign', { concurrency: false }, async () => {
   const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
   const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
   const previousFallback = process.env.AISENSY_CAMPAIGN_NAME_READING_READY_FALLBACK;
   process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
-  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v7';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v8';
   process.env.AISENSY_CAMPAIGN_NAME_READING_READY_FALLBACK = 'reading_ready_v5';
   let body;
   const fetchMock = mock.method(globalThis, 'fetch', async (_url, options) => {
@@ -149,7 +149,7 @@ test('an invalid v7 monthly URL safely falls back to the live four-variable camp
   }
 });
 
-test('the current four-variable reading campaign remains compatible until v7 activation', { concurrency: false }, async () => {
+test('the current four-variable reading campaign remains compatible as a v8 fallback', { concurrency: false }, async () => {
   const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
   const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
   const previousHoroscope = process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;

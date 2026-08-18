@@ -13,12 +13,12 @@ import { stripReadingGreeting } from '../lib/readingText.js';
 const words = (count) => Array.from({ length: count }, (_, index) => `word${index + 1}`).join(' ');
 const tonedWords = (count) => `I am happy to share that ${words(count - 6)}`;
 
-test('reading length is accepted only from 45 through 65 words with an outcome-tone opening', () => {
+test('reading length is accepted only from 45 through 55 words with an outcome-tone opening', () => {
   assert.equal(checkReadingQuality(tonedWords(44), []).ok, false);
   assert.equal(checkReadingQuality(tonedWords(45), []).ok, true);
+  assert.equal(checkReadingQuality(tonedWords(50), []).ok, true);
   assert.equal(checkReadingQuality(tonedWords(55), []).ok, true);
-  assert.equal(checkReadingQuality(tonedWords(65), []).ok, true);
-  assert.equal(checkReadingQuality(tonedWords(66), []).ok, false);
+  assert.equal(checkReadingQuality(tonedWords(56), []).ok, false);
   assert.ok(checkReadingQuality(words(55), []).problems.includes('outcome_tone_opening_missing'));
   assert.equal(hasOutcomeToneOpening('I am sorry to tell you that there is a delay.'), true);
   assert.equal(hasOutcomeToneOpening('I want to share honestly that this looks mixed.'), true);
@@ -47,18 +47,24 @@ test('drawn card names and direct card explanations fail validation', () => {
   assert.ok(checkReadingQuality(`${base} This card represents delay.`, []).problems.includes('card_discussion'));
 });
 
-test('few-shot prompt requests a balanced 55-word answer without a greeting', () => {
+test('few-shot prompt requests a balanced 45-55-word answer without a greeting', () => {
   const prompt = buildReadingPrompt({
     name: 'Asha Singh',
     question: 'Will I get the job?',
     cards: ['The Star', 'The World', 'Justice'],
   });
   const examples = prompt.split('=== FEW-SHOT EXAMPLES')[1];
+  const exampleBodies = [...examples.matchAll(/\(\d+ words\): "([^"]+)"/g)].map((match) => match[1]);
 
-  assert.match(prompt, /Write 45-65 words TOTAL\. Aim for about 55 words/);
+  assert.match(prompt, /Write 45-55 words TOTAL\. Target 47-49 words and NEVER exceed 55/);
   assert.match(prompt, /not a full detailed life reading, but not vague or useless/);
   assert.match(prompt, /NO GREETING OR NAME/);
   assert.match(prompt, /START WITH THE OUTCOME TONE, NOT A GREETING/);
   assert.match(prompt, /NEVER name a card/);
   assert.doesNotMatch(examples, /\b(?:Hi|Hello|Namaskar|Namaste)\b/);
+  assert.equal(exampleBodies.length, 6);
+  assert.ok(exampleBodies.every((body) => {
+    const count = readingWordCount(body);
+    return count >= 45 && count <= 55;
+  }));
 });
