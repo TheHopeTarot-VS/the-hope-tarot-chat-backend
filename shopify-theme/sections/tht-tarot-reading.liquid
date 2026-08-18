@@ -62,30 +62,32 @@
       <div class="tr-intake-split">
         {%- comment -%} Left Column: Minor Section (Headings & Subheadings) {%- endcomment -%}
         <div class="tr-intake-left">
-          {%- if eyebrow != blank -%}
-            <p class="tht-eyebrow">{{ eyebrow }}</p>
-          {%- endif -%}
-          <h1 class="tr-heading">{{ heading }}</h1>
+          <div class="tr-intake-intro">
+            {%- if eyebrow != blank -%}
+              <p class="tht-eyebrow">{{ eyebrow }}</p>
+            {%- endif -%}
+            <h1 class="tr-heading">{{ heading }}</h1>
 
-          {%- if section.settings.intake_guide_image != blank or section.settings.intake_guide_credit != blank -%}
-            <div class="tr-intake-guide">
-              {%- if section.settings.intake_guide_image != blank -%}
-                {{
-                  section.settings.intake_guide_image
-                  | image_url: width: 520
-                  | image_tag:
-                    class: 'tr-intake-guide-image',
-                    widths: '240, 360, 520',
-                    sizes: '(max-width: 749px) 180px, 220px',
-                    loading: 'eager',
-                    alt: 'Dr. Sneha Jain'
-                }}
-              {%- endif -%}
-              {%- if section.settings.intake_guide_credit != blank -%}
-                <p class="tr-intake-guide-credit">{{ section.settings.intake_guide_credit }}</p>
-              {%- endif -%}
-            </div>
-          {%- endif -%}
+            {%- if section.settings.intake_guide_image != blank or section.settings.intake_guide_credit != blank -%}
+              <div class="tr-intake-guide">
+                {%- if section.settings.intake_guide_image != blank -%}
+                  {{
+                    section.settings.intake_guide_image
+                    | image_url: width: 520
+                    | image_tag:
+                      class: 'tr-intake-guide-image',
+                      widths: '240, 360, 520',
+                      sizes: '(max-width: 749px) 180px, 220px',
+                      loading: 'eager',
+                      alt: 'Dr. Sneha Jain'
+                  }}
+                {%- endif -%}
+                {%- if section.settings.intake_guide_credit != blank -%}
+                  <p class="tr-intake-guide-credit">{{ section.settings.intake_guide_credit }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
 
           {%- if description != blank -%}
             <p class="tht-dek">{{ description }}</p>
