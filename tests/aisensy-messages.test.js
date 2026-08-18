@@ -53,11 +53,12 @@ test('outbound templates use the required campaigns and variable order', { concu
   assert.deepEqual(calls[0].templateParams, ['126']);
 
   assert.equal(calls[1].campaignName, 'reading_ready_v4');
-  assert.deepEqual(calls[1].templateParams, [
-    'What comes next?',
-    '1. The Fool, 2. The Star, 3. The World',
-    'First paragraph. Second paragraph.',
-  ]);
+  assert.equal(calls[1].templateParams[0], 'What comes next?');
+  assert.equal(calls[1].templateParams[1], '1. The Fool, 2. The Star, 3. The World');
+  assert.match(
+    calls[1].templateParams[2],
+    /^Good (?:Morning|Afternoon|Evening) Test, First paragraph\. Second paragraph\.$/,
+  );
 
   assert.equal(calls[2].campaignName, 'already_asked_question');
   assert.deepEqual(calls[2].templateParams, []);
