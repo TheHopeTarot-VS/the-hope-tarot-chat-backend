@@ -84,6 +84,31 @@ test('outbound templates use the required campaigns and variable order', { concu
   assert.ok(calls.every((body) => body.destination === '919876543210'));
 });
 
+test('a failed final state guard prevents the external AiSensy request', { concurrency: false }, async () => {
+  const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
+  process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
+  const fetchMock = mock.method(globalThis, 'fetch', async () => {
+    throw new Error('fetch must not be reached');
+  });
+
+  try {
+    const result = await sendThankYouTemplate({
+      phone: '919876543210',
+      name: 'Test User',
+      queueNo: 126,
+      starRating: 2,
+      beforeSend: async () => false,
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.error, 'send_cancelled_by_guard');
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+    if (previousKey === undefined) delete process.env.AISENSY_CAMPAIGN_API_KEY;
+    else process.env.AISENSY_CAMPAIGN_API_KEY = previousKey;
+  }
+});
+
 test('an invalid v7 monthly URL safely falls back to the live four-variable campaign', { concurrency: false }, async () => {
   const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
   const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;

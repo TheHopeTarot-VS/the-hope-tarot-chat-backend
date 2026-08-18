@@ -268,7 +268,7 @@ test('name and DOB supplied before the question are preserved but not required',
   assert.equal(state.insertedLeads[0].fields.question, 'Will my relationship improve?');
 });
 
-test('a contaminated pending direct lead can be repaired by the later real question', { concurrency: false }, async () => {
+test('a contaminated pending direct lead enters the five-minute repair buffer without sending', { concurrency: false }, async () => {
   reset();
   state.extracted = { name: '', dob: '', question: 'Will my business recover?' };
   const lead = {
@@ -290,13 +290,11 @@ test('a contaminated pending direct lead can be repaired by the later real quest
     messageId: 'msg-recovery-question',
   }, lead);
 
-  assert.equal(result.action, 'thank_you_already_sent');
-  const recovery = state.updates.find((entry) => entry.sessionId === lead.session_id && entry.patch.question);
-  assert.equal(recovery.patch.question, 'Will my business recover?');
-  assert.equal(recovery.patch.reading_status, 'pending');
-  assert.ok(new Date(recovery.patch.reading_send_at).getTime() > Date.now());
-  assert.ok(state.events.some((event) => event.name === 'direct_question_recovered'));
-  assert.equal(state.thankYous.length, 0, 'an already accepted thank-you must not repeat');
+  assert.equal(result.action, 'intake_collecting');
+  assert.equal(state.sessions.get('9876543210').status, 'collecting');
+  assert.equal(state.sessions.get('9876543210').lead_session_id, lead.session_id);
+  assert.equal(state.updates.some((entry) => entry.patch.question), false);
+  assert.equal(state.thankYous.length, 0, 'nothing is sent before the collection window closes');
 });
 
 test('pending website lead receives thank-you once when its WhatsApp message arrives', { concurrency: false }, async () => {
@@ -322,6 +320,28 @@ test('pending website lead receives thank-you once when its WhatsApp message arr
   assert.equal(state.thankYous.length, 1);
   assert.equal(state.thankYous[0].queueNo, 131);
   assert.ok(state.updates.some((entry) => entry.patch.star_matches?.thank_you_sent === true));
+});
+
+test('a pending direct lead leaves its thank-you to the five-minute finalizer', { concurrency: false }, async () => {
+  reset();
+  const result = await handleExistingLead({
+    phone: '919876543210',
+    text: 'One more detail for my question',
+    messageId: 'msg-direct-late',
+  }, {
+    session_id: 'direct-pending-1',
+    full_name: 'Direct User',
+    question: 'Will my business become profitable?',
+    source: 'wa_direct',
+    page_type: 'wa_direct',
+    star_matches: { queue_number: 119 },
+    reading_send_at: new Date(Date.now() + 20 * 60_000).toISOString(),
+    reading_status: 'pending',
+    whatsapp_sent: false,
+  });
+
+  assert.equal(result.action, 'direct_thank_you_managed_by_finalizer');
+  assert.equal(state.thankYous.length, 0);
 });
 
 test('legacy lead without a verified question cannot trigger the thank-you template', { concurrency: false }, async () => {

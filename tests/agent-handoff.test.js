@@ -123,7 +123,7 @@ mock.module('../lib/quietHours.js', {
   exports: { isQuietHours: () => false, releaseTime: (date) => date },
 });
 
-const { handleExistingLead, handleMessageCreated } = await import('../lib/whatsappIncomingHandler.js');
+const { handleChatState, handleExistingLead, handleMessageCreated } = await import('../lib/whatsappIncomingHandler.js');
 
 test('an AGENT message is a handoff fallback and cancels every unsent reading', { concurrency: false }, async () => {
   reset();
@@ -160,4 +160,19 @@ test('an AGENT message after a completed reading blocks the already-asked automa
 
   assert.equal(result.action, 'agent_intervened');
   assert.equal(state.alreadyAsked.length, 0);
+});
+
+test('closing a human-owned chat also cancels any queued reading', { concurrency: false }, async () => {
+  reset();
+
+  const result = await handleChatState({
+    phone: '919876543210',
+    contact: { id: 'contact-1' },
+    topic: 'contact.chat.closed',
+  }, 'closed');
+
+  assert.equal(result.action, 'chat_closed_recorded');
+  assert.equal(result.cancelled, 1);
+  assert.equal(state.sessions.get('9876543210').chat_state, 'closed');
+  assert.equal(state.leads[0].reading_status, 'failed');
 });

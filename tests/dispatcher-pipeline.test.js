@@ -13,6 +13,7 @@ const state = {
   events: [],
   chatState: 'bot',
   onGenerate: null,
+  onReadingAttempt: null,
   storedUsable: true,
 };
 
@@ -47,6 +48,7 @@ function reset() {
   state.events.length = 0;
   state.chatState = 'bot';
   state.onGenerate = null;
+  state.onReadingAttempt = null;
   state.storedUsable = true;
 }
 
@@ -117,10 +119,17 @@ mock.module('../lib/supabase.js', {
 mock.module('../lib/aisensy.js', {
   exports: {
     sendThankYouTemplate: async (args) => {
+      if (args.beforeSend && !(await args.beforeSend())) {
+        return { ok: false, error: 'send_cancelled_by_guard' };
+      }
       state.thankYous.push(args);
       return state.thankYouResult;
     },
     sendReadingTemplate: async (args) => {
+      if (state.onReadingAttempt) await state.onReadingAttempt();
+      if (args.beforeSend && !(await args.beforeSend())) {
+        return { ok: false, error: 'send_cancelled_by_guard' };
+      }
       state.readings.push(args);
       return state.readingResult;
     },
@@ -249,6 +258,20 @@ test('agent intervention during reading generation aborts the external send', { 
   assert.equal(state.lead.reading_status, 'failed');
   assert.equal(state.readings.length, 0);
   assert.ok(state.events.some((event) => event.name === 'reading_cancelled_agent_intervened'));
+});
+
+test('agent intervention at the final external-send guard blocks AiSensy', { concurrency: false }, async () => {
+  reset();
+  state.lead.star_matches = { queue_number: 120, thank_you_sent: true };
+  state.onReadingAttempt = async () => { state.chatState = 'intervened'; };
+
+  const result = await dispatchDueReadings({ reason: 'test-agent-final-guard', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 0);
+  assert.equal(result.skipped, 1);
+  assert.equal(state.lead.reading_status, 'failed');
+  assert.equal(state.readings.length, 0);
+  assert.ok(state.events.some((event) => event.name === 'whatsapp_reading_blocked_by_send_guard'));
 });
 
 test('a missing monthly horoscope URL holds the reading for a configuration retry', { concurrency: false }, async () => {
