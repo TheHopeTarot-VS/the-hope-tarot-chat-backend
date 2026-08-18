@@ -84,7 +84,7 @@ mock.module('../lib/quietHours.js', {
 });
 
 const { handleDirectContact } = await import('../lib/waDirect.js');
-const { handleExistingLead } = await import('../lib/whatsappIncomingHandler.js');
+const { handleExistingLead, recoverInvalidDirectQuestion } = await import('../lib/whatsappIncomingHandler.js');
 
 test('bare direct-WhatsApp greeting waits for AiSensy welcome prompt and sends nothing', { concurrency: false }, async () => {
   reset();
@@ -98,6 +98,80 @@ test('bare direct-WhatsApp greeting waits for AiSensy welcome prompt and sends n
   assert.equal(state.sessions.get('9876543210').status, 'awaiting_info');
   assert.deepEqual(state.thankYous, []);
   assert.deepEqual(state.insertedLeads, []);
+});
+
+test('Meta ad default and one-word acknowledgements never become questions', { concurrency: false }, async () => {
+  reset();
+
+  for (const [index, text] of [
+    'Hello! Can I get more info on this?',
+    'sent',
+    'DONE',
+  ].entries()) {
+    const result = await handleDirectContact({
+      phone: '919876543210',
+      text,
+      messageId: `msg-entry-${index}`,
+    });
+    assert.equal(result.action, 'entry_message_ignored');
+  }
+
+  assert.deepEqual(state.thankYous, []);
+  assert.deepEqual(state.insertedLeads, []);
+  assert.equal(state.sessions.get('9876543210').status, 'awaiting_info');
+  assert.equal(state.sessions.get('9876543210').extracted_question, undefined);
+});
+
+test('a complete question typed directly from an ad works without name or DOB', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: '', dob: '', question: 'When will I get a new job?' };
+
+  const result = await handleDirectContact({
+    phone: '919876543210',
+    text: 'When will I get a new job?',
+    messageId: 'msg-question-only',
+  });
+
+  assert.equal(result.action, 'direct_processed_sent');
+  assert.equal(state.insertedLeads.length, 1);
+  assert.equal(state.insertedLeads[0].fields.question, 'When will I get a new job?');
+  assert.equal(state.insertedLeads[0].fields.name, '');
+  assert.equal(state.insertedLeads[0].fields.dob, null);
+  assert.equal(state.thankYous.length, 1);
+});
+
+test('raw Hinglish question is accepted when structured extraction returns empty fields', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: '', dob: '', question: '' };
+
+  const result = await handleDirectContact({
+    phone: '919876543210',
+    text: 'meri shaadi kab hogi?',
+    messageId: 'msg-raw-question',
+  });
+
+  assert.equal(result.action, 'direct_processed_sent');
+  assert.equal(state.insertedLeads[0].fields.question, 'meri shaadi kab hogi?');
+});
+
+test('an old stored Meta placeholder is discarded when the real question arrives', { concurrency: false }, async () => {
+  reset();
+  state.sessions.set('9876543210', {
+    phone_tail: '9876543210',
+    status: 'awaiting_info',
+    extracted_question: 'Can I get more info on this?',
+  });
+  state.extracted = { name: '', dob: '', question: 'Meri shaadi kab hogi?' };
+
+  const result = await handleDirectContact({
+    phone: '919876543210',
+    text: 'Meri shaadi kab hogi?',
+    messageId: 'msg-real-question',
+  });
+
+  assert.equal(result.action, 'direct_processed_sent');
+  assert.equal(state.insertedLeads.length, 1);
+  assert.equal(state.insertedLeads[0].fields.question, 'Meri shaadi kab hogi?');
 });
 
 test('complete direct-WhatsApp details create one scheduled lead and send thank_you_reply_v1 first', { concurrency: false }, async () => {
@@ -135,6 +209,61 @@ test('incomplete direct details accumulate without sending a template', { concur
   assert.equal(state.sessions.get('9876543210').extracted_name, 'Direct User');
   assert.deepEqual(state.thankYous, []);
   assert.deepEqual(state.insertedLeads, []);
+});
+
+test('name and DOB supplied before the question are preserved but not required', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: 'Direct User', dob: '1992-03-04', question: '' };
+  const details = await handleDirectContact({
+    phone: '919876543210',
+    text: 'Direct User, born 4 March 1992',
+    messageId: 'msg-details-first',
+  });
+  assert.equal(details.action, 'insufficient_info');
+
+  state.extracted = { name: '', dob: '', question: 'Will my relationship improve?' };
+  const question = await handleDirectContact({
+    phone: '919876543210',
+    text: 'Will my relationship improve?',
+    messageId: 'msg-question-second',
+  });
+
+  assert.equal(question.action, 'direct_processed_sent');
+  assert.equal(state.insertedLeads.length, 1);
+  assert.equal(state.insertedLeads[0].fields.name, 'Direct User');
+  assert.equal(state.insertedLeads[0].fields.dob, '1992-03-04');
+  assert.equal(state.insertedLeads[0].fields.question, 'Will my relationship improve?');
+});
+
+test('a contaminated pending direct lead can be repaired by the later real question', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: '', dob: '', question: 'Will my business recover?' };
+  const lead = {
+    session_id: 'legacy-direct-lead',
+    full_name: null,
+    dob: null,
+    question: 'Can I get more info on this?',
+    source: 'wa_direct',
+    page_type: 'wa_direct',
+    star_matches: { queue_number: 118, thank_you_sent: true },
+    reading_send_at: new Date(Date.now() - 60_000).toISOString(),
+    reading_status: 'pending',
+    whatsapp_sent: false,
+  };
+
+  const result = await recoverInvalidDirectQuestion({
+    phone: '919876543210',
+    text: 'Will my business recover?',
+    messageId: 'msg-recovery-question',
+  }, lead);
+
+  assert.equal(result.action, 'thank_you_already_sent');
+  const recovery = state.updates.find((entry) => entry.sessionId === lead.session_id && entry.patch.question);
+  assert.equal(recovery.patch.question, 'Will my business recover?');
+  assert.equal(recovery.patch.reading_status, 'pending');
+  assert.ok(new Date(recovery.patch.reading_send_at).getTime() > Date.now());
+  assert.ok(state.events.some((event) => event.name === 'direct_question_recovered'));
+  assert.equal(state.thankYous.length, 0, 'an already accepted thank-you must not repeat');
 });
 
 test('pending website lead receives thank-you once when its WhatsApp message arrives', { concurrency: false }, async () => {

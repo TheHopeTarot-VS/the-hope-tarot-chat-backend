@@ -166,3 +166,16 @@ test('permanently invalid destination stops both messages', { concurrency: false
   assert.equal(state.lead.reading_status, 'failed');
   assert.equal(state.readings.length, 0);
 });
+
+test('Meta ad placeholder is blocked before thank-you, reading, or LLM delivery', { concurrency: false }, async () => {
+  reset();
+  state.lead.question = 'Can I get more info on this?';
+
+  const result = await dispatchDueReadings({ reason: 'test-placeholder', budgetMs: 52_000 });
+
+  assert.equal(result.failed, 1);
+  assert.equal(state.lead.reading_status, 'failed');
+  assert.equal(state.thankYous.length, 0);
+  assert.equal(state.readings.length, 0);
+  assert.ok(state.events.some((event) => event.name === 'reading_blocked_invalid_question'));
+});

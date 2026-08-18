@@ -8,8 +8,8 @@
 -- is delivered by the SAME pipeline the website uses — see lib/waDirect.js).
 --
 -- Statuses:
---   awaiting_info — we've seen them (a greeting, or a reply missing name/question);
---                   AiSensy's native Welcome asks them for details. Nothing sent.
+--   awaiting_info — we've seen an entry/greeting, but not a valid question yet;
+--                   name and DOB are optional. Nothing is sent by the backend.
 --   processed     — details parsed, lead created, thank-you + reading in flight.
 --
 -- APPLY MANUALLY in the Supabase SQL editor — the service-role key used by the
