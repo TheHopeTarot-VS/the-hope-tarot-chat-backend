@@ -289,3 +289,19 @@ test('a missing monthly horoscope URL holds the reading for a configuration retr
   assert.equal(state.lead.whatsapp_sent, false);
   assert.equal(state.events.some((event) => event.name === 'whatsapp_reading_failed'), false);
 });
+
+test('an AiSensy template parameter mismatch stays pending for configuration recovery', { concurrency: false }, async () => {
+  reset();
+  state.lead.star_matches = { queue_number: 120, thank_you_sent: true };
+  state.readingResult = { ok: false, error: 'Template params does not match the campaign' };
+
+  const result = await dispatchDueReadings({ reason: 'test-template-config', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 0);
+  assert.equal(result.failed, 0);
+  assert.equal(result.skipped, 1);
+  assert.equal(state.readings.length, 1);
+  assert.equal(state.lead.reading_status, 'pending');
+  assert.equal(state.lead.whatsapp_sent, false);
+  assert.equal(state.events.some((event) => event.name === 'whatsapp_reading_failed'), false);
+});
