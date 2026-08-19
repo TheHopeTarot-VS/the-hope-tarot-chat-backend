@@ -33,7 +33,11 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'unauthorized' });
   }
 
-  const result = await dispatchDueReadings({ limit: 15, reason: 'cron', budgetMs: 52_000 });
+  const configuredLimit = Number(process.env.DISPATCH_BATCH_LIMIT ?? 60);
+  const batchLimit = Number.isFinite(configuredLimit)
+    ? Math.max(1, Math.min(60, Math.floor(configuredLimit)))
+    : 60;
+  const result = await dispatchDueReadings({ limit: batchLimit, reason: 'cron', budgetMs: 52_000 });
 
   if (!result.ok && result.error === 'supabase_not_configured') {
     return res.status(503).json({ error: 'supabase_not_configured' });
