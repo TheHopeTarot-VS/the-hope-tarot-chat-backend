@@ -1,0 +1,676 @@
+{%- comment -%}
+  Hero Belt Slider (v2)
+  ------------------------------------------------------------
+  - No card: the belt runs full-bleed behind the whole section,
+    edge to edge, not boxed into a rounded panel.
+  - Belt is masked so it's fully transparent behind the text
+    column (never overlaps/touches it) and fades in softly at
+    the outer edge instead of cutting off hard.
+  - The section is a short, wide band (height-based, not a tall
+    portrait aspect-ratio) so there's no dead vertical space.
+  - The cutout image sits in a fixed-size frame so every slide's
+    photo scales to the same box instead of shifting the layout.
+  - "slide" blocks: heading + text + CTAs + cutout image.
+  - "belt_image" blocks: the photos scrolling behind everything.
+{%- endcomment -%}
+
+{%- assign slide_blocks = section.blocks | where: 'type', 'slide' -%}
+{%- assign belt_blocks  = section.blocks | where: 'type', 'belt_image' -%}
+{%- assign slide_count  = slide_blocks.size -%}
+{%- assign belt_count   = belt_blocks.size -%}
+{%- assign belt_opacity_decimal = section.settings.belt_opacity | divided_by: 100.0 -%}
+{%- assign autoplay_ms = section.settings.autoplay_speed | times: 1000 -%}
+{%- assign fade_start = section.settings.belt_fade_start -%}
+{%- assign fade_start_solid = fade_start | plus: 8 -%}
+{%- assign fade_right = section.settings.belt_fade_right -%}
+{%- assign fade_right_solid = 100 | minus: fade_right -%}
+
+<div
+  class="hero-belt-slider"
+  id="HeroBeltSlider-{{ section.id }}"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-autoplay-speed="{{ autoplay_ms }}"
+  style="
+    --belt-opacity: {{ belt_opacity_decimal }};
+    --belt-speed: {{ section.settings.belt_speed }}s;
+    --cream: {{ section.settings.bg_color }};
+    --ink: {{ section.settings.heading_color }};
+    --body-text: {{ section.settings.body_color }};
+    --maroon: {{ section.settings.accent_color }};
+    --blush: {{ section.settings.accent_light }};
+    --visual-height: {{ section.settings.visual_height }}px;
+    --visual-height-mobile: {{ section.settings.visual_height_mobile }}px;
+    --fade-start: {{ fade_start }}%;
+    --fade-start-solid: {{ fade_start_solid }}%;
+    --fade-right-solid: {{ fade_right_solid }}%;
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="hbs-band">
+
+    <!-- Belt: full-bleed, identical on every slide, masked away behind the text -->
+    {%- if belt_count > 0 -%}
+      <div class="hbs-belt-frame">
+        <div class="hbs-belt-track">
+          {%- for block in belt_blocks -%}
+            <div class="hbs-belt-item" {{ block.shopify_attributes }}>
+              {%- if block.settings.image -%}
+                <img
+                  src="{{ block.settings.image | image_url: width: 600 }}"
+                  srcset="{{ block.settings.image | image_url: width: 300 }} 300w, {{ block.settings.image | image_url: width: 600 }} 600w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                  sizes="240px"
+                  alt="{{ block.settings.image.alt | default: 'Client photo' | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                >
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'hbs-belt-placeholder' }}
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+          <!-- duplicate pass: seamless loop, hidden from assistive tech, no editor attributes -->
+          <div class="hbs-belt-dup" aria-hidden="true">
+            {%- for block in belt_blocks -%}
+              <div class="hbs-belt-item">
+                {%- if block.settings.image -%}
+                  <img
+                    src="{{ block.settings.image | image_url: width: 600 }}"
+                    srcset="{{ block.settings.image | image_url: width: 300 }} 300w, {{ block.settings.image | image_url: width: 600 }} 600w, {{ block.settings.image | image_url: width: 900 }} 900w"
+                    sizes="240px"
+                    alt=""
+                    loading="lazy"
+                    width="{{ block.settings.image.width }}"
+                    height="{{ block.settings.image.height }}"
+                  >
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'hbs-belt-placeholder' }}
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    <!-- Content: centered, capped width, sits above the belt -->
+    <div class="hbs-content">
+      <div class="hbs-text">
+        {%- for block in slide_blocks -%}
+          <div
+            class="hbs-slide-copy{% if forloop.first %} is-active{% endif %}"
+            data-slide-index="{{ forloop.index0 }}"
+            data-block-id="{{ block.id }}"
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.heading != blank -%}
+              <h1 class="hbs-heading">{{ block.settings.heading | escape }}</h1>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="hbs-body">{{ block.settings.text }}</div>
+            {%- endif -%}
+            {%- if block.settings.button_label != blank or block.settings.button_label_2 != blank -%}
+              <div class="hbs-cta-row">
+                {%- if block.settings.button_label != blank -%}
+                  <a href="{{ block.settings.button_link | default: '#' }}" class="hbs-btn hbs-btn-primary">
+                    {{ block.settings.button_label | escape }}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.button_label_2 != blank -%}
+                  <a href="{{ block.settings.button_link_2 | default: '#' }}" class="hbs-btn hbs-btn-secondary">
+                    {{ block.settings.button_label_2 | escape }}
+                  </a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- else -%}
+          <div class="hbs-slide-copy is-active">
+            <h1 class="hbs-heading">Add a slide block to get started</h1>
+            <p class="hbs-body">Use the theme editor to add a "Slide" block with a heading, text, and cutout image.</p>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <!-- Fixed frame: every slide's cutout scales into the same box, nothing shifts -->
+      <div class="hbs-cutout-col">
+        <div class="hbs-cutout-frame">
+          {%- for block in slide_blocks -%}
+            <div
+              class="hbs-cutout{% if forloop.first %} is-active{% endif %}"
+              data-slide-index="{{ forloop.index0 }}"
+              data-block-id="{{ block.id }}"
+            >
+              {%- if block.settings.cutout_image -%}
+                <img
+                  src="{{ block.settings.cutout_image | image_url: width: 800 }}"
+                  srcset="{{ block.settings.cutout_image | image_url: width: 400 }} 400w, {{ block.settings.cutout_image | image_url: width: 800 }} 800w, {{ block.settings.cutout_image | image_url: width: 1200 }} 1200w"
+                  sizes="(max-width: 820px) 50vw, 320px"
+                  alt="{{ block.settings.cutout_image.alt | default: block.settings.heading | escape }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  width="{{ block.settings.cutout_image.width }}"
+                  height="{{ block.settings.cutout_image.height }}"
+                >
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'hbs-cutout-placeholder' }}
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- if slide_count > 1 -%}
+    <div class="hbs-nav-wrap">
+      <div class="hbs-nav">
+        <button type="button" class="hbs-arrow" data-prev aria-label="Previous slide">‹</button>
+        <div class="hbs-dots">
+          {%- for block in slide_blocks -%}
+            <button type="button" class="hbs-dot{% if forloop.first %} is-active{% endif %}" data-slide-index="{{ forloop.index0 }}" aria-label="Go to slide {{ forloop.index }}"></button>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="hbs-arrow" data-next aria-label="Next slide">›</button>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+<style>
+  #HeroBeltSlider-{{ section.id }} {
+    display: block;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  #HeroBeltSlider-{{ section.id }} *{ box-sizing:border-box; }
+
+  /* ---- Band: full-bleed, height-based (short + wide, not a tall card) ---- */
+  #HeroBeltSlider-{{ section.id }} .hbs-band{
+    position:relative;
+    width:100%;
+    min-height: var(--visual-height);
+    overflow:hidden;
+    display:flex;
+  }
+
+  /* Belt: identical on every slide, lives outside the slide loop so it never
+     restarts on slide change. Runs full width, masked transparent behind the
+     text column and softened at the outer edge. */
+  #HeroBeltSlider-{{ section.id }} .hbs-belt-frame{
+    position:absolute; inset:0;
+    mask-image: linear-gradient(to right, transparent 0%, transparent var(--fade-start), black var(--fade-start-solid), black var(--fade-right-solid), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent var(--fade-start), black var(--fade-start-solid), black var(--fade-right-solid), transparent 100%);
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-belt-track{
+    display:flex;
+    flex-direction:row;
+    height:100%;
+    gap:3px;
+    opacity:var(--belt-opacity); /* merchant-editable */
+    animation: hbsBeltScroll var(--belt-speed) linear infinite;
+    will-change:transform;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-belt-dup{
+    display:flex;
+    flex-direction:row;
+    height:100%;
+    gap:3px;
+  }
+  @keyframes hbsBeltScroll{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-50%); }
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-belt-item{
+    flex:0 0 auto;
+    width:220px;
+    height:100%;
+    border-radius:6px;
+    overflow:hidden;
+    background:var(--blush);
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-belt-item img,
+  #HeroBeltSlider-{{ section.id }} .hbs-belt-item svg{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+
+  /* ---- Content: centered column sitting above the belt ---- */
+  #HeroBeltSlider-{{ section.id }} .hbs-content{
+    position:relative;
+    z-index:2;
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 40px;
+    display:grid;
+    grid-template-columns: 0.78fr 1fr;
+    align-items:center;
+  }
+
+  /* ---- Left: text, fade only, grid-stacked so height never jumps ---- */
+  #HeroBeltSlider-{{ section.id }} .hbs-text{
+    position:relative;
+    display:grid;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-slide-copy{
+    grid-area: 1 / 1;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .5s ease;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-slide-copy.is-active{
+    opacity:1;
+    pointer-events:auto;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-heading{
+    font-family: var(--font-heading-family, 'Playfair Display', Georgia, serif);
+    font-weight:700;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height:1.12;
+    margin:0 0 16px;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-body{
+    font-family: var(--font-body-family, 'Inter', sans-serif);
+    font-size:14.5px;
+    line-height:1.6;
+    color:var(--body-text);
+    max-width:38ch;
+    margin:0 0 24px;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-body p{ margin:0 0 10px; }
+  #HeroBeltSlider-{{ section.id }} .hbs-cta-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  #HeroBeltSlider-{{ section.id }} .hbs-btn{
+    font-family: var(--font-body-family, 'Inter', sans-serif);
+    font-weight:600;
+    font-size:13.5px;
+    padding:12px 22px;
+    border-radius:999px;
+    border:none;
+    display:inline-block;
+    text-decoration:none;
+    cursor:pointer;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-btn:hover{ transform:translateY(-1px); }
+  #HeroBeltSlider-{{ section.id }} .hbs-btn-primary{ background:var(--maroon); color:#fff; }
+  #HeroBeltSlider-{{ section.id }} .hbs-btn-secondary{ background:var(--blush); color:var(--maroon); }
+
+  /* ---- Right: fixed cutout frame — every slide's image scales into the
+     same box (object-fit style contain via max-width/max-height), so
+     nothing shifts between slides regardless of each photo's own size ---- */
+  #HeroBeltSlider-{{ section.id }} .hbs-cutout-col{
+    position:relative;
+    height:100%;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-cutout-frame{
+    position:relative;
+    height:92%;
+    width: clamp(200px, 24vw, 320px);
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-cutout{
+    position:absolute; inset:0;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    opacity:0;
+    transition: opacity .5s ease;
+    pointer-events:none;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-cutout.is-active{
+    opacity:1;
+    pointer-events:auto;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-cutout img,
+  #HeroBeltSlider-{{ section.id }} .hbs-cutout svg{
+    max-width:100%;
+    max-height:100%;
+    width:auto;
+    height:auto;
+    display:block;
+    filter:drop-shadow(0 18px 24px rgba(0,0,0,.25));
+  }
+
+  /* ---- Nav, below the band, aligned to the same content width ---- */
+  #HeroBeltSlider-{{ section.id }} .hbs-nav-wrap{
+    width:100%;
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 40px;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:28px;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-arrow{
+    width:42px; height:42px; border-radius:50%;
+    border:1.5px solid var(--blush);
+    background:transparent;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--maroon);
+    font-size:18px;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-arrow:hover{ background:var(--blush); border-color:var(--maroon); }
+  #HeroBeltSlider-{{ section.id }} .hbs-dots{ display:flex; gap:8px; }
+  #HeroBeltSlider-{{ section.id }} .hbs-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--blush); border:none; cursor:pointer; padding:0;
+    transition:background .2s ease, width .2s ease;
+  }
+  #HeroBeltSlider-{{ section.id }} .hbs-dot.is-active{ background:var(--maroon); width:22px; border-radius:5px; }
+
+  @media (max-width:820px){
+    #HeroBeltSlider-{{ section.id }} .hbs-band{ min-height: var(--visual-height-mobile); }
+    #HeroBeltSlider-{{ section.id }} .hbs-belt-frame{
+      mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    }
+    #HeroBeltSlider-{{ section.id }} .hbs-content{
+      grid-template-columns:1fr;
+      padding:24px 20px;
+      gap:20px;
+    }
+    #HeroBeltSlider-{{ section.id }} .hbs-cutout-col{ justify-content:center; }
+    #HeroBeltSlider-{{ section.id }} .hbs-body{ max-width:none; }
+    #HeroBeltSlider-{{ section.id }} .hbs-nav-wrap{ padding:0 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #HeroBeltSlider-{{ section.id }} .hbs-belt-track{ animation:none; }
+    #HeroBeltSlider-{{ section.id }} .hbs-slide-copy,
+    #HeroBeltSlider-{{ section.id }} .hbs-cutout{ transition:none; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('HeroBeltSlider-{{ section.id }}');
+    if (!root) return;
+
+    var copies = root.querySelectorAll('.hbs-slide-copy');
+    var cutouts = root.querySelectorAll('.hbs-cutout');
+    var dots = root.querySelectorAll('.hbs-dot');
+    var prevBtn = root.querySelector('[data-prev]');
+    var nextBtn = root.querySelector('[data-next]');
+    var total = copies.length;
+    if (total < 2) return; // nothing to slide between
+
+    var current = 0;
+    var autoplayTimer = null;
+
+    function render() {
+      copies.forEach(function (el) { el.classList.toggle('is-active', +el.dataset.slideIndex === current); });
+      cutouts.forEach(function (el) { el.classList.toggle('is-active', +el.dataset.slideIndex === current); });
+      dots.forEach(function (el) { el.classList.toggle('is-active', +el.dataset.slideIndex === current); });
+    }
+
+    function go(i) {
+      current = (i + total) % total;
+      render();
+    }
+
+    function startAutoplay() {
+      if (root.dataset.autoplay !== 'true') return;
+      var delay = parseInt(root.dataset.autoplaySpeed, 10) || 6000;
+      stopAutoplay();
+      autoplayTimer = setInterval(function () { go(current + 1); }, delay);
+    }
+    function stopAutoplay() {
+      if (autoplayTimer) clearInterval(autoplayTimer);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { go(current - 1); stopAutoplay(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { go(current + 1); stopAutoplay(); });
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () { go(+dot.dataset.slideIndex); stopAutoplay(); });
+    });
+
+    root.addEventListener('mouseenter', stopAutoplay);
+    root.addEventListener('mouseleave', startAutoplay);
+    startAutoplay();
+
+    // Theme editor: jump to whichever slide block is being edited/selected
+    document.addEventListener('shopify:block:select', function (e) {
+      if (!root.contains(e.target)) return;
+      var index = e.target.dataset ? e.target.dataset.slideIndex : null;
+      if (index !== null && index !== undefined) {
+        stopAutoplay();
+        go(+index);
+      }
+    });
+    document.addEventListener('shopify:block:deselect', startAutoplay);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero belt slider",
+  "tag": "section",
+  "class": "hero-belt-slider-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "visual_height",
+      "label": "Band height (desktop)",
+      "min": 320,
+      "max": 720,
+      "step": 10,
+      "default": 520,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "visual_height_mobile",
+      "label": "Band height (mobile)",
+      "min": 240,
+      "max": 560,
+      "step": 10,
+      "default": 380,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Belt animation"
+    },
+    {
+      "type": "range",
+      "id": "belt_opacity",
+      "label": "Belt opacity",
+      "info": "Lower this to fade the scrolling photos back rather than hiding them outright.",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "belt_speed",
+      "label": "Belt speed (seconds per loop)",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "belt_fade_start",
+      "label": "Fade width behind text (%)",
+      "info": "How much of the band, measured from the text side, stays fully transparent so the belt never touches the text.",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "belt_fade_right",
+      "label": "Fade width at outer edge (%)",
+      "info": "Softens the belt in from full transparency at the outer edge instead of a hard cut.",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Slides"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay delay (seconds)",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#f8f3ee"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#1f1a17"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text",
+      "default": "#6b6058"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent (buttons, dots)",
+      "default": "#6d2a1c"
+    },
+    {
+      "type": "color",
+      "id": "accent_light",
+      "label": "Accent light (secondary button, belt placeholder)",
+      "default": "#f1dcda"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 56,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 32,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "cutout_image",
+          "label": "Cutout image",
+          "info": "Displayed in a fixed frame and scaled to fit, so it stays consistent across slides. A transparent PNG/WebP cropped to the subject works best."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "The Premium Personalized Kundli"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Get a complete, easy-to-read map of your life's path, natural strengths, and true potential.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Primary button label",
+          "default": "View Reports"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Primary button link"
+        },
+        {
+          "type": "text",
+          "id": "button_label_2",
+          "label": "Secondary button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link_2",
+          "label": "Secondary button link"
+        }
+      ]
+    },
+    {
+      "type": "belt_image",
+      "name": "Belt image",
+      "limit": 16,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero belt slider",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "belt_image" },
+        { "type": "belt_image" },
+        { "type": "belt_image" },
+        { "type": "belt_image" },
+        { "type": "belt_image" },
+        { "type": "belt_image" }
+      ]
+    }
+  ]
+}
+{% endschema %}

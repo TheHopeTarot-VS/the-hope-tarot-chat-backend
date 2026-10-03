@@ -1,0 +1,212 @@
+{%- comment -%}
+  Section: Report Trust Bar (§2) — Immediate Social Proof
+
+  Two independent rows:
+  1. A strip of feature chips (uploaded icon image + short label) — block
+     type "feature".
+  2. An astrologer photo + name on the left, a heading/subheading and a row
+     of category tag pills (icon + label) on the right — block type "tag"
+     for the pills.
+
+  Both block types live in the same section.blocks array (standard Shopify
+  multi-type block pattern) and are filtered by type when rendered, so each
+  can be added, removed, and reordered independently from the theme editor.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+{%- assign feature_blocks = section.blocks | where: 'type', 'feature' -%}
+{%- assign tag_blocks = section.blocks | where: 'type', 'tag' -%}
+
+<section class="rpt-trust section" id="{{ section.settings.anchor | default: 'trust' }}" data-rpt-trust>
+  <div class="container--wide">
+
+    {%- if feature_blocks.size > 0 -%}
+      <div class="rpt-trust__strip">
+        {%- for block in feature_blocks -%}
+          <div class="rpt-trust__item reveal" style="--reveal-delay:{{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+            <span class="rpt-trust__icon">
+              {%- if block.settings.icon_image != blank -%}
+                {{- block.settings.icon_image | image_url: width: 64 | image_tag: alt: block.settings.label, loading: 'lazy', class: 'rpt-trust__icon-img' -}}
+              {%- endif -%}
+            </span>
+            <span class="rpt-trust__label">{{ block.settings.label }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="rpt-trust__intro reveal">
+      <div class="rpt-trust__profile">
+        {%- if section.settings.astrologer_image != blank -%}
+          <div class="rpt-trust__avatar">
+            {%- render 'responsive-image',
+                image: section.settings.astrologer_image,
+                alt: section.settings.astrologer_name,
+                sizes: '96px',
+                loading: 'lazy',
+                class: 'rpt-trust__avatar-img' -%}
+          </div>
+        {%- endif -%}
+        {%- if section.settings.astrologer_name != blank -%}
+          <p class="rpt-trust__name">{{ section.settings.astrologer_name }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="rpt-trust__copy">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="rpt-trust__heading u-display">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="rpt-trust__subheading text-muted">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+
+        {%- if tag_blocks.size > 0 -%}
+          <div class="rpt-trust__tags">
+            {%- for block in tag_blocks -%}
+              <span class="rpt-trust__tag" {{ block.shopify_attributes }}>
+                {%- render 'icon', name: block.settings.icon, size: 16 -%}
+                {{ block.settings.label }}
+              </span>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{%- stylesheet -%}
+/* Row 1 — feature chips */
+.rpt-trust__strip {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: clamp(0.6rem, 1.6vw, 1rem);
+}
+.rpt-trust__item {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.6rem 1.2rem 0.6rem 0.6rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface, #fff);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.rpt-trust__item:hover { transform: translateY(-3px); box-shadow: var(--shadow-md, var(--shadow-sm)); }
+.rpt-trust__icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; flex-shrink: 0;
+  transition: transform 0.35s var(--ease);
+}
+.rpt-trust__icon-img { width: 100%; height: 100%; object-fit: contain; }
+.rpt-trust__item:hover .rpt-trust__icon { transform: scale(1.1) rotate(-6deg); }
+.rpt-trust__label { font-weight: 600; color: var(--color-on-surface); font-size: 0.95rem; }
+
+/* Row 2 — astrologer + heading + tags */
+.rpt-trust__intro {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+.rpt-trust__profile { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; flex: 0 0 auto; text-align: center; }
+.rpt-trust__avatar { width: 96px; height: 96px; border-radius: 50%; overflow: hidden; border: 4px solid var(--color-surface, #fff); box-shadow: var(--shadow-sm); }
+.rpt-trust__avatar-img { width: 100%; height: 100%; object-fit: cover; }
+.rpt-trust__name { font-weight: 700; color: var(--color-on-surface); }
+
+.rpt-trust__copy { flex: 1 1 320px; min-width: 0; }
+.rpt-trust__heading { color: var(--color-on-surface); margin-bottom: 0.4rem; }
+.rpt-trust__subheading { margin-bottom: 1.1rem; }
+
+.rpt-trust__tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.rpt-trust__tag {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600; font-size: 0.85rem;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.rpt-trust__tag:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+
+@media (max-width: 640px) {
+  .rpt-trust__intro { flex-direction: column; text-align: center; }
+  .rpt-trust__copy { text-align: center; }
+  .rpt-trust__tags, .rpt-trust__strip { justify-content: center; }
+  .rpt-trust__item { padding: 0.5rem 1rem 0.5rem 0.5rem; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Report Trust Bar",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "trust" },
+    { "type": "header", "content": "Astrologer" },
+    { "type": "image_picker", "id": "astrologer_image", "label": "Photo" },
+    { "type": "text", "id": "astrologer_name", "label": "Name", "default": "Astro Arun Pandit Ji" },
+    { "type": "header", "content": "Intro" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Everything You Need, In One Report" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Get personalized insights across all areas of your life" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 80, "step": 4, "unit": "px", "label": "Padding top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 80, "step": 4, "unit": "px", "label": "Padding bottom", "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature chip",
+      "settings": [
+        { "type": "image_picker", "id": "icon_image", "label": "Icon image" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Personalized Insights" }
+      ]
+    },
+    {
+      "type": "tag",
+      "name": "Category pill",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon",
+          "options": [
+            { "value": "star", "label": "Star" },
+            { "value": "users", "label": "Users" },
+            { "value": "document", "label": "Document" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "award", "label": "Award" },
+            { "value": "trophy", "label": "Trophy" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "clock", "label": "Clock" }
+          ],
+          "default": "heart"
+        },
+        { "type": "text", "id": "label", "label": "Label", "default": "Marriage" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Report Trust Bar",
+      "blocks": [
+        { "type": "feature", "settings": { "label": "Doshas & Their Impact" } },
+        { "type": "feature", "settings": { "label": "Remedies" } },
+        { "type": "feature", "settings": { "label": "250+ Page Kundli Report" } },
+        { "type": "feature", "settings": { "label": "Personalized Insights" } },
+        { "type": "feature", "settings": { "label": "Planetary Transits" } },
+        { "type": "tag", "settings": { "icon": "heart", "label": "Marriage" } },
+        { "type": "tag", "settings": { "icon": "award", "label": "Career" } },
+        { "type": "tag", "settings": { "icon": "trophy", "label": "Business" } },
+        { "type": "tag", "settings": { "icon": "shield", "label": "Health" } },
+        { "type": "tag", "settings": { "icon": "star", "label": "Finance" } },
+        { "type": "tag", "settings": { "icon": "sparkle", "label": "Education" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,1379 @@
+{%- comment -%}
+  The Hope Tarot — Modular Footer
+
+  Self-contained Shopify footer section.
+  No additional snippets, CSS files, or JavaScript files are required.
+
+  Modular block types:
+  - Shopify menu
+  - Manual links and text
+  - Rich text
+  - Contact information
+  - Store policies
+  - Newsletter
+  - App blocks
+{%- endcomment -%}
+
+{%- liquid
+  assign footer_id = 'tht-footer-' | append: section.id
+  assign current_year = 'now' | date: '%Y'
+  assign copyright_text = section.settings.copyright_text
+  assign copyright_text = copyright_text | replace: '[year]', current_year
+  assign copyright_text = copyright_text | replace: '[shop]', shop.name
+
+  assign logo_alt = section.settings.logo.alt
+  if logo_alt == blank
+    assign logo_alt = shop.name
+  endif
+-%}
+
+<footer
+  id="{{ footer_id }}"
+  class="tht-modular-footer"
+  role="contentinfo"
+  data-tht-modular-footer
+  style="
+    --tht-footer-bg: {{ section.settings.background_color }};
+    --tht-footer-surface: {{ section.settings.surface_color }};
+    --tht-footer-text: {{ section.settings.text_color }};
+    --tht-footer-muted: {{ section.settings.muted_text_color }};
+    --tht-footer-accent: {{ section.settings.accent_color }};
+    --tht-footer-border: {{ section.settings.border_color }};
+    --tht-footer-max-width: {{ section.settings.max_width }}px;
+    --tht-footer-logo-width: {{ section.settings.logo_width }}px;
+    --tht-footer-logo-mobile-width: {{ section.settings.logo_mobile_width }}px;
+    --tht-footer-pad-top: {{ section.settings.padding_top }}px;
+    --tht-footer-pad-bottom: {{ section.settings.padding_bottom }}px;
+    --tht-footer-mobile-pad-top: {{ section.settings.mobile_padding_top }}px;
+    --tht-footer-mobile-pad-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  "
+>
+  {%- if section.settings.show_background_glows -%}
+    <span class="tht-modular-footer__glow tht-modular-footer__glow--left" aria-hidden="true"></span>
+    <span class="tht-modular-footer__glow tht-modular-footer__glow--right" aria-hidden="true"></span>
+  {%- endif -%}
+
+  <div class="tht-modular-footer__inner">
+    {%- if section.settings.show_cta and section.settings.cta_heading != blank -%}
+      <div class="tht-modular-footer__cta" data-footer-reveal>
+        <div class="tht-modular-footer__cta-copy">
+          {%- if section.settings.cta_eyebrow != blank -%}
+            <p class="tht-modular-footer__eyebrow">{{ section.settings.cta_eyebrow }}</p>
+          {%- endif -%}
+
+          <h2 class="tht-modular-footer__cta-heading">{{ section.settings.cta_heading }}</h2>
+
+          {%- if section.settings.cta_text != blank -%}
+            <p class="tht-modular-footer__cta-text">{{ section.settings.cta_text }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.cta_button_label != blank and section.settings.cta_button_link != blank -%}
+          <a class="tht-modular-footer__cta-button" href="{{ section.settings.cta_button_link }}">
+            <span>{{ section.settings.cta_button_label }}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="tht-modular-footer__grid">
+      <div class="tht-modular-footer__brand" data-footer-reveal>
+        <a
+          class="tht-modular-footer__logo-link"
+          href="{{ routes.root_url }}"
+          aria-label="{{ shop.name | escape }} home"
+        >
+          {%- if section.settings.logo != blank -%}
+            {{
+              section.settings.logo
+              | image_url: width: 700
+              | image_tag:
+                class: 'tht-modular-footer__logo',
+                widths: '160, 220, 280, 360, 480, 600, 700',
+                sizes: '220px',
+                loading: 'lazy',
+                alt: logo_alt
+            }}
+          {%- else -%}
+            <span class="tht-modular-footer__shop-name">{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+
+        {%- if section.settings.brand_description != blank -%}
+          <div class="tht-modular-footer__brand-text rte">{{ section.settings.brand_description }}</div>
+        {%- endif -%}
+
+        {%- assign has_social_links = false -%}
+        {%- if section.settings.instagram_url != blank
+          or section.settings.youtube_url != blank
+          or section.settings.facebook_url != blank
+          or section.settings.whatsapp_url != blank
+          or section.settings.linkedin_url != blank
+        -%}
+          {%- assign has_social_links = true -%}
+        {%- endif -%}
+
+        {%- if has_social_links -%}
+          <nav class="tht-modular-footer__socials" aria-label="Social media">
+            {%- if section.settings.instagram_url != blank -%}
+              <a href="{{ section.settings.instagram_url }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                <span aria-hidden="true">IG</span>
+                {%- if section.settings.show_social_labels -%}<span>Instagram</span>{%- endif -%}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.youtube_url != blank -%}
+              <a href="{{ section.settings.youtube_url }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
+                <span aria-hidden="true">YT</span>
+                {%- if section.settings.show_social_labels -%}<span>YouTube</span>{%- endif -%}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.facebook_url != blank -%}
+              <a href="{{ section.settings.facebook_url }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <span aria-hidden="true">FB</span>
+                {%- if section.settings.show_social_labels -%}<span>Facebook</span>{%- endif -%}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.whatsapp_url != blank -%}
+              <a href="{{ section.settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                <span aria-hidden="true">WA</span>
+                {%- if section.settings.show_social_labels -%}<span>WhatsApp</span>{%- endif -%}
+              </a>
+            {%- endif -%}
+
+            {%- if section.settings.linkedin_url != blank -%}
+              <a href="{{ section.settings.linkedin_url }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                <span aria-hidden="true">IN</span>
+                {%- if section.settings.show_social_labels -%}<span>LinkedIn</span>{%- endif -%}
+              </a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'menu' -%}
+            <section
+              class="tht-modular-footer__column tht-modular-footer__column--{{ block.settings.width }}"
+              data-footer-reveal
+              {{ block.shopify_attributes }}
+            >
+              <h3 class="tht-modular-footer__column-heading">
+                {{ block.settings.heading | default: 'Explore' }}
+              </h3>
+
+              <div class="tht-modular-footer__column-content">
+                <div class="tht-modular-footer__column-content-inner">
+                  {%- if block.settings.intro_text != blank -%}
+                    <div class="tht-modular-footer__column-text rte">{{ block.settings.intro_text }}</div>
+                  {%- endif -%}
+
+                  {%- if block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
+                    <ul class="tht-modular-footer__links" role="list">
+                      {%- for link in block.settings.menu.links -%}
+                        <li>
+                          <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+
+                          {%- if block.settings.show_child_links and link.links.size > 0 -%}
+                            <ul class="tht-modular-footer__sub-links" role="list">
+                              {%- for child_link in link.links -%}
+                                <li><a href="{{ child_link.url }}">{{ child_link.title }}</a></li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- elsif request.design_mode -%}
+                    <p class="tht-modular-footer__editor-note">Select a Shopify menu for this column.</p>
+                  {%- endif -%}
+
+                  {%- if block.settings.bottom_text != blank -%}
+                    <div class="tht-modular-footer__column-text tht-modular-footer__column-text--bottom rte">
+                      {{ block.settings.bottom_text }}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </section>
+
+          {%- when 'manual_links' -%}
+            <section
+              class="tht-modular-footer__column tht-modular-footer__column--{{ block.settings.width }}"
+              data-footer-reveal
+              {{ block.shopify_attributes }}
+            >
+              <h3 class="tht-modular-footer__column-heading">
+                {{ block.settings.heading | default: 'Quick Links' }}
+              </h3>
+
+              <div class="tht-modular-footer__column-content">
+                <div class="tht-modular-footer__column-content-inner">
+                  {%- if block.settings.intro_text != blank -%}
+                    <div class="tht-modular-footer__column-text rte">{{ block.settings.intro_text }}</div>
+                  {%- endif -%}
+
+                  <ul class="tht-modular-footer__links" role="list">
+                    {%- if block.settings.link_1_label != blank -%}
+                      <li>{%- if block.settings.link_1_url != blank -%}<a href="{{ block.settings.link_1_url }}" {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ block.settings.link_1_label }}</a>{%- else -%}<span>{{ block.settings.link_1_label }}</span>{%- endif -%}</li>
+                    {%- endif -%}
+                    {%- if block.settings.link_2_label != blank -%}
+                      <li>{%- if block.settings.link_2_url != blank -%}<a href="{{ block.settings.link_2_url }}" {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ block.settings.link_2_label }}</a>{%- else -%}<span>{{ block.settings.link_2_label }}</span>{%- endif -%}</li>
+                    {%- endif -%}
+                    {%- if block.settings.link_3_label != blank -%}
+                      <li>{%- if block.settings.link_3_url != blank -%}<a href="{{ block.settings.link_3_url }}" {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ block.settings.link_3_label }}</a>{%- else -%}<span>{{ block.settings.link_3_label }}</span>{%- endif -%}</li>
+                    {%- endif -%}
+                    {%- if block.settings.link_4_label != blank -%}
+                      <li>{%- if block.settings.link_4_url != blank -%}<a href="{{ block.settings.link_4_url }}" {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ block.settings.link_4_label }}</a>{%- else -%}<span>{{ block.settings.link_4_label }}</span>{%- endif -%}</li>
+                    {%- endif -%}
+                    {%- if block.settings.link_5_label != blank -%}
+                      <li>{%- if block.settings.link_5_url != blank -%}<a href="{{ block.settings.link_5_url }}" {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ block.settings.link_5_label }}</a>{%- else -%}<span>{{ block.settings.link_5_label }}</span>{%- endif -%}</li>
+                    {%- endif -%}
+                    {%- if block.settings.link_6_label != blank -%}
+                      <li>{%- if block.settings.link_6_url != blank -%}<a href="{{ block.settings.link_6_url }}" {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>{{ block.settings.link_6_label }}</a>{%- else -%}<span>{{ block.settings.link_6_label }}</span>{%- endif -%}</li>
+                    {%- endif -%}
+                  </ul>
+
+                  {%- if block.settings.bottom_text != blank -%}
+                    <div class="tht-modular-footer__column-text tht-modular-footer__column-text--bottom rte">
+                      {{ block.settings.bottom_text }}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </section>
+
+          {%- when 'text' -%}
+            <section
+              class="tht-modular-footer__column tht-modular-footer__column--{{ block.settings.width }}"
+              data-footer-reveal
+              {{ block.shopify_attributes }}
+            >
+              <h3 class="tht-modular-footer__column-heading">
+                {{ block.settings.heading | default: 'Information' }}
+              </h3>
+
+              <div class="tht-modular-footer__column-content">
+                <div class="tht-modular-footer__column-content-inner">
+                  {%- if block.settings.content != blank -%}
+                    <div class="tht-modular-footer__column-text rte">{{ block.settings.content }}</div>
+                  {%- endif -%}
+
+                  <div class="tht-modular-footer__text-actions">
+                    {%- if block.settings.link_1_label != blank and block.settings.link_1_url != blank -%}
+                      <a href="{{ block.settings.link_1_url }}">{{ block.settings.link_1_label }} <span aria-hidden="true">→</span></a>
+                    {%- endif -%}
+                    {%- if block.settings.link_2_label != blank and block.settings.link_2_url != blank -%}
+                      <a href="{{ block.settings.link_2_url }}">{{ block.settings.link_2_label }} <span aria-hidden="true">→</span></a>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          {%- when 'contact' -%}
+            {%- liquid
+              assign telephone_url = block.settings.phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+            -%}
+            <section
+              class="tht-modular-footer__column tht-modular-footer__column--{{ block.settings.width }}"
+              data-footer-reveal
+              {{ block.shopify_attributes }}
+            >
+              <h3 class="tht-modular-footer__column-heading">
+                {{ block.settings.heading | default: 'Connect' }}
+              </h3>
+
+              <div class="tht-modular-footer__column-content">
+                <div class="tht-modular-footer__column-content-inner tht-modular-footer__contact">
+                  {%- if block.settings.email != blank -%}
+                    <a href="mailto:{{ block.settings.email | escape }}">
+                      <small>{{ block.settings.email_label | default: 'Email' }}</small>
+                      <span>{{ block.settings.email }}</span>
+                    </a>
+                  {%- endif -%}
+
+                  {%- if block.settings.phone != blank -%}
+                    <a href="tel:{{ telephone_url | escape }}">
+                      <small>{{ block.settings.phone_label | default: 'Call' }}</small>
+                      <span>{{ block.settings.phone }}</span>
+                    </a>
+                  {%- endif -%}
+
+                  {%- if block.settings.whatsapp_link != blank -%}
+                    <a href="{{ block.settings.whatsapp_link }}" target="_blank" rel="noopener noreferrer">
+                      <small>WhatsApp</small>
+                      <span>{{ block.settings.whatsapp_text | default: 'Message us directly' }}</span>
+                    </a>
+                  {%- endif -%}
+
+                  {%- if block.settings.hours != blank -%}
+                    <div>
+                      <small>{{ block.settings.hours_label | default: 'Hours' }}</small>
+                      <span>{{ block.settings.hours }}</span>
+                    </div>
+                  {%- endif -%}
+
+                  {%- if block.settings.address != blank -%}
+                    <div class="tht-modular-footer__contact-address rte">{{ block.settings.address }}</div>
+                  {%- endif -%}
+
+                  {%- if block.settings.note != blank -%}
+                    <div class="tht-modular-footer__column-text tht-modular-footer__column-text--bottom rte">{{ block.settings.note }}</div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </section>
+
+          {%- when 'policies' -%}
+            <section
+              class="tht-modular-footer__column tht-modular-footer__column--{{ block.settings.width }}"
+              data-footer-reveal
+              {{ block.shopify_attributes }}
+            >
+              <h3 class="tht-modular-footer__column-heading">
+                {{ block.settings.heading | default: 'Policies' }}
+              </h3>
+
+              <div class="tht-modular-footer__column-content">
+                <div class="tht-modular-footer__column-content-inner">
+                  {%- if block.settings.intro_text != blank -%}
+                    <div class="tht-modular-footer__column-text rte">{{ block.settings.intro_text }}</div>
+                  {%- endif -%}
+
+                  <ul class="tht-modular-footer__links" role="list">
+                    {%- if block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
+                      {%- for link in block.settings.menu.links -%}
+                        <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                      {%- endfor -%}
+                    {%- else -%}
+                      {%- if block.settings.show_privacy and shop.privacy_policy != blank -%}
+                        <li><a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title }}</a></li>
+                      {%- endif -%}
+                      {%- if block.settings.show_terms and shop.terms_of_service != blank -%}
+                        <li><a href="{{ shop.terms_of_service.url }}">{{ shop.terms_of_service.title }}</a></li>
+                      {%- endif -%}
+                      {%- if block.settings.show_refund and shop.refund_policy != blank -%}
+                        <li><a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title }}</a></li>
+                      {%- endif -%}
+                      {%- if block.settings.show_shipping and shop.shipping_policy != blank -%}
+                        <li><a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title }}</a></li>
+                      {%- endif -%}
+                    {%- endif -%}
+                  </ul>
+
+                  {%- if block.settings.bottom_text != blank -%}
+                    <div class="tht-modular-footer__column-text tht-modular-footer__column-text--bottom rte">
+                      {{ block.settings.bottom_text }}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </section>
+
+          {%- when 'newsletter' -%}
+            {%- liquid
+              assign form_id = footer_id | append: '-newsletter-' | append: block.id
+              assign input_id = form_id | append: '-email'
+            -%}
+            <section
+              class="tht-modular-footer__newsletter tht-modular-footer__column--{{ block.settings.width }}"
+              data-footer-reveal
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.eyebrow != blank -%}
+                <p class="tht-modular-footer__eyebrow">{{ block.settings.eyebrow }}</p>
+              {%- endif -%}
+
+              <h2 class="tht-modular-footer__newsletter-heading">{{ block.settings.heading }}</h2>
+
+              {%- if block.settings.text != blank -%}
+                <p class="tht-modular-footer__newsletter-text">{{ block.settings.text }}</p>
+              {%- endif -%}
+
+              {%- form 'customer', id: form_id, class: 'tht-modular-footer__newsletter-form' -%}
+                <input type="hidden" name="contact[tags]" value="newsletter,footer">
+                <div class="tht-modular-footer__newsletter-field">
+                  <label class="visually-hidden" for="{{ input_id }}">Email address</label>
+                  <input
+                    id="{{ input_id }}"
+                    type="email"
+                    name="contact[email]"
+                    value="{{ form.email | escape }}"
+                    placeholder="{{ block.settings.placeholder | escape }}"
+                    autocomplete="email"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    required
+                    {% if form.errors %}aria-invalid="true"{% endif %}
+                  >
+                  <button type="submit">{{ block.settings.button_label }} <span aria-hidden="true">→</span></button>
+                </div>
+
+                {%- if form.posted_successfully? -%}
+                  <p class="tht-modular-footer__form-message" role="status">{{ block.settings.success_text }}</p>
+                {%- endif -%}
+
+                {%- if form.errors -%}
+                  <div class="tht-modular-footer__form-message tht-modular-footer__form-message--error" role="alert">
+                    {{ form.errors | default_errors }}
+                  </div>
+                {%- endif -%}
+              {%- endform -%}
+
+              {%- if block.settings.note != blank -%}
+                <p class="tht-modular-footer__newsletter-note">{{ block.settings.note }}</p>
+              {%- endif -%}
+            </section>
+
+          {%- when '@app' -%}
+            <div class="tht-modular-footer__app" {{ block.shopify_attributes }}>
+              {% render block %}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_trust_strip -%}
+      <div class="tht-modular-footer__trust" data-footer-reveal>
+        {%- if section.settings.trust_value_1 != blank -%}
+          <div><strong>{{ section.settings.trust_value_1 }}</strong><span>{{ section.settings.trust_label_1 }}</span></div>
+        {%- endif -%}
+        {%- if section.settings.trust_value_2 != blank -%}
+          <div><strong>{{ section.settings.trust_value_2 }}</strong><span>{{ section.settings.trust_label_2 }}</span></div>
+        {%- endif -%}
+        {%- if section.settings.trust_value_3 != blank -%}
+          <div><strong>{{ section.settings.trust_value_3 }}</strong><span>{{ section.settings.trust_label_3 }}</span></div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="tht-modular-footer__bottom">
+      <p>{{ copyright_text }}</p>
+
+      {%- if section.settings.show_bottom_legal -%}
+        <nav class="tht-modular-footer__legal" aria-label="Legal links">
+          {%- if section.settings.bottom_legal_menu != blank and section.settings.bottom_legal_menu.links.size > 0 -%}
+            {%- for link in section.settings.bottom_legal_menu.links -%}
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            {%- endfor -%}
+          {%- elsif section.settings.show_automatic_policies -%}
+            {%- if shop.privacy_policy != blank -%}<a href="{{ shop.privacy_policy.url }}">{{ shop.privacy_policy.title }}</a>{%- endif -%}
+            {%- if shop.terms_of_service != blank -%}<a href="{{ shop.terms_of_service.url }}">{{ shop.terms_of_service.title }}</a>{%- endif -%}
+            {%- if shop.refund_policy != blank -%}<a href="{{ shop.refund_policy.url }}">{{ shop.refund_policy.title }}</a>{%- endif -%}
+            {%- if shop.shipping_policy != blank -%}<a href="{{ shop.shipping_policy.url }}">{{ shop.shipping_policy.title }}</a>{%- endif -%}
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+
+      {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+        <ul class="tht-modular-footer__payments" role="list" aria-label="Payment methods">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'tht-modular-footer__payment-icon' }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+<style>
+  #{{ footer_id }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: var(--tht-footer-pad-top) 0 var(--tht-footer-pad-bottom);
+    border-top: 1px solid var(--tht-footer-border);
+    background: var(--tht-footer-bg);
+    color: var(--tht-footer-text);
+    isolation: isolate;
+  }
+
+  #{{ footer_id }} *,
+  #{{ footer_id }} *::before,
+  #{{ footer_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ footer_id }} a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #{{ footer_id }} p,
+  #{{ footer_id }} h2,
+  #{{ footer_id }} ul {
+    margin-top: 0;
+  }
+
+  #{{ footer_id }} .rte p:last-child {
+    margin-bottom: 0;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__inner {
+    position: relative;
+    z-index: 2;
+    width: min(calc(100% - 3rem), var(--tht-footer-max-width));
+    margin: 0 auto;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__glow {
+    position: absolute;
+    z-index: 0;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    background: var(--tht-footer-accent);
+    filter: blur(120px);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__glow--left {
+    bottom: -24rem;
+    left: -14rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__glow--right {
+    top: -26rem;
+    right: -12rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(2rem, 6vw, 7rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    padding: clamp(1.75rem, 3vw, 2.75rem) clamp(1.5rem, 4vw, 3.25rem);
+    border: 1px solid var(--tht-footer-border);
+    border-radius: 18px;
+    background: var(--tht-footer-surface);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--tht-footer-surface) 94%, white 6%), var(--tht-footer-surface));
+  }
+
+  #{{ footer_id }} .tht-modular-footer__eyebrow {
+    margin-bottom: 0.65rem;
+    color: var(--tht-footer-accent);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.67rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__cta-heading {
+    margin-bottom: 0.55rem;
+    color: var(--tht-footer-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.08;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__cta-text {
+    max-width: 62ch;
+    margin-bottom: 0;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__cta-button {
+    display: inline-flex;
+    min-width: max-content;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1.45rem;
+    border-radius: 999px;
+    background: var(--tht-footer-accent);
+    color: var(--tht-footer-bg);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform 250ms ease, box-shadow 250ms ease;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__cta-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px -18px var(--tht-footer-accent);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(2rem, 3vw, 3.25rem) clamp(1.5rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__brand {
+    grid-column: span 3;
+    min-width: 0;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__column,
+  #{{ footer_id }} .tht-modular-footer__newsletter,
+  #{{ footer_id }} .tht-modular-footer__app {
+    grid-column: span 2;
+    min-width: 0;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__column--wide,
+  #{{ footer_id }} .tht-modular-footer__newsletter.tht-modular-footer__column--wide {
+    grid-column: span 3;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__column--compact {
+    grid-column: span 2;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__logo-link {
+    display: inline-flex;
+    max-width: 100%;
+    align-items: center;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__logo {
+    display: block;
+    width: min(100%, var(--tht-footer-logo-width));
+    height: auto;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__shop-name {
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__brand-text {
+    max-width: 34ch;
+    margin-top: 1.25rem;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__socials a {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--tht-footer-border);
+    border-radius: 999px;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transition: color 200ms ease, border-color 200ms ease, background 200ms ease;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__socials a:hover {
+    border-color: var(--tht-footer-accent);
+    background: var(--tht-footer-surface);
+    color: var(--tht-footer-text);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__column-heading {
+    display: block;
+    width: 100%;
+    margin: 0 0 1rem 0;
+    color: var(--tht-footer-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__links,
+  #{{ footer_id }} .tht-modular-footer__sub-links {
+    padding: 0;
+    list-style: none;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__links {
+    margin-bottom: 0;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__links li + li {
+    margin-top: 0.22rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__links a,
+  #{{ footer_id }} .tht-modular-footer__links > li > span {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    transition: color 180ms ease, transform 180ms ease;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__links a:hover,
+  #{{ footer_id }} .tht-modular-footer__links a[aria-current='page'] {
+    color: var(--tht-footer-accent);
+    transform: translateX(3px);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__sub-links {
+    margin: 0.1rem 0 0.5rem 0.65rem;
+    padding-left: 0.7rem;
+    border-left: 1px solid var(--tht-footer-border);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__sub-links a {
+    min-height: 28px;
+    font-size: 0.82rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__column-text,
+  #{{ footer_id }} .tht-modular-footer__editor-note {
+    margin-bottom: 0.85rem;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__column-text--bottom {
+    margin-top: 0.85rem;
+    margin-bottom: 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--tht-footer-border);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__text-actions {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__text-actions a {
+    color: var(--tht-footer-accent);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__contact {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__contact > a,
+  #{{ footer_id }} .tht-modular-footer__contact > div:not(.tht-modular-footer__column-text) {
+    display: grid;
+    gap: 0.16rem;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__contact small {
+    color: var(--tht-footer-accent);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter {
+    padding: 1.4rem;
+    border: 1px solid var(--tht-footer-border);
+    border-radius: 15px;
+    background: var(--tht-footer-surface);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-heading {
+    margin-bottom: 0.65rem;
+    color: var(--tht-footer-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-text,
+  #{{ footer_id }} .tht-modular-footer__newsletter-note {
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-text {
+    margin-bottom: 1rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem;
+    padding: 0.3rem;
+    border: 1px solid var(--tht-footer-border);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 0.7rem;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #2b181e;
+    font: inherit;
+    font-size: 0.84rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-field button {
+    min-height: 42px;
+    padding: 0.65rem 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tht-footer-accent);
+    color: var(--tht-footer-bg);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__newsletter-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.72rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__form-message {
+    margin: 0.7rem 0 0;
+    color: var(--tht-footer-text);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__form-message--error {
+    color: #ffb6b6;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__trust {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--tht-footer-border);
+    border-bottom: 1px solid var(--tht-footer-border);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__trust > div {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.25rem clamp(0.75rem, 2vw, 1.5rem);
+    text-align: center;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__trust > div + div {
+    border-left: 1px solid var(--tht-footer-border);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__trust strong {
+    color: var(--tht-footer-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(1.25rem, 2vw, 1.7rem);
+    font-weight: 600;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__trust span {
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-label, inherit);
+    font-size: 0.61rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: 1.5rem;
+    color: var(--tht-footer-muted);
+    font-family: var(--tht-font-body, inherit);
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__bottom p {
+    margin-bottom: 0;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1rem;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__legal a:hover {
+    color: var(--tht-footer-accent);
+  }
+
+  #{{ footer_id }} .tht-modular-footer__payments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #{{ footer_id }} .tht-modular-footer__payment-icon {
+    display: block;
+    width: 36px;
+    height: auto;
+  }
+
+  #{{ footer_id }} [data-footer-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  #{{ footer_id }}.tht-footer-has-motion [data-footer-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 550ms ease, transform 550ms ease;
+  }
+
+  #{{ footer_id }}.tht-footer-has-motion [data-footer-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media screen and (max-width: 1100px) {
+    #{{ footer_id }} .tht-modular-footer__brand,
+    #{{ footer_id }} .tht-modular-footer__column,
+    #{{ footer_id }} .tht-modular-footer__newsletter,
+    #{{ footer_id }} .tht-modular-footer__app,
+    #{{ footer_id }} .tht-modular-footer__column--compact,
+    #{{ footer_id }} .tht-modular-footer__column--wide,
+    #{{ footer_id }} .tht-modular-footer__newsletter.tht-modular-footer__column--wide {
+      grid-column: span 4;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #{{ footer_id }} {
+      padding-top: var(--tht-footer-mobile-pad-top);
+      padding-bottom: var(--tht-footer-mobile-pad-bottom);
+    }
+
+    #{{ footer_id }} .tht-modular-footer__inner {
+      width: min(calc(100% - 2rem), var(--tht-footer-max-width));
+    }
+
+    #{{ footer_id }} .tht-modular-footer__cta {
+      align-items: flex-start;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem 1.25rem;
+      border-radius: 14px;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__cta-heading {
+      font-size: clamp(1.8rem, 8vw, 2.35rem);
+    }
+
+    #{{ footer_id }} .tht-modular-footer__cta-button {
+      min-width: 0;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__grid {
+      gap: 0;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__brand,
+    #{{ footer_id }} .tht-modular-footer__column,
+    #{{ footer_id }} .tht-modular-footer__newsletter,
+    #{{ footer_id }} .tht-modular-footer__app,
+    #{{ footer_id }} .tht-modular-footer__column--compact,
+    #{{ footer_id }} .tht-modular-footer__column--wide,
+    #{{ footer_id }} .tht-modular-footer__newsletter.tht-modular-footer__column--wide {
+      grid-column: 1 / -1;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__brand {
+      display: grid;
+      justify-items: start;
+      padding-bottom: 1.75rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__logo {
+      width: min(100%, var(--tht-footer-logo-mobile-width));
+    }
+
+    #{{ footer_id }} .tht-modular-footer__brand-text {
+      max-width: 38ch;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__column {
+      border-top: 1px solid var(--tht-footer-border);
+      padding-top: 1.5rem;
+      padding-bottom: 1rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__column-heading {
+      font-size: 1.2rem;
+      margin-bottom: 1.15rem;
+      padding: 0;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__links a,
+    #{{ footer_id }} .tht-modular-footer__links > li > span {
+      min-height: 40px;
+      font-size: 0.94rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__newsletter {
+      margin-top: 1.5rem;
+      padding: 1.35rem 1.15rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__trust {
+      margin-top: 2rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__bottom {
+      align-items: flex-start;
+      padding-top: 1.25rem;
+    }
+  }
+
+  @media screen and (max-width: 520px) {
+    #{{ footer_id }} .tht-modular-footer__cta {
+      flex-direction: column;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__cta-button {
+      max-width: none;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__trust {
+      grid-template-columns: 1fr;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__trust > div + div {
+      border-top: 1px solid var(--tht-footer-border);
+      border-left: 0;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__bottom {
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__legal {
+      gap: 0.6rem 1rem;
+    }
+  }
+
+  @media screen and (max-width: 360px) {
+    #{{ footer_id }} .tht-modular-footer__inner {
+      width: min(calc(100% - 1.5rem), var(--tht-footer-max-width));
+    }
+
+    #{{ footer_id }} .tht-modular-footer__newsletter-field {
+      grid-template-columns: 1fr;
+      border-radius: 14px;
+    }
+
+    #{{ footer_id }} .tht-modular-footer__newsletter-field button {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ footer_id }} *,
+    #{{ footer_id }} *::before,
+    #{{ footer_id }} *::after {
+      scroll-behavior: auto !important;
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const footerId = {{ footer_id | json }};
+
+    function initialiseFooter() {
+      const footer = document.getElementById(footerId);
+      if (!footer || footer.dataset.initialised === 'true') return;
+
+      footer.dataset.initialised = 'true';
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealItems = footer.querySelectorAll('[data-footer-reveal]');
+
+      if (!reduceMotion && 'IntersectionObserver' in window) {
+        footer.classList.add('tht-footer-has-motion');
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.08 });
+        revealItems.forEach((item) => observer.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add('is-visible'));
+      }
+    }
+
+    initialiseFooter();
+
+    document.addEventListener('shopify:section:load', (event) => {
+      if (event.target.querySelector('#' + footerId) || event.target.id === footerId) {
+        const footer = document.getElementById(footerId);
+        if (footer) delete footer.dataset.initialised;
+        initialiseFooter();
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Modular Footer",
+  "tag": "section",
+  "class": "tht-footer-section",
+  "max_blocks": 12,
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    { "type": "header", "content": "Brand" },
+    { "type": "image_picker", "id": "logo", "label": "Footer logo" },
+    { "type": "range", "id": "logo_width", "label": "Desktop logo width", "min": 80, "max": 300, "step": 10, "unit": "px", "default": 150 },
+    { "type": "range", "id": "logo_mobile_width", "label": "Mobile logo width", "min": 80, "max": 220, "step": 10, "unit": "px", "default": 130 },
+    { "type": "richtext", "id": "brand_description", "label": "Brand description", "default": "<p>Honest spiritual guidance, practical clarity and healing support from Dr. Sneha Jain.</p>" },
+
+    { "type": "header", "content": "Top consultation banner" },
+    { "type": "checkbox", "id": "show_cta", "label": "Show consultation banner", "default": true },
+    { "type": "text", "id": "cta_eyebrow", "label": "Banner eyebrow", "default": "Personal Guidance" },
+    { "type": "text", "id": "cta_heading", "label": "Banner heading", "default": "Still searching for clarity?" },
+    { "type": "textarea", "id": "cta_text", "label": "Banner text", "default": "Book a personal consultation with Dr. Sneha Jain and receive guidance created for your situation." },
+    { "type": "text", "id": "cta_button_label", "label": "Button label", "default": "Book a Session" },
+    { "type": "url", "id": "cta_button_link", "label": "Button link" },
+
+    { "type": "header", "content": "Social media" },
+    { "type": "url", "id": "instagram_url", "label": "Instagram URL" },
+    { "type": "url", "id": "youtube_url", "label": "YouTube URL" },
+    { "type": "url", "id": "facebook_url", "label": "Facebook URL" },
+    { "type": "url", "id": "whatsapp_url", "label": "WhatsApp URL" },
+    { "type": "url", "id": "linkedin_url", "label": "LinkedIn URL" },
+    { "type": "checkbox", "id": "show_social_labels", "label": "Show social names", "default": false },
+
+    { "type": "header", "content": "Trust strip" },
+    { "type": "checkbox", "id": "show_trust_strip", "label": "Show trust strip", "default": true },
+    { "type": "text", "id": "trust_value_1", "label": "First value", "default": "19+" },
+    { "type": "text", "id": "trust_label_1", "label": "First label", "default": "Years of Experience" },
+    { "type": "text", "id": "trust_value_2", "label": "Second value", "default": "40,000+" },
+    { "type": "text", "id": "trust_label_2", "label": "Second label", "default": "Clients Guided" },
+    { "type": "text", "id": "trust_value_3", "label": "Third value", "default": "70+" },
+    { "type": "text", "id": "trust_label_3", "label": "Third label", "default": "Countries Reached" },
+
+    { "type": "header", "content": "Bottom legal area" },
+    { "type": "checkbox", "id": "show_bottom_legal", "label": "Show bottom legal links", "default": true },
+    { "type": "link_list", "id": "bottom_legal_menu", "label": "Bottom legal menu", "info": "Optional. If empty, Shopify policies can be shown automatically." },
+    { "type": "checkbox", "id": "show_automatic_policies", "label": "Use automatic Shopify policies", "default": true },
+    { "type": "text", "id": "copyright_text", "label": "Copyright text", "default": "© [year] [shop]. All rights reserved.", "info": "Use [year] and [shop] as automatic placeholders." },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "Show payment icons", "default": false },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#27151b" },
+    { "type": "color", "id": "surface_color", "label": "Cards and surfaces", "default": "#3a232b" },
+    { "type": "color", "id": "text_color", "label": "Main text", "default": "#fff7f9" },
+    { "type": "color", "id": "muted_text_color", "label": "Muted text", "default": "#d8c2c8" },
+    { "type": "color", "id": "accent_color", "label": "Accent", "default": "#e0a0b4" },
+    { "type": "color", "id": "border_color", "label": "Borders", "default": "#65404b" },
+
+    { "type": "header", "content": "Layout and spacing" },
+    { "type": "range", "id": "max_width", "label": "Content maximum width", "min": 1000, "max": 1600, "step": 20, "unit": "px", "default": 1400 },
+    { "type": "range", "id": "padding_top", "label": "Desktop top spacing", "min": 24, "max": 120, "step": 4, "unit": "px", "default": 52 },
+    { "type": "range", "id": "padding_bottom", "label": "Desktop bottom spacing", "min": 20, "max": 96, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "mobile_padding_top", "label": "Mobile top spacing", "min": 20, "max": 80, "step": 4, "unit": "px", "default": 32 },
+    { "type": "range", "id": "mobile_padding_bottom", "label": "Mobile bottom spacing", "min": 16, "max": 72, "step": 4, "unit": "px", "default": 24 },
+    { "type": "checkbox", "id": "show_background_glows", "label": "Show soft background glows", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Shopify menu",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Explore" },
+        { "type": "richtext", "id": "intro_text", "label": "Text above links" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "info": "Create and edit menus in Shopify Content > Menus." },
+        { "type": "checkbox", "id": "show_child_links", "label": "Show nested links", "default": false },
+        { "type": "richtext", "id": "bottom_text", "label": "Text below links" },
+        { "type": "select", "id": "width", "label": "Desktop column width", "default": "standard", "options": [
+          { "value": "compact", "label": "Compact" },
+          { "value": "standard", "label": "Standard" },
+          { "value": "wide", "label": "Wide" }
+        ] }
+      ]
+    },
+    {
+      "type": "manual_links",
+      "name": "Manual links and text",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Quick Links" },
+        { "type": "richtext", "id": "intro_text", "label": "Text above links" },
+        { "type": "checkbox", "id": "open_new_tab", "label": "Open links in a new tab", "default": true },
+        { "type": "text", "id": "link_1_label", "label": "Link 1 label" },
+        { "type": "url", "id": "link_1_url", "label": "Link 1 URL" },
+        { "type": "text", "id": "link_2_label", "label": "Link 2 label" },
+        { "type": "url", "id": "link_2_url", "label": "Link 2 URL" },
+        { "type": "text", "id": "link_3_label", "label": "Link 3 label" },
+        { "type": "url", "id": "link_3_url", "label": "Link 3 URL" },
+        { "type": "text", "id": "link_4_label", "label": "Link 4 label" },
+        { "type": "url", "id": "link_4_url", "label": "Link 4 URL" },
+        { "type": "text", "id": "link_5_label", "label": "Link 5 label" },
+        { "type": "url", "id": "link_5_url", "label": "Link 5 URL" },
+        { "type": "text", "id": "link_6_label", "label": "Link 6 label" },
+        { "type": "url", "id": "link_6_url", "label": "Link 6 URL" },
+        { "type": "richtext", "id": "bottom_text", "label": "Text below links" },
+        { "type": "select", "id": "width", "label": "Desktop column width", "default": "standard", "options": [
+          { "value": "compact", "label": "Compact" },
+          { "value": "standard", "label": "Standard" },
+          { "value": "wide", "label": "Wide" }
+        ] }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Rich text",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Our Promise" },
+        { "type": "richtext", "id": "content", "label": "Text", "default": "<p>Every consultation is approached with honesty, confidentiality and care.</p>" },
+        { "type": "text", "id": "link_1_label", "label": "First link label" },
+        { "type": "url", "id": "link_1_url", "label": "First link URL" },
+        { "type": "text", "id": "link_2_label", "label": "Second link label" },
+        { "type": "url", "id": "link_2_url", "label": "Second link URL" },
+        { "type": "select", "id": "width", "label": "Desktop column width", "default": "standard", "options": [
+          { "value": "compact", "label": "Compact" },
+          { "value": "standard", "label": "Standard" },
+          { "value": "wide", "label": "Wide" }
+        ] }
+      ]
+    },
+    {
+      "type": "contact",
+      "name": "Contact information",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Connect" },
+        { "type": "text", "id": "email_label", "label": "Email label", "default": "Email" },
+        { "type": "text", "id": "email", "label": "Email address", "default": "thehopetarot@gmail.com" },
+        { "type": "text", "id": "phone_label", "label": "Phone label", "default": "Call" },
+        { "type": "text", "id": "phone", "label": "Phone number", "default": "+91 74284 74800" },
+        { "type": "url", "id": "whatsapp_link", "label": "WhatsApp link" },
+        { "type": "text", "id": "whatsapp_text", "label": "WhatsApp text", "default": "Message us directly" },
+        { "type": "text", "id": "hours_label", "label": "Hours label", "default": "Hours" },
+        { "type": "text", "id": "hours", "label": "Working hours" },
+        { "type": "richtext", "id": "address", "label": "Address" },
+        { "type": "richtext", "id": "note", "label": "Additional note" },
+        { "type": "select", "id": "width", "label": "Desktop column width", "default": "standard", "options": [
+          { "value": "compact", "label": "Compact" },
+          { "value": "standard", "label": "Standard" },
+          { "value": "wide", "label": "Wide" }
+        ] }
+      ]
+    },
+    {
+      "type": "policies",
+      "name": "Store policies",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Policies" },
+        { "type": "richtext", "id": "intro_text", "label": "Text above policies" },
+        { "type": "link_list", "id": "menu", "label": "Optional custom policy menu" },
+        { "type": "checkbox", "id": "show_privacy", "label": "Show privacy policy", "default": true },
+        { "type": "checkbox", "id": "show_terms", "label": "Show terms of service", "default": true },
+        { "type": "checkbox", "id": "show_refund", "label": "Show refund policy", "default": true },
+        { "type": "checkbox", "id": "show_shipping", "label": "Show shipping policy", "default": true },
+        { "type": "richtext", "id": "bottom_text", "label": "Text below policies" },
+        { "type": "select", "id": "width", "label": "Desktop column width", "default": "standard", "options": [
+          { "value": "compact", "label": "Compact" },
+          { "value": "standard", "label": "Standard" },
+          { "value": "wide", "label": "Wide" }
+        ] }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The Inner Circle" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Receive guidance in your inbox" },
+        { "type": "textarea", "id": "text", "label": "Description", "default": "Join for spiritual insights, remedies, important timings and exclusive updates." },
+        { "type": "text", "id": "placeholder", "label": "Email placeholder", "default": "Your email address" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Join" },
+        { "type": "text", "id": "success_text", "label": "Success message", "default": "You are now part of our circle." },
+        { "type": "text", "id": "note", "label": "Note", "default": "No spam. Only meaningful guidance." },
+        { "type": "select", "id": "width", "label": "Desktop column width", "default": "wide", "options": [
+          { "value": "standard", "label": "Standard" },
+          { "value": "wide", "label": "Wide" }
+        ] }
+      ]
+    },
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "THT Modular Footer",
+      "blocks": [
+        { "type": "menu", "settings": { "heading": "Explore", "width": "standard" } },
+        { "type": "menu", "settings": { "heading": "Services", "width": "standard" } },
+        { "type": "contact", "settings": { "heading": "Connect", "width": "standard" } },
+        { "type": "newsletter", "settings": { "width": "wide" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

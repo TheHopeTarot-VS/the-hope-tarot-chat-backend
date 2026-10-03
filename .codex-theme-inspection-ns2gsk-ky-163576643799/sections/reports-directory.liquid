@@ -1,0 +1,151 @@
+{%- comment -%}
+  Section: Reports Directory — the central "all reports" hub.
+  A filterable, category-colour-coded grid of every report. Each report has an
+  editor-managed image and links to its own /pages/<handle> page. Filter chips
+  (All + each category) filter the grid client-side.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+{{ 'reports-directory.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign cat_labels = 'kundli:Kundli & Life Path,transit:Transits & Timing,love:Love & Compatibility,numerology:Numerology & Names' | split: ','
+-%}
+
+<section class="rpt-dir section" id="{{ section.settings.anchor | default: 'reports' }}" data-rpt-dir>
+  <div class="container--wide">
+    {%- render 'section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        lede: section.settings.lede,
+        align: 'center',
+        divider: section.settings.show_divider -%}
+
+    {%- if section.settings.show_filter -%}
+      <div class="rpt-dir__filters reveal" role="tablist" aria-label="Filter reports">
+        <button class="rpt-dir__chip is-active" type="button" data-filter="all">All Reports</button>
+        {%- for pair in cat_labels -%}
+          {%- assign kv = pair | split: ':' -%}
+          <button class="rpt-dir__chip" type="button" data-filter="{{ kv[0] }}" data-cat="{{ kv[0] }}">{{ kv[1] }}</button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="rpt-dir__grid">
+      {%- for block in section.blocks -%}
+        {%- assign card_alt = block.settings.image_alt | default: block.settings.title -%}
+        <a class="rpt-dir__card rpt-dir__card--{{ block.settings.category }} reveal"
+           href="{{ block.settings.link | default: '#' }}"
+           data-cat="{{ block.settings.category }}"
+           style="--reveal-delay:{{ forloop.index0 | modulo: 3 | times: 80 }}ms"
+           {{ block.shopify_attributes }}>
+          <div class="rpt-dir__media">
+            {%- render 'responsive-image',
+              image: block.settings.image,
+              alt: card_alt,
+              sizes: '(min-width: 901px) 33vw, 50vw',
+              class: 'rpt-dir__image',
+              placeholder: 'image'
+            -%}
+            {%- if block.settings.badge != blank -%}<span class="rpt-dir__badge">{{ block.settings.badge }}</span>{%- endif -%}
+          </div>
+          <div class="rpt-dir__body">
+            <h3 class="rpt-dir__title u-title">{{ block.settings.title }}</h3>
+            {%- if block.settings.description != blank -%}<p class="rpt-dir__desc text-muted clamp-2">{{ block.settings.description }}</p>{%- endif -%}
+            <div class="rpt-dir__foot">
+              <span class="rpt-dir__price">
+                {%- if block.settings.price != blank -%}{{ block.settings.price }}{%- endif -%}
+                {%- if block.settings.original_price != blank -%}<s class="rpt-dir__price-was">{{ block.settings.original_price }}</s>{%- endif -%}
+              </span>
+              <span class="rpt-dir__go">View report {%- render 'icon', name: 'arrow-right', size: 16 -%}</span>
+            </div>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+
+    <p class="rpt-dir__empty" hidden>No reports in this category yet.</p>
+  </div>
+</section>
+
+<script>
+(function () {
+  function initDir(scope) {
+    (scope || document).querySelectorAll('[data-rpt-dir]').forEach(function (root) {
+      if (root.dataset.bound) return; root.dataset.bound = '1';
+      var chips = root.querySelectorAll('.rpt-dir__chip');
+      var cards = root.querySelectorAll('.rpt-dir__card');
+      var empty = root.querySelector('.rpt-dir__empty');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('is-active'); });
+          chip.classList.add('is-active');
+          var f = chip.getAttribute('data-filter');
+          var shown = 0;
+          cards.forEach(function (card) {
+            var match = f === 'all' || card.getAttribute('data-cat') === f;
+            card.classList.toggle('is-hidden', !match);
+            if (match) shown++;
+          });
+          if (empty) empty.hidden = shown !== 0;
+          if (window.HopeTarot && window.HopeTarot.initReveal) window.HopeTarot.initReveal(root);
+        });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initDir(document); });
+  else initDir(document);
+  document.addEventListener('shopify:section:load', function (e) { initDir(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Reports Directory",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "reports" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "All Reports" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find the Reading That Fits Your Question" },
+    { "type": "textarea", "id": "lede", "label": "Lede", "default": "Every personalized report in one place. Filter by what you're looking for — life path, timing, love, or your numbers." },
+    { "type": "checkbox", "id": "show_filter", "label": "Show category filter", "default": true },
+    { "type": "checkbox", "id": "show_divider", "label": "Show celestial divider", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 88 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 88 }
+  ],
+  "blocks": [
+    {
+      "type": "report",
+      "name": "Report",
+      "settings": [
+        {
+          "type": "select", "id": "category", "label": "Category",
+          "options": [
+            { "value": "kundli", "label": "Kundli & Life Path" },
+            { "value": "transit", "label": "Transits & Timing" },
+            { "value": "love", "label": "Love & Compatibility" },
+            { "value": "numerology", "label": "Numerology & Names" }
+          ],
+          "default": "kundli"
+        },
+        { "type": "image_picker", "id": "image", "label": "Card image" },
+        { "type": "text", "id": "image_alt", "label": "Image alt text" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Report title" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "A short, benefit-led description of this report." },
+        { "type": "text", "id": "price", "label": "Price", "default": "₹1,499" },
+        { "type": "text", "id": "original_price", "label": "Original price (strikethrough)" },
+        { "type": "text", "id": "badge", "label": "Badge" },
+        { "type": "url", "id": "link", "label": "Link (to /pages/<handle>)" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "Reports Directory" } ]
+}
+{% endschema %}

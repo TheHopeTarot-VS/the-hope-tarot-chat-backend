@@ -1,0 +1,438 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "about-hero": {
+      "type": "tht-about-hero",
+      "blocks": {
+        "stat-years": {
+          "type": "stat",
+          "settings": {
+            "value": "20+",
+            "label": "Years reading"
+          }
+        },
+        "stat-clients": {
+          "type": "stat",
+          "settings": {
+            "value": "50,000+",
+            "label": "Clients guided"
+          }
+        },
+        "stat-countries": {
+          "type": "stat",
+          "settings": {
+            "value": "#1",
+            "label": "best Tarot Reader in Delhi NCR"
+          }
+        },
+        "social-yt": {
+          "type": "social_link",
+          "settings": {
+            "url": "https://www.youtube.com/@thehopetarot"
+          }
+        },
+        "social-ig": {
+          "type": "social_link",
+          "settings": {
+            "url": "https://www.instagram.com/thehopetarot/"
+          }
+        },
+        "social-fb": {
+          "type": "social_link",
+          "settings": {
+            "url": "https://www.facebook.com/sneha.psychic/"
+          }
+        },
+        "social-li": {
+          "type": "social_link",
+          "settings": {
+            "url": "https://in.linkedin.com/in/dr-sneha-jain"
+          }
+        }
+      },
+      "block_order": [
+        "stat-years",
+        "stat-clients",
+        "stat-countries",
+        "social-yt",
+        "social-ig",
+        "social-fb",
+        "social-li"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Where Science Meets the Spirituality",
+        "subheading": "Dr. Sneha Jain PhD in Spiritual Healing | Reiki Grandmaster | M.Sc Biotechnology Transforming Lives Through the Power of Tarot & Spirituality",
+        "body": "",
+        "primary_cta_label": "Book Your Consultation",
+        "primary_cta_link": "https://wa.me/917428474800",
+        "secondary_cta_label": "",
+        "secondary_cta_link": "https://www.youtube.com/@thehopetarot",
+        "cta_new_tab": false,
+        "image": "shopify://shop_images/Dr._Sneha_Jain_hero_image3.png",
+        "image_alt": "",
+        "image_position": "center right",
+        "person_name": "Dr. Sneha Jain",
+        "person_job_title": "Tarot Reader & Spiritual Healer",
+        "bg_class": "tht-bg-dark",
+        "show_particles": true
+      }
+    },
+    "about-practice": {
+      "type": "tht-about-practice",
+      "blocks": {
+        "pillar-honest": {
+          "type": "pillar",
+          "settings": {
+            "icon": "star",
+            "title": "Expert Tarot Consultations",
+            "description": ""
+          }
+        },
+        "pillar-practical": {
+          "type": "pillar",
+          "settings": {
+            "icon": "cup",
+            "title": "Reiki & Crystal Healing",
+            "description": ""
+          }
+        },
+        "pillar-heldnotjudged": {
+          "type": "pillar",
+          "settings": {
+            "icon": "heart",
+            "title": "Spiritual Life Coaching",
+            "description": ""
+          }
+        },
+        "pillar-rooted": {
+          "type": "pillar",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Manifestation Mentorship",
+            "description": ""
+          }
+        }
+      },
+      "block_order": [
+        "pillar-honest",
+        "pillar-practical",
+        "pillar-heldnotjudged",
+        "pillar-rooted"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Ways Dr. Sneha Jain Can Help You",
+        "intro": "<p>A reading with Dr. Sneha Jain is never about performance or complicated symbolism. She begins by listening to what is truly weighing on the person in front of her, then explains what the cards, facial expressions, and surrounding energy reveal—in clear, everyday language.<br/><br/>Her sessions are designed to feel grounded, honest, and easy to understand. The intention is simple: every person should leave with a clearer view of their situation and a stronger sense of what their next step could be.</p>",
+        "pull_quote": "",
+        "pull_quote_attribution": "",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_22_2026_03_55_504_PM.png",
+        "image_alt": "",
+        "image_side": "left",
+        "cta_label": "Book a Reading",
+        "cta_link": "https://wa.me/917428474800",
+        "bg_class": "tht-bg-parchment"
+      }
+    },
+    "about-journey": {
+      "type": "tht-about-journey",
+      "blocks": {
+        "m1": {
+          "type": "milestone",
+          "settings": {
+            "year": "2004",
+            "title": "Academic Foundation",
+            "description": "Completed M.Sc. in Biotechnology — laying the analytical, science-first foundation that still shapes how I read today. Even now, every intuitive hit gets stress-tested against what's actually in front of me."
+          }
+        },
+        "m2": {
+          "type": "milestone",
+          "settings": {
+            "year": "2007",
+            "title": "The First Deck",
+            "description": "Picked up my first Rider–Waite deck out of curiosity. Read for family, then for their friends, then for strangers — and realised how badly people wanted to be met without judgement."
+          }
+        },
+        "m3": {
+          "type": "milestone",
+          "settings": {
+            "year": "2010",
+            "title": "Spiritual Awakening",
+            "description": "Left the lab for good. Began weaving ancient esoteric wisdom into modern counselling — trading test tubes for tarot spreads and never looking back."
+          }
+        },
+        "m4": {
+          "type": "milestone",
+          "settings": {
+            "year": "2014",
+            "title": "PhD in Spiritual Healing",
+            "description": "Formalised twenty years of self-study into a doctoral thesis on spiritual healing — because credibility in this field matters, and clients deserve a practitioner who's done the work.",
+            "image": "shopify://shop_images/Dr._Sneha_Jain_Ph.D._in_Spiritual_Healing.png"
+          }
+        },
+        "m5": {
+          "type": "milestone",
+          "settings": {
+            "year": "2017",
+            "title": "The Hope Tarot Is Born",
+            "description": "Founded The Hope Tarot in Delhi — a practice built on one promise: readings that leave you with something to actually do, not just something to feel."
+          }
+        },
+        "m6": {
+          "type": "milestone",
+          "settings": {
+            "year": "2022",
+            "title": "40,000 Clients, 75 Countries",
+            "description": "Crossed forty thousand one-on-one readings across seventy-five countries — from Delhi flats to San Francisco boardrooms to families waiting on visa outcomes."
+          }
+        },
+        "m7": {
+          "type": "milestone",
+          "settings": {
+            "year": "2025",
+            "title": "National Prestige Award",
+            "description": "Named Best Spiritual Guide and Life Coach of the Year at the National Prestige Awards — a moment of quiet pride for a practice that's stayed grounded through every stage of growth.",
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_48_2i05_PM.png"
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "",
+        "heading": "The Journey",
+        "subheading": "How a biotechnology postgraduate became one of India's most sought-after tarot readers — one honest conversation at a time.",
+        "bg_class": "tht-bg-parchment"
+      }
+    },
+    "about-mission": {
+      "type": "tht-about-mission",
+      "settings": {
+        "eyebrow": "The Reason",
+        "heading": "Why this practice exists",
+        "body": "<p>Dr. Sneha Jain believes that spirituality is not merely a practice, but a deeper understanding of the energy that shapes our lives. Her mission is to bring together spiritual healing and a grounded, thoughtful approach—helping people feel empowered to make conscious choices and create a new direction for their future.</p><p>If that's the reading you're looking for, we'll get along.</p>",
+        "signature": "Dr. Sneha Jain",
+        "signature_role": "Founder, The Hope Tarot",
+        "cta_label": "Book a Reading",
+        "cta_link": "https://wa.me/917428474800",
+        "bg_class": "tht-bg-parchment",
+        "show_particles": true
+      }
+    },
+    "about_free_cta": {
+      "type": "tht-about-free-cta",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Take The First Step",
+        "heading": "Experience Guidance With Your One Free Question",
+        "description": "Now that you know the principles behind my work, experience it for yourself. Ask any single question and receive thoughtful, personalized tarot guidance.",
+        "button_label": "Ask Your Free Question",
+        "redirect_url": "https://thehopetarot.in/pages/chat",
+        "show_particles": true
+      }
+    },
+    "about-testimonials": {
+      "type": "tht-about-testimonials",
+      "blocks": {
+        "t1": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Career",
+            "rating": 5,
+            "quote": "I came in stuck between two job offers and left with a plan — and the confidence to actually pick. Six months in, it was the right call.",
+            "name": "Ananya R.",
+            "location": "Mumbai"
+          }
+        },
+        "t2": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Love",
+            "rating": 5,
+            "quote": "Dr. Sneha was the first person who didn't try to sugarcoat what I was walking into. She was kind about it, but honest. That combination is rare.",
+            "name": "Priya S.",
+            "location": "Bengaluru"
+          }
+        },
+        "t3": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Marriage",
+            "rating": 5,
+            "quote": "My mother booked the reading, I only agreed to it grudgingly. By the end I was writing things down. Two years later my husband thanks her every anniversary.",
+            "name": "Ritika M.",
+            "location": "Delhi"
+          }
+        },
+        "t4": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Visa",
+            "rating": 5,
+            "quote": "We'd been waiting seventeen months on our Canada visa. She told us to hold — that the delay had a reason. It came through within eight weeks, on better terms than we'd first hoped for.",
+            "name": "Karan D.",
+            "location": "Chandigarh"
+          }
+        },
+        "t5": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Career",
+            "rating": 5,
+            "quote": "I've done readings with three different people over the years. None of them explained things the way Dr. Sneha did — like she was actually thinking through my situation, not reading a script.",
+            "name": "Meera J.",
+            "location": "Ahmedabad"
+          }
+        },
+        "t6": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Health",
+            "rating": 5,
+            "quote": "She caught something in the reading I hadn't told her about — and gently suggested I follow up medically. I did. It mattered.",
+            "name": "Vandana T.",
+            "location": "Pune"
+          }
+        },
+        "t7": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "General",
+            "rating": 5,
+            "quote": "The remedies she gave me were simple — a diya, a fixed time each morning, a change in how I ended calls with my father. Small things. But they added up to a different year.",
+            "name": "Nikhil A.",
+            "location": "Jaipur"
+          }
+        },
+        "t8": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Love",
+            "rating": 5,
+            "quote": "I've recommended her to four friends now. Every single one has come back to tell me the reading was worth every rupee — and that's not something my group agrees on often.",
+            "name": "Shreya P.",
+            "location": "Hyderabad"
+          }
+        },
+        "t9": {
+          "type": "testimonial",
+          "settings": {
+            "tag": "Career",
+            "rating": 5,
+            "quote": "I live in Toronto. The consultation was over WhatsApp, and yet it felt more grounded than half the in-person sessions I've had here. That's the mark of a real practitioner.",
+            "name": "Aarushi K.",
+            "location": "Toronto, Canada"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8",
+        "t9"
+      ],
+      "settings": {
+        "eyebrow": "Client Letters",
+        "heading": "What people write back",
+        "subheading": "Notes I've received after readings.",
+        "show_summary": true,
+        "summary_client_line": "based on 50,000+ readings",
+        "speed": 100,
+        "cta_label": "Book Your Reading",
+        "cta_link": "https://wa.me/917428474800",
+        "bg_class": "tht-bg-parchment"
+      }
+    },
+    "about-video": {
+      "type": "tht-about-video",
+      "blocks": {
+        "video_rjdAk7": {
+          "type": "video",
+          "settings": {
+            "url": "https://youtu.be/nVuByzOpOfA?si=xGsYGFqh-kCCPHad",
+            "title": "Video title",
+            "duration": "8:24"
+          }
+        },
+        "video_zrDtKN": {
+          "type": "video",
+          "settings": {
+            "url": "https://www.youtube.com/watch?v=t5S2Cp9FrHk",
+            "title": "Video title",
+            "duration": "8:24"
+          }
+        },
+        "video_xXLrpT": {
+          "type": "video",
+          "settings": {
+            "url": "",
+            "title": "Video title",
+            "duration": "8:24"
+          }
+        }
+      },
+      "block_order": [
+        "video_rjdAk7",
+        "video_zrDtKN",
+        "video_xXLrpT"
+      ],
+      "settings": {
+        "eyebrow": "On YouTube",
+        "heading": "Watch Dr. Sneha Jain On YouTube",
+        "subheading": "Paradise for people who are looking for manifestation methods, remedies, and horoscopes at one place.",
+        "channel_link": "https://www.youtube.com/@thehopetarot",
+        "channel_link_label": "Visit the channel",
+        "featured_url": "https://youtu.be/ZdYEI8cjN2k?si=KCxR9d_R1R_J0_DY",
+        "featured_title": "",
+        "featured_meta": "",
+        "featured_date": "",
+        "bottom_link": "",
+        "bottom_link_label": "View more videos",
+        "bg_class": "tht-bg-parchment"
+      }
+    },
+    "free_claim_popup": {
+      "type": "tht-free-claim-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 30,
+        "eyebrow": "",
+        "heading": "Claim Your One Free Question",
+        "subheading": "Get honest, instant guidance from Dr. Sneha Jain. Ask your free tarot question now!",
+        "button_label": "Claim Free Question",
+        "redirect_url": "https://thehopetarot.in/pages/chat"
+      }
+    }
+  },
+  "order": [
+    "about-hero",
+    "about-practice",
+    "about-journey",
+    "about-mission",
+    "about_free_cta",
+    "about-testimonials",
+    "about-video",
+    "free_claim_popup"
+  ]
+}

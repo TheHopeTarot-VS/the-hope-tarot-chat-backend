@@ -1,0 +1,315 @@
+{%- comment -%}
+  Section: Today's Panchang (#7) — v2
+  Left: explanatory text + location dropdown + the five limbs as INTERACTIVE
+  cards (Tithi, Vaara, Nakshatra, Yoga, Karana). Right: a day-cycle chart drawn
+  as a visible SEMICIRCLE (the top half of a conceptual 24-hour circle — night is
+  the hidden lower half). A sun indicator orbits the arc like an hour hand and
+  tracks the real current time (updates every minute). Selecting a limb highlights
+  it, updates the chart's centre readout and plays a small ripple animation.
+  Each city is a block with its own values, so the admin maintains the data with
+  no code. (Connect a Panchang API to populate these fields with live daily data.)
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-panchang section" id="{{ section.settings.anchor | default: 'panchang' }}" data-panchang data-weekday="{{ 'now' | date: '%A' }}">
+  <div class="container--wide">
+    <div class="hth-panchang__grid">
+
+      {%- comment -%} Left: copy + interactive data {%- endcomment -%}
+      <div class="hth-panchang__info reveal">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="u-headline hth-panchang__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.body != blank -%}<p class="text-muted u-body-lg">{{ section.settings.body }}</p>{%- endif -%}
+
+        <div class="hth-panchang__controls">
+          <div class="field">
+            <label class="field__label" for="pan-loc-{{ section.id }}">Location</label>
+            <select class="field__select" id="pan-loc-{{ section.id }}" data-panchang-select>
+              {%- for block in section.blocks -%}
+                <option value="{{ forloop.index0 }}"
+                        data-tithi="{{ block.settings.tithi | escape }}"
+                        data-nakshatra="{{ block.settings.nakshatra | escape }}"
+                        data-yoga="{{ block.settings.yoga | escape }}"
+                        data-karana="{{ block.settings.karana | escape }}"
+                        data-sunrise="{{ block.settings.sunrise | escape }}"
+                        data-sunset="{{ block.settings.sunset | escape }}"
+                        {{ block.shopify_attributes }}>{{ block.settings.city }}</option>
+              {%- endfor -%}
+            </select>
+          </div>
+          <p class="hth-panchang__date">{{ 'now' | date: '%A, %d %B %Y' }}</p>
+        </div>
+
+        <p class="hth-panchang__hint text-muted">Tap a limb to highlight it on the day circle.</p>
+        <div class="hth-panchang__limbs" role="group" aria-label="Panchang limbs">
+          <button type="button" class="hth-panchang__limb is-active" data-limb="tithi" aria-pressed="true">
+            <span class="hth-panchang__limb-key">Tithi</span>
+            <span class="hth-panchang__limb-val" data-limb-value>—</span>
+          </button>
+          <button type="button" class="hth-panchang__limb" data-limb="vaara" aria-pressed="false">
+            <span class="hth-panchang__limb-key">Vaara</span>
+            <span class="hth-panchang__limb-val" data-limb-value>{{ 'now' | date: '%A' }}</span>
+          </button>
+          <button type="button" class="hth-panchang__limb" data-limb="nakshatra" aria-pressed="false">
+            <span class="hth-panchang__limb-key">Nakshatra</span>
+            <span class="hth-panchang__limb-val" data-limb-value>—</span>
+          </button>
+          <button type="button" class="hth-panchang__limb" data-limb="yoga" aria-pressed="false">
+            <span class="hth-panchang__limb-key">Yoga</span>
+            <span class="hth-panchang__limb-val" data-limb-value>—</span>
+          </button>
+          <button type="button" class="hth-panchang__limb" data-limb="karana" aria-pressed="false">
+            <span class="hth-panchang__limb-key">Karana</span>
+            <span class="hth-panchang__limb-val" data-limb-value>—</span>
+          </button>
+        </div>
+      </div>
+
+      {%- comment -%} Right: semicircle day-cycle chart {%- endcomment -%}
+      <div class="hth-panchang__chartwrap glass reveal" style="--reveal-delay:120ms">
+        <div class="hth-panchang__chart">
+          <svg viewBox="0 0 440 248" role="img" aria-label="Day cycle — sun position by current time" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="panGrad-{{ section.id }}" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fbb08a"/>
+                <stop offset="0.5" stop-color="#e0783f"/>
+                <stop offset="1" stop-color="#86220f"/>
+              </linearGradient>
+              <radialGradient id="panSun-{{ section.id }}" cx="0.5" cy="0.4" r="0.6">
+                <stop offset="0" stop-color="#ffd9a8"/>
+                <stop offset="1" stop-color="#e0783f"/>
+              </radialGradient>
+            </defs>
+
+            <!-- horizon -->
+            <line x1="22" y1="208" x2="418" y2="208" class="pan-horizon"/>
+            <!-- faint outer dotted ring for the "clock" feel -->
+            <path d="M 24 208 A 196 196 0 0 1 416 208" class="pan-ticks"/>
+            <!-- track + day arc -->
+            <path d="M 38 208 A 182 182 0 0 1 402 208" class="pan-track"/>
+            <path d="M 38 208 A 182 182 0 0 1 402 208" class="pan-arc" stroke="url(#panGrad-{{ section.id }})"/>
+
+            <!-- ripple (plays on limb select) -->
+            <circle cx="220" cy="208" r="8" class="pan-pulse" data-pulse/>
+
+            <!-- sunrise / sunset endpoints -->
+            <circle cx="38" cy="208" r="6" class="pan-rise"/>
+            <circle cx="402" cy="208" r="6" class="pan-set"/>
+            <!-- centre pivot -->
+            <circle cx="220" cy="208" r="4" class="pan-pivot"/>
+
+            <!-- sun arm: rotates around (220,208) so the sun orbits the arc -->
+            <g class="pan-arm" data-arm transform="rotate(0 220 208)">
+              <circle cx="220" cy="26" r="20" class="pan-sun-halo"/>
+              <circle cx="220" cy="26" r="13" class="pan-sun-core" fill="url(#panSun-{{ section.id }})"/>
+            </g>
+          </svg>
+
+          <div class="hth-panchang__readout" aria-live="polite">
+            <span class="hth-panchang__r-label" data-readout-label>Tithi</span>
+            <span class="hth-panchang__r-value" data-readout-value>—</span>
+            <span class="hth-panchang__r-time" data-readout-time>Now —</span>
+          </div>
+        </div>
+
+        <div class="hth-panchang__legend">
+          <span><i class="rise"></i> Sunrise <b data-legend-rise>—</b></span>
+          <span><i class="set"></i> Sunset <b data-legend-set>—</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-panchang__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.hth-panchang__title { margin: 0.75rem 0 1rem; color: var(--color-on-surface); }
+.hth-panchang__controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin: 1.75rem 0 1rem; }
+.hth-panchang__controls .field { min-width: 220px; }
+.hth-panchang__date { color: var(--color-secondary); font-weight: 600; }
+.hth-panchang__hint { font-size: 0.85rem; margin: 0 0 0.75rem; }
+
+/* Interactive limb cards */
+.hth-panchang__limbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.hth-panchang__limb { display: flex; flex-direction: column; gap: 0.2rem; text-align: left; padding: 0.8rem 1rem; border-radius: var(--radius); background: rgba(255,255,255,0.55); border: 1px solid var(--glass-border); cursor: pointer; transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition); }
+.hth-panchang__limb:hover { transform: translateY(-2px); border-color: var(--color-primary-fixed-dim); }
+.hth-panchang__limb.is-active { border-color: var(--color-primary); background: rgba(134,34,15,0.06); box-shadow: 0 0 0 1px var(--color-primary) inset; }
+.hth-panchang__limb-key { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-secondary); font-weight: 600; }
+.hth-panchang__limb.is-active .hth-panchang__limb-key { color: var(--color-primary); }
+.hth-panchang__limb-val { font-family: var(--font-display); font-size: 1.02rem; color: var(--color-on-surface); line-height: 1.2; }
+
+/* Chart */
+.hth-panchang__chartwrap { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius-2xl); box-shadow: var(--shadow-md); }
+.hth-panchang__chart { position: relative; max-width: 440px; margin-inline: auto; }
+.hth-panchang__chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pan-horizon { stroke: var(--color-outline-variant); stroke-width: 1.5; }
+.pan-ticks { fill: none; stroke: var(--color-outline-variant); stroke-width: 1; stroke-dasharray: 1 10; opacity: 0.5; }
+.pan-track { fill: none; stroke: var(--color-surface-dim); stroke-width: 12; stroke-linecap: round; }
+.pan-arc { fill: none; stroke-width: 12; stroke-linecap: round; }
+.pan-rise { fill: var(--color-secondary-container); stroke: #fff; stroke-width: 2; }
+.pan-set { fill: var(--color-tertiary); stroke: #fff; stroke-width: 2; }
+.pan-pivot { fill: var(--color-outline); }
+.pan-pulse { fill: none; stroke: var(--color-primary); stroke-width: 2; opacity: 0; }
+.pan-pulse.is-pulsing { animation: pan-ripple 0.7s var(--ease); }
+.pan-arm { transition: transform 0.8s var(--ease); }
+.pan-sun-halo { fill: var(--color-primary-container); opacity: 0.22; }
+.pan-sun-core { stroke: #fff; stroke-width: 2; }
+.hth-panchang.is-night .pan-arm { opacity: 0.45; }
+.hth-panchang.is-night .pan-sun-halo { opacity: 0.1; }
+
+/* Centre readout */
+.hth-panchang__readout { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); text-align: center; width: 60%; pointer-events: none; }
+.hth-panchang__r-label { display: block; font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-secondary); font-weight: 600; }
+.hth-panchang__r-value { display: block; font-family: var(--font-display); font-size: clamp(1.05rem, 2.2vw, 1.4rem); font-weight: 600; color: var(--color-primary); line-height: 1.15; margin-top: 0.15rem; }
+.hth-panchang__r-value.is-pop { animation: pan-pop 0.42s var(--ease); }
+.hth-panchang__r-time { display: block; font-size: 0.78rem; color: var(--color-on-surface-variant); margin-top: 0.3rem; }
+
+.hth-panchang__legend { display: flex; justify-content: center; gap: 2rem; margin-top: 1.25rem; font-size: 0.9rem; color: var(--color-on-surface-variant); }
+.hth-panchang__legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; }
+.hth-panchang__legend i.rise { background: var(--color-secondary-container); }
+.hth-panchang__legend i.set { background: var(--color-tertiary); }
+.hth-panchang__legend b { color: var(--color-on-surface); }
+
+@keyframes pan-ripple { 0% { r: 8; opacity: 0.45; } 100% { r: 150; opacity: 0; } }
+@keyframes pan-pop { 0% { transform: scale(0.82); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pan-arm { transition: none; } }
+
+@media (max-width: 900px) { .hth-panchang__grid { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .hth-panchang__limbs { grid-template-columns: repeat(2, 1fr); } }
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initPanchang(scope) {
+    (scope || document).querySelectorAll('[data-panchang]').forEach(function (root) {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      var select = root.querySelector('[data-panchang-select]');
+      var arm = root.querySelector('[data-arm]');
+      var pulse = root.querySelector('[data-pulse]');
+      var rLabel = root.querySelector('[data-readout-label]');
+      var rValue = root.querySelector('[data-readout-value]');
+      var rTime = root.querySelector('[data-readout-time]');
+      var limbs = Array.prototype.slice.call(root.querySelectorAll('[data-limb]'));
+      var CX = 220, CY = 208;
+      var current = 'tithi';
+      var LABELS = { tithi: 'Tithi', vaara: 'Vaara', nakshatra: 'Nakshatra', yoga: 'Yoga', karana: 'Karana' };
+
+      function data() { return (select && select.options.length) ? select.options[select.selectedIndex].dataset : {}; }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function parseTime(t) { if (!t) return null; var m = String(t).match(/(\d{1,2}):(\d{2})/); return m ? (+m[1] + (+m[2]) / 60) : null; }
+      function limbValue(limb) {
+        if (limb === 'vaara') return root.getAttribute('data-weekday') || '—';
+        var v = data()[limb];
+        return (v && v.length) ? v : '—';
+      }
+
+      function syncCards() {
+        limbs.forEach(function (btn) {
+          var limb = btn.getAttribute('data-limb');
+          var valEl = btn.querySelector('[data-limb-value]');
+          if (valEl) valEl.textContent = limbValue(limb);
+          var on = limb === current;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', String(on));
+        });
+      }
+      function syncReadout(pop) {
+        if (rLabel) rLabel.textContent = LABELS[current] || current;
+        if (rValue) rValue.textContent = limbValue(current);
+        if (pop && rValue) {
+          rValue.classList.remove('is-pop');
+          requestAnimationFrame(function () { requestAnimationFrame(function () { rValue.classList.add('is-pop'); }); });
+        }
+      }
+      function ripple() {
+        if (!pulse) return;
+        pulse.classList.remove('is-pulsing');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { pulse.classList.add('is-pulsing'); }); });
+      }
+      function syncSun() {
+        var d = data();
+        var sr = parseTime(d.sunrise), ss = parseTime(d.sunset);
+        var now = new Date();
+        var nowH = now.getHours() + now.getMinutes() / 60;
+        if (rTime) rTime.textContent = 'Now ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        root.querySelectorAll('[data-legend-rise]').forEach(function (el) { el.textContent = d.sunrise || '—'; });
+        root.querySelectorAll('[data-legend-set]').forEach(function (el) { el.textContent = d.sunset || '—'; });
+        if (sr == null || ss == null || ss <= sr) return;
+        var f = (nowH - sr) / (ss - sr);
+        var night = f < 0 || f > 1;
+        var fc = Math.max(0, Math.min(1, f));
+        var beta = (fc - 0.5) * 180; /* -90 (sunrise) .. +90 (sunset) */
+        if (arm) arm.setAttribute('transform', 'rotate(' + beta.toFixed(2) + ' ' + CX + ' ' + CY + ')');
+        root.classList.toggle('is-night', night);
+      }
+
+      limbs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          current = btn.getAttribute('data-limb');
+          syncCards(); syncReadout(true); ripple();
+        });
+      });
+      if (select) select.addEventListener('change', function () { syncCards(); syncReadout(true); syncSun(); });
+
+      syncCards(); syncReadout(false); syncSun();
+      setInterval(syncSun, 60000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) syncSun(); });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initPanchang(document); });
+  else initPanchang(document);
+  document.addEventListener('shopify:section:load', function (e) { initPanchang(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Today's Panchang",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "panchang" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Almanac" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Today's Panchang" },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "The Panchang is the Vedic almanac — five limbs of time that shape the day's energy. Choose your city to see today's alignment and daylight cycle." },
+    { "type": "paragraph", "content": "Tip: For live daily values, connect a Panchang API and update these per-city fields automatically." },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour", "default": "#fff0ee" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 88 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 88 }
+  ],
+  "blocks": [
+    {
+      "type": "location",
+      "name": "City",
+      "settings": [
+        { "type": "text", "id": "city", "label": "City", "default": "New Delhi" },
+        { "type": "text", "id": "tithi", "label": "Tithi", "default": "Shukla Panchami" },
+        { "type": "text", "id": "nakshatra", "label": "Nakshatra", "default": "Rohini" },
+        { "type": "text", "id": "yoga", "label": "Yoga", "default": "Siddhi" },
+        { "type": "text", "id": "karana", "label": "Karana", "default": "Bava" },
+        { "type": "text", "id": "sunrise", "label": "Sunrise (HH:MM)", "default": "05:52" },
+        { "type": "text", "id": "sunset", "label": "Sunset (HH:MM)", "default": "18:48" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Today's Panchang",
+      "blocks": [
+        { "type": "location", "settings": { "city": "New Delhi", "sunrise": "05:52", "sunset": "18:48" } },
+        { "type": "location", "settings": { "city": "Mumbai", "nakshatra": "Mrigashira", "sunrise": "06:08", "sunset": "19:02" } },
+        { "type": "location", "settings": { "city": "Bengaluru", "nakshatra": "Ardra", "yoga": "Shubha", "sunrise": "06:04", "sunset": "18:36" } },
+        { "type": "location", "settings": { "city": "Kolkata", "nakshatra": "Punarvasu", "sunrise": "05:12", "sunset": "17:58" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

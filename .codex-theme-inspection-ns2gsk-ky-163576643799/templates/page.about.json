@@ -1,0 +1,102 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "about-hero",
+      "blocks": {
+        "s1": { "type": "stat", "settings": { "value": "10,000+", "label": "Readings delivered" } },
+        "s2": { "type": "stat", "settings": { "value": "4.9★", "label": "Average rating" } },
+        "s3": { "type": "stat", "settings": { "value": "15+", "label": "Years of practice" } },
+        "s4": { "type": "stat", "settings": { "value": "100%", "label": "Private & human-reviewed" } }
+      },
+      "block_order": ["s1", "s2", "s3", "s4"],
+      "settings": {
+        "anchor": "about",
+        "eyebrow": "Our Story",
+        "heading": "Ancient Wisdom, Made Personal",
+        "lede": "TheHopeTarot brings authentic Vedic astrology, tarot and numerology into a warm, modern experience — every reading personally guided by our astrologers, never auto-generated. We're here to turn cosmic complexity into clarity you can actually use.",
+        "signature": "Guided by Dr. Sneha Jain",
+        "padding_top": 120,
+        "padding_bottom": 80
+      }
+    },
+    "story": {
+      "type": "about-story",
+      "blocks": {
+        "c1": {
+          "type": "chapter",
+          "settings": {
+            "icon": "lotus",
+            "eyebrow": "Genesis",
+            "heading": "Rooted in Authentic Vedic Tradition",
+            "body": "<p>TheHopeTarot began with a simple frustration: astrology online had become vague, generic and auto-generated. We believed the ancient sciences deserved better — real charts, real interpretation, real care.</p><p>Drawing on classical Vedic astrology, tarot and numerology, we set out to make timeless wisdom feel personal again — calculated from your exact details and explained in language that actually helps.</p>"
+          }
+        },
+        "c2": {
+          "type": "chapter",
+          "settings": {
+            "icon": "hand",
+            "eyebrow": "Our Approach",
+            "heading": "Every Reading, Personally Guided",
+            "body": "<p>No two charts are alike, so no two of our reports are either. Each one is prepared from your precise birth details and reviewed by our astrologers before it reaches you — never spat out by a template.</p><p>We pair that rigour with warmth. You get clarity you can act on, honest timing, and practical remedies — not fear, jargon or empty predictions.</p>"
+          }
+        }
+      },
+      "block_order": ["c1", "c2"],
+      "settings": {
+        "anchor": "story",
+        "eyebrow": "Our Journey",
+        "heading": "The Story Behind TheHopeTarot",
+        "lede": "",
+        "background": "#ffffff",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    },
+    "values": {
+      "type": "about-values",
+      "blocks": {
+        "v1": { "type": "value", "settings": { "icon": "lotus", "title": "Authenticity", "description": "Grounded in classical Vedic methods — real charts, real interpretation, never auto-generated." } },
+        "v2": { "type": "value", "settings": { "icon": "hand", "title": "Personal Guidance", "description": "Every report is prepared and reviewed by a real astrologer, tailored to your exact chart." } },
+        "v3": { "type": "value", "settings": { "icon": "compass", "title": "Clarity Over Jargon", "description": "We explain what your chart means in plain language you can actually act on." } },
+        "v4": { "type": "value", "settings": { "icon": "shield", "title": "Privacy First", "description": "Your details are used only to prepare your reading and are never shared. 100% confidential." } }
+      },
+      "block_order": ["v1", "v2", "v3", "v4"],
+      "settings": {
+        "anchor": "values",
+        "eyebrow": "What We Stand For",
+        "heading": "The Principles Behind Every Reading",
+        "lede": "",
+        "background": "#fff0ee",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Ready to begin?",
+        "heading": "Discover What Your Chart Reveals",
+        "description": "Explore our personalized reports, or connect directly with Dr. Sneha Jain for a 1-on-1 reading.",
+        "cta_label": "Explore Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": ["hero", "story", "values", "cta"]
+}

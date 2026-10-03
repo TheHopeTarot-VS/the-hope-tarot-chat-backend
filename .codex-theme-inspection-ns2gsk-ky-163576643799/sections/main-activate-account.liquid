@@ -1,0 +1,21 @@
+{%- comment -%} Activate account (from invite link). {%- endcomment -%}
+{%- render 'auth-styles' -%}
+<section class="hth-auth">
+  <div class="hth-auth__card glass">
+    <h1 class="u-headline hth-auth__title">Activate account</h1>
+    <p class="hth-auth__sub text-muted">Create a password to activate your account.</p>
+    {%- form 'activate_customer_password', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}<div class="hth-auth__error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <div class="hth-auth__form">
+        <div class="field"><label class="field__label" for="ac-pass">Password</label><input class="field__input" id="ac-pass" type="password" name="customer[password]" autocomplete="new-password" required></div>
+        <div class="field"><label class="field__label" for="ac-conf">Confirm password</label><input class="field__input" id="ac-conf" type="password" name="customer[password_confirmation]" autocomplete="new-password" required></div>
+        <button type="submit" name="commit" class="btn btn--primary btn--full">Activate account</button>
+        <button type="submit" name="decline" class="btn btn--ghost btn--full">Decline invitation</button>
+      </div>
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Activate account", "settings": [] }
+{% endschema %}

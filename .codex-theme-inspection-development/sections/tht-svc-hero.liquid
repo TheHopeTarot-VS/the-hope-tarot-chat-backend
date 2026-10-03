@@ -1,0 +1,441 @@
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-svc-hero-{{ section.id }}"
+  class="tht-arcana-section tht-svc-hero-wrap"
+>
+  <div class="tht-svc-hero__grid">
+
+    <div class="tht-svc-hero__copy">
+      {%- if section.settings.heading_line1 != blank
+        or section.settings.heading_highlight != blank
+        or section.settings.heading_line2 != blank
+      -%}
+        <h1 class="tht-svc-hero__heading">
+          {%- if section.settings.heading_line1 != blank -%}
+            <span>{{ section.settings.heading_line1 | strip }}</span>
+          {%- endif -%}
+
+          {%- if section.settings.heading_highlight != blank -%}
+            <em>{{ section.settings.heading_highlight | strip }}</em>
+          {%- endif -%}
+
+          {%- if section.settings.heading_line2 != blank -%}
+            <span>{{ section.settings.heading_line2 | strip }}</span>
+          {%- endif -%}
+        </h1>
+      {%- endif -%}
+
+      {%- if section.settings.lede_1 != blank -%}
+        {%- assign public_lede_1 = section.settings.lede_1
+          | replace: ', health,', ', personal growth,'
+          | replace: ', Health,', ', Personal Growth,'
+          | replace: 'pregnancy', 'family planning'
+          | replace: 'Pregnancy', 'Family Planning'
+        -%}
+        <p class="tht-svc-hero__lede">
+          {{ public_lede_1 }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.lede_2 != blank -%}
+        <p class="tht-svc-hero__lede">
+          {{ section.settings.lede_2 }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.cta_secondary_text != blank -%}
+        <div class="tht-svc-hero__actions">
+          <a
+            class="tht-btn tht-btn-primary"
+            {% if section.settings.cta_secondary_link != blank %}
+              href="{{ section.settings.cta_secondary_link }}"
+            {% else %}
+              href="#"
+            {% endif %}
+          >
+            {{ section.settings.cta_secondary_text }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="tht-svc-hero__photo">
+      {%- if section.settings.image != blank -%}
+        <img
+          src="{{ section.settings.image | image_url: width: 1200 }}"
+          srcset="
+            {{ section.settings.image | image_url: width: 500 }} 500w,
+            {{ section.settings.image | image_url: width: 750 }} 750w,
+            {{ section.settings.image | image_url: width: 900 }} 900w,
+            {{ section.settings.image | image_url: width: 1200 }} 1200w
+          "
+          sizes="(max-width: 1000px) 90vw, 48vw"
+          alt="{{ section.settings.image_alt | default: 'Tarot reading by Dr. Sneha Jain' | escape }}"
+          width="{{ section.settings.image.width }}"
+          height="{{ section.settings.image.height }}"
+          loading="eager"
+          fetchpriority="high"
+        >
+      {%- else -%}
+        <div
+          class="tht-svc-hero__placeholder"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 320 248"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              x="1"
+              y="1"
+              width="318"
+              height="246"
+              rx="6"
+              stroke="rgba(158,66,89,.15)"
+              stroke-width="1"
+            />
+
+            <rect
+              x="100"
+              y="60"
+              width="50"
+              height="70"
+              rx="4"
+              stroke="rgba(158,66,89,.2)"
+              stroke-width="1"
+              transform="rotate(-10 125 95)"
+            />
+
+            <rect
+              x="135"
+              y="55"
+              width="50"
+              height="70"
+              rx="4"
+              stroke="rgba(158,66,89,.15)"
+              stroke-width="1"
+            />
+
+            <rect
+              x="170"
+              y="60"
+              width="50"
+              height="70"
+              rx="4"
+              stroke="rgba(158,66,89,.2)"
+              stroke-width="1"
+              transform="rotate(10 195 95)"
+            />
+
+            <text
+              x="160"
+              y="185"
+              text-anchor="middle"
+              font-family="'Cinzel', serif"
+              font-size="9"
+              fill="rgba(158,66,89,.3)"
+              letter-spacing="3"
+            >
+              SERVICES IMAGE
+            </text>
+          </svg>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-svc-hero-{{ section.id }} {
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 20% 0%,
+      var(--tht-parchment) 0%,
+      var(--tht-parchment-dim) 55%,
+      #fdf2f5 100%
+    );
+
+  /* Significantly reduced top space */
+  padding-top: clamp(3.75rem, 5.5vw, 5rem) !important;
+
+  /* Slightly reduced bottom space */
+  padding-bottom: clamp(3.25rem, 4.5vw, 4.25rem) !important;
+  }
+  }
+
+  #tht-svc-hero-{{ section.id }} *,
+  #tht-svc-hero-{{ section.id }} *::before,
+  #tht-svc-hero-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    width: 100%;
+    max-width: var(--tht-container);
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    margin: 0 auto;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__copy {
+    min-width: 0;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading span,
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading em {
+    display: inline;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading span + em,
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading em + span,
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading span + span {
+    margin-left: 0.16em;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading em {
+    color: var(--tht-wine);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__lede {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1.1rem;
+    line-height: 1.75;
+  }
+
+  /* Space between heading and first paragraph */
+  #tht-svc-hero-{{ section.id }}
+  .tht-svc-hero__heading + .tht-svc-hero__lede {
+    margin-top: 1.75rem;
+  }
+
+  #tht-svc-hero-{{ section.id }}
+  .tht-svc-hero__lede + .tht-svc-hero__lede {
+    margin-top: 1.1rem;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.8rem;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__photo {
+    overflow: hidden;
+    border: 1px solid rgba(43, 24, 29, 0.1);
+    border-radius: 8px;
+    background: var(--tht-parchment-dim);
+    box-shadow: 0 24px 64px -20px rgba(43, 24, 29, 0.18);
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3.1;
+    object-fit: cover;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__placeholder {
+    display: flex;
+    aspect-ratio: 4 / 3.1;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  #tht-svc-hero-{{ section.id }} .tht-svc-hero__placeholder svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media screen and (max-width: 1000px) {
+    #tht-svc-hero-{{ section.id }} .tht-svc-hero__grid {
+      grid-template-columns: 1fr;
+    }
+
+    #tht-svc-hero-{{ section.id }} .tht-svc-hero__photo {
+      order: -1;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+  }
+
+  @media screen and (max-width: 560px) {
+    #tht-svc-hero-{{ section.id }} {
+      padding-top: calc(var(--tht-section-pad) + 3.5rem);
+    }
+
+    #tht-svc-hero-{{ section.id }} .tht-svc-hero__heading {
+      font-size: clamp(2.35rem, 12vw, 3.2rem);
+    }
+
+    #tht-svc-hero-{{ section.id }}
+    .tht-svc-hero__heading + .tht-svc-hero__lede {
+      margin-top: 1.4rem;
+    }
+
+    #tht-svc-hero-{{ section.id }} .tht-svc-hero__lede {
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    #tht-svc-hero-{{ section.id }} .tht-svc-hero__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #tht-svc-hero-{{ section.id }} .tht-svc-hero__actions .tht-btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-svc-hero-{{ section.id }} *,
+    #tht-svc-hero-{{ section.id }} *::before,
+    #tht-svc-hero-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById(
+      'tht-svc-hero-{{ section.id }}'
+    );
+
+    if (!root || root.dataset.thtHeroInitialized === 'true') {
+      return;
+    }
+
+    root.dataset.thtHeroInitialized = 'true';
+
+    var reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    var animatedElements = root.querySelectorAll(
+      '.tht-svc-hero__copy > *'
+    );
+
+    if (reduceMotion) {
+      animatedElements.forEach(function (element) {
+        element.style.opacity = '1';
+        element.style.transform = 'none';
+      });
+
+      return;
+    }
+
+    animatedElements.forEach(function (element, index) {
+      element.style.opacity = '0';
+      element.style.transform = 'translateY(20px)';
+      element.style.transition =
+        'opacity 0.6s ease ' +
+        index * 0.1 +
+        's, transform 0.6s ease ' +
+        index * 0.1 +
+        's';
+
+      window.setTimeout(function () {
+        element.style.opacity = '1';
+        element.style.transform = 'none';
+      }, 60);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "SVC Hero",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_line1",
+      "label": "Heading line 1",
+      "default": "A reading for"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Italic highlight",
+      "default": "every question"
+    },
+    {
+      "type": "text",
+      "id": "heading_line2",
+      "label": "Heading line 2",
+      "default": "you're carrying"
+    },
+    {
+      "type": "textarea",
+      "id": "lede_1",
+      "label": "Paragraph 1",
+      "default": "From love and career to family, personal growth, and spiritual clarity, explore the tarot reading, face reading, and spiritual healing sessions offered at The Hope Tarot."
+    },
+    {
+      "type": "textarea",
+      "id": "lede_2",
+      "label": "Paragraph 2",
+      "default": "Dr. Sneha Jain has guided more than 40,000 clients across 70 countries toward clarity, confidence, and a better tomorrow."
+    },
+    {
+      "type": "text",
+      "id": "cta_secondary_text",
+      "label": "Button text",
+      "default": "Book a Consultation"
+    },
+    {
+      "type": "url",
+      "id": "cta_secondary_link",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Hero image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "A tarot card spread used in Dr. Sneha Jain's readings"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SVC Hero"
+    }
+  ]
+}
+{% endschema %}

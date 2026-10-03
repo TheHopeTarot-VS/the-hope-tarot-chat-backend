@@ -20,8 +20,11 @@
  */
 
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
+import { sendDueReminders } from '../lib/reminders.js';
+import { sendDueReadingSuggestions } from '../lib/readingSuggestion.js';
 
 export default async function handler(req, res) {
+  const startedAt = Date.now();
   if (req.method !== 'GET' && req.method !== 'POST') {
     return res.status(405).json({ error: 'method_not_allowed' });
   }
@@ -38,6 +41,19 @@ export default async function handler(req, res) {
     ? Math.max(1, Math.min(60, Math.floor(configuredLimit)))
     : 60;
   const result = await dispatchDueReadings({ limit: batchLimit, reason: 'cron', budgetMs: 52_000 });
+
+  // 1-hour "you haven't asked yet" nudge. No-op unless the reminder campaign env
+  // is set; never allowed to fail the reading dispatch response.
+  await sendDueReminders({ limit: 20, reason: 'cron' }).catch((e) => {
+    console.error(`[reminder:cron] failed: ${e?.message || e}`);
+  });
+
+  // 1-2 hour "talk to a live expert" follow-up after a delivered reading. No-op
+  // unless its campaign env is set; stops starting sends before the function's
+  // 60s limit and never fails the reading dispatch response.
+  await sendDueReadingSuggestions({ limit: 20, reason: 'cron', deadline: startedAt + 50_000 }).catch((e) => {
+    console.error(`[suggestion:cron] failed: ${e?.message || e}`);
+  });
 
   if (!result.ok && result.error === 'supabase_not_configured') {
     return res.status(503).json({ error: 'supabase_not_configured' });

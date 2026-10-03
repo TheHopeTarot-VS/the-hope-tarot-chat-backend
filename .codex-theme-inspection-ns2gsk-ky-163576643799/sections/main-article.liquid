@@ -1,0 +1,50 @@
+{%- comment -%} Single article body. {%- endcomment -%}
+<article class="hth-article">
+  <header class="hth-article__head">
+    <div class="container">
+      <span class="eyebrow">{{ article.published_at | date: '%d %B %Y' }}{% if article.author != blank %} · {{ article.author }}{% endif %}</span>
+      <h1 class="u-display hth-article__title">{{ article.title }}</h1>
+    </div>
+  </header>
+
+  {%- if article.image -%}
+    <div class="container hth-article__hero">
+      {%- render 'responsive-image', image: article.image, alt: article.title, sizes: '(min-width:800px) 800px, 100vw', loading: 'eager', class: 'hth-article__img' -%}
+    </div>
+  {%- endif -%}
+
+  <div class="section" style="padding-block: clamp(32px,5vw,56px)">
+    <div class="container hth-article__content rte">
+      {{ article.content }}
+    </div>
+
+    {%- if blog.comments_enabled? -%}
+      <div class="container hth-article__comments">
+        {%- if article.comments_count > 0 -%}
+          <h2 class="u-headline">{{ article.comments_count }} comment(s)</h2>
+          {%- for comment in article.comments -%}
+            <div class="hth-article__comment glass">
+              <p>{{ comment.content }}</p>
+              <span class="eyebrow">{{ comment.author }} · {{ comment.created_at | date: '%d %b %Y' }}</span>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{%- stylesheet -%}
+.hth-article__head { padding-block: clamp(40px,7vw,80px) 1.5rem; text-align: center; background: var(--color-surface-low); }
+.hth-article__title { color: var(--color-on-surface); margin-top: 0.5rem; max-width: 20ch; margin-inline: auto; }
+.hth-article__hero { max-width: 900px; margin-top: 1.5rem; }
+.hth-article__img { width: 100%; border-radius: var(--radius-2xl); box-shadow: var(--shadow-md); }
+.hth-article__content { max-width: 720px; }
+.hth-article__comments { max-width: 720px; margin-top: 2.5rem; }
+.hth-article__comment { padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); margin-top: 1rem; }
+.hth-article__comment p { margin: 0 0 0.5rem; }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Article", "settings": [] }
+{% endschema %}

@@ -1,0 +1,84 @@
+{%- comment -%} Cart page body. {%- endcomment -%}
+<section class="hth-cart section" style="padding-block: clamp(40px,6vw,72px)">
+  <div class="container">
+    <h1 class="u-headline hth-cart__title">Your Cart</h1>
+
+    {%- if cart.item_count > 0 -%}
+      {%- form 'cart', cart, class: 'hth-cart__form' -%}
+        <div class="hth-cart__items">
+          {%- for item in cart.items -%}
+            <div class="hth-cart__row glass">
+              <div class="hth-cart__media">
+                {%- if item.image -%}
+                  <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="80" loading="lazy">
+                {%- else -%}
+                  <div class="media-placeholder">{% render 'icon', name: 'gem', size: 24 %}</div>
+                {%- endif -%}
+              </div>
+              <div class="hth-cart__detail">
+                <a class="hth-cart__name u-title" href="{{ item.url }}">{{ item.product.title }}</a>
+                {%- unless item.product.has_only_default_variant -%}<span class="text-muted">{{ item.variant.title }}</span>{%- endunless -%}
+                <span class="hth-cart__price">{{ item.final_price | money }}</span>
+              </div>
+              <div class="hth-cart__controls">
+                <label class="visually-hidden" for="q{{ item.index0 }}">Quantity for {{ item.product.title | escape }}</label>
+                <input class="field__input hth-cart__qty" id="q{{ item.index0 }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric">
+                <a class="hth-cart__remove" href="{{ item.url_to_remove }}" aria-label="Remove {{ item.product.title | escape }}">{% render 'icon', name: 'close', size: 18 %}</a>
+              </div>
+              <div class="hth-cart__line">{{ item.final_line_price | money }}</div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="hth-cart__foot glass">
+          <div class="hth-cart__subtotal">
+            <span class="text-muted">Subtotal</span>
+            <span class="hth-cart__total">{{ cart.total_price | money }}</span>
+          </div>
+          <p class="hth-cart__note text-muted">Taxes and shipping calculated at checkout.</p>
+          <div class="hth-cart__actions">
+            <button type="submit" name="update" class="btn btn--ghost">Update</button>
+            <button type="submit" name="checkout" class="btn btn--primary">Checkout</button>
+          </div>
+        </div>
+      {%- endform -%}
+    {%- else -%}
+      <div class="hth-cart__empty text-center">
+        <div class="icon-medallion" style="margin: 0 auto 1rem">{% render 'icon', name: 'gem', size: 30 %}</div>
+        <p class="u-body-lg text-muted">Your cart is empty.</p>
+        <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-cart__title { margin-bottom: 2rem; }
+.hth-cart__row { display: grid; grid-template-columns: 88px 1fr auto auto; gap: 1rem; align-items: center; padding: 1rem; border-radius: var(--radius-lg); margin-bottom: 0.85rem; }
+.hth-cart__media img, .hth-cart__media .media-placeholder { width: 80px; height: 80px; border-radius: var(--radius); object-fit: cover; }
+.hth-cart__detail { display: flex; flex-direction: column; gap: 0.2rem; }
+.hth-cart__name { color: var(--color-on-surface); }
+.hth-cart__price { color: var(--color-primary); }
+.hth-cart__controls { display: flex; align-items: center; gap: 0.6rem; }
+.hth-cart__qty { width: 76px; text-align: center; }
+.hth-cart__remove { color: var(--color-outline); }
+.hth-cart__remove:hover { color: var(--color-error); }
+.hth-cart__line { font-family: var(--font-display); color: var(--color-on-surface); }
+.hth-cart__foot { margin-top: 1.5rem; padding: 1.5rem; border-radius: var(--radius-lg); }
+.hth-cart__subtotal { display: flex; align-items: baseline; justify-content: space-between; }
+.hth-cart__total { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; color: var(--color-primary); }
+.hth-cart__note { font-size: 0.88rem; margin: 0.4rem 0 1.25rem; }
+.hth-cart__actions { display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap; }
+.hth-cart__empty { padding-block: 3rem; }
+.hth-cart__empty .btn { margin-top: 1.25rem; }
+@media (max-width: 640px) {
+  .hth-cart__row { grid-template-columns: 64px 1fr; grid-template-areas: 'media detail' 'controls line'; }
+  .hth-cart__media { grid-area: media; } .hth-cart__detail { grid-area: detail; }
+  .hth-cart__controls { grid-area: controls; } .hth-cart__line { grid-area: line; text-align: right; align-self: center; }
+  .hth-cart__media img, .hth-cart__media .media-placeholder { width: 64px; height: 64px; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Cart", "settings": [] }
+{% endschema %}

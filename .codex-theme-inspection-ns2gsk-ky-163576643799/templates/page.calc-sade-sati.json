@@ -1,0 +1,225 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "sadeSati",
+        "category": "dosha",
+        "eyebrow": "Free Doshas & Timing Tool",
+        "heading": "Sade Sati Calculator",
+        "intro": "Check whether Saturn's 7.5-year Sade Sati is affecting you — and which phase.",
+        "purpose": "Your current Sade Sati phase and its start/end timing.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Sade Sati Calculator?",
+            "body": "<p><strong>Sade Sati</strong> is the roughly 7.5-year period when transiting Saturn moves through the 12th, 1st and 2nd signs from your natal Moon. Often feared, it's really a demanding-but-maturing phase, split into three ~2.5-year stages: Rising, Peak and Setting.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Sade Sati Calculator works",
+            "body": "<p>We establish your natal Moon sign, then check Saturn's current transit against it to determine whether Sade Sati applies, which phase you're in, and its approximate start and end dates.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Sade Sati Calculator online",
+            "body": "<ol><li>Enter your name, date, time and place of birth.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li><strong>Rising</strong> — pressure builds, old structures are tested.</li><li><strong>Peak</strong> — the most intense, transformative stage.</li><li><strong>Setting</strong> — lessons integrate and things ease.</li><li>Worked with well, Sade Sati builds discipline and maturity.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> Many people credit Sade Sati with their biggest growth — Saturn rewards honest, patient effort.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Replaces fear with clear, dated facts.</li><li>Tells you which phase you're actually in.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Phase dates are approximate without a precise Moon sign.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "Is Sade Sati always bad?",
+            "answer": "<p>No. It's demanding but maturing. Handled with patience and discipline, it often coincides with lasting growth.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does Sade Sati last?",
+            "answer": "<p>About 7.5 years total, in three phases of roughly 2.5 years each.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Sade Sati Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic Vedic astrology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Sade Sati Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "dosha",
+            "title": "Rahu Ketu Calculator",
+            "description": "Plot Rahu and Ketu in your chart and check for Kaal Sarp patterns.",
+            "link": "/pages/rahu-ketu-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "MoonSign Calculator",
+            "description": "Reveal your Vedic Moon sign (Rashi) — the sign that shapes your emotional nature.",
+            "link": "/pages/moonsign-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "dosha",
+            "title": "Memorable Period of Life Calculator",
+            "description": "Reveal your Dasha timeline — the planetary periods shaping different chapters of life.",
+            "link": "/pages/memorable-period-of-life-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

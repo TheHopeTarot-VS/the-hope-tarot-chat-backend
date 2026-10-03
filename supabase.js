@@ -120,6 +120,10 @@ export async function getLead(sessionId) {
   return data;
 }
 
+// api/event.js looks a lead up by session id under the older "session" name.
+// Alias keeps that endpoint loadable without duplicating the query.
+export const getSession = getLead;
+
 /** Patches specific fields on an existing lead row. */
 export async function updateLead(sessionId, patch) {
   if (!patch || Object.keys(patch).length === 0) return;

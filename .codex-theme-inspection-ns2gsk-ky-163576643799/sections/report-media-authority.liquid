@@ -1,0 +1,116 @@
+{%- comment -%}
+  Section: Report Media & Authority (§7) — In the Spotlight
+  A grid of media cards (YouTube thumbnails, podcast/blog links) that build
+  external credibility. YouTube thumbnails auto-extract from the video URL.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="rpt-media section" id="{{ section.settings.anchor | default: 'media' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+
+    <div class="rpt-media__grid">
+      {%- for block in section.blocks -%}
+        <a class="rpt-media__card glass reveal"
+           href="{{ block.settings.link | default: '#' }}"
+           {% if block.settings.external %}target="_blank" rel="noopener"{% endif %}
+           style="--reveal-delay:{{ forloop.index0 | times: 100 }}ms" {{ block.shopify_attributes }}>
+          <div class="rpt-media__thumb">
+            {%- if block.settings.image -%}
+              <img src="{{ block.settings.image | image_url: width: 640 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="640" height="360">
+            {%- elsif block.settings.video_url != blank -%}
+              {%- assign yt_id = block.settings.video_url | split: 'v=' | last | split: '&' | first -%}
+              {%- if yt_id == block.settings.video_url -%}{%- assign yt_id = block.settings.video_url | split: '/' | last | split: '?' | first -%}{%- endif -%}
+              <img src="https://img.youtube.com/vi/{{ yt_id }}/hqdefault.jpg" alt="{{ block.settings.title | escape }}" loading="lazy" width="640" height="360">
+            {%- else -%}
+              <div class="media-placeholder" style="aspect-ratio:16/9">{%- render 'icon', name: 'youtube', size: 48 -%}</div>
+            {%- endif -%}
+            <span class="rpt-media__play" aria-hidden="true">{%- render 'icon', name: 'play', size: 26 -%}</span>
+          </div>
+          <div class="rpt-media__body">
+            {%- if block.settings.chip != blank -%}<span class="chip chip--secondary rpt-media__chip">{{ block.settings.chip }}</span>{%- endif -%}
+            <h3 class="u-title rpt-media__title">{{ block.settings.title }}</h3>
+            {%- if block.settings.subtitle != blank -%}<p class="rpt-media__sub text-muted">{{ block.settings.subtitle }}</p>{%- endif -%}
+            <span class="rpt-media__more">Watch now {%- render 'icon', name: 'arrow-up-right', size: 16 -%}</span>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.rpt-media__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+.rpt-media__card { border-radius: var(--radius-xl); overflow: hidden; text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition); }
+.rpt-media__card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+.rpt-media__thumb { position: relative; overflow: hidden; aspect-ratio: 16/9; }
+.rpt-media__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+.rpt-media__card:hover .rpt-media__thumb img { transform: scale(1.06); }
+.rpt-media__thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(36,25,22,0.35)); }
+.rpt-media__play { position: absolute; top: 50%; left: 50%; translate: -50% -50%; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,0.9); color: var(--color-primary); box-shadow: var(--shadow-md);
+  transition: transform 0.35s var(--ease), background 0.35s var(--ease); }
+.rpt-media__play svg { margin-left: 3px; }
+.rpt-media__card:hover .rpt-media__play { transform: translate(-50%,-50%) scale(1.12); background: var(--color-primary); color: #fff; }
+.rpt-media__body { padding: 1.25rem 1.5rem 1.4rem; }
+.rpt-media__chip { margin-bottom: 0.5rem; }
+.rpt-media__title { color: var(--color-on-surface); transition: color 0.3s var(--ease); }
+.rpt-media__card:hover .rpt-media__title { color: var(--color-primary); }
+.rpt-media__sub { font-size: 0.92rem; margin-top: 0.25rem; }
+.rpt-media__more { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.85rem;
+  font-size: var(--text-label); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-secondary); }
+.rpt-media__more svg { transition: transform 0.3s var(--ease); }
+.rpt-media__card:hover .rpt-media__more svg { transform: translate(2px,-2px); }
+@media (max-width: 900px) { .rpt-media__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .rpt-media__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Report Media & Authority",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "media" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "In the Spotlight" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Learn More from Our Channel" },
+    { "type": "textarea", "id": "lede", "label": "Lede", "default": "Guided readings, teachings and cosmic insights — straight from Dr. Sneha Jain." },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "media",
+      "name": "Media card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Thumbnail (overrides video auto-thumb)" },
+        { "type": "text", "id": "video_url", "label": "YouTube URL (optional)", "info": "Used to auto-generate a thumbnail if no image is uploaded." },
+        { "type": "text", "id": "chip", "label": "Chip label (optional)", "default": "YouTube" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Understanding Your Birth Chart" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "A beginner's guide to Vedic astrology" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "checkbox", "id": "external", "label": "Open in new tab", "default": true }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Report Media & Authority",
+      "blocks": [
+        { "type": "media", "settings": { "chip": "YouTube", "title": "Understanding Your Birth Chart", "subtitle": "A beginner's guide to Vedic astrology" } },
+        { "type": "media", "settings": { "chip": "Blog", "title": "How Dasha Periods Shape Your Life", "subtitle": "Timing is everything in Vedic astrology" } },
+        { "type": "media", "settings": { "chip": "Podcast", "title": "The Power of Personalised Remedies", "subtitle": "Why generic advice doesn't work" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,225 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "kundli",
+        "category": "chart",
+        "eyebrow": "Free Birth Chart Tool",
+        "heading": "Kundli Calculator",
+        "intro": "Generate your Vedic birth chart — the map of the sky at the moment you were born.",
+        "purpose": "Your Lagna, planets across the 12 houses, Nakshatra, doshas and Dasha timeline.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Kundli Calculator?",
+            "body": "<p>A Kundli (birth chart) is a snapshot of the heavens at your exact birth moment. It plots the Ascendant (Lagna) and all nine planets across the 12 houses and signs, and forms the foundation of every Vedic astrology reading.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Kundli Calculator works",
+            "body": "<p>Using your date, time and place of birth, an ephemeris calculates the precise positions of the planets and the rising sign, then maps them into the 12 houses. Our team prepares your chart and sends it to you.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Kundli Calculator online",
+            "body": "<ol><li>Enter your name, date, time and place of birth, and gender.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li><strong>Lagna</strong> (Ascendant) sets the framework of your chart and life approach.</li><li><strong>Planets in houses</strong> show where energy flows in your life.</li><li>Common <strong>doshas</strong> (Mangal, Kaal Sarp, Pitra) and the <strong>Vimshottari Dasha</strong> timeline shape timing.</li><li>Birth time matters — it decides your Ascendant and house placements.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> Your Ascendant can change roughly every two hours — which is why an accurate birth time matters so much.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>The complete foundation for any astrology reading.</li><li>Covers personality, timing and doshas.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Needs an accurate birth time for full precision.</li><li>Deep interpretation is best done by an astrologer.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "What if I don't know my birth time?",
+            "answer": "<p>You can still proceed — we'll use a noon chart with a clearly marked accuracy note. House-based details are sharper with an exact time.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Will I get the full interpretation instantly?",
+            "answer": "<p>Your chart is prepared and sent to your WhatsApp and email. For an in-depth reading, explore our Premium Kundli report.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Kundli Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic Vedic astrology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Kundli Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "Nakshatra Calculator",
+            "description": "Discover your Nakshatra (birth star) and Pada from your birth details.",
+            "link": "/pages/nakshatra-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "MoonSign Calculator",
+            "description": "Reveal your Vedic Moon sign (Rashi) — the sign that shapes your emotional nature.",
+            "link": "/pages/moonsign-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "Lagna Navamsa Calculator",
+            "description": "Generate your Lagna (D1) and Navamsa (D9) charts — key for marriage and destiny.",
+            "link": "/pages/lagna-navamsa-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

@@ -1,0 +1,47 @@
+{%- comment -%} Blog listing body. {%- endcomment -%}
+<section class="hth-blog">
+  {%- render 'page-hero', eyebrow: 'Journal', title: blog.title -%}
+  <div class="section" style="padding-block: clamp(32px,5vw,56px)">
+    <div class="container--wide">
+      <div class="hth-blog__grid">
+        {%- paginate blog.articles by 9 -%}
+          {%- for article in blog.articles -%}
+            <article class="hth-blog__card card card--hover">
+              <a href="{{ article.url }}" class="hth-blog__media">
+                {%- if article.image -%}
+                  {%- render 'responsive-image', image: article.image, alt: article.title, sizes: '(min-width:900px) 33vw, 100vw', class: 'hth-blog__img' -%}
+                {%- else -%}
+                  <div class="media-placeholder">{% render 'icon', name: 'book', size: 32 %}</div>
+                {%- endif -%}
+              </a>
+              <div class="hth-blog__body">
+                <span class="hth-blog__date eyebrow">{{ article.published_at | date: '%d %b %Y' }}</span>
+                <h2 class="hth-blog__title u-title"><a href="{{ article.url }}">{{ article.title }}</a></h2>
+                <p class="text-muted clamp-3">{{ article.excerpt_or_content | strip_html | truncatewords: 24 }}</p>
+                <a class="link-arrow hth-blog__more" href="{{ article.url }}">Read more {% render 'icon', name: 'arrow-right', size: 18 %}</a>
+              </div>
+            </article>
+          {%- endfor -%}
+          {%- render 'pagination', paginate: paginate -%}
+        {%- endpaginate -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-blog__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+.hth-blog__media { display: block; aspect-ratio: 16/10; border-radius: var(--radius-lg); overflow: hidden; }
+.hth-blog__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.hth-blog__card:hover .hth-blog__img { transform: scale(1.04); }
+.hth-blog__body { padding: 1.1rem 0.25rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.hth-blog__title a { color: var(--color-on-surface); transition: color var(--transition); }
+.hth-blog__title a:hover { color: var(--color-primary); }
+.hth-blog__more { font-size: 1rem; margin-top: 0.25rem; }
+@media (max-width: 900px) { .hth-blog__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .hth-blog__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Blog", "settings": [] }
+{% endschema %}

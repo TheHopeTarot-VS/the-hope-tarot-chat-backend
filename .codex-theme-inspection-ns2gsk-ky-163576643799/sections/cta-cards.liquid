@@ -1,0 +1,236 @@
+{%- comment -%}
+  Section: CTA Cards (#3)
+  A row of glass cards, each linking to its own page/section. Card count, icons,
+  labels and links are all block-editable. Defaults ship the four requested
+  cards: Explore Reports, Crystals & More, One Free Question, Consultation.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-cta section" id="{{ section.settings.anchor | default: 'quick-links' }}">
+  <div class="container--wide">
+    {%- if section.settings.heading != blank -%}
+      {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+    {%- endif -%}
+
+    <div class="hth-cta__grid">
+      {%- for block in section.blocks -%}
+        <a class="hth-cta__card glass card card--hover reveal"
+           href="{{ block.settings.link | default: '#' }}"
+           style="--reveal-delay:{{ forloop.index0 | times: 90 }}ms"
+           {% if block.settings.external %}target="_blank" rel="noopener"{% endif %}
+           {{ block.shopify_attributes }}>
+          <span class="hth-cta__icon icon-medallion">{% render 'card-icon', icon_image: block.settings.icon_image, icon_name: block.settings.icon, svg_size: 30, img_size: 40, alt: block.settings.title %}</span>
+          <h3 class="hth-cta__title u-title">{{ block.settings.title }}</h3>
+          {%- if block.settings.subtitle != blank -%}
+            <p class="hth-cta__sub text-muted">{{ block.settings.subtitle }}</p>
+          {%- endif -%}
+          <span class="hth-cta__arrow" aria-hidden="true">{% render 'icon', name: 'arrow-up-right', size: 20 %}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-cta__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); }
+.hth-cta__card { position: relative; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--radius-xl); align-items: flex-start; gap: 0.75rem; overflow: hidden; }
+.hth-cta__icon { margin-bottom: 0.5rem; transition: transform var(--transition), background var(--transition); }
+.hth-cta__card:hover .hth-cta__icon { transform: translateY(-2px) scale(1.05); background: rgba(134,34,15,0.14); }
+.hth-cta__title { color: var(--color-on-surface); }
+.hth-cta__sub { font-size: 0.95rem; line-height: 1.5; }
+.hth-cta__arrow { position: absolute; top: 1.4rem; right: 1.4rem; color: var(--color-primary); opacity: 0.5; transition: opacity var(--transition), transform var(--transition); }
+.hth-cta__card:hover .hth-cta__arrow { opacity: 1; transform: translate(2px, -2px); }
+@media (max-width: 900px) { .hth-cta__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .hth-cta__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "CTA Cards",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id (for menu links)",
+      "default": "quick-links"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Start here"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "document",
+              "label": "Report"
+            },
+            {
+              "value": "gem",
+              "label": "Crystal"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "users",
+              "label": "People"
+            },
+            {
+              "value": "calculator",
+              "label": "Calculator"
+            },
+            {
+              "value": "moon",
+              "label": "Moon"
+            },
+            {
+              "value": "sun",
+              "label": "Sun"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "compass",
+              "label": "Compass"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            }
+          ],
+          "default": "document"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon image (optional)",
+          "info": "If set, this image replaces the icon above for this card."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Explore Reports"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Personalised Vedic insight"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "external",
+          "label": "Open in new tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CTA Cards",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "icon": "document",
+            "title": "Explore Reports",
+            "subtitle": "Personalised Vedic insight"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "icon": "gem",
+            "title": "Crystals & More",
+            "subtitle": "Shop our crystal store",
+            "external": true
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "icon": "sparkle",
+            "title": "One Free Question",
+            "subtitle": "Ask the cosmos, on us"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "icon": "users",
+            "title": "Consultation",
+            "subtitle": "Book a 1:1 session"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

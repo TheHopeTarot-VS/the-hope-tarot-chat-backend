@@ -1,0 +1,246 @@
+{%- comment -%}
+  Section: Awards & Achievements (#11)
+  A film-strip marquee that auto-scrolls right→left, pauses on hover/tap, and
+  supports clickable items. Each item is a block (image/logo, title, link).
+  The track is duplicated for a seamless loop; motion is disabled for users who
+  prefer reduced motion.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    --marquee-duration: {{ section.settings.speed | default: 40 }}s;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-awards section" id="{{ section.settings.anchor | default: 'awards' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="hth-awards__marquee" data-marquee>
+      <div class="hth-awards__track">
+        {%- comment -%} Render twice for a seamless loop {%- endcomment -%}
+        {%- for i in (1..2) -%}
+          {%- for block in section.blocks -%}
+            {%- capture item -%}
+              <div class="hth-awards__card glass">
+                {%- if block.settings.image != blank -%}
+                  <img class="hth-awards__logo" src="{{ block.settings.image | image_url: width: 220 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}">
+                {%- else -%}
+                  {%- assign award_icon = block.settings.icon | default: 'award' -%}
+                  <span class="hth-awards__icon">{% render 'icon', name: award_icon, size: 34 %}</span>
+                {%- endif -%}
+                {%- if block.settings.title != blank -%}<span class="hth-awards__label">{{ block.settings.title }}</span>{%- endif -%}
+                {%- if block.settings.subtitle != blank -%}<span class="hth-awards__sub text-muted">{{ block.settings.subtitle }}</span>{%- endif -%}
+              </div>
+            {%- endcapture -%}
+            {%- if block.settings.link != blank -%}
+              <a class="hth-awards__item" href="{{ block.settings.link }}" {% if i == 2 %}aria-hidden="true" tabindex="-1"{% endif %} {% if i == 1 %}{{ block.shopify_attributes }}{% endif %}>{{ item }}</a>
+            {%- else -%}
+              <div class="hth-awards__item" {% if i == 2 %}aria-hidden="true"{% endif %} {% if i == 1 %}{{ block.shopify_attributes }}{% endif %}>{{ item }}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{%- stylesheet -%}
+.hth-awards__marquee { position: relative; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.hth-awards__track { display: flex; gap: var(--gutter); width: max-content; animation: hth-marquee var(--marquee-duration) linear infinite; }
+.hth-awards__marquee:hover .hth-awards__track,
+.hth-awards__marquee:focus-within .hth-awards__track { animation-play-state: paused; }
+.hth-awards__item { flex: 0 0 auto; display: block; }
+.hth-awards__card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; width: 220px; height: 150px; padding: 1.25rem; border-radius: var(--radius-lg); text-align: center; transition: transform var(--transition), box-shadow var(--transition); }
+.hth-awards__item:hover .hth-awards__card { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.hth-awards__logo { max-height: 60px; width: auto; object-fit: contain; }
+.hth-awards__icon { color: var(--color-primary); }
+.hth-awards__label { font-family: var(--font-display); font-size: 1rem; color: var(--color-on-surface); line-height: 1.3; }
+.hth-awards__sub { font-size: 0.82rem; }
+@media (prefers-reduced-motion: reduce) {
+  .hth-awards__marquee { overflow-x: auto; }
+  .hth-awards__track { animation: none; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Awards & Achievements",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "awards"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Recognition"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Awards & Achievements"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Trusted by seekers worldwide and recognised across media and industry."
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 15,
+      "max": 80,
+      "step": 5,
+      "unit": "s",
+      "label": "Scroll duration (lower = faster)",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour",
+      "default": "#fff0ee"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 72
+    }
+  ],
+  "blocks": [
+    {
+      "type": "award",
+      "name": "Award / logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Logo / image (optional)"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon (if no image)",
+          "options": [
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "trophy",
+              "label": "Trophy"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            }
+          ],
+          "default": "award"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Best Astrology Brand"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "2024"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Awards & Achievements",
+      "blocks": [
+        {
+          "type": "award",
+          "settings": {
+            "icon": "trophy",
+            "title": "Best Astrology Brand",
+            "subtitle": "2024"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "icon": "star",
+            "title": "10,000+ Readings",
+            "subtitle": "Delivered"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "icon": "award",
+            "title": "Featured in Media",
+            "subtitle": "Nationwide"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "icon": "shield",
+            "title": "Verified Practitioner",
+            "subtitle": "Certified"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "icon": "sparkle",
+            "title": "4.9★ Avg Rating",
+            "subtitle": "2,000+ reviews"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

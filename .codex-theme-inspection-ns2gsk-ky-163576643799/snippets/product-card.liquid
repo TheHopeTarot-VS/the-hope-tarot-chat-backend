@@ -1,0 +1,38 @@
+{%- comment -%}
+  product-card.liquid — shared product tile for collection & search grids.
+  Param: product (required), sizes (optional).
+{%- endcomment -%}
+{%- assign card_sizes = sizes | default: '(min-width:900px) 25vw, 50vw' -%}
+<a class="hth-pcard card card--hover" href="{{ product.url }}">
+  <div class="hth-pcard__media">
+    {%- if product.featured_media -%}
+      {%- render 'responsive-image', image: product.featured_media.preview_image, alt: product.title, sizes: card_sizes, class: 'hth-pcard__img' -%}
+    {%- else -%}
+      <div class="media-placeholder">{% render 'icon', name: 'gem', size: 32 %}</div>
+    {%- endif -%}
+    {%- if product.compare_at_price > product.price -%}<span class="chip chip--primary hth-pcard__badge">Sale</span>{%- endif -%}
+    {%- unless product.available -%}<span class="chip hth-pcard__badge">Sold out</span>{%- endunless -%}
+  </div>
+  <div class="hth-pcard__body">
+    <h3 class="hth-pcard__title u-title">{{ product.title }}</h3>
+    <div class="hth-pcard__price">
+      {%- if product.compare_at_price > product.price -%}
+        <span class="hth-pcard__now">{{ product.price | money }}</span> <s class="hth-pcard__was">{{ product.compare_at_price | money }}</s>
+      {%- else -%}
+        <span class="hth-pcard__now">{{ product.price | money }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+</a>
+<style>
+  .hth-pcard { border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface-lowest); border: 1px solid var(--color-outline-variant); }
+  .hth-pcard__media { position: relative; aspect-ratio: 4/5; overflow: hidden; }
+  .hth-pcard__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+  .hth-pcard:hover .hth-pcard__img { transform: scale(1.05); }
+  .hth-pcard__badge { position: absolute; top: 0.85rem; left: 0.85rem; }
+  .hth-pcard__body { padding: 1rem 1.1rem 1.25rem; }
+  .hth-pcard__title { color: var(--color-on-surface); }
+  .hth-pcard__price { margin-top: 0.35rem; }
+  .hth-pcard__now { color: var(--color-primary); font-family: var(--font-display); font-size: 1.15rem; }
+  .hth-pcard__was { color: var(--color-outline); margin-left: 0.4rem; }
+</style>

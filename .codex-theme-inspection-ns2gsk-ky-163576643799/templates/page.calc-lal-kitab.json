@@ -1,0 +1,235 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "lalKitab",
+        "category": "dosha",
+        "eyebrow": "Free Doshas & Timing Tool",
+        "heading": "Lal Kitab Calculator",
+        "intro": "Read your chart the Lal Kitab way — and find simple, everyday remedies.",
+        "purpose": "Your house-based chart, any karmic debts (rin), and low-cost remedies.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Lal Kitab Calculator?",
+            "body": "<p>Lal Kitab is a unique school of astrology where a planet's power comes from the <strong>house</strong> it sits in, not its sign. It's famous for identifying karmic debts (rin) and prescribing simple, low-cost remedies — like feeding animals or donating specific items — rather than expensive rituals.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Lal Kitab Calculator works",
+            "body": "<p>From your birth details we build a Lal Kitab house chart and check a fixed rule set for the classic debts — Pitru, Matri, Stri, and others — flagging each as mild, moderate or strong.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Lal Kitab Calculator online",
+            "body": "<ol><li>Enter your name, date, time and place of birth, and gender.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li>Debts (rin) reflect unfinished karmic patterns to resolve.</li><li>Remedies are practical and behaviour-based, not costly.</li><li>Some remedies are gender-specific in this tradition.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> Lal Kitab remedies (totke) are famous for being almost free — a spoonful of this, a donation of that.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Remedies are cheap and easy to follow.</li><li>A refreshingly practical take on your chart.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Follow remedies exactly as prescribed for best effect.</li></ul>"
+          }
+        },
+        "cmp": {
+          "type": "compare",
+          "settings": {
+            "heading": "How it compares",
+            "col_a": "Lal Kitab",
+            "col_b": "Classical Vedic",
+            "rows": "Strength from the house :: Strength from the sign\nSimple daily remedies :: Gemstones & rituals"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc",
+        "cmp"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "What are karmic debts (rin)?",
+            "answer": "<p>Patterns your chart carries — like Pitru Rin (ancestral) — that Lal Kitab addresses with simple remedies.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Are the remedies expensive?",
+            "answer": "<p>No — that's the beauty of Lal Kitab. Most remedies are everyday, low-cost acts.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Lal Kitab Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic Vedic astrology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Lal Kitab Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "dosha",
+            "title": "Rahu Ketu Calculator",
+            "description": "Plot Rahu and Ketu in your chart and check for Kaal Sarp patterns.",
+            "link": "/pages/rahu-ketu-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "Kundli Calculator",
+            "description": "Create your full Vedic birth chart from your birth details — planets, houses and doshas.",
+            "link": "/pages/kundli-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Numerology Calculator",
+            "description": "Reveal your Moolank (psychic number) and Bhagyank (destiny number) and what they say about you.",
+            "link": "/pages/numerology-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

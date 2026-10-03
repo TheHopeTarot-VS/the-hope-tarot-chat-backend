@@ -1,0 +1,100 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "brand_name": "TheHopeTarot",
+    "brand_description": "TheHopeTarot blends authentic Vedic astrology, tarot and numerology with a warm, modern experience — offering personalised reports, free calculators and 1:1 consultations.",
+    "contact_email": "crystalsandmore2026@gmail.com",
+    "founder_name": "Dr. Sneha Jain",
+    "founder_title": "Founder & Lead Astrologer",
+    "founder_bio": "Dr. Sneha Jain is the founder and lead astrologer of TheHopeTarot, guiding thousands of seekers with an approach that pairs traditional Vedic wisdom with compassionate, practical counsel.",
+    "color_primary": "#86220f",
+    "color_accent": "#a73924",
+    "color_background": "#fff8f6",
+    "home_seo_title": "TheHopeTarot — Vedic Astrology Reports, Calculators & Consultations",
+    "home_seo_tagline": "Ancient Wisdom, Modern Clarity",
+    "sections": {
+      "header": {
+        "type": "header",
+        "settings": {
+          "logo": "shopify://shop_images/3.png",
+          "logo_height": 56,
+          "logo_text": "The Hope Tarot",
+          "menu": "main-menu",
+          "enable_sticky": true,
+          "height": 80,
+          "show_search": true,
+          "show_cta": true,
+          "cta_label": "Book a Session",
+          "cta_link": ""
+        }
+      },
+      "footer": {
+        "type": "footer",
+        "blocks": {
+          "footer-0": {
+            "type": "menu",
+            "settings": {
+              "title": "Explore",
+              "menu": ""
+            }
+          },
+          "footer-1": {
+            "type": "menu",
+            "settings": {
+              "title": "Services",
+              "menu": ""
+            }
+          },
+          "footer-2": {
+            "type": "contact",
+            "settings": {
+              "title": "Contact",
+              "address": ""
+            }
+          },
+          "footer-3": {
+            "type": "legal_link",
+            "settings": {
+              "label": "Privacy Policy",
+              "link": ""
+            }
+          },
+          "footer-4": {
+            "type": "legal_link",
+            "settings": {
+              "label": "Terms of Service",
+              "link": ""
+            }
+          }
+        },
+        "block_order": [
+          "footer-0",
+          "footer-1",
+          "footer-2",
+          "footer-3",
+          "footer-4"
+        ],
+        "settings": {
+          "logo_text": "TheHopeTarot",
+          "about": "Ancient wisdom, modern clarity. Personalised Vedic reports, calculators and consultations guided by Dr. Sneha Jain.",
+          "show_newsletter": true,
+          "newsletter_title": "Join the Inner Circle",
+          "newsletter_text": "Weekly celestial guidance, new report drops and early access.",
+          "newsletter_placeholder": "your.email@example.com",
+          "newsletter_success": "Thank you for subscribing.",
+          "rights": "All rights reserved."
+        }
+      }
+    },
+    "content_for_index": []
+  },
+  "presets": {}
+}

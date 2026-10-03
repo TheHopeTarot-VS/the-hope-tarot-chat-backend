@@ -1,0 +1,225 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "luckyColor",
+        "category": "lucky",
+        "eyebrow": "Free Lucky Picks Tool",
+        "heading": "Lucky Color Calculator",
+        "intro": "Discover the one colour that channels your ruling planet's energy.",
+        "purpose": "Your power colour — and simple ways to use it.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Lucky Color Calculator?",
+            "body": "<p>In numerology each birth number is ruled by a planet, and each planet has a colour that carries its energy. Your <strong>lucky colour</strong> is the shade tied to your Moolank's ruling planet — a small, everyday way to feel more aligned.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Lucky Color Calculator works",
+            "body": "<p>We reduce your birth day to your Moolank, find its ruling planet, and match it to that planet's traditional colour.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Lucky Color Calculator online",
+            "body": "<ol><li>Enter your name and date of birth.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li>Wear it on important days — interviews, launches, first dates.</li><li>Add a touch at your desk or in your wallet.</li><li>Pair it with your lucky day for extra support.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> Your lucky colour is often the shade you're already naturally drawn to.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Effortless, everyday remedy — no cost.</li><li>Easy to apply through clothes and décor.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Subtle support, not a magic fix.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I use my lucky colour?",
+            "answer": "<p>Wear it or keep it near you on important days. Even a small accent — a tie, scarf, or phone case — is enough.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can everyone have the same lucky colour?",
+            "answer": "<p>People who share a Moolank share a lucky colour — that's completely normal.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Lucky Color Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic numerology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Lucky Color Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "lucky",
+            "title": "Unlucky Color Calculator",
+            "description": "See which colour runs against your birth number so you can lean on your lucky one instead.",
+            "link": "/pages/unlucky-color-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Favorable Alphabet & Number Calculator",
+            "description": "Discover the alphabets, numbers and days that best support your birth number.",
+            "link": "/pages/favorable-alphabet-number-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "lucky",
+            "title": "Lucky Rudraksha Calculator",
+            "description": "Discover the Mukhi Rudraksha aligned with your number and what it's worn for.",
+            "link": "/pages/lucky-rudraksha-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

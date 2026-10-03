@@ -1,0 +1,203 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Tarot &",
+        "heading_highlight": "Oracle Card",
+        "heading_line2": "Reading",
+        "lede_1": "Life doesn't always give clear answers, and that's okay. If you're feeling confused about your relationship, career, finances, family, or any other situation, this reading can help you gain clarity.",
+        "lede_2": "Dr. Sneha combines Tarot and Oracle cards to understand your current energy, answer your questions, and guide you towards the best possible path with practical insights and personalized remedies. Every reading by Dr. Sneha is completely personalized. Your guidance and remedies are based on your unique situation.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Tarot and Oracle cards"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 3,000",
+            "duration": "for 20 minutes",
+            "features": "One focused question\nCards drawn on call\nClear next step to act on",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-2": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 4,500",
+            "duration": "for 30 minutes",
+            "features": "Room for follow-up questions\nDeeper spread + interpretation\nPractical guidance you can use",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        },
+        "tier-3": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Video Call",
+            "price": "₹ 8,000",
+            "duration": "for 30 minutes",
+            "features": "Multiple related questions\nRelationship, career, or life-transition focus\nWritten notes shared after",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-4": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Urgent Audio Call",
+            "price": "₹ 8,000",
+            "duration": "same-day booking, within 24 hours | for 30 minutes",
+            "features": "Priority slot, same-day booking\nFor time-sensitive decisions\nFull 40-minute session",
+            "cta_label": "Book Urgently",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        }
+      },
+      "block_order": [
+        "tier-1",
+        "tier-2",
+        "tier-3",
+        "tier-4"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Pick the session that fits.",
+        "subheading": "Every session ends with a clear next step. Longer sessions go deeper — same care, more ground covered.",
+        "footnote": ""
+      }
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Need help deciding?",
+        "text": "If you're not sure which session fits, message the team and we'll point you to the right one.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "benefits": {
+      "type": "tht-svc-benefits",
+      "blocks": {
+        "b-1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "eye",
+            "title": "A clear read on where things stand",
+            "text": "The full picture around your question."
+          }
+        },
+        "b-2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "star",
+            "title": "One practical next step",
+            "text": "Specific action to take this week."
+          }
+        },
+        "b-3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "title": "Space to think out loud",
+            "text": "A supportive environment."
+          }
+        },
+        "b-4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Complete confidentiality",
+            "text": "Nothing you share leaves the session."
+          }
+        }
+      },
+      "block_order": [
+        "b-1",
+        "b-2",
+        "b-3",
+        "b-4"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "What You Leave With",
+        "heading": "Not predictions — direction.",
+        "intro": "Every reading is built to answer, not entertain."
+      }
+    },
+    "media_reviews": {
+      "type": "tht-svc-media-reviews",
+      "blocks": {
+        "r-1": {
+          "type": "media_review",
+          "settings": {
+            "media_type": "image",
+            "video_url": "",
+            "caption": "Tarot Reading Feedback",
+            "attribution": "Divya C. · Delhi"
+          }
+        }
+      },
+      "block_order": [
+        "r-1"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Client Words",
+        "heading": "What people say after a session.",
+        "intro": "Screenshots and reviews shared with permission."
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Personalized Guidance",
+        "heading": "Have questions about this session?",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "tiers",
+    "support",
+    "benefits",
+    "media_reviews",
+    "popup"
+  ]
+}

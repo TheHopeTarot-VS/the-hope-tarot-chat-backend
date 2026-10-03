@@ -1,0 +1,218 @@
+{%- comment -%}
+  Section: Calculator Hero — top of an individual calculator page.
+  Left: eyebrow, name (H1), brief intro, purpose callout, retention chips, CTA
+  banner. Right: the calculator's live form rendered INLINE by calculators.js
+  into [data-calc-inline="<calc_id>"].
+
+  Every visible string is an editable setting. Accent colour comes from the
+  category, or a custom colour override. A background image OR video can be
+  uploaded; with none set, the default warm celestial design shows.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign accent = '#86220f'
+  case section.settings.category
+    when 'love'
+      assign accent = '#c1592b'
+    when 'numerology'
+      assign accent = '#6b4f9e'
+    when 'lucky'
+      assign accent = '#b8862e'
+    when 'chart'
+      assign accent = '#86220f'
+    when 'dosha'
+      assign accent = '#3f7d5c'
+  endcase
+  if section.settings.accent_color != blank
+    assign accent = section.settings.accent_color
+  endif
+
+  assign has_media = false
+  if section.settings.background_image != blank or section.settings.background_video != blank
+    assign has_media = true
+  endif
+-%}
+
+<section class="calc-page-hero section{% if has_media %} calc-page-hero--media{% endif %}"
+         id="{{ section.settings.anchor | default: 'calculator' }}" style="--accent: {{ accent }};">
+
+  {%- comment -%} Background: video, image, or the default celestial design {%- endcomment -%}
+  {%- if has_media -%}
+    <div class="calc-page-hero__bg" aria-hidden="true">
+      {%- if section.settings.background_video != blank -%}
+        {{ section.settings.background_video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, image_size: '1200x' }}
+      {%- elsif section.settings.background_image != blank -%}
+        <img src="{{ section.settings.background_image | image_url: width: 1920 }}" alt="" loading="eager" width="1920" height="900">
+      {%- endif -%}
+      <span class="calc-page-hero__overlay" style="opacity: {{ section.settings.overlay_opacity | default: 55 | divided_by: 100.0 }}"></span>
+    </div>
+  {%- else -%}
+    <div class="celestial-bg" aria-hidden="true"><div class="celestial-bg__aurora" style="opacity:.3"></div></div>
+  {%- endif -%}
+
+  <div class="container--wide calc-page-hero__inner">
+
+    <div class="calc-page-hero__content reveal">
+      {%- if section.settings.eyebrow != blank -%}<span class="calc-page-hero__eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h1 class="u-display calc-page-hero__title">{{ section.settings.heading }}</h1>{%- endif -%}
+      {%- if section.settings.intro != blank -%}<p class="calc-page-hero__intro u-body-lg">{{ section.settings.intro }}</p>{%- endif -%}
+
+      {%- if section.settings.purpose != blank -%}
+        <div class="calc-page-hero__purpose">
+          <span class="calc-page-hero__purpose-icon">{%- render 'icon', name: 'sparkle', size: 18 -%}</span>
+          <p>{% if section.settings.purpose_label != blank %}<strong>{{ section.settings.purpose_label }}</strong> {% endif %}{{ section.settings.purpose }}</p>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.chip_1 != blank or section.settings.chip_2 != blank or section.settings.chip_3 != blank -%}
+        <ul class="calc-page-hero__chips">
+          {%- if section.settings.chip_1 != blank -%}<li>{%- render 'icon', name: 'check', size: 15 -%}{{ section.settings.chip_1 }}</li>{%- endif -%}
+          {%- if section.settings.chip_2 != blank -%}<li>{%- render 'icon', name: 'check', size: 15 -%}{{ section.settings.chip_2 }}</li>{%- endif -%}
+          {%- if section.settings.chip_3 != blank -%}<li>{%- render 'icon', name: 'check', size: 15 -%}{{ section.settings.chip_3 }}</li>{%- endif -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank -%}
+        <a class="calc-page-hero__cta" href="{{ section.settings.cta_link | default: '/pages/reports' }}">
+          {{ section.settings.cta_label }}{%- render 'icon', name: 'arrow-right', size: 18 -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="calc-page-hero__form-wrap reveal" style="--reveal-delay:120ms">
+      <div class="calc-page-hero__form-card glass">
+        {%- if section.settings.form_title != blank or section.settings.form_badge != blank -%}
+          <div class="calc-page-hero__form-head">
+            {%- if section.settings.form_badge != blank -%}<span class="calc-page-hero__form-badge">{{ section.settings.form_badge }}</span>{%- endif -%}
+            {%- if section.settings.form_title != blank -%}<h2 class="u-title">{{ section.settings.form_title }}</h2>{%- endif -%}
+          </div>
+        {%- endif -%}
+        <div class="calc-inline" data-calc-inline="{{ section.settings.calc_id }}">
+          <p class="calc-inline__ph">Loading calculator…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{{ 'numerology.js' | asset_url }}" defer></script>
+<script src="{{ 'calculators.js' | asset_url }}" defer></script>
+
+{%- stylesheet -%}
+.calc-page-hero { position: relative; overflow: hidden; }
+.calc-page-hero .celestial-bg { z-index: 0; }
+.calc-page-hero__bg { position: absolute; inset: 0; z-index: 0; }
+.calc-page-hero__bg img, .calc-page-hero__bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.calc-page-hero__overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,18,16,0.45), rgba(28,18,16,0.65)); }
+.calc-page-hero__inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 0.95fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.calc-page-hero__content { display: flex; flex-direction: column; gap: 1.1rem; }
+.calc-page-hero__eyebrow { align-self: flex-start; font-size: var(--text-label); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); padding: 0.4rem 0.9rem; border-radius: var(--radius-full); background: color-mix(in srgb, var(--accent) 12%, white); }
+.calc-page-hero__title { color: var(--color-on-surface); }
+.calc-page-hero__intro { color: var(--color-on-surface-variant); max-width: 46ch; }
+.calc-page-hero__purpose { display: flex; gap: 0.75rem; align-items: flex-start; padding: 1rem 1.25rem; border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent) 8%, white); border-left: 3px solid var(--accent); }
+.calc-page-hero__purpose-icon { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+.calc-page-hero__purpose p { margin: 0; color: var(--color-on-surface-variant); line-height: 1.5; }
+.calc-page-hero__purpose strong { color: var(--color-on-surface); }
+.calc-page-hero__chips { list-style: none; padding: 0; margin: 0.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.calc-page-hero__chips li { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 600; color: var(--color-on-surface-variant); }
+.calc-page-hero__chips svg { color: var(--color-success); }
+.calc-page-hero__cta { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.5rem;
+  font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--accent); }
+.calc-page-hero__cta svg { transition: transform 0.3s var(--ease); }
+.calc-page-hero__cta:hover svg { transform: translateX(4px); }
+
+.calc-page-hero__form-card { --calc-accent: var(--accent); border-radius: var(--radius-2xl); padding: clamp(1.5rem, 3vw, 2.25rem); box-shadow: var(--shadow-md); }
+.calc-page-hero__form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border); }
+.calc-page-hero__form-head h2 { color: var(--color-on-surface); }
+.calc-page-hero__form-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, white); padding: 0.3rem 0.75rem; border-radius: var(--radius-full); }
+.calc-inline { --calc-accent: var(--accent); min-height: 200px; }
+.calc-inline__ph { text-align: center; color: var(--color-outline); font-style: italic; padding: 3rem 0; }
+
+/* When a background image/video is set, switch the left-column text to light */
+.calc-page-hero--media .calc-page-hero__title,
+.calc-page-hero--media .calc-page-hero__form-head h2 { color: #fff; }
+.calc-page-hero--media .calc-page-hero__intro,
+.calc-page-hero--media .calc-page-hero__purpose p,
+.calc-page-hero--media .calc-page-hero__chips li { color: rgba(255,255,255,0.9); }
+.calc-page-hero--media .calc-page-hero__purpose { background: rgba(255,255,255,0.1); border-left-color: rgba(255,255,255,0.6); }
+.calc-page-hero--media .calc-page-hero__purpose strong { color: #fff; }
+.calc-page-hero--media .calc-page-hero__eyebrow { background: rgba(255,255,255,0.15); color: #fff; }
+.calc-page-hero--media .calc-page-hero__cta { color: #fff; }
+
+@media (max-width: 900px) {
+  .calc-page-hero__inner { grid-template-columns: 1fr; }
+  .calc-page-hero__form-wrap { order: -1; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Calculator Hero",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "calculator" },
+    {
+      "type": "select", "id": "calc_id", "label": "Which calculator to embed",
+      "info": "This connects the form to the right calculator — the only non-text choice on the page.",
+      "options": [
+        { "value": "flames", "label": "FLAMES" }, { "value": "love", "label": "Love Calculator" },
+        { "value": "numerology", "label": "Numerology" }, { "value": "destiny", "label": "Destiny Number" },
+        { "value": "personalYear", "label": "Personal Year Number" }, { "value": "loShu", "label": "Lo Shu Grid" },
+        { "value": "nameNumerology", "label": "Name Numerology" }, { "value": "favAlphabet", "label": "Favorable Alphabet & Number" },
+        { "value": "luckyColor", "label": "Lucky Color" }, { "value": "unluckyColor", "label": "Unlucky Color" },
+        { "value": "luckyDates", "label": "Lucky Dates" }, { "value": "unluckyDates", "label": "Unlucky Dates" },
+        { "value": "vehicle", "label": "Lucky Vehicle Number" }, { "value": "rudraksha", "label": "Lucky Rudraksha" },
+        { "value": "kundli", "label": "Kundli" }, { "value": "nakshatra", "label": "Nakshatra" },
+        { "value": "moonSign", "label": "MoonSign" }, { "value": "lagnaNavamsa", "label": "Lagna Navamsa" },
+        { "value": "predictive", "label": "Predictive Personality" }, { "value": "babyName", "label": "Baby Name Generator" },
+        { "value": "rahuKetu", "label": "Rahu Ketu" }, { "value": "sadeSati", "label": "Sade Sati" },
+        { "value": "lalKitab", "label": "Lal Kitab" }, { "value": "memorablePeriod", "label": "Memorable Period of Life" },
+        { "value": "matchMaking", "label": "Match Making" }
+      ],
+      "default": "numerology"
+    },
+    { "type": "header", "content": "Text content (edit freely)" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Free Numerology Tool" },
+    { "type": "text", "id": "heading", "label": "Heading (calculator name)", "default": "Numerology Calculator" },
+    { "type": "textarea", "id": "intro", "label": "Brief intro", "default": "Discover the two numbers that quietly shape your life — your Moolank and Bhagyank — in seconds." },
+    { "type": "text", "id": "purpose_label", "label": "Purpose label", "default": "What it tells you:" },
+    { "type": "textarea", "id": "purpose", "label": "Purpose text", "default": "Your core personality, your ruling planet, and your lucky colour, day and numbers." },
+    { "type": "text", "id": "chip_1", "label": "Retention chip 1", "default": "100% Free" },
+    { "type": "text", "id": "chip_2", "label": "Retention chip 2", "default": "Instant result" },
+    { "type": "text", "id": "chip_3", "label": "Retention chip 3", "default": "No sign-up" },
+    { "type": "text", "id": "cta_label", "label": "Banner CTA label", "default": "Want the full reading? See our reports" },
+    { "type": "url", "id": "cta_link", "label": "Banner CTA link" },
+    { "type": "header", "content": "Form card" },
+    { "type": "text", "id": "form_badge", "label": "Form badge", "default": "Free · Instant" },
+    { "type": "text", "id": "form_title", "label": "Form title", "default": "Try it now" },
+    { "type": "header", "content": "Colour" },
+    {
+      "type": "select", "id": "category", "label": "Category colour preset",
+      "options": [
+        { "value": "love", "label": "Coral" }, { "value": "numerology", "label": "Indigo" },
+        { "value": "lucky", "label": "Gold" }, { "value": "chart", "label": "Maroon" },
+        { "value": "dosha", "label": "Emerald" }
+      ],
+      "default": "numerology"
+    },
+    { "type": "color", "id": "accent_color", "label": "Custom accent colour (optional)", "info": "Overrides the preset above — pick any colour you like." },
+    { "type": "header", "content": "Background (optional)", "info": "Leave empty for the default design." },
+    { "type": "image_picker", "id": "background_image", "label": "Background image" },
+    { "type": "video", "id": "background_video", "label": "Background video", "info": "Upload a short, silent MP4. Plays muted on loop behind the hero." },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Overlay darkness", "default": 55 },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 180, "step": 4, "unit": "px", "label": "Padding top", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 180, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "presets": [ { "name": "Calculator Hero" } ]
+}
+{% endschema %}

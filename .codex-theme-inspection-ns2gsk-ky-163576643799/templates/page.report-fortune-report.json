@@ -1,0 +1,590 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "report-hero",
+      "settings": {
+        "anchor": "report-hero",
+        "eyebrow": "",
+        "heading": "Fortune Report",
+        "description": "Meet your numbers. A clear numerology reading of your Mulank, Bhagyank and name numbers — your strengths, your gaps and your lucky levers.",
+        "rating": "",
+        "rating_count": "",
+        "price": "₹799",
+        "original_price": "₹1,599",
+        "discount_label": "50% OFF",
+        "fields_note": "",
+        "cta_label": "Get My Report",
+        "cta_link": "",
+        "secondary_label": "Gift to a Friend",
+        "secondary_link": "",
+        "show_scroll_cue": true,
+        "background_video_url": "",
+        "overlay_opacity": 55,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "trust": {
+      "type": "report-trust-bar",
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "label": "Mulank & Bhagyank"
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "label": "Name, Soul & Personality Numbers"
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "label": "3×3 Numerology Grid"
+          }
+        },
+        "f4": {
+          "type": "feature",
+          "settings": {
+            "label": "12-Month Forecast"
+          }
+        },
+        "t1": {
+          "type": "tag",
+          "settings": {
+            "icon": "award",
+            "label": "Career"
+          }
+        },
+        "t2": {
+          "type": "tag",
+          "settings": {
+            "icon": "star",
+            "label": "Wealth"
+          }
+        },
+        "t3": {
+          "type": "tag",
+          "settings": {
+            "icon": "heart",
+            "label": "Love"
+          }
+        },
+        "t4": {
+          "type": "tag",
+          "settings": {
+            "icon": "shield",
+            "label": "Health"
+          }
+        },
+        "t5": {
+          "type": "tag",
+          "settings": {
+            "icon": "sparkle",
+            "label": "Education"
+          }
+        },
+        "t6": {
+          "type": "tag",
+          "settings": {
+            "icon": "sparkle",
+            "label": "Purpose"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6"
+      ],
+      "settings": {
+        "anchor": "trust",
+        "astrologer_name": "Dr. Sneha Jain",
+        "heading": "Everything You Need, In One Report",
+        "subheading": "Get personalized insights across every area of your reading.",
+        "background": "",
+        "padding_top": 24,
+        "padding_bottom": 12
+      }
+    },
+    "why_buy": {
+      "type": "report-why-buy",
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "title": "Mulank & Bhagyank",
+            "text": "Your birth and destiny numbers from your date of birth."
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "title": "Name, Soul & Personality Numbers",
+            "text": "The numbers hidden in your name."
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "title": "3×3 Numerology Grid",
+            "text": "Your Lo Shu grid with filled and empty cells."
+          }
+        },
+        "f4": {
+          "type": "feature",
+          "settings": {
+            "title": "12-Month Forecast",
+            "text": "A numerology view of your year ahead."
+          }
+        },
+        "f5": {
+          "type": "feature",
+          "settings": {
+            "title": "Personalised Remedies",
+            "text": "Practical remedies and lucky levers matched to your reading, where relevant."
+          }
+        },
+        "i1": {
+          "type": "inside",
+          "settings": {
+            "title": "Your Numerology Snapshot",
+            "text": "All your core numbers in one clear box."
+          }
+        },
+        "i2": {
+          "type": "inside",
+          "settings": {
+            "title": "Strengths & Gifts",
+            "text": "What your grid does well."
+          }
+        },
+        "i3": {
+          "type": "inside",
+          "settings": {
+            "title": "Career & Study Fit",
+            "text": "Fields your numbers favour."
+          }
+        },
+        "i4": {
+          "type": "inside",
+          "settings": {
+            "title": "12-Month Forecast",
+            "text": "The numeric rhythm of your year."
+          }
+        },
+        "i5": {
+          "type": "inside",
+          "settings": {
+            "title": "Lucky Days & Colours",
+            "text": "Small levers, real difference."
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5"
+      ],
+      "settings": {
+        "anchor": "why-buy",
+        "eyebrow": "Value & Deliverables",
+        "heading": "Your Numbers, Decoded",
+        "lede": "A personalized reading designed to help you understand your strengths, challenges, opportunities, and the important phases ahead.",
+        "image_card_icon": "calculator",
+        "image_card_image": "",
+        "image_card_kicker": "Your Journey",
+        "image_card_heading": "Understand Your Life More Deeply",
+        "image_card_paragraph": "Every number in your life carries a signature — your birth date, the letters of your name, the vibrations they set in motion. Read together, they reveal patterns that have quietly shaped your journey all along.",
+        "features_kicker": "Included",
+        "features_title": "What's Inside Your Report",
+        "inside_eyebrow": "",
+        "inside_title": "Inside Your Report",
+        "inside_image": "",
+        "inside_cta_label": "Order Now",
+        "inside_cta_link": "",
+        "areas_title": "Life Areas Covered",
+        "background": "",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "who": {
+      "type": "report-who-should-buy",
+      "blocks": {
+        "r1": {
+          "type": "reason",
+          "settings": {
+            "icon": "compass",
+            "label": "Meet Your Numbers",
+            "description": "Mulank, Bhagyank and your name numbers, decoded simply."
+          }
+        },
+        "r2": {
+          "type": "reason",
+          "settings": {
+            "icon": "clock",
+            "label": "Play to Your Gifts",
+            "description": "The strengths your numbers hand you — and the gaps to mind."
+          }
+        },
+        "r3": {
+          "type": "reason",
+          "settings": {
+            "icon": "sparkle",
+            "label": "Find Your Lucky Levers",
+            "description": "Days, colours and choices that tilt things your way."
+          }
+        },
+        "r4": {
+          "type": "reason",
+          "settings": {
+            "icon": "star",
+            "label": "A Real Plan, Not Just Predictions",
+            "description": "You don't just get told what might happen — you get practical, doable next steps and remedies you can actually follow."
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+      ],
+      "settings": {
+        "anchor": "why-it-matters",
+        "eyebrow": "Why It Matters",
+        "heading": "The Difference This Report Makes",
+        "lede": "Most big decisions get made with half the picture. This report fills in the other half — so you act on clarity, not chance.",
+        "image": "",
+        "badge_one_icon": "star",
+        "badge_one_text": "Read from your name & numbers",
+        "badge_two_icon": "heart",
+        "badge_two_text": "Practical, personalised guidance",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "purchase_flow": {
+      "type": "report-purchase-flow",
+      "blocks": {
+        "p1": {
+          "type": "step",
+          "settings": {
+            "title": "Submit Your Details",
+            "description": "Your full name, date of birth and place of birth (no birth time needed)."
+          }
+        },
+        "p2": {
+          "type": "step",
+          "settings": {
+            "title": "Secure Checkout",
+            "description": "Complete the payment through our encrypted, secure gateway."
+          }
+        },
+        "p3": {
+          "type": "step",
+          "settings": {
+            "title": "Get Your Report",
+            "description": "Receive your personalised report on WhatsApp & email within 24–48 hours."
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "anchor": "how-to-buy",
+        "eyebrow": "Simple 3-Step Process",
+        "heading": "Your Journey to Clarity",
+        "subheading": "A simple process to unlock your cosmic blueprint.",
+        "cta_label": "Get My Report",
+        "cta_link": "#report-hero",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "testimonials": {
+      "type": "report-testimonials",
+      "blocks": {
+        "t1": {
+          "type": "story",
+          "settings": {
+            "problem": "I don't know my birth time so most reports were out.",
+            "quote": "This one only needed my name and DOB. The grid explained patterns I've always noticed.",
+            "rating": 5,
+            "name": "Pooja R.",
+            "detail": "Fortune Report • Varanasi"
+          }
+        },
+        "t2": {
+          "type": "story",
+          "settings": {
+            "problem": "I wanted something quick but genuinely useful.",
+            "quote": "The lucky days and colours are little things I now actually use. Fun and practical.",
+            "rating": 5,
+            "name": "Amit S.",
+            "detail": "Fortune Report • Agra"
+          }
+        },
+        "t3": {
+          "type": "story",
+          "settings": {
+            "problem": "I was curious about the \"meaning\" of my name.",
+            "quote": "The name-number breakdown was fascinating and rang true.",
+            "rating": 5,
+            "name": "Zoya K.",
+            "detail": "Fortune Report • Meerut"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "anchor": "testimonials",
+        "eyebrow": "Real Stories",
+        "heading": "From Seekers Who Found Clarity",
+        "lede": "Real transformations from people who read the Fortune Report.",
+        "columns": 3,
+        "background": "#fff0ee",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "media": {
+      "type": "report-media-authority",
+      "blocks": {
+        "m1": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "YouTube",
+            "title": "Understanding Your Birth Chart",
+            "subtitle": "A beginner's guide to Vedic astrology",
+            "link": "",
+            "external": true
+          }
+        },
+        "m2": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "Blog",
+            "title": "How Dasha Periods Shape Your Life",
+            "subtitle": "Why timing matters in your chart",
+            "link": "",
+            "external": true
+          }
+        },
+        "m3": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "Podcast",
+            "title": "The Power of Personalised Remedies",
+            "subtitle": "Why generic advice doesn't work",
+            "link": "",
+            "external": true
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "settings": {
+        "anchor": "media",
+        "eyebrow": "In the Spotlight",
+        "heading": "Learn More from Our Channel",
+        "lede": "Guided readings, teachings and cosmic insights — straight from Dr. Sneha Jain.",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "How is the Fortune Report calculated?",
+            "answer": "<p>It's pure numerology: we derive your Mulank (birth number) and Bhagyank (destiny number) from your date of birth, and your Name, Soul-Urge and Personality numbers from your name, then map them onto a 3×3 numerology grid to find strengths and gaps.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Do I need my birth time?",
+            "answer": "<p>No — the Fortune Report is numerology-based, so we only need your full name, date of birth and place of birth. No birth time required.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Most reports are hand-prepared and delivered on WhatsApp and email within <strong>24–48 hours</strong>. You get a beautifully designed PDF plus a digital copy you can return to any time.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "How personalised is it really?",
+            "answer": "<p>Completely. The Fortune Report is calculated from your unique details — no two reports are alike. Every insight and remedy is specific to you, never auto-generated boilerplate.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "What format will I receive?",
+            "answer": "<p>A polished PDF delivered to your WhatsApp and email, designed to read cleanly on both phone and desktop, plus a digital copy in your account.</p>"
+          }
+        },
+        "q6": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>Yes — 100%. Your birth details and contact number are used only to prepare and deliver your report, and are never shared. Your phone number is simply the delivery channel.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Common Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything you need to know about the Fortune Report before ordering.",
+        "support_label": "Still have questions?",
+        "support_link": "#consultation",
+        "background": "#fff0ee",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "more_reports": {
+      "type": "report-more-reports",
+      "blocks": {
+        "h1": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Personalized",
+            "chip_color": "#6B4F9E",
+            "heading": "Built Around You",
+            "description": "Every reading is generated from your exact details — no two reports are ever the same."
+          }
+        },
+        "h2": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Clear & Simple",
+            "chip_color": "#C1592B",
+            "heading": "Nothing Lost in Translation",
+            "description": "We skip the jargon and explain what your reading actually means for daily life."
+          }
+        },
+        "h3": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Actionable",
+            "chip_color": "#3F7D5C",
+            "heading": "Guidance You Can Use",
+            "description": "Every section closes with practical next steps, not just observations."
+          }
+        },
+        "h4": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Trusted",
+            "chip_color": "#B8862E",
+            "heading": "Reviewed by Experts",
+            "description": "Personally prepared and reviewed by Dr. Sneha Jain's team — never auto-generated."
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "settings": {
+        "anchor": "highlights",
+        "eyebrow": "Why Choose Us",
+        "heading": "Why This Report",
+        "lede": "",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "final_cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "calendar",
+        "eyebrow": "Want to go deeper?",
+        "heading": "Seeking Deeper Clarity?",
+        "description": "Sometimes, the stars require a conversation. Connect directly with Dr. Sneha Jain for a personalised reading.",
+        "cta_label": "Book a 1-on-1 Consultation",
+        "cta_link": "/pages/consultation",
+        "secondary_label": "Chat on WhatsApp",
+        "secondary_link": "",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 120,
+        "padding_bottom": 120
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "trust",
+    "why_buy",
+    "who",
+    "purchase_flow",
+    "testimonials",
+    "media",
+    "faq",
+    "more_reports",
+    "final_cta"
+  ]
+}

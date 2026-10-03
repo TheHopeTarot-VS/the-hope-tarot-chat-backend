@@ -1,0 +1,148 @@
+{%- comment -%}
+  Section: Contact Main — heading, a working contact form (posts to Shopify's
+  built-in contact form), and a column of contact-detail cards (blocks). Rebuilt
+  in the theme design system from the reference "Contact" layout.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="contact section" id="{{ section.settings.anchor | default: 'contact' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+
+    <div class="contact__layout">
+      {%- comment -%} Form {%- endcomment -%}
+      <div class="contact__form-wrap glass reveal">
+        {%- form 'contact', class: 'contact__form' -%}
+          {%- if form.posted_successfully? -%}
+            <div class="contact__success">
+              <span class="contact__success-icon">{%- render 'icon', name: 'check', size: 28 -%}</span>
+              <h3 class="u-title">Message sent ✨</h3>
+              <p class="text-muted">Thank you for reaching out. Our team will get back to you within 24 hours.</p>
+            </div>
+          {%- else -%}
+            {%- if form.errors -%}
+              <div class="contact__errors">{{ form.errors | default_errors }}</div>
+            {%- endif -%}
+            <div class="contact__fields">
+              <label class="field contact__field">
+                <span class="field__label">Name</span>
+                <input class="field__input" type="text" name="contact[name]" placeholder="Your name" required>
+              </label>
+              <label class="field contact__field">
+                <span class="field__label">Email</span>
+                <input class="field__input" type="email" name="contact[email]" placeholder="you@email.com" required>
+              </label>
+              <label class="field contact__field">
+                <span class="field__label">Phone / WhatsApp</span>
+                <input class="field__input" type="tel" name="contact[phone]" placeholder="Optional">
+              </label>
+              <label class="field contact__field">
+                <span class="field__label">I'm reaching out about</span>
+                <select class="field__select" name="contact[Inquiry type]">
+                  <option>A report or reading</option>
+                  <option>A 1-on-1 consultation</option>
+                  <option>An existing order</option>
+                  <option>Something else</option>
+                </select>
+              </label>
+              <label class="field contact__field contact__field--full">
+                <span class="field__label">Message</span>
+                <textarea class="field__input" name="contact[body]" rows="4" placeholder="How can we help illuminate your path?" required></textarea>
+              </label>
+            </div>
+            <button class="btn btn--primary contact__submit" type="submit">{{ section.settings.submit_label | default: 'Send Message' }} {%- render 'icon', name: 'arrow-right', size: 18 -%}</button>
+            {%- if section.settings.note != blank -%}<p class="contact__note">{{ section.settings.note }}</p>{%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+
+      {%- comment -%} Detail cards {%- endcomment -%}
+      <aside class="contact__aside">
+        {%- for block in section.blocks -%}
+          <div class="contact__card glass reveal" style="--reveal-delay:{{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+            {%- if block.settings.link != blank -%}
+              <a class="contact__card-link" href="{{ block.settings.link }}" aria-label="{{ block.settings.title | escape }}"></a>
+            {%- endif -%}
+            <span class="icon-medallion contact__card-icon">{%- render 'icon', name: block.settings.icon, size: 22 -%}</span>
+            <div>
+              <h3 class="contact__card-title">{{ block.settings.title }}</h3>
+              {%- if block.settings.text != blank -%}<p class="text-muted contact__card-text">{{ block.settings.text }}</p>{%- endif -%}
+              {%- if block.settings.value != blank -%}<span class="contact__card-value">{{ block.settings.value }}</span>{%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </aside>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.contact__layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.contact__form-wrap { padding: clamp(1.75rem, 4vw, 2.75rem); border-radius: var(--radius-2xl); }
+.contact__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.contact__field--full { grid-column: 1 / -1; }
+.contact__submit { margin-top: 1.5rem; }
+.contact__note { font-size: 0.8rem; color: var(--color-outline); margin: 0.85rem 0 0; }
+.contact__errors { background: var(--color-error-container, #ffdad6); color: var(--color-on-error-container, #93000a); padding: 0.85rem 1rem; border-radius: var(--radius); margin-bottom: 1.25rem; font-size: 0.9rem; }
+.contact__success { text-align: center; padding: 2rem 1rem; }
+.contact__success-icon { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: rgba(63,98,18,0.15); color: var(--color-success); margin-bottom: 1rem; }
+.contact__aside { display: flex; flex-direction: column; gap: 1rem; }
+.contact__card { position: relative; display: flex; align-items: flex-start; gap: 1rem; padding: 1.35rem 1.5rem; border-radius: var(--radius-xl); text-decoration: none;
+  transition: transform var(--transition), box-shadow var(--transition); }
+.contact__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); }
+.contact__card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.contact__card > :not(.contact__card-link) { position: relative; z-index: 2; }
+.contact__card-icon { width: 46px; height: 46px; flex-shrink: 0; }
+.contact__card-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--color-on-surface); }
+.contact__card-text { font-size: 0.9rem; line-height: 1.45; margin: 0.15rem 0 0.35rem; }
+.contact__card-value { font-weight: 600; color: var(--color-primary); }
+@media (max-width: 860px) {
+  .contact__layout { grid-template-columns: 1fr; }
+  .contact__fields { grid-template-columns: 1fr; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Contact Main",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "contact" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Get in Touch" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Reach Out to the Stars" },
+    { "type": "textarea", "id": "lede", "label": "Lede", "default": "Have a question about a reading, a report, or a consultation? Send us a message — we'd love to help guide your journey." },
+    { "type": "text", "id": "submit_label", "label": "Submit button label", "default": "Send Message" },
+    { "type": "text", "id": "note", "label": "Note under the button", "default": "We reply within 24 hours. Your details stay 100% private." },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 180, "step": 4, "unit": "px", "label": "Padding top", "default": 112 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding bottom", "default": 96 }
+  ],
+  "blocks": [
+    { "type": "detail", "name": "Contact detail", "settings": [
+      { "type": "select", "id": "icon", "label": "Icon", "options": [
+        { "value": "mail", "label": "Mail" }, { "value": "phone", "label": "Phone" },
+        { "value": "map-pin", "label": "Location" }, { "value": "clock", "label": "Clock / Hours" },
+        { "value": "instagram", "label": "Instagram" }, { "value": "youtube", "label": "YouTube" } ], "default": "mail" },
+      { "type": "text", "id": "title", "label": "Title", "default": "Email Us" },
+      { "type": "text", "id": "text", "label": "Description", "default": "For readings, orders & partnerships." },
+      { "type": "text", "id": "value", "label": "Value (email / phone / etc.)", "default": "hello@thehopetarot.com" },
+      { "type": "url", "id": "link", "label": "Link (optional)" }
+    ] }
+  ],
+  "presets": [
+    { "name": "Contact Main", "blocks": [
+      { "type": "detail", "settings": { "icon": "mail", "title": "Email Us", "text": "For readings, orders & partnerships.", "value": "hello@thehopetarot.com" } },
+      { "type": "detail", "settings": { "icon": "phone", "title": "WhatsApp", "text": "Fastest way to reach us.", "value": "+91 00000 00000" } },
+      { "type": "detail", "settings": { "icon": "clock", "title": "Reading Hours", "text": "Mon–Sat, 10am – 7pm IST", "value": "" } },
+      { "type": "detail", "settings": { "icon": "instagram", "title": "Follow Along", "text": "Daily guidance & insights.", "value": "@thehopetarot" } }
+    ] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,226 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "babyName",
+        "category": "chart",
+        "eyebrow": "Free Birth Chart Tool",
+        "heading": "Baby Name Generator",
+        "intro": "Find auspicious baby names matched to your child's birth star.",
+        "purpose": "Nakshatra-aligned starting syllables and name ideas, scored for numerological fit.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 48,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Baby Name Generator?",
+            "body": "<p>Traditional Vedic naming picks a starting syllable based on the Moon's <strong>Nakshatra and Pada</strong> at the baby's birth. This generator finds those auspicious syllables and suggests names, optionally scored against the baby's birth number for a good fit.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Baby Name Generator works",
+            "body": "<p>From the baby's birth details we find the Nakshatra and Pada, derive the traditionally auspicious starting sound(s), then shortlist names — checking each against the baby's Bhagyank for numerological harmony.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Baby Name Generator online",
+            "body": "<ol><li>Enter the baby's date, time and place of birth, and gender.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": ""
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> In many Indian families, the naming ceremony (Namkaran) traditionally uses the Nakshatra-based syllable.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Names rooted in your child's actual birth star.</li><li>Meaning + numerology fit for each option.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Best with the baby's exact birth time.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "Whose details do I enter?",
+            "answer": "<p>The baby's date, time, place of birth and gender, plus a parent's name and phone number for delivery.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I get a full shortlist?",
+            "answer": "<p>Yes — our Baby Name Report shortlists top names with meanings and a 4-axis score for each.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Baby Name Generator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic Vedic astrology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Baby Name Generator, answered.",
+        "support_label": "",
+        "support_link": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "Nakshatra Calculator",
+            "description": "Discover your Nakshatra (birth star) and Pada from your birth details.",
+            "link": "/pages/nakshatra-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Name Numerology Calculator",
+            "description": "Turn the letters of your name into three revealing numbers and see if they suit your birth number.",
+            "link": "/pages/name-numerology-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Numerology Calculator",
+            "description": "Reveal your Moolank (psychic number) and Bhagyank (destiny number) and what they say about you.",
+            "link": "/pages/numerology-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

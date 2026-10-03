@@ -1,0 +1,607 @@
+{% comment %}
+  The Hope Tarot - "One Free Question" Tarot Reading Section
+
+  Responsibilities:
+  - This file: Liquid assignments, accessible markup, runtime configuration, schema.
+  - assets/tht-tarot-reading.css: component presentation and overrides.
+  - assets/tht-tarot-intake.js: intake state, automatic card draw, backend and WhatsApp hand-off.
+
+  Live flow: single intake -> automatic three-card draw -> WhatsApp hand-off -> final screen.
+  The hidden manual card-picker markup and suggested-question blocks are retained
+  only as future implementation scaffolding; the active flow never opens them.
+{% endcomment %}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-tarot-reading.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_id = 'tht-reading-' | append: section.id
+
+  assign eyebrow       = section.settings.eyebrow | default: '✦ 100% FREE · NO SIGN-UP · SENT TO WHATSAPP'
+  assign heading        = section.settings.heading | default: 'Your First Question Is On Us'
+  assign description    = section.settings.description | default: 'A personalized tarot reading from Dr. Sneha Jain, delivered to your WhatsApp within 15–30 minutes.'
+  assign thank_you_msg  = section.settings.thank_you_message | default: 'Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp'
+  assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
+  assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
+  assign business_wa    = section.settings.business_whatsapp | default: ''
+-%}
+
+{%- comment -%} Runtime-only values consumed by tht-tarot-intake.js. {%- endcomment -%}
+<script type="application/json" id="tarot-reading-config-{{ section.id }}">
+{
+  "sectionId": {{ section.id | json }},
+  "businessWhatsApp": {{ business_wa | json }},
+  "cardAssetBase": {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }}
+}
+</script>
+
+{%- liquid
+  assign bg_cls = section.settings.bg_class | default: 'tht-bg-velvet'
+  assign no_frame_cls = ''
+  if section.settings.remove_card_frame
+    assign no_frame_cls = 'tht-reading-section--no-frame'
+  endif
+  assign compact_cls = ''
+  if section.settings.reduce_padding
+    assign compact_cls = 'tht-reading-section--compact'
+  endif
+-%}
+
+<section id="{{ section_id }}" class="tht-arcana-section tht-reading-section {{ bg_cls }} {{ no_frame_cls }} {{ compact_cls }}" data-tht-tarot-reading data-section-id="{{ section.id }}">
+  {%- comment -%} Decorative particles {%- endcomment -%}
+  <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+
+  <div class="tht-card-frame tht-in-view" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} ══════════ SCREEN 1: INTAKE ══════════ {%- endcomment -%}
+    <div class="tr-screen tr-screen--active" data-screen="intake" id="tr-intake-{{ section.id }}">
+      <div class="tr-intake-split">
+        {%- comment -%} Left Column: Minor Section (Headings & Subheadings) {%- endcomment -%}
+        <div class="tr-intake-left">
+          <div class="tr-intake-intro">
+            {%- if eyebrow != blank -%}
+              <p class="tht-eyebrow">{{ eyebrow }}</p>
+            {%- endif -%}
+            <h1 class="tr-heading">{{ heading }}</h1>
+
+            {%- if section.settings.intake_guide_image != blank or section.settings.intake_guide_credit != blank -%}
+              <div class="tr-intake-guide">
+                {%- if section.settings.intake_guide_image != blank -%}
+                  {{
+                    section.settings.intake_guide_image
+                    | image_url: width: 520
+                    | image_tag:
+                      class: 'tr-intake-guide-image',
+                      widths: '240, 360, 520',
+                      sizes: '(max-width: 749px) 180px, 220px',
+                      loading: 'eager',
+                      alt: 'Dr. Sneha Jain'
+                  }}
+                {%- endif -%}
+                {%- if section.settings.intake_guide_credit != blank -%}
+                  <p class="tr-intake-guide-credit">{{ section.settings.intake_guide_credit }}</p>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+
+          {%- if description != blank -%}
+            <p class="tht-dek">{{ description }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.automatic_draw_note != blank -%}
+            <div class="tr-auto-draw-note">
+              <span class="tr-auto-draw-icon" aria-hidden="true">✦</span>
+              <p>{{ section.settings.automatic_draw_note }}</p>
+            </div>
+          {%- endif -%}
+
+          <ul class="tr-intake-trust-list">
+            {%- for bullet_index in (1..3) -%}
+              {%- case bullet_index -%}
+                {%- when 1 -%}{%- assign trust_bullet = section.settings.trust_bullet_1 -%}
+                {%- when 2 -%}{%- assign trust_bullet = section.settings.trust_bullet_2 -%}
+                {%- when 3 -%}{%- assign trust_bullet = section.settings.trust_bullet_3 -%}
+              {%- endcase -%}
+              {%- if trust_bullet != blank -%}
+                <li>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>{{ trust_bullet }}</span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+
+        {%- comment -%} Right Column: Major Section (The Intake Form) {%- endcomment -%}
+        <div class="tr-intake-right">
+          <form class="tr-form" id="tr-form-{{ section.id }}" autocomplete="off" novalidate>
+            <p class="tr-form-status" id="tr-form-status-{{ section.id }}" role="alert" aria-live="polite"></p>
+
+            {%- comment -%} ── LIVE INTAKE — Name · Concern · Question · Date of Birth ── {%- endcomment -%}
+            <div class="tr-phase is-active" data-phase="1">
+              {%- if section.settings.phase1_heading != blank -%}
+                <p class="tr-phase-title">{{ section.settings.phase1_heading }}</p>
+              {%- endif -%}
+              <div class="tr-form-grid">
+                <div class="tr-field">
+                  <label class="tr-label" for="tr-name-{{ section.id }}">{{ section.settings.label_name | default: 'Name' }}</label>
+                  <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="{{ section.settings.ph_name | default: 'Enter Your Name' | escape }}">
+                </div>
+
+                <div class="tr-field">
+                  <label class="tr-label" id="tr-concern-label-{{ section.id }}">{{ section.settings.label_concern | default: 'Concern' }}</label>
+                  <div class="tr-select" id="tr-concern-wrap-{{ section.id }}">
+                    <button type="button" class="tr-input tr-select-trigger" id="tr-concern-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tr-concern-label-{{ section.id }} tr-concern-trigger-{{ section.id }}">
+                      <span class="tr-select-text tr-select-placeholder">{{ section.settings.ph_concern | default: 'Select your concern' }}</span>
+                      <svg class="tr-select-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <input type="hidden" id="tr-concern-{{ section.id }}" name="concern" value="">
+                    <ul class="tr-select-menu" id="tr-concern-menu-{{ section.id }}" role="listbox" aria-labelledby="tr-concern-label-{{ section.id }}" tabindex="-1" hidden>
+                      <li class="tr-select-option" role="option" data-value="Love/Relationships and Marriage" tabindex="-1">Love/Relationships and Marriage</li>
+                      <li class="tr-select-option" role="option" data-value="Career and Finance" tabindex="-1">Career and Finance</li>
+                      <li class="tr-select-option" role="option" data-value="Divorce" tabindex="-1">Divorce</li>
+                      <li class="tr-select-option" role="option" data-value="Visa" tabindex="-1">Visa</li>
+                      <li class="tr-select-option" role="option" data-value="Family" tabindex="-1">Family</li>
+                      <li class="tr-select-option" role="option" data-value="Others" tabindex="-1">Others</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-question-{{ section.id }}">{{ section.settings.label_question | default: 'Your Question' }}</label>
+                  <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="{{ section.settings.ph_question | default: 'What would you like clarity on?' | escape }}" rows="3"></textarea>
+                </div>
+
+                <div class="tr-field tr-dob-field">
+                  <label class="tr-label">{{ section.settings.label_dob | default: 'Date of Birth' }}</label>
+                  <div class="tr-wheels" id="tr-dobwheels-{{ section.id }}" data-dobwheels>
+                    <div class="tr-wheels-caps"><span>Day</span><span>Month</span><span>Year</span></div>
+                    <div class="tr-wheels-row">
+                      <div class="tr-wheel" data-wheel="day" role="listbox" aria-label="Day" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="month" role="listbox" aria-label="Month" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="year" role="listbox" aria-label="Year" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheels-band" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="tr-dob-{{ section.id }}" name="dob" value="">
+                </div>
+
+                <div class="tr-field tr-phone-field">
+                  <label class="tr-label" for="tr-phone-{{ section.id }}">{{ section.settings.phone_step_label | default: 'Your WhatsApp Number' }}</label>
+                  <div class="tr-phone-row">
+                    <select class="tr-input tr-cc" id="tr-cc-{{ section.id }}" aria-label="Country code">
+                      <option value="91" selected>IN +91</option>
+                      <option value="1">US +1</option>
+                      <option value="44">UK +44</option>
+                      <option value="971">UAE +971</option>
+                      <option value="966">SA +966</option>
+                      <option value="974">QA +974</option>
+                      <option value="968">OM +968</option>
+                      <option value="973">BH +973</option>
+                      <option value="965">KW +965</option>
+                      <option value="61">AU +61</option>
+                      <option value="64">NZ +64</option>
+                      <option value="65">SG +65</option>
+                      <option value="60">MY +60</option>
+                      <option value="977">NP +977</option>
+                      <option value="880">BD +880</option>
+                    </select>
+                    <input class="tr-input tr-phone-local" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="98765 43210" inputmode="numeric" maxlength="10" autocomplete="tel-national">
+                  </div>
+                  <span class="tr-phone-pop" id="tr-phone-pop-{{ section.id }}" hidden>Enter a valid 10-digit phone number.</span>
+                  {%- if section.settings.phone_step_note != blank -%}
+                    <p class="tr-final-phone-note">{{ section.settings.phone_step_note }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+              <div class="tr-phase-nav">
+                <button type="submit" class="tht-btn tht-btn-primary tr-phase-next">
+                  {{ section.settings.btn_submit | default: 'Submit' }}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
+              </div>
+              {%- if section.settings.submit_trust_microcopy != blank -%}
+                <p class="tr-intake-submit-trust">{{ section.settings.submit_trust_microcopy }}</p>
+              {%- endif -%}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREEN 1.5: CONFIRM ══════════ {%- endcomment -%}
+    <div class="tr-screen" data-screen="confirm" id="tr-confirm-{{ section.id }}">
+      <div class="tht-section-head tht-center">
+        <p class="tht-eyebrow" style="justify-content:center;">
+          <span class="tht-ornament">✿</span>
+          <span class="tht-divider"></span>
+          Confirm Details
+        </p>
+        <h2 class="tr-heading">Here's what I've got…</h2>
+      </div>
+
+      <div class="tr-confirm-card">
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Concern</span><span class="tr-confirm-value" id="tr-c-concern-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
+      </div>
+
+      <div class="tr-confirm-actions">
+        <button type="button" class="tht-btn tht-btn-ghost" id="tr-edit-{{ section.id }}">← Edit</button>
+        <button type="button" class="tht-btn tht-btn-primary" id="tr-confirmed-{{ section.id }}">
+          Correct — Draw My Cards
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREENS 2-5: 2-COLUMN SPLIT LAYOUT (LEFT: TEXT PANEL, RIGHT: CARDS & PREPARING) ══════════ {%- endcomment -%}
+    <div class="tr-cards-layout" id="tr-cards-layout-{{ section.id }}">
+      
+      {%- comment -%} Left Column: Modular Text Block {%- endcomment -%}
+      <div class="tr-cards-left-panel" id="tr-cards-left-panel-{{ section.id }}">
+        <div class="tr-cards-left-card">
+          {%- if section.settings.left_panel_image != blank -%}
+            {%- assign left_img_alt = section.settings.left_panel_heading | default: section.settings.left_panel_image.alt | escape -%}
+            {{
+              section.settings.left_panel_image
+              | image_url: width: 640
+              | image_tag:
+                class: 'tr-cards-left-img',
+                loading: 'lazy',
+                alt: left_img_alt
+            }}
+          {%- endif -%}
+          {%- if section.settings.left_panel_eyebrow != blank -%}
+            <p class="tr-cards-left-eyebrow">
+              <span class="tr-cards-left-line"></span>
+              {{ section.settings.left_panel_eyebrow }}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_heading != blank -%}
+            <h3 class="tr-cards-left-heading">{{ section.settings.left_panel_heading }}</h3>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_description != blank -%}
+            <p class="tr-cards-left-desc">{{ section.settings.left_panel_description }}</p>
+          {%- endif -%}
+
+        </div>
+      </div>
+
+      {%- comment -%} Right Column: Cards Selection, Deck Animation, Reveal & Preparing {%- endcomment -%}
+      <div class="tr-cards-right-panel" id="tr-cards-right-panel-{{ section.id }}">
+        
+        {%- comment -%} SCREENS 2-4: SHUFFLE / PICK / REVEAL {%- endcomment -%}
+        <div class="tr-screen" data-screen="cards" id="tr-cards-{{ section.id }}">
+          <div class="tr-cards-header" id="tr-cards-header-{{ section.id }}">
+            <h2 class="tr-heading" id="tr-cards-heading-{{ section.id }}">Shuffle & Draw</h2>
+            <p class="tr-cards-status" id="tr-cards-status-{{ section.id }}"></p>
+            <div class="tr-selection-dots" id="tr-dots-{{ section.id }}">
+              <span class="tr-dot"></span><span class="tr-dot"></span><span class="tr-dot"></span>
+            </div>
+
+            {%- comment -%} Mode toggle {%- endcomment -%}
+            <div class="tr-mode-toggle" id="tr-mode-toggle-{{ section.id }}">
+              <button type="button" class="tr-mode-btn tr-mode-btn--active" data-mode="visual">✦ Pick from Deck</button>
+              <button type="button" class="tr-mode-btn" data-mode="number">⌗ Choose by Number</button>
+            </div>
+
+            {%- comment -%} Number input panel {%- endcomment -%}
+            <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
+              <div class="tr-num-row">
+                <span class="tr-num-label">First card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="0">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Second card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="1">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Third card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="2">
+                <span class="tr-num-name">—</span>
+              </div>
+              <p class="tr-num-hint">Each number draws from the full 77-card tarot deck</p>
+              <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
+            </div>
+          </div>
+
+          {%- comment -%} Card deck container — JS builds 22 visual cards here {%- endcomment -%}
+          <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
+
+          {%- comment -%} Position-label row kept (empty) so the reveal JS refs stay valid {%- endcomment -%}
+          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}"></div>
+
+          {%- comment -%}
+            Appears after the cards are revealed. The cards stay on screen until
+            the visitor taps this — which captures the lead and opens WhatsApp
+            with their pre-filled question for our business number.
+          {%- endcomment -%}
+          <p class="tr-submit-hint" id="tr-submit-hint-{{ section.id }}" hidden>Submit your question to Dr. Sneha Jain WhatsApp</p>
+          <button type="button" class="tht-btn tht-btn-primary tr-submit-btn" id="tr-submit-btn-{{ section.id }}" hidden>
+            {{ section.settings.btn_submit | default: 'Submit' }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+          {%- if section.settings.submit_trust_microcopy != blank -%}
+            <p class="tr-submit-trust">{{ section.settings.submit_trust_microcopy }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- comment -%} SCREEN 5: PREPARING {%- endcomment -%}
+        <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
+          <div class="tr-preparing-content">
+            <div class="tr-preparing-orb"></div>
+            <p class="tr-prep-step" id="tr-prep-step-{{ section.id }}">Step 1 of 5</p>
+            <h2 class="tr-prep-heading" id="tr-prep-msg-{{ section.id }}">Drawing your tarot cards…</h2>
+            <div class="tr-prep-progress-bar">
+              <div class="tr-prep-progress-fill" id="tr-prep-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
+            <div class="tr-preparing-dots-anim">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
+    <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
+      <div class="tr-final-content">
+        {%- comment -%} Automatically selected cards, hidden on the safety-blocked path. {%- endcomment -%}
+        {%- if section.settings.final_cards_heading != blank -%}
+          <p class="tr-final-cards-heading" id="tr-final-cards-heading-{{ section.id }}">{{ section.settings.final_cards_heading }}</p>
+        {%- endif -%}
+        <div class="tr-final-cards" id="tr-final-cards-{{ section.id }}" hidden></div>
+
+        <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
+        <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
+
+        {%- comment -%} Queue position + ETA. Populated + unhidden by renderQueue() on submit. {%- endcomment -%}
+        <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}" hidden>
+          <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}"></p>
+          <span class="tr-queue-eta" id="tr-queue-eta-{{ section.id }}"></span>
+        </div>
+
+        {%- comment -%}
+          Primary post-submit action. handleSubmit() sets the href to the wa.me
+          link and unhides this; it is also the reliable fallback if the auto
+          window.open was blocked by the browser.
+        {%- endcomment -%}
+        <a href="#" class="tht-btn tht-btn-primary tr-wa-btn" id="tr-wa-btn-{{ section.id }}" target="_blank" rel="noopener" hidden>
+          Send my question on WhatsApp
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+
+        {%- comment -%} Shown only for a safety-blocked question (see JS data.blocked). {%- endcomment -%}
+        <div class="tr-claimed-info" id="tr-claimed-info-{{ section.id }}" hidden>
+          <div class="tr-claimed-badge">Already Claimed</div>
+          <p class="tr-claimed-message" id="tr-claimed-message-{{ section.id }}">
+            I can see this WhatsApp number has already received its One Free Question. Your reading from Dr. Sneha Jain was sent there earlier.
+          </p>
+          <p class="tr-claimed-sub">
+            For a deeper reading — including remedies and timing — I would love to help you personally.
+          </p>
+        </div>
+        <a href="{{ svc_btn_link }}" class="tht-btn tht-btn-primary tr-final-btn">
+          {{ svc_btn_text }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
+  </div>{%- comment -%} /.tht-card-frame {%- endcomment -%}
+
+</section>
+
+<script src="{{ 'tht-tarot-intake.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Tarot — Free Question",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Class",
+      "options": [
+        { "value": "tht-bg-velvet", "label": "Dark Velvet" },
+        { "value": "tht-bg-parchment", "label": "Parchment Light" }
+      ],
+      "default": "tht-bg-velvet"
+    },
+    {
+      "type": "checkbox",
+      "id": "remove_card_frame",
+      "label": "Remove outer card frame (Borderless layout)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "reduce_padding",
+      "label": "Reduce section vertical padding",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Page Copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "✦ 100% FREE · NO SIGN-UP · SENT TO WHATSAPP"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Your First Question Is On Us"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "A personalized tarot reading from Dr. Sneha Jain, delivered to your WhatsApp within 15–30 minutes."
+    },
+    {
+      "type": "image_picker",
+      "id": "intake_guide_image",
+      "label": "Guide photo"
+    },
+    {
+      "type": "text",
+      "id": "intake_guide_credit",
+      "label": "Guide credit line",
+      "default": "Guided by Dr. Sneha Jain — 20+ years · 5,00,000+ readings given"
+    },
+    {
+      "type": "textarea",
+      "id": "automatic_draw_note",
+      "label": "Automatic card selection note",
+      "default": "Submit your details and three cards will be selected automatically for Dr. Sneha Jain's reading."
+    },
+    {
+      "type": "text",
+      "id": "trust_bullet_1",
+      "label": "Trust bullet 1",
+      "default": "Three Rider–Waite–Smith cards selected for your question"
+    },
+    {
+      "type": "text",
+      "id": "trust_bullet_2",
+      "label": "Trust bullet 2",
+      "default": "Private & confidential — your details are never shared"
+    },
+    {
+      "type": "text",
+      "id": "trust_bullet_3",
+      "label": "Trust bullet 3",
+      "default": "No WhatsApp spam — only your confirmation and reading"
+    },
+    {
+      "type": "header",
+      "content": "Intake"
+    },
+    {
+      "type": "text",
+      "id": "phase1_heading",
+      "label": "Form heading (Name · Concern · Question · DOB · Phone)",
+      "default": "Share Your Question"
+    },
+    {
+      "type": "header",
+      "content": "Field Labels, Placeholders & Buttons"
+    },
+    { "type": "text", "id": "label_name", "label": "Name — label", "default": "Name" },
+    { "type": "text", "id": "ph_name", "label": "Name - placeholder", "default": "Enter Your Name" },
+    { "type": "text", "id": "label_concern", "label": "Concern — label", "default": "Concern" },
+    { "type": "text", "id": "ph_concern", "label": "Concern — placeholder", "default": "Select your concern" },
+    { "type": "text", "id": "label_question", "label": "Question — label", "default": "Your Question" },
+    { "type": "text", "id": "ph_question", "label": "Question - placeholder", "default": "What would you like clarity on?" },
+    { "type": "text", "id": "label_dob", "label": "Date of Birth — label", "default": "Date of Birth" },
+    { "type": "text", "id": "btn_submit", "label": "Submit button text", "default": "Submit" },
+    {
+      "type": "text",
+      "id": "submit_trust_microcopy",
+      "label": "Text below submit button",
+      "default": "No spam. No card required. Just your reading."
+    },
+    {
+      "type": "header",
+      "content": "WhatsApp Contact"
+    },
+    {
+      "type": "text",
+      "id": "phone_step_label",
+      "label": "Phone field label",
+      "default": "Your WhatsApp Number"
+    },
+    {
+      "type": "textarea",
+      "id": "phone_step_note",
+      "label": "Phone step note",
+      "default": "Your reading is delivered here on WhatsApp — please enter it correctly."
+    },
+
+    {
+      "type": "text",
+      "id": "final_cards_heading",
+      "label": "Heading above automatically selected cards",
+      "default": "Your cards for Dr. Sneha Jain's reading"
+    },
+    {
+      "type": "header",
+      "content": "WhatsApp"
+    },
+    {
+      "type": "text",
+      "id": "business_whatsapp",
+      "label": "Business WhatsApp number",
+      "info": "International format, digits only (e.g. 919812345678). The visitor's pre-filled question is sent here when they tap Submit.",
+      "default": "917428474800"
+    },
+    {
+      "type": "header",
+      "content": "Final Screen"
+    },
+    {
+      "type": "textarea",
+      "id": "thank_you_message",
+      "label": "Thank you message",
+      "default": "Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp"
+    },
+    {
+      "type": "text",
+      "id": "services_button_text",
+      "label": "Services button label",
+      "default": "Explore Our Services"
+    },
+    {
+      "type": "url",
+      "id": "services_button_link",
+      "label": "Services button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "suggested_question",
+      "name": "Suggested question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question_text",
+          "label": "Question text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Tarot — Free Question",
+      "blocks": [
+        { "type": "suggested_question", "settings": { "question_text": "Will my relationship work out? 💕" } },
+        { "type": "suggested_question", "settings": { "question_text": "What does my career hold this year?" } },
+        { "type": "suggested_question", "settings": { "question_text": "When will my luck change?" } },
+        { "type": "suggested_question", "settings": { "question_text": "How can I attract abundance?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

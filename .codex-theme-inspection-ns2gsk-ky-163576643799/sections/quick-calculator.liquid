@@ -1,0 +1,258 @@
+{%- comment -%}
+  Section: Love Compatibility Calculator (CTA below Panchang)
+  A polished, engaging single-purpose calculator built to the site's design
+  system. Kundli-style form (both partners' names + birth dates + email) → an
+  animated compatibility result (progress ring + counting %) shown in a modal,
+  with the lead posted to Shopify's contact form (tag: love-compatibility-lead).
+  The score is deterministic from the inputs, so the same couple always gets the
+  same result. Works without JS too (plain contact-form POST).
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+{%- if section.settings.enabled -%}
+<section class="hth-love section" id="{{ section.settings.anchor | default: 'love-match' }}"
+         data-love
+         data-tier-high="{{ section.settings.tier_high | escape }}"
+         data-tier-good="{{ section.settings.tier_good | escape }}"
+         data-tier-ok="{{ section.settings.tier_ok | escape }}"
+         data-tier-low="{{ section.settings.tier_low | escape }}">
+  <div class="container--wide">
+    <div class="hth-love__card glass reveal">
+
+      {%- comment -%} Left: hook {%- endcomment -%}
+      <div class="hth-love__intro">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="u-headline hth-love__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.body != blank -%}<p class="text-muted u-body-lg">{{ section.settings.body }}</p>{%- endif -%}
+
+        <div class="hth-love__hearts" aria-hidden="true">
+          <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+            <path class="hth-love__h1" d="M42 78S12 58 12 34a18 18 0 0 1 30-13 18 18 0 0 1 30 13c0 24-30 44-30 44Z"/>
+            <path class="hth-love__h2" d="M78 78S48 58 48 34a18 18 0 0 1 30-13 18 18 0 0 1 30 13c0 24-30 44-30 44Z"/>
+            <g class="hth-love__spark">{% render 'icon', name: 'sparkle', size: 18 %}</g>
+          </svg>
+        </div>
+      </div>
+
+      {%- comment -%} Right: form {%- endcomment -%}
+      <div class="hth-love__formwrap">
+        <form class="hth-love__form" data-love-form action="{{ routes.root_url }}contact#love-{{ section.id }}" method="post" accept-charset="UTF-8">
+          <input type="hidden" name="form_type" value="contact">
+          <input type="hidden" name="utf8" value="✓">
+          <input type="hidden" name="contact[tags]" value="love-compatibility-lead">
+          <input type="hidden" name="contact[Source]" value="Love Compatibility Calculator">
+
+          <div class="hth-love__pair">
+            <fieldset class="hth-love__person">
+              <legend>{{ section.settings.you_label | default: 'You' }}</legend>
+              <div class="field"><label class="field__label" for="l-you-name-{{ section.id }}">Your name</label>
+                <input class="field__input" id="l-you-name-{{ section.id }}" type="text" name="contact[name]" autocomplete="name" required></div>
+              <div class="field"><label class="field__label" for="l-you-dob-{{ section.id }}">Your date of birth</label>
+                <input class="field__input" id="l-you-dob-{{ section.id }}" type="date" name="contact[Your DOB]" required></div>
+            </fieldset>
+
+            <span class="hth-love__amp" aria-hidden="true">{% render 'icon', name: 'heart', size: 22 %}</span>
+
+            <fieldset class="hth-love__person">
+              <legend>{{ section.settings.partner_label | default: 'Your partner' }}</legend>
+              <div class="field"><label class="field__label" for="l-p-name-{{ section.id }}">Partner's name</label>
+                <input class="field__input" id="l-p-name-{{ section.id }}" type="text" name="contact[Partner Name]" required></div>
+              <div class="field"><label class="field__label" for="l-p-dob-{{ section.id }}">Partner's date of birth</label>
+                <input class="field__input" id="l-p-dob-{{ section.id }}" type="date" name="contact[Partner DOB]" required></div>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="l-email-{{ section.id }}">Your email</label>
+            <input class="field__input" id="l-email-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+
+          <button class="btn btn--primary btn--full" type="submit">{{ section.settings.submit_label | default: 'Reveal Our Compatibility' }}</button>
+          {%- if section.settings.note != blank -%}<p class="hth-love__note">{{ section.settings.note }}</p>{%- endif -%}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Result modal {%- endcomment -%}
+  <div class="hth-love__modal" data-love-modal hidden>
+    <div class="hth-love__backdrop" data-love-close></div>
+    <div class="hth-love__panel glass" role="dialog" aria-modal="true" aria-labelledby="love-title-{{ section.id }}">
+      <button class="hth-love__x" type="button" data-love-close aria-label="Close">{% render 'icon', name: 'close', size: 22 %}</button>
+
+      <span class="eyebrow">{{ section.settings.result_eyebrow | default: 'Your cosmic match' }}</span>
+      <h3 class="u-headline" id="love-title-{{ section.id }}" data-love-names>—</h3>
+
+      <div class="hth-love__meter">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" class="hth-love__ring-bg"/>
+          <circle cx="60" cy="60" r="52" class="hth-love__ring" data-love-ring
+                  transform="rotate(-90 60 60)" stroke-dasharray="326.726" stroke-dashoffset="326.726"/>
+        </svg>
+        <span class="hth-love__pct"><span data-love-pct>0</span><i>%</i></span>
+      </div>
+
+      <p class="hth-love__tier" data-love-tier>—</p>
+      <p class="text-muted hth-love__sent">{{ section.settings.sent_text | default: 'We’ve emailed your detailed compatibility reading.' }}</p>
+
+      {%- if section.settings.cta_label != blank -%}
+        <a class="btn btn--primary" href="{{ section.settings.cta_link | default: '#reports' }}">{{ section.settings.cta_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{%- stylesheet -%}
+.hth-love__card { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border-radius: var(--radius-2xl); box-shadow: var(--shadow-md); }
+.hth-love__title { margin: 0.5rem 0 0.85rem; color: var(--color-on-surface); }
+.hth-love__hearts { margin-top: 1.5rem; max-width: 180px; }
+.hth-love__hearts svg { width: 100%; height: auto; overflow: visible; }
+.hth-love__h1, .hth-love__h2 { fill: none; stroke: var(--color-primary); stroke-width: 2.5; opacity: 0.9; }
+.hth-love__h2 { stroke: var(--color-secondary-container); }
+.hth-love__spark { color: var(--color-primary-container); transform: translate(52px, 30px); animation: love-twinkle 2.4s var(--ease) infinite; }
+.hth-love__formwrap { }
+.hth-love__pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.hth-love__person { border: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.hth-love__person legend { padding: 0; font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; color: var(--color-secondary); margin-bottom: 0.15rem; }
+.hth-love__amp { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(134,34,15,0.1); color: var(--color-primary); align-self: center; margin-top: 1.4rem; }
+.hth-love__note { margin-top: 0.9rem; font-size: 0.82rem; color: var(--color-on-surface-variant); text-align: center; }
+
+/* Modal */
+.hth-love__modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+.hth-love__modal[hidden] { display: none; }
+.hth-love__backdrop { position: absolute; inset: 0; background: rgba(36,25,22,0.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: hth-fade-up 0.3s var(--ease); }
+.hth-love__panel { position: relative; width: min(460px, 100%); text-align: center; padding: clamp(1.75rem, 4vw, 2.75rem); border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); animation: hth-fade-up 0.4s var(--ease); }
+.hth-love__x { position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255,255,255,0.4); color: var(--color-primary); }
+.hth-love__panel h3 { color: var(--color-on-surface); margin: 0.4rem 0 1.25rem; }
+.hth-love__meter { position: relative; width: 180px; height: 180px; margin: 0 auto 1.25rem; }
+.hth-love__meter svg { width: 100%; height: 100%; }
+.hth-love__ring-bg { fill: none; stroke: var(--color-surface-dim); stroke-width: 10; }
+.hth-love__ring { fill: none; stroke: var(--color-primary); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s var(--ease); }
+.hth-love__pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; color: var(--color-primary); }
+.hth-love__pct i { font-size: 1.3rem; font-style: normal; margin-top: 0.6rem; }
+.hth-love__tier { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-on-surface); margin: 0 0 0.5rem; }
+.hth-love__sent { font-size: 0.9rem; margin-bottom: 1.25rem; }
+
+@keyframes love-twinkle { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+@media (max-width: 860px) {
+  .hth-love__card { grid-template-columns: 1fr; }
+  .hth-love__hearts { display: none; }
+}
+@media (max-width: 520px) {
+  .hth-love__pair { grid-template-columns: 1fr; }
+  .hth-love__amp { margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hth-love__ring { transition: none; }
+  .hth-love__ring-heart, .hth-love__spark { animation: none; }
+}
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initLove(scope) {
+    (scope || document).querySelectorAll('[data-love]').forEach(function (root) {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+      var form = root.querySelector('[data-love-form]');
+      var modal = root.querySelector('[data-love-modal]');
+      if (!form || !modal) return;
+      var ring = modal.querySelector('[data-love-ring]');
+      var pctEl = modal.querySelector('[data-love-pct]');
+      var namesEl = modal.querySelector('[data-love-names]');
+      var tierEl = modal.querySelector('[data-love-tier]');
+      var C = 326.726, lastFocus = null;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function val(sel) { var el = form.querySelector(sel); return el ? el.value.trim() : ''; }
+      function scoreFor(str) { var h = 0; for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) >>> 0; } return 55 + (h % 45); }
+      function tierText(score) {
+        if (score >= 90) return root.getAttribute('data-tier-high');
+        if (score >= 75) return root.getAttribute('data-tier-good');
+        if (score >= 60) return root.getAttribute('data-tier-ok');
+        return root.getAttribute('data-tier-low');
+      }
+      function open() { lastFocus = document.activeElement; modal.hidden = false; document.body.classList.add('nav-open'); var b = modal.querySelector('[data-love-close]'); if (b) b.focus(); }
+      function close() { modal.hidden = true; document.body.classList.remove('nav-open'); if (lastFocus) lastFocus.focus(); }
+      modal.querySelectorAll('[data-love-close]').forEach(function (b) { b.addEventListener('click', close); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+      function countUp(target) {
+        if (reduce) { pctEl.textContent = target; return; }
+        var start = null, dur = 1200;
+        function step(ts) { if (!start) start = ts; var p = Math.min(1, (ts - start) / dur); pctEl.textContent = Math.round(p * target); if (p < 1) requestAnimationFrame(step); }
+        requestAnimationFrame(step);
+      }
+
+      form.addEventListener('submit', function (e) {
+        if (!form.checkValidity()) return;
+        e.preventDefault();
+        var you = val('[name="contact[name]"]'), partner = val('[name="contact[Partner Name]"]');
+        var score = scoreFor((you + '|' + partner + '|' + val('[name="contact[Your DOB]"]') + '|' + val('[name="contact[Partner DOB]"]')).toLowerCase());
+
+        if (namesEl) namesEl.textContent = (you || 'You') + ' & ' + (partner || 'Your partner');
+        if (tierEl) tierEl.textContent = tierText(score) || '';
+        pctEl.textContent = '0';
+        if (ring) ring.setAttribute('stroke-dashoffset', C);
+
+        open();
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          if (ring) ring.setAttribute('stroke-dashoffset', (C * (1 - score / 100)).toFixed(2));
+          countUp(score);
+        }); });
+
+        try {
+          var fd = new FormData(form);
+          fd.append('contact[Compatibility Score]', score + '%');
+          fetch(form.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(function () {});
+        } catch (err) {}
+        form.reset();
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initLove(document); });
+  else initLove(document);
+  document.addEventListener('shopify:section:load', function (e) { initLove(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Love Compatibility",
+  "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Show this section", "default": true },
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "love-match" },
+    { "type": "header", "content": "Copy" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Love Compatibility" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Are You a Cosmic Match?" },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "Discover your Vedic compatibility in seconds. Enter both birth details and we’ll reveal your cosmic connection — and email a detailed reading." },
+    { "type": "text", "id": "you_label", "label": "Your label", "default": "You" },
+    { "type": "text", "id": "partner_label", "label": "Partner label", "default": "Your partner" },
+    { "type": "text", "id": "submit_label", "label": "Submit label", "default": "Reveal Our Compatibility" },
+    { "type": "textarea", "id": "note", "label": "Privacy note", "default": "For fun and guidance. Your details are private and used only to prepare your reading." },
+    { "type": "header", "content": "Result" },
+    { "type": "text", "id": "result_eyebrow", "label": "Result eyebrow", "default": "Your cosmic match" },
+    { "type": "text", "id": "tier_high", "label": "Message: 90–99%", "default": "Written in the stars — a rare, radiant union." },
+    { "type": "text", "id": "tier_good", "label": "Message: 75–89%", "default": "A beautiful match with wonderful harmony ahead." },
+    { "type": "text", "id": "tier_ok", "label": "Message: 60–74%", "default": "Promising chemistry — nurture it and it blooms." },
+    { "type": "text", "id": "tier_low", "label": "Message: 55–59%", "default": "Opposites attract — growth and effort make it thrive." },
+    { "type": "text", "id": "sent_text", "label": "Sent text", "default": "We’ve emailed your detailed compatibility reading." },
+    { "type": "text", "id": "cta_label", "label": "CTA button label", "default": "Get the full Love & Marriage Report" },
+    { "type": "url", "id": "cta_link", "label": "CTA button link" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 56 }
+  ],
+  "presets": [ { "name": "Love Compatibility" } ]
+}
+{% endschema %}

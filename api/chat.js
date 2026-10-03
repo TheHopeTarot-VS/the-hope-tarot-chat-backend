@@ -24,7 +24,10 @@ import {
 } from '../lib/supabase.js';
 import { maskPhone } from '../lib/phone.js';
 import { screenQuestion } from '../lib/safety.js';
+import { isUsableQuestion, sanitizeQuestionCandidate } from '../lib/intakeQuestion.js';
 import { generateReading } from '../lib/reading.js';
+import { sendReviewImages } from '../lib/reviewImages.js';
+import { sendDueReminders } from '../lib/reminders.js';
 import { activeProvider } from '../lib/claude.js';
 import {
   detectSignals,
@@ -86,11 +89,20 @@ export default async function handler(req, res) {
 
   const {
     sessionId, message, history, consent, visitCount, context,
-    phone, email, name, dob, pob, tob, question, cards, cardSummary,
+    phone, email, name, dob, pob, tob, question, concern, cards, cardSummary,
     queueNumber: clientQueueNumber,
   } = parsed.value;
-  // `concern` (from the dropdown) rides along in `message`/`cardSummary` and is
-  // stored with the lead transcript; it isn't needed as a separate field here.
+
+  // Fail closed before phone de-duplication, database writes, Claude or any
+  // WhatsApp template. Punctuation alone must never turn greetings such as
+  // "?Hii" into a free-reading request.
+  const verifiedQuestion = sanitizeQuestionCandidate(question || message);
+  if (!isUsableQuestion(verifiedQuestion)) {
+    return json(res, 400, {
+      error: 'Please enter one clear question before submitting.',
+      code: 'question_required',
+    });
+  }
 
   try {
     // ── Rate limiting (parallel) ───────────────────────────────────────────
@@ -147,7 +159,7 @@ export default async function handler(req, res) {
     // fast visitor can send the pre-filled WhatsApp message before background
     // enrichment runs; the inbound webhook must already see the queue number
     // and reading schedule so it can send the immediate thank-you.
-    const screened = screenQuestion(question || message);
+    const screened = screenQuestion(verifiedQuestion);
     const queueNumber = screened.blocked
       ? null
       : (clientQueueNumber || (Math.floor(Math.random() * 61) + 90));
@@ -160,7 +172,7 @@ export default async function handler(req, res) {
       dob: dob || null,
       pob: pob || null,
       tob: tob || null,
-      question: question || null,
+      question: verifiedQuestion,
       card1: cards[0] || null,
       card2: cards[1] || null,
       card3: cards[2] || null,
@@ -258,7 +270,7 @@ export default async function handler(req, res) {
     // ════════════════════════════════════════════════════════════════════════
     await runAfterResponse(
       () => doBackgroundWork(sessionId, {
-        name, phone, dob, pob, tob, question, cards, cardSummary,
+        name, phone, dob, pob, tob, question: verifiedQuestion, concern, cards, cardSummary,
         message, history, signals, service, score, status,
         hasContact, visitCount, context, readingSendAt, queueNumber,
       }),
@@ -294,7 +306,7 @@ export default async function handler(req, res) {
 
 async function doBackgroundWork(sessionId, ctx) {
   const {
-    name, phone, dob, pob, tob, question, cards, cardSummary,
+    name, phone, dob, pob, tob, question: verifiedQuestion, concern, cards, cardSummary,
     message, history, signals, service, score, status,
     hasContact, visitCount, context, readingSendAt, queueNumber,
   } = ctx;
@@ -330,7 +342,7 @@ async function doBackgroundWork(sessionId, ctx) {
       dob: dob || null,
       pob: pob || null,
       tob: tob || null,
-      question: question || message || null,
+      question: verifiedQuestion,
       card_summary: cardSummary || null,
       card1: cards[0] || null,
       card2: cards[1] || null,
@@ -352,7 +364,7 @@ async function doBackgroundWork(sessionId, ctx) {
   // The reading is SCHEDULED for later (reading_send_at, 15–30 min) and
   // dispatched by api/dispatch-readings.js; the star tag is applied on that send.
   // Star rating is additive and independent of the 0–100 lead score.
-  const stars = classifyStars({ question, dob, place_of_birth: pob });
+  const stars = classifyStars({ question: verifiedQuestion, dob, place_of_birth: pob });
   console.log(
     `[chat:bg] CLASSIFIED session=${sessionId} stars=${stars.stars} concern=${stars.detected.concern || 'none'} matches=${JSON.stringify(stars.matches)}`
   );
@@ -362,7 +374,11 @@ async function doBackgroundWork(sessionId, ctx) {
     star_rating: stars.stars,
     // queue_number rides inside star_matches so api/whatsapp-incoming.js can echo
     // the SAME number the web thank-you screen showed — no schema change needed.
-    star_matches: { ...stars.matches, queue_number: queueNumber },
+    star_matches: {
+      ...stars.matches,
+      queue_number: queueNumber,
+      ...(concern ? { selected_concern: concern } : {}),
+    },
     reading_page_slug: readingSlug,
     reading_send_at: readingSendAt,
     reading_status: 'pending',
@@ -399,7 +415,7 @@ async function doBackgroundWork(sessionId, ctx) {
   console.log(`[chat:bg] LLM_START session=${sessionId} provider=${provider} perAttemptMs=${llmTimeout} windowMs=${llmWindow} elapsedMs=${elapsed}`);
 
   const reading = await generateReading(
-    { name, dob, pob, question: question || message, cards },
+    { name, dob, pob, question: verifiedQuestion, concern, cards },
     { timeoutMs: llmTimeout, attempts: 2, label: `chat:bg:${sessionId}` }
   );
 
@@ -419,12 +435,12 @@ async function doBackgroundWork(sessionId, ctx) {
           .update({ reading_status: 'sending' })
           .eq('session_id', sessionId)
           .eq('reading_status', 'pending')
-          .select('session_id');
+          .select('session_id, star_matches');
         if (claimed && claimed.length) {
           const waRes = await sendReadingTemplate({
             phone,
             name,
-            question: question || message,
+            question: verifiedQuestion,
             cardSummary,
             cards,
             readingText: reading,
@@ -447,6 +463,18 @@ async function doBackgroundWork(sessionId, ctx) {
             { error: waRes.error || null, dest: waRes.dest || null, via: 'instant' }
           ).catch(() => {});
           console.log(`[chat:bg] INSTANT_SEND session=${sessionId} ok=${waRes.ok} err=${waRes.error || 'none'} dest=${waRes.dest || '-'}`);
+
+          // Concern-matched review images (no-op unless the reviews campaign env
+          // is set). Best-effort, only after the reading itself was accepted.
+          // The reviews_sent flag is set on success so a later reprocess/reset can
+          // never re-send them — the same idempotency guard the dispatcher uses.
+          if (waRes.ok && process.env.AISENSY_CAMPAIGN_NAME_REVIEWS && !claimed[0]?.star_matches?.reviews_sent) {
+            const rev = await sendReviewImages({ phone, name, concern, question: verifiedQuestion }).catch(() => ({ ok: false }));
+            if (rev.ok) {
+              const { data: L } = await db().from('leads').select('star_matches').eq('session_id', sessionId).maybeSingle();
+              await updateLead(sessionId, { star_matches: { ...(L?.star_matches || {}), reviews_sent: true } }).catch(() => {});
+            }
+          }
         }
       } catch (instErr) {
         // Fall back to the dispatcher — the row stays claimable / regenerable.
@@ -473,6 +501,11 @@ async function doBackgroundWork(sessionId, ctx) {
     } catch (dispatchErr) {
       console.error(`[chat:bg] DISPATCH_ERROR session=${sessionId} reason=${dispatchErr?.message || dispatchErr}`);
     }
+    // Opportunistic 1-hour reminder pass (no-op unless the reminder campaign env
+    // is set). Small batch; never allowed to affect this lead's own flow.
+    await sendDueReminders({ limit: 5, reason: 'piggyback' }).catch((remErr) => {
+      console.error(`[chat:bg] REMINDER_ERROR session=${sessionId} reason=${remErr?.message || remErr}`);
+    });
   }
 
   console.log(`[chat:bg] DONE session=${sessionId} totalMs=${Date.now() - t0}`);

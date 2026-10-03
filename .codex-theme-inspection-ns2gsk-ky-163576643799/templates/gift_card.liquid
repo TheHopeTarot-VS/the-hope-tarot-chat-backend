@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ shop.name }} — Gift Card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700&family=Source+Sans+3:wght@400;600&display=swap">
+    <link rel="stylesheet" href="{{ 'base.css' | asset_url }}">
+    {{ content_for_header }}
+  </head>
+  <body class="template-gift-card">
+    <main class="hth-gift">
+      <div class="hth-gift__card glass">
+        <span class="eyebrow">{{ shop.name }}</span>
+        <h1 class="u-display hth-gift__title">Gift Card</h1>
+        <p class="text-muted">Here’s a little celestial gift for you.</p>
+
+        <div class="hth-gift__balance {% if gift_card.expired %}is-expired{% endif %}">
+          {{ gift_card.balance | money }}
+        </div>
+        {%- if gift_card.expired -%}
+          <p class="hth-gift__expired">Expired on {{ gift_card.expires_on | date: '%d %b %Y' }}</p>
+        {%- elsif gift_card.expires_on -%}
+          <p class="text-muted">Valid until {{ gift_card.expires_on | date: '%d %b %Y' }}</p>
+        {%- endif -%}
+
+        <div class="hth-gift__code">
+          <span class="hth-gift__code-label">Gift card code</span>
+          <span class="hth-gift__code-value">{{ gift_card.code | format_code }}</span>
+        </div>
+
+        <div class="hth-gift__actions">
+          <a class="btn btn--primary" href="{{ shop.url }}">Start shopping</a>
+          <button class="btn btn--glass" type="button" onclick="window.print()">Print</button>
+        </div>
+      </div>
+    </main>
+
+    <style>
+      .hth-gift { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: linear-gradient(160deg, var(--color-surface), var(--color-surface-high)); }
+      .hth-gift__card { width: min(520px, 100%); text-align: center; padding: clamp(2rem, 6vw, 3.5rem); border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); }
+      .hth-gift__title { color: var(--color-on-surface); margin: 0.4rem 0 0.5rem; }
+      .hth-gift__balance { font-family: var(--font-display); font-size: clamp(3rem, 9vw, 4.5rem); font-weight: 700; color: var(--color-primary); margin: 1.5rem 0 0.25rem; }
+      .hth-gift__balance.is-expired { color: var(--color-outline); text-decoration: line-through; }
+      .hth-gift__expired { color: var(--color-error); }
+      .hth-gift__code { margin: 2rem 0; padding: 1rem; border: 1px dashed var(--color-outline-variant); border-radius: var(--radius-lg); }
+      .hth-gift__code-label { display: block; font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-secondary); font-weight: 600; margin-bottom: 0.35rem; }
+      .hth-gift__code-value { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0.08em; color: var(--color-on-surface); }
+      .hth-gift__actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+      @media print { .hth-gift__actions { display: none; } body { background: #fff; } }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+{%- comment -%}
+  card-icon.liquid — renders a custom uploaded icon IMAGE when a card provides
+  one, otherwise falls back to the built-in SVG icon set. This lets an admin use
+  their own icon image for a specific card while keeping the premade icons as the
+  default everywhere else.
+  Params:
+    icon_image (image)  optional uploaded image (image_picker setting)
+    icon_name  (string) SVG icon name used when no image is uploaded
+    svg_size   (number) px size for the SVG fallback (default 30)
+    img_size   (number) px box for the uploaded image (default 40)
+    alt        (string) alt text for the uploaded image
+{%- endcomment -%}
+{%- liquid
+  assign svg_px = svg_size | default: 30
+  assign img_px = img_size | default: 40
+-%}
+{%- if icon_image != blank -%}
+  <img class="hth-card-icon-img" src="{{ icon_image | image_url: width: 200 }}"
+       alt="{{ alt | default: '' | escape }}" loading="lazy" decoding="async"
+       width="{{ img_px }}" height="{{ img_px }}">
+{%- else -%}
+  {%- render 'icon', name: icon_name, size: svg_px -%}
+{%- endif -%}

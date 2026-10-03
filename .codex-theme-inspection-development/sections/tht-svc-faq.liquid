@@ -1,0 +1,110 @@
+<section id="tht-svc-faq-{{ section.id }}" class="tht-arcana-section tht-bg-light">
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-section-head tht-reveal" data-tht-reveal="{{ section.id }}">
+      <p class="tht-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2>{{ section.settings.heading }}</h2>
+    </div>
+
+    <div class="tht-svc-faq-list" data-tht-reveal="{{ section.id }}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'faq_item' -%}
+          <div class="tht-svc-faq-item{% if forloop.first %} tht-svc-faq-open{% endif %}" {{ block.shopify_attributes }}>
+            <button class="tht-svc-faq-q" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+              {{ block.settings.question }}
+              <span class="tht-svc-faq-plus">+</span>
+            </button>
+            <div class="tht-svc-faq-a"{% if forloop.first %} style="max-height:200px;"{% endif %}>
+              <p class="tht-svc-faq-a-inner">{{ block.settings.answer }}</p>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-list { max-width: 820px; margin-top: 2.6rem; }
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-item { border-bottom: 1px solid rgba(43,24,29,.1); }
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-q {
+    width: 100%; background: none; border: none; text-align: left; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    padding: 1.5rem 0; font-family: var(--tht-font-display); font-size: 1.2rem;
+    color: var(--tht-ink-on-light);
+  }
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-plus {
+    font-family: var(--tht-font-label); font-size: 1.1rem; color: var(--tht-wine);
+    transition: transform .4s var(--tht-ease); flex-shrink: 0;
+  }
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-item.tht-svc-faq-open .tht-svc-faq-plus {
+    transform: rotate(135deg);
+  }
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-a {
+    max-height: 0; overflow: hidden; transition: max-height .5s var(--tht-ease);
+  }
+  #tht-svc-faq-{{ section.id }} .tht-svc-faq-a-inner {
+    padding-bottom: 1.6rem; color: var(--tht-ink-on-light-soft); font-size: .97rem;
+    max-width: 70ch; margin: 0;
+  }
+</style>
+
+<script>
+(function(){
+  var root = document.getElementById('tht-svc-faq-{{ section.id }}');
+  if(!root) return;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Reveal */
+  root.querySelectorAll('.tht-reveal').forEach(function(el){
+    if(rm){ el.classList.add('tht-visible'); return; }
+    new IntersectionObserver(function(e,o){ e.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('tht-visible'); o.unobserve(en.target); } }); },{threshold:.15}).observe(el);
+  });
+  var frame = root.querySelector('[data-tht-frame]');
+  if(frame){ new IntersectionObserver(function(entries){ entries.forEach(function(entry){ if(entry.isIntersecting) entry.target.classList.add('tht-in-view'); }); },{threshold:.2}).observe(frame); }
+  /* Accordion */
+  root.querySelectorAll('.tht-svc-faq-item').forEach(function(item){
+    var q = item.querySelector('.tht-svc-faq-q');
+    var a = item.querySelector('.tht-svc-faq-a');
+    if(item.classList.contains('tht-svc-faq-open')){ a.style.maxHeight = a.scrollHeight + 'px'; }
+    q.addEventListener('click', function(){
+      var isOpen = item.classList.contains('tht-svc-faq-open');
+      root.querySelectorAll('.tht-svc-faq-item').forEach(function(other){
+        other.classList.remove('tht-svc-faq-open');
+        other.querySelector('.tht-svc-faq-q').setAttribute('aria-expanded','false');
+        other.querySelector('.tht-svc-faq-a').style.maxHeight = null;
+      });
+      if(!isOpen){
+        item.classList.add('tht-svc-faq-open');
+        q.setAttribute('aria-expanded','true');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "SVC FAQ",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "FAQ" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "FAQ Item",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "What's included in the free question?" },
+        { "type": "textarea", "id": "answer", "label": "Answer", "default": "Your first tarot question is completely free — a short, focused answer to help you experience Dr. Sneha's reading style before booking a full paid consultation." }
+      ]
+    }
+  ]
+}
+{% endschema %}

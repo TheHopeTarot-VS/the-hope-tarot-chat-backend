@@ -1,0 +1,179 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "tht_footer_g8QBjK": {
+      "type": "tht-footer",
+      "blocks": {
+        "menu_PhTfmW": {
+          "type": "menu",
+          "settings": {
+            "heading": "Explore",
+            "intro_text": "",
+            "menu": "main-menu",
+            "show_child_links": false,
+            "bottom_text": "",
+            "width": "standard"
+          }
+        },
+        "manual_links_GieCaz": {
+          "type": "manual_links",
+          "settings": {
+            "heading": "Quick Links",
+            "intro_text": "",
+            "open_new_tab": true,
+            "link_1_label": "Instagram",
+            "link_1_url": "https://www.instagram.com/thehopetarot",
+            "link_2_label": "Facebook",
+            "link_2_url": "https://www.facebook.com/sneha.psychic",
+            "link_3_label": "YouTube",
+            "link_3_url": "https://www.youtube.com/@thehopetarot",
+            "link_4_label": "",
+            "link_4_url": "",
+            "link_5_label": "",
+            "link_5_url": "",
+            "link_6_label": "",
+            "link_6_url": "",
+            "bottom_text": "",
+            "width": "standard"
+          }
+        },
+        "contact_HpUPHW": {
+          "type": "contact",
+          "settings": {
+            "heading": "Connect",
+            "email_label": "Email",
+            "email": "thehopetarot08@gmail.com",
+            "phone_label": "Call",
+            "phone": "+91 83779 47737",
+            "whatsapp_link": "https://wa.me/917428474800",
+            "whatsapp_text": "Message us directly",
+            "hours_label": "",
+            "hours": "",
+            "address": "",
+            "note": "",
+            "width": "standard"
+          }
+        },
+        "policies_dxhedY": {
+          "type": "policies",
+          "settings": {
+            "heading": "Policies",
+            "intro_text": "",
+            "menu": "",
+            "show_privacy": true,
+            "show_terms": true,
+            "show_refund": true,
+            "show_shipping": true,
+            "bottom_text": "",
+            "width": "standard"
+          }
+        }
+      },
+      "block_order": [
+        "menu_PhTfmW",
+        "manual_links_GieCaz",
+        "contact_HpUPHW",
+        "policies_dxhedY"
+      ],
+      "name": "THT Footer",
+      "settings": {
+        "logo": "shopify://shop_images/3.png",
+        "logo_width": 220,
+        "logo_mobile_width": 130,
+        "brand_description": "<p>Honest spiritual guidance, practical clarity and healing support from Dr. Sneha Jain.</p>",
+        "show_cta": true,
+        "cta_eyebrow": "",
+        "cta_heading": "Too Many Thoughts, No Clear Answer?",
+        "cta_text": "Book a personal consultation with Dr. Sneha Jain and receive guidance created for your situation.",
+        "cta_button_label": "Book a Session",
+        "cta_button_link": "https://wa.me/917428474800",
+        "instagram_url": "",
+        "youtube_url": "",
+        "facebook_url": "",
+        "whatsapp_url": "",
+        "linkedin_url": "",
+        "show_social_labels": false,
+        "show_trust_strip": false,
+        "trust_value_1": "",
+        "trust_label_1": "",
+        "trust_value_2": "",
+        "trust_label_2": "",
+        "trust_value_3": "",
+        "trust_label_3": "Countries Reached",
+        "show_bottom_legal": true,
+        "bottom_legal_menu": "",
+        "show_automatic_policies": true,
+        "copyright_text": "© [year] [shop]. All rights reserved.",
+        "show_payment_icons": false,
+        "background_color": "#27151b",
+        "surface_color": "#362027",
+        "text_color": "#fff7f9",
+        "muted_text_color": "#d8c2c8",
+        "accent_color": "#d99aad",
+        "border_color": "#65404b",
+        "max_width": 1400,
+        "padding_top": 56,
+        "padding_bottom": 40,
+        "mobile_padding_top": 36,
+        "mobile_padding_bottom": 28,
+        "show_background_glows": true
+      }
+    },
+    "tht_chatbot": {
+      "type": "tht-chatbot",
+      "blocks": {
+        "qr_1": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "How much is a reading?"
+          }
+        },
+        "qr_2": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "Book a consultation"
+          }
+        },
+        "qr_3": {
+          "type": "quick_reply",
+          "settings": {
+            "label": "What is face reading?"
+          }
+        }
+      },
+      "block_order": [
+        "qr_1",
+        "qr_2",
+        "qr_3"
+      ],
+      "disabled": true,
+      "settings": {
+        "endpoint": "",
+        "bot_name": "The Hope Tarot Assistant",
+        "bot_role": "",
+        "greeting": "Welcome. I'm the AI assistant for The Hope Tarot — not Dr. Sneha herself, though I can put you in touch with her. What's weighing on your mind?",
+        "placeholder": "Ask your question…",
+        "send_label": "Send",
+        "disclaimer": "AI assistant — not Dr. Sneha. For guidance only.",
+        "consent_text": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you.",
+        "position": "right",
+        "offset_bottom": 96,
+        "offset_side": 24
+      }
+    }
+  },
+  "order": [
+    "tht_footer_g8QBjK",
+    "tht_chatbot"
+  ]
+}

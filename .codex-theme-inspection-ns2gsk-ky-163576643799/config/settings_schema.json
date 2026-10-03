@@ -1,0 +1,57 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "TheHopeTarot",
+    "theme_version": "1.0.0",
+    "theme_author": "TheHopeTarot",
+    "theme_documentation_url": "https://thehopetarot.com",
+    "theme_support_url": "https://thehopetarot.com"
+  },
+  {
+    "name": "Brand & Business info",
+    "settings": [
+      { "type": "paragraph", "content": "These feed the site logo, structured data and search results. Fill them in once and they apply everywhere." },
+      { "type": "text", "id": "brand_name", "label": "Brand name", "default": "TheHopeTarot" },
+      { "type": "image_picker", "id": "brand_logo", "label": "Brand logo (square works best)" },
+      { "type": "textarea", "id": "brand_description", "label": "Brand description", "default": "TheHopeTarot blends authentic Vedic astrology, tarot and numerology with a warm, modern experience — offering personalised reports, free calculators and 1:1 consultations." },
+      { "type": "text", "id": "contact_email", "label": "Contact email", "default": "crystalsandmore2026@gmail.com" },
+      { "type": "text", "id": "contact_phone", "label": "Contact phone" }
+    ]
+  },
+  {
+    "name": "Founder (Dr. Sneha Jain)",
+    "settings": [
+      { "type": "text", "id": "founder_name", "label": "Founder name", "default": "Dr. Sneha Jain" },
+      { "type": "text", "id": "founder_title", "label": "Founder title", "default": "Founder & Lead Astrologer" },
+      { "type": "textarea", "id": "founder_bio", "label": "Founder bio", "default": "Dr. Sneha Jain is the founder and lead astrologer of TheHopeTarot, guiding thousands of seekers with an approach that pairs traditional Vedic wisdom with compassionate, practical counsel." },
+      { "type": "image_picker", "id": "founder_image", "label": "Founder photo" }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      { "type": "paragraph", "content": "Brand palette (Terra Cotta Celestial). These override the theme's built-in defaults site-wide." },
+      { "type": "color", "id": "color_primary", "label": "Primary (buttons, anchors)", "default": "#86220f" },
+      { "type": "color", "id": "color_accent", "label": "Accent (tints, glows)", "default": "#a73924" },
+      { "type": "color", "id": "color_background", "label": "Page background", "default": "#fff8f6" }
+    ]
+  },
+  {
+    "name": "Social",
+    "settings": [
+      { "type": "url", "id": "social_instagram", "label": "Instagram URL" },
+      { "type": "url", "id": "social_facebook", "label": "Facebook URL" },
+      { "type": "url", "id": "social_youtube", "label": "YouTube URL" },
+      { "type": "url", "id": "social_x", "label": "X (Twitter) URL" },
+      { "type": "text", "id": "twitter_handle", "label": "X/Twitter handle (without @)" }
+    ]
+  },
+  {
+    "name": "SEO / Social sharing",
+    "settings": [
+      { "type": "text", "id": "home_seo_title", "label": "Homepage title", "default": "TheHopeTarot — Vedic Astrology Reports, Calculators & Consultations", "info": "Shown in the browser tab and search results for the homepage." },
+      { "type": "text", "id": "home_seo_tagline", "label": "Homepage tagline (appended to title)", "default": "Ancient Wisdom, Modern Clarity" },
+      { "type": "image_picker", "id": "share_image", "label": "Default social share image (1200×630)" }
+    ]
+  }
+]

@@ -1,0 +1,271 @@
+<section id="tht-svc-testi-{{ section.id }}" class="tht-arcana-section tht-bg-parchment">
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+    <div aria-hidden="true" class="tht-svc-particles" data-tht-particles="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-section-head tht-reveal" data-tht-reveal="{{ section.id }}">
+      <p class="tht-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2>{{ section.settings.heading }}</h2>
+    </div>
+
+    {%- comment -%} Rating showcase (Static Flex Grid - 2 per row) {%- endcomment -%}
+    <div class="tht-svc-rating-row" data-tht-reveal="{{ section.id }}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'rating' -%}
+          <div class="tht-svc-rating-card" {{ block.shopify_attributes }}>
+            <div class="tht-svc-rating-number">{{ block.settings.number }}</div>
+            <div class="tht-svc-rating-stars">{{ block.settings.stars }}</div>
+            <div class="tht-svc-rating-source">{{ block.settings.source }}</div>
+            {%- if block.settings.sub != blank -%}
+              <div class="tht-svc-rating-sub">{{ block.settings.sub }}</div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%} Separator Heading for Testimonials {%- endcomment -%}
+    {%- if section.settings.testimonial_heading != blank -%}
+      <div class="tht-section-head tht-testi-separator tht-reveal" data-tht-reveal="{{ section.id }}">
+        <h2>{{ section.settings.testimonial_heading }}</h2>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Testimonial cards (Sliding Track - 1 per view) {%- endcomment -%}
+    <div class="tht-svc-testi-slider-viewport" data-tht-reveal="{{ section.id }}">
+      <div class="tht-svc-testi-track" id="testi-track-{{ section.id }}" data-speed="{{ section.settings.slider_speed }}">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'testimonial' -%}
+            <div class="tht-svc-testi-card" {{ block.shopify_attributes }}>
+              <div class="tht-svc-stars-rating">★★★★★</div>
+              <p>{{ block.settings.quote }}</p>
+              <p class="tht-svc-who">{{ block.settings.attribution }}</p>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-svc-testi-{{ section.id }} { overflow: hidden; }
+  #tht-svc-testi-{{ section.id }} .tht-svc-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  
+  /* Flexbox Layout for Ratings (Allows Wrapping) */
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-row {
+    display: flex; 
+    flex-wrap: wrap; 
+    justify-content: center; 
+    gap: 1.6rem; 
+    margin: 2.6rem 0 3rem;
+  }
+  
+  /* Slider Viewport and Track for Testimonials */
+  #tht-svc-testi-{{ section.id }} .tht-svc-testi-slider-viewport {
+    overflow: hidden; 
+    width: 100%;
+    /* Padding/Margin offsets to ensure hover box-shadows don't get cut off by hidden overflow */
+    padding: 20px 10px 40px 10px; 
+    margin: -20px -10px -20px -10px;
+  }
+  
+  #tht-svc-testi-{{ section.id }} .tht-svc-testi-track {
+    display: flex; 
+    flex-wrap: nowrap; 
+    gap: 1.6rem; 
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); 
+  }
+
+  /* Force exactly 2 columns for Rating Cards */
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-card {
+    flex: 0 0 calc(50% - 0.8rem); 
+    box-sizing: border-box;
+  }
+
+  /* Force exactly 1 column for Testimonial Cards (1 visible at a time) */
+  #tht-svc-testi-{{ section.id }} .tht-svc-testi-card {
+    flex: 0 0 100%; 
+    box-sizing: border-box;
+  }
+
+  /* Testimonial Separator Heading */
+  #tht-svc-testi-{{ section.id }} .tht-testi-separator {
+    margin: 4rem 0 1rem;
+    text-align: center;
+  }
+
+  /* Rating Card Styles */
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-card {
+    text-align: center; padding: 2rem 1.5rem;
+    background: #ffffff; border: 1px solid rgba(43,24,29,.08);
+    box-shadow: 0 4px 15px -5px rgba(0,0,0,.05); border-radius: 8px;
+    transition: transform .4s cubic-bezier(.25,1,.5,1), box-shadow .4s var(--tht-ease), border-color .4s var(--tht-ease);
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-card:hover {
+    transform: translateY(-8px) scale(1.02); border-color: var(--tht-wine);
+    box-shadow: 0 30px 50px -20px rgba(43,24,29,.15);
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-number {
+    font-family: var(--tht-font-display); font-size: 2.8rem; font-weight: 600;
+    color: var(--tht-wine); line-height: 1;
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-stars {
+    color: var(--tht-wine); letter-spacing: .15em; font-size: 1rem; margin: .6rem 0 .5rem;
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-source {
+    font-family: var(--tht-font-label); font-size: .7rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--tht-ink-on-light);
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-rating-sub {
+    font-size: .74rem; color: var(--tht-ink-on-light-soft); margin-top: .3rem; opacity: .85;
+  }
+  
+  /* Testimonial Card Styles */
+  #tht-svc-testi-{{ section.id }} .tht-svc-testi-card {
+    background: #ffffff; border: 1px solid rgba(43,24,29,.08);
+    box-shadow: 0 4px 15px -5px rgba(0,0,0,.05); border-radius: 6px; padding: 1.9rem;
+    transition: transform .4s cubic-bezier(.25,1,.5,1), box-shadow .4s var(--tht-ease);
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-testi-card:hover {
+    transform: translateY(-6px) scale(1.02); box-shadow: 0 25px 40px -15px rgba(43,24,29,.1);
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-stars-rating {
+    color: var(--tht-wine); font-size: .85rem; letter-spacing: .1em; margin-bottom: .9rem;
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-testi-card > p:first-of-type {
+    font-family: var(--tht-font-display); font-style: italic; font-size: 1.15rem;
+    line-height: 1.5; color: var(--tht-ink-on-light); margin-bottom: 1.1rem;
+  }
+  #tht-svc-testi-{{ section.id }} .tht-svc-who {
+    font-family: var(--tht-font-label); font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--tht-ink-on-light-soft); margin: 0;
+  }
+  
+  /* Mobile Queries */
+  @media (max-width: 550px) {
+    #tht-svc-testi-{{ section.id }} .tht-svc-rating-row,
+    #tht-svc-testi-{{ section.id }} .tht-svc-testi-track { 
+      gap: 1rem; 
+    }
+    #tht-svc-testi-{{ section.id }} .tht-svc-rating-card {
+      flex: 0 0 calc(50% - 0.5rem); 
+    }
+    #tht-svc-testi-{{ section.id }} .tht-svc-testi-card {
+      flex: 0 0 100%; 
+    }
+    #tht-svc-testi-{{ section.id }} .tht-svc-rating-card {
+      padding: 1.5rem 1rem;
+    }
+    #tht-svc-testi-{{ section.id }} .tht-svc-testi-card {
+      padding: 1.25rem;
+    }
+    #tht-svc-testi-{{ section.id }} .tht-svc-rating-number {
+      font-size: 2.2rem;
+    }
+    #tht-svc-testi-{{ section.id }} .tht-svc-testi-card > p:first-of-type {
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<script>
+(function(){
+  var root = document.getElementById('tht-svc-testi-{{ section.id }}');
+  if(!root) return;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
+  // Reveal Logic
+  root.querySelectorAll('.tht-reveal').forEach(function(el){
+    if(rm){ el.classList.add('tht-visible'); return; }
+    new IntersectionObserver(function(e,o){ e.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('tht-visible'); o.unobserve(en.target); } }); },{threshold:.15}).observe(el);
+  });
+  
+  var frame = root.querySelector('[data-tht-frame]');
+  if(frame){ new IntersectionObserver(function(entries){ entries.forEach(function(entry){ if(entry.isIntersecting) entry.target.classList.add('tht-in-view'); }); },{threshold:.2}).observe(frame); }
+  
+  var stars = root.querySelector('[data-tht-stars]');
+  if(stars && !rm){ for(var i=0;i<30;i++){ var s=document.createElement('span'); s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%'; s.style.animationDelay=Math.random()*8+'s'; stars.appendChild(s); } }
+  var particles = root.querySelector('[data-tht-particles]');
+  if(particles && !rm){ for(var i=0;i<4;i++){ var p=document.createElement('div'); p.className='tht-particle'; p.style.left=Math.random()*100+'%'; p.style.animationDuration=(Math.random()*3+6)+'s'; p.style.animationDelay=Math.random()*5+'s'; particles.appendChild(p); } }
+
+  // Auto-Sliding Carousel Logic (Slide 1 card at a time)
+  var track = root.querySelector('.tht-svc-testi-track');
+  if (track && !rm) {
+    var cards = track.querySelectorAll('.tht-svc-testi-card');
+    if (cards.length > 1) { // Changed to trigger if more than 1 card exists
+      var currentIndex = 0;
+      var speed = parseFloat(track.getAttribute('data-speed')) || 3;
+      var isHovered = false;
+      
+      // Pause slider when hovering over testimonials
+      track.addEventListener('mouseenter', function() { isHovered = true; });
+      track.addEventListener('mouseleave', function() { isHovered = false; });
+      track.addEventListener('touchstart', function() { isHovered = true; }, {passive: true});
+      track.addEventListener('touchend', function() { isHovered = false; }, {passive: true});
+      
+      setInterval(function() {
+        if (isHovered) return;
+        
+        // Only 1 item is visible at a time now
+        var maxIndex = cards.length - 1; 
+        if (maxIndex <= 0) return;
+        
+        currentIndex++;
+        if (currentIndex > maxIndex) {
+          currentIndex = 0; // Rewind back to the start smoothly
+        }
+        
+        // Calculate dynamic shift width to account for responsive scaling
+        var cardWidth = cards[0].offsetWidth;
+        var gap = parseFloat(window.getComputedStyle(track).gap) || 0;
+        var moveAmount = cardWidth + gap;
+        
+        track.style.transform = 'translateX(-' + (currentIndex * moveAmount) + 'px)';
+      }, speed * 1000);
+    }
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "SVC Testimonials",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Words From Clients" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Trusted across 70+ countries" },
+    { "type": "text", "id": "testimonial_heading", "label": "Testimonial Heading", "default": "What Our Clients Say" },
+    { "type": "range", "id": "slider_speed", "label": "Slider speed (seconds)", "min": 2, "max": 10, "step": 1, "default": 3 },
+    { "type": "checkbox", "id": "show_particles", "label": "Show decorative particles", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "rating",
+      "name": "Rating Card",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "4.9" },
+        { "type": "text", "id": "stars", "label": "Stars", "default": "★★★★★" },
+        { "type": "text", "id": "source", "label": "Source", "default": "Google Rating" },
+        { "type": "text", "id": "sub", "label": "Sub-text" }
+      ]
+    },
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Quote", "default": "\"She has been a life saviour for me.\"" },
+        { "type": "text", "id": "attribution", "label": "Attribution", "default": "Divya C. — JustDial Review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,253 @@
+{%- comment -%}
+  Section: Reviews (#13)
+  Clean glass review cards with star ratings and scroll-reveal + hover lift.
+  Each review is a block (quote, name, detail, rating, optional avatar). Emits
+  aggregateRating structured data for SEO/AEO when an average is provided.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-reviews section" id="{{ section.settings.anchor | default: 'reviews' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+
+    {%- if section.settings.rating_avg != blank -%}
+      <div class="hth-reviews__summary reveal">
+        <span class="hth-reviews__stars" aria-hidden="true">
+          {%- for i in (1..5) -%}{% render 'icon', name: 'star', size: 22 %}{%- endfor -%}
+        </span>
+        <span class="hth-reviews__avg">{{ section.settings.rating_avg }}</span>
+        {%- if section.settings.rating_count != blank -%}<span class="text-muted">from {{ section.settings.rating_count }} reviews</span>{%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hth-reviews__grid" style="--cols: {{ section.settings.columns }};">
+      {%- for block in section.blocks -%}
+        <figure class="hth-reviews__card glass card card--hover reveal"
+                style="--reveal-delay:{{ forloop.index0 | modulo: section.settings.columns | times: 90 }}ms"
+                {{ block.shopify_attributes }}>
+          <span class="hth-reviews__quote-mark" aria-hidden="true">{% render 'icon', name: 'quote', size: 30 %}</span>
+          {%- if block.settings.rating > 0 -%}
+            <div class="hth-reviews__rating" aria-label="{{ block.settings.rating }} out of 5 stars">
+              {%- for i in (1..5) -%}
+                <span class="{% if i <= block.settings.rating %}is-on{% endif %}">{% render 'icon', name: 'star', size: 16 %}</span>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          <blockquote class="hth-reviews__text">{{ block.settings.quote }}</blockquote>
+          <figcaption class="hth-reviews__author">
+            {%- if block.settings.avatar != blank -%}
+              <img class="hth-reviews__avatar" src="{{ block.settings.avatar | image_url: width: 96 }}" alt="{{ block.settings.name | escape }}" loading="lazy" width="48" height="48">
+            {%- else -%}
+              <span class="hth-reviews__avatar hth-reviews__avatar--initial">{{ block.settings.name | slice: 0 }}</span>
+            {%- endif -%}
+            <span>
+              <span class="hth-reviews__name">{{ block.settings.name }}</span>
+              {%- if block.settings.detail != blank -%}<span class="hth-reviews__detail text-muted">{{ block.settings.detail }}</span>{%- endif -%}
+            </span>
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} aggregateRating structured data (AEO/SEO) {%- endcomment -%}
+{%- if section.settings.rating_avg != blank and section.settings.rating_count != blank -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": {{ settings.brand_name | default: shop.name | json }},
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": {{ section.settings.rating_avg | json }},
+      "reviewCount": {{ section.settings.rating_count | json }},
+      "bestRating": "5"
+    }
+  }
+  </script>
+{%- endif -%}
+
+{%- stylesheet -%}
+.hth-reviews__summary { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+.hth-reviews__stars { display: inline-flex; color: var(--color-secondary-container); }
+.hth-reviews__stars svg { fill: currentColor; }
+.hth-reviews__avg { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--color-primary); }
+.hth-reviews__grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--gutter); }
+.hth-reviews__card { position: relative; padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--radius-xl); gap: 1rem; overflow: hidden; }
+.hth-reviews__quote-mark { position: absolute; top: 1.25rem; right: 1.25rem; color: var(--color-primary); opacity: 0.18; }
+.hth-reviews__rating { display: flex; gap: 0.15rem; color: var(--color-outline-variant); }
+.hth-reviews__rating .is-on { color: var(--color-secondary-container); }
+.hth-reviews__rating .is-on svg { fill: currentColor; }
+.hth-reviews__text { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-style: italic; line-height: 1.55; color: var(--color-on-surface); }
+.hth-reviews__author { display: flex; align-items: center; gap: 0.85rem; margin-top: auto; padding-top: 0.5rem; }
+.hth-reviews__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.hth-reviews__avatar--initial { display: inline-flex; align-items: center; justify-content: center; background: rgba(134,34,15,0.12); color: var(--color-primary); font-family: var(--font-display); font-size: 1.3rem; text-transform: uppercase; }
+.hth-reviews__name { display: block; font-family: var(--font-display); font-size: 1.05rem; color: var(--color-on-surface); }
+.hth-reviews__detail { display: block; font-size: 0.88rem; }
+@media (max-width: 900px) { .hth-reviews__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .hth-reviews__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Reviews",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "reviews"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Kind words"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Loved by Seekers Everywhere"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Real stories from people who found clarity with TheHopeTarot."
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Rating summary (optional, adds SEO rating)"
+    },
+    {
+      "type": "text",
+      "id": "rating_avg",
+      "label": "Average rating",
+      "default": "4.9"
+    },
+    {
+      "type": "text",
+      "id": "rating_count",
+      "label": "Review count",
+      "default": "2,140"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "The report was uncannily accurate and the guidance genuinely changed how I approached a big decision."
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "label": "Stars",
+          "default": 5
+        },
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Avatar (optional)"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Name",
+          "default": "Ananya S."
+        },
+        {
+          "type": "text",
+          "id": "detail",
+          "label": "Detail",
+          "default": "Career Report • Mumbai"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reviews",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "name": "Ananya S.",
+            "detail": "Career Report • Mumbai"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "name": "Rohan M.",
+            "detail": "Consultation • Bengaluru",
+            "quote": "Dr. Sneha was warm, precise and deeply insightful. I left the session with real clarity."
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "name": "Priya K.",
+            "detail": "Love & Marriage Report • Delhi",
+            "quote": "Beautifully written and thoughtful. It felt like it was made just for me — because it was."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,937 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "home_free_question_cta": {
+      "type": "tht-free-question-cta",
+      "blocks": {
+        "h1": {
+          "type": "highlight",
+          "settings": {
+            "text": "100% free & confidential"
+          }
+        },
+        "h2": {
+          "type": "highlight",
+          "settings": {
+            "text": "Answered on WhatsApp"
+          }
+        },
+        "h3": {
+          "type": "highlight",
+          "settings": {
+            "text": "Personal, honest guidance"
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      "settings": {
+        "eyebrow": "One Free Question",
+        "heading": "Your one free question, answered by Dr. Sneha Jain",
+        "description": "Ask what's weighing on you and receive honest, personal tarot guidance — delivered straight to your WhatsApp. No cost, no pressure.",
+        "content_alignment": "center",
+        "overlay_color": "#2b181d",
+        "overlay_opacity": 60,
+        "button_text": "Ask Your Free Question",
+        "button_link": "shopify://pages/chat",
+        "button_new_tab": false,
+        "show_particles": true
+      }
+    },
+    "tht_hero": {
+      "type": "tht-hero",
+      "settings": {
+        "heading": "Dr. Sneha Jain",
+        "heading_highlight": "Every Answer You Seek Begins Here",
+        "heading_subline": "Through Tarot & Spiritual Wisdom",
+        "author_name": "",
+        "lede": "PhD in Spiritual Healing · Reiki Grandmaster · Trusted by 50,000+ clients in 70+ countries",
+        "widget_icon_image": "shopify://shop_images/pink-tarot-cards-icon.png",
+        "widget_title": "One Free Question",
+        "widget_text": "What's on your mind?",
+        "widget_cta": "Ask Your Free Question",
+        "widget_link": "shopify://pages/chat",
+        "widget_open_new_tab": true,
+        "highlight_widget": true,
+        "trust_line": "Experience the guidance over 500,000+ seekers have claimed their FREE answers. So what are you waiting for Ask your first Tarot question now!!",
+        "portrait_image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_04_55_29_PM_4193eee3-c10d-4cac-9f80-b10203214df3.png",
+        "portrait_alt": "Dr. Sneha Jain, founder of The Hope Tarot, Ph.D. in Spiritual Healing and Certified Reiki Grandmaster",
+        "portrait_label": "Founder",
+        "portrait_caption": "Dr. Sneha Jain",
+        "show_particles": true,
+        "show_scroll_indicator": true
+      }
+    },
+    "tht_trust_strip": {
+      "type": "tht-trust-strip",
+      "blocks": {
+        "trust_1": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "globe",
+            "text": "20+ years of experience"
+          }
+        },
+        "trust_2": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "shield",
+            "text": "Easy Effective remedies"
+          }
+        },
+        "trust_3": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "star",
+            "text": "Honest, Accurate Guidance"
+          }
+        },
+        "trust_4": {
+          "type": "trust_item",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Lasting Transformations"
+          }
+        }
+      },
+      "block_order": [
+        "trust_1",
+        "trust_2",
+        "trust_3",
+        "trust_4"
+      ],
+      "settings": {
+        "background_color": "#f9e9ed",
+        "icon_color": "#9e4259",
+        "text_color": "#4f3c41",
+        "desktop_padding_top": 28,
+        "desktop_padding_bottom": 28,
+        "mobile_padding_top": 20,
+        "mobile_padding_bottom": 20
+      }
+    },
+    "tht_svc_home_demo_xYiEab": {
+      "type": "tht-svc-home-demo",
+      "blocks": {
+        "service_card_bxKqHa": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/A_Timeless_Wedding_Moment__Love_in_Every_Detail.jfif.jpg",
+            "image_alt": "",
+            "title": "Love / Marriage / Divorce / Reconciliation Reading",
+            "description": "",
+            "link": "",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "cup"
+          }
+        },
+        "service_card_nPH4cg": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_cos2j7cos2j7cos2_11zon.png",
+            "image_alt": "",
+            "title": "Career & Finance Reading",
+            "description": "",
+            "link": "",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "cup"
+          }
+        },
+        "service_card_7WmGbJ": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Generated_image_1.png",
+            "image_alt": "",
+            "title": "Tarot & Oracle Reading",
+            "description": "",
+            "link": "",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "cup"
+          }
+        },
+        "service_card_EhLxtN": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Post_by_talonabraxas_3_images_349d1a89-4afd-4fe6-9a36-f37e90eab993.jpg",
+            "image_alt": "",
+            "title": "Evil Eye & Nazar Dosha Reading",
+            "description": "",
+            "link": "",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "cup"
+          }
+        }
+      },
+      "block_order": [
+        "service_card_bxKqHa",
+        "service_card_nPH4cg",
+        "service_card_7WmGbJ",
+        "service_card_EhLxtN"
+      ],
+      "name": "THT Home Services",
+      "settings": {
+        "heading": "Readings By Dr. Sneha Jain",
+        "show_subheading": false,
+        "dek": "I offer honest, practical readings to help you get a clearer picture of where things stand.",
+        "default_booking_link": "shopify://pages/services",
+        "show_explore_more": true,
+        "explore_more_text": "Explore More",
+        "explore_more_link": "",
+        "explore_more_new_tab": false,
+        "desktop_columns": 5,
+        "card_gap": 8,
+        "bg_class": "tht-bg-dim",
+        "show_particles": true
+      }
+    },
+    "tht_awards": {
+      "type": "tht-awards",
+      "blocks": {
+        "award_XXBqJd": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_48_2i05_PM.png",
+            "image_alt": "Dr. Sneha Jain receiving the Millennium Award",
+            "image_position": "center center",
+            "mobile_image_position": "center top",
+            "media_badge": "Global Icon Award 2024",
+            "overlay_text": "award",
+            "overlay_text_color": "#ffffff",
+            "image_overlay_color": "#2b181d",
+            "image_overlay_opacity": 25,
+            "card_icon_alt": "Award icon",
+            "card_icon_width": 42,
+            "year": "2024",
+            "title": "Best Tarot Coach",
+            "body": "Dr.  Sneha Jain was honored as the Best Tarot Coach Reader at the Global Icon Awards 2024. The award was presented by the esteemed guest, Mrs. Shilpa Shetty.",
+            "badge": "Global Icon Award",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true,
+            "card_accent_color": "#c9a657",
+            "card_background": "#ffffff",
+            "card_heading_color": "#2b181d",
+            "card_body_color": "#665157"
+          }
+        },
+        "award_cjF8YY": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_102_39_103_PM.png",
+            "image_alt": "Dr. Sneha Jain receiving the Millennium Award",
+            "image_position": "center center",
+            "mobile_image_position": "center top",
+            "media_badge": "The Crystal Awards 2024",
+            "overlay_text": "award",
+            "overlay_text_color": "#ffffff",
+            "image_overlay_color": "#2b181d",
+            "image_overlay_opacity": 25,
+            "card_icon_alt": "Award icon",
+            "card_icon_width": 42,
+            "year": "2024",
+            "title": "The Crystal Awards",
+            "body": "Dr. Sneha Jain was honored by the crystal  Awards 2024. The award was presented by the esteemed guest, Mis. Ameesha Patel.",
+            "badge": "The Crystal Awards",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true,
+            "card_accent_color": "#c9a657",
+            "card_background": "#ffffff",
+            "card_heading_color": "#2b181d",
+            "card_body_color": "#665157"
+          }
+        },
+        "award_1": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_199_14_PM.png",
+            "image_alt": "Dr. Sneha Jain receiving the Millennium Award",
+            "image_position": "center center",
+            "mobile_image_position": "center top",
+            "media_badge": "Millennium Business Award 2023",
+            "overlay_text": "award",
+            "overlay_text_color": "#ffffff",
+            "image_overlay_color": "#2b181d",
+            "image_overlay_opacity": 25,
+            "card_icon_alt": "Award icon",
+            "card_icon_width": 42,
+            "year": "2023",
+            "title": "Best Tarot Card Reader In Delhi NCR",
+            "body": "Presented at the Millennium Business Awards for outstanding contribution to spiritual guidance and being the best tarot card reader in Delhi NCR — recognizing two decades of honest, life-changing readings.",
+            "badge": "Millennium Business Award 2023",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true,
+            "card_accent_color": "#c9a657",
+            "card_background": "#ffffff",
+            "card_heading_color": "#2b181d",
+            "card_body_color": "#665157"
+          }
+        },
+        "award_6EBQjg": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_06_-37_45_PM.png",
+            "image_alt": "Dr. Sneha Jain receiving the Millennium Award",
+            "image_position": "center center",
+            "mobile_image_position": "center top",
+            "media_badge": "International Business Awards 2024",
+            "overlay_text": "award",
+            "overlay_text_color": "#ffffff",
+            "image_overlay_color": "#2b181d",
+            "image_overlay_opacity": 25,
+            "card_icon_alt": "Award icon",
+            "card_icon_width": 42,
+            "year": "2024",
+            "title": "Best Crystal Healer in North India",
+            "body": "Dr. Sneha Jain was honored as the Best Crystal Healer in North India at the International Business Award 2024. The award was presented by the esteemed guest, Mrs. Sonali Bendre.",
+            "badge": "International Business Awards 2024",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true,
+            "card_accent_color": "#c9a657",
+            "card_background": "#ffffff",
+            "card_heading_color": "#2b181d",
+            "card_body_color": "#665157"
+          }
+        },
+        "award_9gW8a6": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_23_0i-8_PM.png",
+            "image_alt": "Dr. Sneha Jain receiving the Millennium Award",
+            "image_position": "center center",
+            "mobile_image_position": "center top",
+            "media_badge": "National Prestige Award",
+            "overlay_text": "award",
+            "overlay_text_color": "#ffffff",
+            "image_overlay_color": "#2b181d",
+            "image_overlay_opacity": 25,
+            "card_icon_alt": "Award icon",
+            "card_icon_width": 42,
+            "year": "2025",
+            "title": "Best Spiritual Guide and Life Coach",
+            "body": "Dr. Sneha Jain was honored as the Best Spiritual Guide & Life Coach in New Delhi at  National Prestige Awards 2025.\nThe award was presented by the esteemed guest, Ms. Esha Deol, recognizing her excellence in holistic healing and her unwavering commitment to spiritual wellness.",
+            "badge": "National Prestige Award",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true,
+            "card_accent_color": "#c9a657",
+            "card_background": "#ffffff",
+            "card_heading_color": "#2b181d",
+            "card_body_color": "#665157"
+          }
+        },
+        "press_1": {
+          "type": "press",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_x71xu1x71xu1nnx7h1x.png",
+            "image_alt": "Dr. Sneha Jain featured in the news",
+            "image_position": "center center",
+            "mobile_image_position": "center top",
+            "media_badge": "ABP News: Live Show",
+            "overlay_text": "press",
+            "overlay_text_color": "#ffffff",
+            "image_overlay_color": "#2b181d",
+            "image_overlay_opacity": 25,
+            "publication_icon": "shopify://shop_images/abp-seeklogo.svg",
+            "publication_icon_alt": "Publication logo",
+            "publication_icon_width": 64,
+            "publication": "ABP News: Live",
+            "headline": "Glimpse Of One Of The Live Shows On ABP News: 25 May 2025",
+            "excerpt": "Dr. Sneha Jain appeared live on ABP News for a special discussion on Shani’s powerful transition into Pisces. She shared her expert insights into the significance of this major planetary movement, its possible influence on different zodiac signs.",
+            "link_text": "Read feature",
+            "link": "",
+            "open_new_tab": true,
+            "card_accent_color": "#9e4259",
+            "card_background": "#ffffff",
+            "card_heading_color": "#2b181d",
+            "card_body_color": "#665157"
+          }
+        }
+      },
+      "block_order": [
+        "award_XXBqJd",
+        "award_cjF8YY",
+        "award_1",
+        "award_6EBQjg",
+        "award_9gW8a6",
+        "press_1"
+      ],
+      "settings": {
+        "eyebrow": "Awards & Recognition",
+        "eyebrow_size": 22,
+        "eyebrow_mobile_size": 18,
+        "heading": "",
+        "description": "",
+        "cta_text": "",
+        "cta_link": "https://wa.me/917428474800",
+        "background_color": "#fff2f5",
+        "card_background": "#ffffff",
+        "heading_color": "#2b181d",
+        "body_color": "#665157",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "card_radius": 12,
+        "image_height": 380,
+        "mobile_image_height_v3": 360,
+        "mobile_autoplay": true,
+        "mobile_autoplay_speed": 4,
+        "show_particles": true,
+        "show_corners": false,
+        "padding_top": 24,
+        "padding_bottom": 24,
+        "mobile_padding_top_v2": 24,
+        "mobile_padding_bottom_v2": 24
+      }
+    },
+    "tht_about_R6Ygpy": {
+      "type": "tht-about",
+      "blocks": {
+        "credential_A3FdGM": {
+          "type": "credential",
+          "settings": {
+            "text": "Ph.D., Spiritual Healing"
+          }
+        },
+        "credential_piMXbh": {
+          "type": "credential",
+          "settings": {
+            "text": "Reiki Grandmaster"
+          }
+        }
+      },
+      "block_order": [
+        "credential_A3FdGM",
+        "credential_piMXbh"
+      ],
+      "name": "THT About",
+      "settings": {
+        "eyebrow": "The Reader Behind The Cards",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_lines": true,
+        "heading": "Meet Dr. Sneha Jain: Person Behind the Readings, Hope and Healing",
+        "body_text": "Dr. Sneha Jain holds a Ph.D. in Spiritual Healing, though her journey began long before any formal qualification—with a personal search for answers, healing, and deeper meaning. Over the past two decades, she has guided people through some of their most personal questions about love, relationships, career, etc. What gives her work its true purpose is witnessing transformation—not only in people’s circumstances, but also in the way they see themselves. Helping individuals rediscover their inner strength, rebuild their confidence, and grow into the best version of themselves remains the most meaningful part of her journey.",
+        "quote": "",
+        "quote_author": "Dr. Sneha Jain",
+        "portrait": "shopify://shop_images/ChatGPT_Image_Jul_15_2026_03_29_21_PM.png",
+        "portrait_alt": "Dr. Sneha Jain at The Hope Tarot",
+        "desktop_padding_top": 28,
+        "desktop_padding_bottom": 28,
+        "mobile_padding_top": 20,
+        "mobile_padding_bottom": 20,
+        "cta_text": "Read Her Full Story",
+        "cta_link": "",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "show_particles": true
+      }
+    },
+    "tht_crystals": {
+      "type": "tht-crystals",
+      "blocks": {
+        "concern_link_wPnXyr": {
+          "type": "concern_link",
+          "settings": {
+            "label": "Love",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/love-marriage/"
+          }
+        },
+        "concern_link_dnAqFe": {
+          "type": "concern_link",
+          "settings": {
+            "label": "Career",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/career-finance/"
+          }
+        },
+        "concern_link_aXMRN6": {
+          "type": "concern_link",
+          "settings": {
+            "label": "health",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/health-pregnancy/"
+          }
+        },
+        "concern_link_f7cTCE": {
+          "type": "concern_link",
+          "settings": {
+            "label": "Evil eye",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/evil-eye-nazar-dosha/"
+          }
+        },
+        "concern_link_wiBW7z": {
+          "type": "concern_link",
+          "settings": {
+            "label": "VIsa",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/visa-travel-abroad-settlement/"
+          }
+        },
+        "concern_link_6iGBmb": {
+          "type": "concern_link",
+          "settings": {
+            "label": "pregnancy",
+            "link": "https://crystalsandmore.in/product-category/shop-by-problem/health-pregnancy/"
+          }
+        }
+      },
+      "block_order": [
+        "concern_link_wPnXyr",
+        "concern_link_dnAqFe",
+        "concern_link_aXMRN6",
+        "concern_link_f7cTCE",
+        "concern_link_wiBW7z",
+        "concern_link_6iGBmb"
+      ],
+      "settings": {
+        "eyebrow": "Crystals For Every Concern",
+        "eyebrow_size": 17,
+        "eyebrow_mobile_size": 12,
+        "show_eyebrow_line": false,
+        "heading": "Your Concern Is Personal. Your Crystal Should Be Too.",
+        "description": "Choose what you need support with.",
+        "cta_text": "Shop All Crystals",
+        "cta_link": "",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_28_2026_02_09_56_PM.png",
+        "mobile_image": "shopify://shop_images/ChatGPT_Image_Jul_28_2026_02_09_56_PM.png",
+        "image_alt": "Handpicked healing crystals from The Hope Tarot",
+        "slideshow_autoplay": true,
+        "slideshow_interval": 5,
+        "fade_duration": 800,
+        "pause_on_hover": true,
+        "show_slide_dots": true,
+        "crystal_home_link": "https://crystalsandmore.in/",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "collection": "",
+        "max_products": 3
+      }
+    },
+    "tht_achievements": {
+      "type": "tht-achievements",
+      "blocks": {
+        "review_ktC6Yf": {
+          "type": "review",
+          "settings": {
+            "rating": "4.9",
+            "show_stars": true,
+            "brand_icon": "shopify://shop_images/search_42c7d938-b147-48ea-be5f-e1476d4148b1.png",
+            "company_name": "Google",
+            "review_count": "725+",
+            "review_count_date": "Jul 2026",
+            "link": "https://www.google.com/search?q=the+hope+tarot&ie=UTF-8#lrd=0x390cfb1dda8b13b9:0x48fd634c029c1f66,1,,,,"
+          }
+        },
+        "review_k9XhFa": {
+          "type": "review",
+          "settings": {
+            "rating": "4.7",
+            "show_stars": true,
+            "brand_icon": "shopify://shop_images/justdial-icon-filleder-256.png",
+            "company_name": "Justdial",
+            "review_count": "750+",
+            "review_count_date": "Jul 2026",
+            "link": "https://www.justdial.com/Delhi/The-Hope-Tarot-Near-Dcp-Office-Shalimar-Park/011PXX11-XX11-160518222412-X1U6_BZDET"
+          }
+        },
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "icon": "people",
+            "number": 50,
+            "suffix": "K+",
+            "label": "Paid Clients"
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "icon": "globe",
+            "number": 70,
+            "suffix": "+",
+            "label": "Countries Reached"
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "icon": "clock",
+            "number": 20,
+            "suffix": "+",
+            "label": "Years Experience"
+          }
+        },
+        "stat_4": {
+          "type": "stat",
+          "settings": {
+            "icon": "star",
+            "number": 35,
+            "suffix": "K+",
+            "label": "Reviews"
+          }
+        }
+      },
+      "block_order": [
+        "review_ktC6Yf",
+        "review_k9XhFa",
+        "stat_1",
+        "stat_2",
+        "stat_3",
+        "stat_4"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-dark",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "show_particles": true,
+        "eyebrow": "Our Achievements",
+        "eyebrow_size": 22,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_lines": true,
+        "reviews_heading": "Review Rating",
+        "reviews_subheading": ""
+      }
+    },
+    "tht_testimonials": {
+      "type": "tht-testimonials",
+      "blocks": {
+        "image_review_imhkk6": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Aug_3_2026_03_25_15_PM.png",
+            "alt_text": ""
+          }
+        },
+        "image_review_RyXNJx": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Aug_3_2026_03_23_25_PM.png",
+            "alt_text": ""
+          }
+        },
+        "image_review_e7eWnr": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Aug_3_2026_03_20_41_PM.png",
+            "alt_text": ""
+          }
+        },
+        "image_review_pPX7Kp": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_28_2026_02_20_01_PM_2.png",
+            "alt_text": ""
+          }
+        },
+        "image_review_CLrh4K": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_28_2026_02_20_01_PM_1.png",
+            "alt_text": ""
+          }
+        },
+        "image_review_hdBXPh": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_28_2026_02_20_01_PM_3.png",
+            "alt_text": ""
+          }
+        },
+        "image_review_tpe4PU": {
+          "type": "image_review",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Aug_3_2026_03_11_10_PM.png",
+            "alt_text": ""
+          }
+        }
+      },
+      "block_order": [
+        "image_review_imhkk6",
+        "image_review_RyXNJx",
+        "image_review_e7eWnr",
+        "image_review_pPX7Kp",
+        "image_review_CLrh4K",
+        "image_review_hdBXPh",
+        "image_review_tpe4PU"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_lines": false,
+        "heading": "Real Reviews From Real Clients",
+        "description": "Trusted by 50,000+ clients across 70+ countries for spiritual clarity and profound life guidance.",
+        "card_max_width": 500,
+        "image_ratio": "3 / 4",
+        "image_fit": "contain",
+        "enable_autoplay": true,
+        "autoplay_speed": 8,
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "card_background": "#ffffff"
+      }
+    },
+    "home_story_cta": {
+      "type": "tht-home-story-cta",
+      "settings": {
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_27_2026_03_02_05_PM.png",
+        "image_alt": "The Hope Tarot Free Question Guidance by Dr. Sneha Jain",
+        "image_link": "",
+        "image_link_new_tab": false,
+        "image_badge_text": "5,00,000+ Free Answers Claimed",
+        "image_position": "left",
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Personal Invitation",
+        "heading": "Over 5,00,000 people have claimed their One Free Question. What are you waiting for?",
+        "body_text": "Every journey begins with a single question. When I started this practice over twenty years ago, my intention was simple: to give people a quiet, safe space to find genuine clarity without judgement. If something has been weighing on your mind today, let me help you look closer.",
+        "button_label": "Ask Your Free Question",
+        "redirect_url": "shopify://pages/chat",
+        "show_particles": true
+      }
+    },
+    "tht_press_marquee": {
+      "type": "tht-press-marquee",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Featured Mentions & Publications",
+        "description": "",
+        "icon_1": "shopify://shop_images/images_3.png",
+        "icon_1_alt": "Hindustan Times",
+        "icon_1_link": "https://timesofindia.indiatimes.com/life-style/parenting/web-stories/friendship-day-compatible-zodiac-signs-that-can-be-best-friends/photostory/102455601.cms",
+        "icon_2": "shopify://shop_images/abp-seeklogo.svg",
+        "icon_2_alt": "ABP News",
+        "icon_2_link": "https://www.youtube.com/watch?v=VoCtRc5Gaws",
+        "icon_3": "shopify://shop_images/news18-logo-png_seeklogo-4295128.svg",
+        "icon_3_alt": "News18",
+        "icon_3_link": "https://www.news18.com/lifestyle/how-to-improve-your-intuition-and-get-in-touch-with-your-inner-wisdom-7897525.html?fbclid=PAZXh0bgNhZW0CMTEAc3J0YwZhcHBfaWQMMjU2MjgxMDQwNTU4AAGn39UF_7g2Gyp7x8e-KHmohdumsLpops10E1NSIbq8G7ci5TW0QGivKaIkE6M_aem_mqkbEqwGrrAHKHp4h9MFbg",
+        "icon_4": "shopify://shop_images/Zee_news_logo.svg",
+        "icon_4_alt": "Zee News",
+        "icon_4_link": "https://zeenews.india.com/photos/lifestyle/monthly-love-horoscope-for-february-2026-proposal-and-happiness-are-in-the-air-zodiacs-3013180?fbclid=PAb21jcATIMzJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAaeW8vP3X_BWo-Ep9jqb7fcdPM0nVl_oGu82kNTAXR7PYTWYis5__nJvNob22g_aem_YlWlX5jYlu67t6JAZgVyAA",
+        "icon_5": "shopify://shop_images/RADIOCITY.svg",
+        "icon_5_alt": "Radio City",
+        "icon_5_link": "https://youtu.be/cTB8H3UOizw?si=2CTvPuyzaMhz6cS8",
+        "icon_6": "shopify://shop_images/Brides_today.svg",
+        "icon_6_alt": "Brides Today",
+        "icon_6_link": "https://www.bridestoday.in/beauty-wellness/story/simple-vastu-tips-for-a-better-love-life-578466-2023-06-10",
+        "icon_height": 60,
+        "icon_width": 200,
+        "icon_gap": 36,
+        "icon_style": "original",
+        "animation_speed": 35,
+        "background_color": "#fdf0f3",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "tht_social": {
+      "type": "tht-social",
+      "blocks": {
+        "social_3": {
+          "type": "social_card",
+          "settings": {
+            "icon": "instagram",
+            "platform": "Instagram",
+            "stat_line": "804k followers",
+            "description": "Remedies, Daily Guidance & Live Sessions",
+            "link": "https://instagram.com/TheHopeTarot",
+            "open_new_tab": true
+          }
+        },
+        "social_1": {
+          "type": "social_card",
+          "settings": {
+            "icon": "youtube",
+            "platform": "YouTube",
+            "stat_line": "109k+ Family",
+            "description": "Mothly Horoscopes, tarot readings & Manifestations",
+            "link": "https://youtube.com/@TheHopeTarot",
+            "open_new_tab": true
+          }
+        },
+        "social_2": {
+          "type": "social_card",
+          "settings": {
+            "icon": "facebook",
+            "platform": "Facebook",
+            "stat_line": "595K+ Community",
+            "description": "Live sessions & daily updates",
+            "link": "https://www.facebook.com/sneha.psychic",
+            "open_new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "social_3",
+        "social_1",
+        "social_2"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Our Social Media Family",
+        "description": "This journey would not be the same without the love, trust, and constant support of my beautiful Social Media family",
+        "card_background": "#ffffff",
+        "accent_color": "#9e4259",
+        "card_gap": 20,
+        "card_radius": 8,
+        "show_corners": true,
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "mobile_padding_top": 32,
+        "mobile_padding_bottom": 32
+      }
+    },
+    "tht_cta": {
+      "type": "tht-cta",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Your answers are just a click away",
+        "description": "Ask your one free question now and take the first step towards clarity and transformation.",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_24_2026_01_27_10_AM.png",
+        "image_alt": "Online tarot guidance with Dr. Sneha Jain",
+        "image_link": "shopify://pages/chat",
+        "primary_text": "Ask Your One Free Question",
+        "primary_link": "shopify://pages/chat",
+        "secondary_text": "",
+        "secondary_link": "",
+        "show_particles": true
+      }
+    },
+    "contact_section_atH3MM": {
+      "type": "contact-section",
+      "blocks": {
+        "intro_EVicCX": {
+          "type": "intro",
+          "settings": {
+            "eyebrow": "Get In Touch",
+            "heading": "For Any Query Connect with us",
+            "description": ""
+          }
+        },
+        "contact_item_rHTqfr": {
+          "type": "contact_item",
+          "settings": {
+            "icon": "pin",
+            "label": "Location",
+            "value": "4/1460, Shalimar Park, Bhola Nath Nagar, Shahdara, Delhi",
+            "link": ""
+          }
+        },
+        "contact_item_WTfE4n": {
+          "type": "contact_item",
+          "settings": {
+            "icon": "mail",
+            "label": "E-mail",
+            "value": "thehopetarot08@gmail.com",
+            "link": ""
+          }
+        },
+        "contact_item_WtMdbj": {
+          "type": "contact_item",
+          "settings": {
+            "icon": "phone",
+            "label": "Phone",
+            "value": "+91 83779 47737",
+            "link": ""
+          }
+        },
+        "contact_item_yytC4C": {
+          "type": "contact_item",
+          "settings": {
+            "icon": "clock",
+            "label": "Our Timing",
+            "value": "Mon – Sun : 10:00 AM – 08:00 PM",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "intro_EVicCX",
+        "contact_item_rHTqfr",
+        "contact_item_WTfE4n",
+        "contact_item_WtMdbj",
+        "contact_item_yytC4C"
+      ],
+      "name": "THT Contact",
+      "settings": {
+        "eyebrow": "Get In Touch",
+        "heading": "Connect with us",
+        "description": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself.",
+        "default_location_label": "Location",
+        "default_location": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi",
+        "default_email_label": "E-mail",
+        "default_email": "thehopetarot@gmail.com",
+        "default_phone_label": "Phone",
+        "default_phone": "+91 83779 47737",
+        "default_timing_label": "Our Timing",
+        "default_timing": "Mon – Sun : 09:00 AM – 08:00 PM",
+        "show_field_labels": false,
+        "name_label": "Your Name",
+        "name_placeholder": "Your Name",
+        "email_label": "Your Email",
+        "email_placeholder": "Your Email",
+        "enable_phone_field": true,
+        "phone_required": true,
+        "country_code_label": "Country code",
+        "phone_label": "Your Phone Number",
+        "phone_placeholder": "Your Phone Number",
+        "phone_validation_message": "Enter 6–20 digits without the country code. Spaces, brackets and hyphens are allowed.",
+        "phone_help_text": "Select your country code, then enter your phone number.",
+        "message_label": "Your Message",
+        "message_placeholder": "Your Message",
+        "submit_text": "Send Message",
+        "sending_text": "Sending...",
+        "privacy_note": "Your information will only be used to respond to your enquiry.",
+        "error_heading": "Please check the information below:",
+        "ajax_error_message": "We could not send your message. Please try again.",
+        "success_message": "Thank you — Dr. Sneha's team will reach out shortly. ✿"
+      }
+    },
+    "free_claim_popup": {
+      "type": "tht-free-claim-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 20,
+        "eyebrow": "",
+        "heading": "Claim Your One Free Question",
+        "subheading": "Get honest, instant guidance from Dr. Sneha Jain. Ask your free tarot question now!",
+        "button_label": "Claim Free Question",
+        "redirect_url": "https://thehopetarot.in/pages/chat"
+      }
+    }
+  },
+  "order": [
+    "tht_hero",
+    "tht_trust_strip",
+    "tht_svc_home_demo_xYiEab",
+    "tht_awards",
+    "tht_about_R6Ygpy",
+    "home_free_question_cta",
+    "tht_crystals",
+    "tht_achievements",
+    "tht_testimonials",
+    "home_story_cta",
+    "tht_press_marquee",
+    "tht_social",
+    "tht_cta",
+    "contact_section_atH3MM",
+    "free_claim_popup"
+  ]
+}

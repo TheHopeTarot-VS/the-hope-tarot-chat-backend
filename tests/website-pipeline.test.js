@@ -167,3 +167,19 @@ test('safety-blocked website question schedules and sends no WhatsApp message', 
   assert.deepEqual(state.outbound, []);
   assert.equal(state.backgroundLabels.length, 0);
 });
+
+test('website rejects a punctuated greeting before duplicate lookup side effects or lead creation', { concurrency: false }, async () => {
+  reset();
+  state.priorLead = { session_id: 'original-lead', whatsapp_sent: true };
+  const res = response();
+  await chatHandler(request(validPayload({
+    sessionId: 'reading-test-004',
+    question: '?Hii',
+  })), res);
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.payload.code, 'question_required');
+  assert.deepEqual(state.insertedLeads, []);
+  assert.deepEqual(state.outbound, []);
+  assert.deepEqual(state.backgroundLabels, []);
+});

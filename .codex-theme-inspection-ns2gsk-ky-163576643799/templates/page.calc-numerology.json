@@ -1,0 +1,225 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "numerology",
+        "category": "numerology",
+        "eyebrow": "Free Numerology Tool",
+        "heading": "Numerology Calculator",
+        "intro": "Discover the two numbers that quietly shape your life — your Moolank and Bhagyank — in seconds.",
+        "purpose": "Your core personality, your ruling planet, and your lucky colour, day and numbers.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Numerology Calculator?",
+            "body": "<p>Numerology is the ancient study of the numbers behind your life. This calculator reduces your date of birth to two key single-digit numbers — your <strong>Moolank</strong> (psychic/root number, from the day you were born) and your <strong>Bhagyank</strong> (destiny number, from your full date of birth) — and maps each to a ruling planet.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Numerology Calculator works",
+            "body": "<p>Your birth day is added up and reduced to one digit for the Moolank; every digit of your full date of birth is summed and reduced for the Bhagyank. Each number 1–9 is ruled by a planet (Sun, Moon, Jupiter, Rahu, Mercury, Venus, Ketu, Saturn, Mars) that colours your temperament, lucky colour and lucky day.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Numerology Calculator online",
+            "body": "<ol><li>Enter your name and date of birth.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li><strong>Moolank</strong> reflects your instinctive nature — how you react and what drives you day to day.</li><li><strong>Bhagyank</strong> reflects your life direction and the opportunities that keep finding you.</li><li>When the two numbers are friendly, life tends to flow; when they clash, you feel the push-pull of two different pulls.</li><li>Your ruling planet unlocks a lucky colour, weekday and set of favourable numbers you can lean on.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> If your Moolank and Bhagyank are the same number, its qualities are doubled — a powerful but intense signature.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Instant, free snapshot of your core numbers.</li><li>Needs only your date of birth — no birth time.</li><li>Great first step into numerology.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>A summary, not a full numerology chart reading.</li><li>Doesn't include name-based numbers (see Name Numerology).</li></ul>"
+          }
+        },
+        "cmp": {
+          "type": "compare",
+          "settings": {
+            "heading": "How it compares",
+            "col_a": "Moolank",
+            "col_b": "Bhagyank",
+            "rows": "From your birth day only :: From your full date of birth\nYour day-to-day nature :: Your long-term destiny\nChanges the \"you\" people meet :: Shapes the path you walk"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc",
+        "cmp"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "What is Moolank and Bhagyank?",
+            "answer": "<p>Moolank is your root/psychic number from the day of birth; Bhagyank is your destiny number from your complete date of birth. Together they describe your nature and life direction.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Do I need my birth time?",
+            "answer": "<p>No — numerology uses only your date of birth, so you can get an accurate result without a birth time.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Numerology Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic numerology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Numerology Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Name Numerology Calculator",
+            "description": "Turn the letters of your name into three revealing numbers and see if they suit your birth number.",
+            "link": "/pages/name-numerology-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Destiny Number Calculator",
+            "description": "Add up your full date of birth to reveal your Bhagyank — your destiny number and life purpose.",
+            "link": "/pages/destiny-number-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

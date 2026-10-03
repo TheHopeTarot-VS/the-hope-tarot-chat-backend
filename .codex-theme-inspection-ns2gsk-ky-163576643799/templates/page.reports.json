@@ -1,0 +1,323 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "directory-hero",
+      "settings": {
+        "variant": "reports",
+        "eyebrow": "Personalized astrology reports",
+        "heading": "Guidance Written for Your Unique Journey",
+        "description": "Explore in-depth reports that translate your birth chart and numbers into clear, practical guidance for love, purpose, career and timing.",
+        "trust_line": "Private, personalized and thoughtfully prepared",
+        "primary_label": "Browse all reports",
+        "primary_link": "#reports",
+        "secondary_label": "Try free calculators",
+        "secondary_link": "/pages/free-calculators-1",
+        "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+        "image_alt": "Personalized astrology reports and celestial guidance",
+        "floating_label_one": "18 detailed reports",
+        "floating_label_two": "Made for your birth chart"
+      }
+    },
+    "directory": {
+      "type": "reports-directory",
+      "blocks": {
+        "rep1": {
+          "type": "report",
+          "settings": {
+            "category": "kundli",
+            "image_alt": "",
+            "title": "Premium Personalized Kundli",
+            "description": "Your complete life map — chart, Dasha timing, remedies & numerology.",
+            "price": "₹1,499",
+            "original_price": "₹2,999",
+            "badge": "Bestseller",
+            "link": "/pages/premium-personalized-kundli"
+          }
+        },
+        "rep2": {
+          "type": "report",
+          "settings": {
+            "category": "kundli",
+            "image_alt": "",
+            "title": "Soul Purpose Report",
+            "description": "Your soul's blueprint, karmic themes and dharmic direction.",
+            "price": "₹1,499",
+            "original_price": "₹2,999",
+            "badge": "Popular",
+            "link": "/pages/soul-purpose-report"
+          }
+        },
+        "rep3": {
+          "type": "report",
+          "settings": {
+            "category": "kundli",
+            "image_alt": "",
+            "title": "Lal Kitab Report",
+            "description": "Karmic debts and simple, everyday Lal Kitab remedies.",
+            "price": "₹1,299",
+            "original_price": "₹2,499",
+            "badge": "Practical",
+            "link": "/pages/lal-kitab-report"
+          }
+        },
+        "rep4": {
+          "type": "report",
+          "settings": {
+            "category": "kundli",
+            "image_alt": "",
+            "title": "Career Report",
+            "description": "Job, business or government — your clearest career direction.",
+            "price": "₹1,499",
+            "original_price": "₹2,999",
+            "badge": "Bestseller",
+            "link": "/pages/career-report"
+          }
+        },
+        "rep5": {
+          "type": "report",
+          "settings": {
+            "category": "kundli",
+            "image_alt": "",
+            "title": "Dhanyog Report",
+            "description": "Do you have a wealth yoga? A direct verdict and timing.",
+            "price": "₹1,299",
+            "original_price": "₹2,599",
+            "badge": "Wealth",
+            "link": "/pages/dhanyog-report"
+          }
+        },
+        "rep6": {
+          "type": "report",
+          "settings": {
+            "category": "transit",
+            "image_alt": "",
+            "title": "Varshphal Report",
+            "description": "A month-by-month forecast of your year through the Varshphal chart.",
+            "price": "₹1,199",
+            "original_price": "₹2,299",
+            "badge": "Yearly",
+            "link": "/pages/varshphal-report"
+          }
+        },
+        "rep7": {
+          "type": "report",
+          "settings": {
+            "category": "transit",
+            "image_alt": "",
+            "title": "2027 Yearly Horoscope Report",
+            "description": "Your 2027 across love, career, money and health — with lucky windows.",
+            "price": "₹999",
+            "original_price": "₹1,999",
+            "badge": "New",
+            "link": "/pages/2027-yearly-horoscope-report"
+          }
+        },
+        "rep8": {
+          "type": "report",
+          "settings": {
+            "category": "transit",
+            "image_alt": "",
+            "title": "Saturn Transit Report",
+            "description": "Where Saturn is for you now — Sade Sati, phases and remedies.",
+            "price": "₹1,099",
+            "original_price": "₹2,199",
+            "badge": "Transit",
+            "link": "/pages/saturn-transit-report"
+          }
+        },
+        "rep9": {
+          "type": "report",
+          "settings": {
+            "category": "transit",
+            "image_alt": "",
+            "title": "Rahu Ketu Report",
+            "description": "How the Rahu–Ketu axis is stirring your life right now.",
+            "price": "₹1,099",
+            "original_price": "₹2,199",
+            "badge": "Transit",
+            "link": "/pages/rahu-ketu-report"
+          }
+        },
+        "rep10": {
+          "type": "report",
+          "settings": {
+            "category": "transit",
+            "image_alt": "",
+            "title": "Jupiter Transit Report",
+            "description": "Where Jupiter is opening luck and growth for you.",
+            "price": "₹999",
+            "original_price": "₹1,999",
+            "badge": "Transit",
+            "link": "/pages/jupiter-transit-report"
+          }
+        },
+        "rep11": {
+          "type": "report",
+          "settings": {
+            "category": "transit",
+            "image_alt": "",
+            "title": "Sade Sati Report",
+            "description": "Your exact Sade Sati phase, timeline and phase remedies.",
+            "price": "₹999",
+            "original_price": "₹1,999",
+            "badge": "Phase Tracker",
+            "link": "/pages/sade-sati-report"
+          }
+        },
+        "rep12": {
+          "type": "report",
+          "settings": {
+            "category": "love",
+            "image_alt": "",
+            "title": "Personalized Couple Kundli",
+            "description": "36-point Guna Milan compatibility with honest dosha checks, for two.",
+            "price": "₹1,799",
+            "original_price": "₹3,499",
+            "badge": "For Two",
+            "link": "/pages/personalized-couple-kundli"
+          }
+        },
+        "rep13": {
+          "type": "report",
+          "settings": {
+            "category": "love",
+            "image_alt": "",
+            "title": "Kaal Sarp And Manglik Dosh",
+            "description": "Kaal Sarp & Manglik — clear present/absent verdicts, first.",
+            "price": "₹999",
+            "original_price": "₹1,999",
+            "badge": "Verdict First",
+            "link": "/pages/kaal-sarp-manglik-dosh"
+          }
+        },
+        "rep14": {
+          "type": "report",
+          "settings": {
+            "category": "love",
+            "image_alt": "",
+            "title": "Love Report",
+            "description": "How you love, what you need, and when love is favoured.",
+            "price": "₹1,099",
+            "original_price": "₹2,199",
+            "badge": "Popular",
+            "link": "/pages/love-report"
+          }
+        },
+        "rep15": {
+          "type": "report",
+          "settings": {
+            "category": "numerology",
+            "image_alt": "",
+            "title": "Fortune Report",
+            "description": "Your numbers decoded — strengths, gaps and lucky levers.",
+            "price": "₹799",
+            "original_price": "₹1,599",
+            "badge": "Numerology",
+            "link": "/pages/fortune-report"
+          }
+        },
+        "rep16": {
+          "type": "report",
+          "settings": {
+            "category": "numerology",
+            "image_alt": "",
+            "title": "Baby Name Report",
+            "description": "Three birth-aligned name options, scored and compared.",
+            "price": "₹999",
+            "original_price": "₹1,899",
+            "badge": "Numerology",
+            "link": "/pages/baby-name-report"
+          }
+        },
+        "rep17": {
+          "type": "report",
+          "settings": {
+            "category": "numerology",
+            "image_alt": "",
+            "title": "Fortune Report Plus",
+            "description": "Numerology + birth chart, cross-referenced into one blueprint.",
+            "price": "₹1,699",
+            "original_price": "₹3,299",
+            "badge": "Complete",
+            "link": "/pages/fortune-report-plus"
+          }
+        },
+        "rep18": {
+          "type": "report",
+          "settings": {
+            "category": "numerology",
+            "image_alt": "",
+            "title": "Name Correction Report",
+            "description": "Does your name align with your numbers — and the fix.",
+            "price": "₹899",
+            "original_price": "₹1,799",
+            "badge": "Numerology",
+            "link": "/pages/name-correction-report"
+          }
+        }
+      },
+      "block_order": [
+        "rep1",
+        "rep2",
+        "rep3",
+        "rep4",
+        "rep5",
+        "rep6",
+        "rep7",
+        "rep8",
+        "rep9",
+        "rep10",
+        "rep11",
+        "rep12",
+        "rep13",
+        "rep14",
+        "rep15",
+        "rep16",
+        "rep17",
+        "rep18"
+      ],
+      "settings": {
+        "anchor": "reports",
+        "eyebrow": "All Reports",
+        "heading": "Find the Reading That Fits Your Question",
+        "lede": "Every personalized report in one place. Filter by what you're looking for — life path, timing, love, or your numbers.",
+        "show_filter": true,
+        "show_divider": false,
+        "background": "",
+        "padding_top": 96,
+        "padding_bottom": 72
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "compass",
+        "eyebrow": "Not sure where to start?",
+        "heading": "Not Sure Which Report Is Right for You?",
+        "description": "Tell us what's on your mind and we'll point you to the reading that fits — or book a 1-on-1 with Dr. Sneha Jain for personal guidance.",
+        "cta_label": "Book a 1-on-1 Consultation",
+        "cta_link": "/pages/consultation",
+        "secondary_label": "Chat on WhatsApp",
+        "secondary_link": "",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "directory",
+    "cta"
+  ]
+}

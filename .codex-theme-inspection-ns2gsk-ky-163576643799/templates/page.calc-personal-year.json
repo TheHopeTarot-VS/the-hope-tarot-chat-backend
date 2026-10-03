@@ -1,0 +1,225 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "personalYear",
+        "category": "numerology",
+        "eyebrow": "Free Numerology Tool",
+        "heading": "Personal Year Number Calculator",
+        "intro": "See which of numerology's nine yearly energies you're living through right now.",
+        "purpose": "The theme of your current year — and how to work with it instead of against it.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Personal Year Number Calculator?",
+            "body": "<p>Numerology moves in nine-year cycles. Your <strong>Personal Year Number</strong> (1–9) tells you which stage of that cycle you're in this year — from fresh starts (1) to endings and release (9) — so you can plan with the season rather than against it.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Personal Year Number Calculator works",
+            "body": "<p>Your birth day and birth month are added to the current (or chosen) year and reduced to a single digit. As the calendar year changes, so does your Personal Year number, cycling 1 through 9 and back again.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Personal Year Number Calculator online",
+            "body": "<ol><li>Enter your name and date of birth (and optionally a year to check).</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li><strong>1</strong> new beginnings · <strong>2</strong> patience & partnership · <strong>3</strong> creativity & joy · <strong>4</strong> building foundations · <strong>5</strong> change & freedom</li><li><strong>6</strong> home & responsibility · <strong>7</strong> reflection & study · <strong>8</strong> ambition & money · <strong>9</strong> completion & release</li><li>Knowing your year helps you time launches, rest, and big decisions.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> A Personal Year 9 is often a year of letting go — it clears space before a fresh 1-year cycle begins.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Perfect for planning the year ahead.</li><li>Check any past or future year, too.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>A broad theme — not a day-by-day forecast.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "When does my Personal Year change?",
+            "answer": "<p>Traditionally it shifts around your birthday or the start of the calendar year, depending on the system. This tool uses the calendar year.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I check a different year?",
+            "answer": "<p>Yes — enter any year in the optional field to see your Personal Year number for it.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Personal Year Number Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic numerology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Personal Year Number Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Numerology Calculator",
+            "description": "Reveal your Moolank (psychic number) and Bhagyank (destiny number) and what they say about you.",
+            "link": "/pages/numerology-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "lucky",
+            "title": "Lucky Dates Calculator",
+            "description": "Highlight the calendar dates that harmonise with your Moolank and Bhagyank each month.",
+            "link": "/pages/lucky-dates-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Destiny Number Calculator",
+            "description": "Add up your full date of birth to reveal your Bhagyank — your destiny number and life purpose.",
+            "link": "/pages/destiny-number-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

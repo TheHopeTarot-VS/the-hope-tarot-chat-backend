@@ -1,0 +1,16 @@
+{%- comment -%} Shared styles for centred customer auth cards (login/register/reset/activate). {%- endcomment -%}
+<style>
+  .hth-auth { display: flex; justify-content: center; padding-block: clamp(48px, 8vw, 96px); }
+  .hth-auth__card { width: min(460px, 100%); padding: clamp(1.75rem, 4vw, 2.75rem); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); }
+  .hth-auth__title { color: var(--color-on-surface); margin: 0.4rem 0 0.5rem; text-align: center; }
+  .hth-auth__sub { text-align: center; margin-bottom: 1.5rem; }
+  .hth-auth__form { display: flex; flex-direction: column; gap: 1rem; }
+  .hth-auth__form .btn { margin-top: 0.5rem; }
+  .hth-auth__foot { text-align: center; margin-top: 1.25rem; color: var(--color-on-surface-variant); }
+  .hth-auth__foot a { color: var(--color-primary); text-decoration: underline; }
+  .hth-auth__recover { margin-top: 1rem; }
+  .hth-auth__recover summary { cursor: pointer; color: var(--color-primary); font-size: 0.92rem; }
+  .hth-auth__recover .hth-auth__form { margin-top: 1rem; }
+  .hth-auth__error { color: var(--color-error); background: var(--color-error-container, #ffdad6); padding: 0.75rem 1rem; border-radius: var(--radius); font-size: 0.92rem; }
+  .hth-auth__success { color: var(--color-success); }
+</style>

@@ -1,0 +1,64 @@
+{%- comment -%} Customer account overview: orders + default address. {%- endcomment -%}
+<section class="hth-account section" style="padding-block: clamp(40px,6vw,72px)">
+  <div class="container">
+    <div class="hth-account__head">
+      <div>
+        <span class="eyebrow">My account</span>
+        <h1 class="u-headline">Hello{% if customer.first_name != blank %}, {{ customer.first_name }}{% endif %}</h1>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="{{ routes.account_logout_url }}">Log out</a>
+    </div>
+
+    <div class="hth-account__grid">
+      <div class="hth-account__orders glass">
+        <h2 class="u-title">Order history</h2>
+        {%- paginate customer.orders by 10 -%}
+          {%- if customer.orders.size > 0 -%}
+            <div class="hth-account__table" role="table">
+              <div class="hth-account__tr hth-account__tr--head" role="row"><span>Order</span><span>Date</span><span>Total</span><span>Status</span></div>
+              {%- for order in customer.orders -%}
+                <a class="hth-account__tr" role="row" href="{{ order.customer_url }}">
+                  <span class="hth-account__ono">{{ order.name }}</span>
+                  <span>{{ order.created_at | date: '%d %b %Y' }}</span>
+                  <span>{{ order.total_price | money }}</span>
+                  <span><span class="chip chip--secondary">{{ order.financial_status_label }}</span></span>
+                </a>
+              {%- endfor -%}
+            </div>
+            {%- render 'pagination', paginate: paginate -%}
+          {%- else -%}
+            <p class="text-muted">You haven’t placed any orders yet.</p>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </div>
+
+      <aside class="hth-account__side glass">
+        <h2 class="u-title">Default address</h2>
+        {%- if customer.default_address -%}
+          <address class="hth-account__addr">{{ customer.default_address | format_address }}</address>
+        {%- else -%}
+          <p class="text-muted">No address on file.</p>
+        {%- endif -%}
+        <a class="btn btn--glass btn--sm" href="{{ routes.account_addresses_url }}">Manage addresses</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-account__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+.hth-account__grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--gutter); align-items: start; }
+.hth-account__orders, .hth-account__side { padding: 1.5rem; border-radius: var(--radius-lg); }
+.hth-account__orders h2, .hth-account__side h2 { margin-bottom: 1.1rem; color: var(--color-on-surface); }
+.hth-account__table { display: flex; flex-direction: column; }
+.hth-account__tr { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.75rem; padding: 0.85rem 0; border-bottom: 1px solid var(--glass-border); align-items: center; color: var(--color-on-surface-variant); }
+.hth-account__tr--head { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-secondary); font-weight: 600; }
+.hth-account__ono { font-family: var(--font-display); color: var(--color-primary); }
+.hth-account__addr { font-style: normal; line-height: 1.6; color: var(--color-on-surface-variant); margin-bottom: 1.25rem; }
+@media (max-width: 800px) { .hth-account__grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .hth-account__tr { grid-template-columns: 1fr 1fr; } .hth-account__tr--head { display: none; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Account", "settings": [] }
+{% endschema %}

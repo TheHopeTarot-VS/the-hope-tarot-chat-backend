@@ -1,0 +1,409 @@
+{%- comment -%}
+  Section: Free Kundli Calculator — Lead Capture (#5)
+  Left: descriptive text + trust points (blocks). Right: intake form
+  (Name, Phone, DOB, Time of Birth [optional], Place of Birth, Gender).
+  On submit it (a) shows an instant modal with a decorative kundli chart and the
+  seeker's details, and (b) posts the lead to Shopify's contact form so the team
+  receives it by email. Works without JS too (plain contact-form POST).
+  Primary purpose: lead capture.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-kundli section" id="{{ section.settings.anchor | default: 'free-kundli' }}">
+  <div class="container--wide">
+    <div class="hth-kundli__grid">
+
+      {%- comment -%} Left: copy {%- endcomment -%}
+      <div class="hth-kundli__intro reveal">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="u-headline hth-kundli__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.body != blank -%}<p class="text-muted u-body-lg">{{ section.settings.body }}</p>{%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <ul class="hth-kundli__points">
+            {%- for block in section.blocks -%}
+              {%- assign point_icon = block.settings.icon | default: 'check' -%}
+              <li {{ block.shopify_attributes }}>
+                <span class="hth-kundli__tick">{% render 'icon', name: point_icon, size: 18 %}</span>
+                <span>{{ block.settings.text }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Right: form {%- endcomment -%}
+      <div class="hth-kundli__formwrap glass reveal" style="--reveal-delay:120ms">
+        <form class="hth-kundli__form"
+              data-kundli-form
+              action="{{ routes.root_url }}contact#kundli-{{ section.id }}"
+              method="post"
+              accept-charset="UTF-8">
+          <input type="hidden" name="form_type" value="contact">
+          <input type="hidden" name="utf8" value="✓">
+          <input type="hidden" name="contact[tags]" value="kundli-lead">
+          <input type="hidden" name="contact[Source]" value="Free Kundli Calculator">
+
+          <h3 class="u-title hth-kundli__form-title">{{ section.settings.form_title | default: 'Get Your Free Kundli' }}</h3>
+
+          <div class="hth-kundli__fields">
+            <div class="field">
+              <label class="field__label" for="k-name-{{ section.id }}">Name</label>
+              <input class="field__input" id="k-name-{{ section.id }}" type="text" name="contact[name]" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="k-phone-{{ section.id }}">Phone Number</label>
+              <input class="field__input" id="k-phone-{{ section.id }}" type="tel" name="contact[phone]" autocomplete="tel" inputmode="tel" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="k-dob-{{ section.id }}">Date of Birth</label>
+              <input class="field__input" id="k-dob-{{ section.id }}" type="date" name="contact[Date of Birth]" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="k-tob-{{ section.id }}">Time of Birth <span class="hth-kundli__opt">(optional)</span></label>
+              <input class="field__input" id="k-tob-{{ section.id }}" type="time" name="contact[Time of Birth]">
+            </div>
+            <div class="field hth-kundli__span">
+              <label class="field__label" for="k-place-{{ section.id }}">Place of Birth</label>
+              <input class="field__input" id="k-place-{{ section.id }}" type="text" name="contact[Place of Birth]" placeholder="City, Country" autocomplete="off" required>
+            </div>
+            <div class="field hth-kundli__span">
+              <label class="field__label" for="k-gender-{{ section.id }}">Gender</label>
+              <select class="field__select" id="k-gender-{{ section.id }}" name="contact[Gender]">
+                <option value="">Select…</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other</option>
+                <option>Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--full" type="submit">{{ section.settings.submit_label | default: 'Get My Kundli' }}</button>
+          {%- if section.settings.disclaimer != blank -%}
+            <p class="hth-kundli__disclaimer">{{ section.settings.disclaimer }}</p>
+          {%- endif -%}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Modal (hidden until submit) {%- endcomment -%}
+  <div class="hth-modal" data-kundli-modal hidden>
+    <div class="hth-modal__backdrop" data-modal-close></div>
+    <div class="hth-modal__panel glass" role="dialog" aria-modal="true" aria-labelledby="km-title-{{ section.id }}">
+      <button class="hth-modal__close" type="button" data-modal-close aria-label="Close">{% render 'icon', name: 'close', size: 22 %}</button>
+      <div class="hth-modal__grid">
+        <div class="hth-modal__chart">
+          {%- render 'kundli-chart' -%}
+        </div>
+        <div class="hth-modal__body">
+          <span class="eyebrow">{{ section.settings.modal_eyebrow | default: 'Your Kundli' }}</span>
+          <h3 class="u-headline" id="km-title-{{ section.id }}">{{ section.settings.modal_title | default: 'Your chart is ready' }}</h3>
+          <dl class="hth-modal__details" data-modal-details></dl>
+          <p class="text-muted">{{ section.settings.modal_text | default: 'We’ve cast your birth chart and noted your details. Dr. Sneha Jain’s team will email your personalised reading shortly.' }}</p>
+          {%- if section.settings.modal_cta_label != blank -%}
+            <a class="btn btn--primary" href="{{ section.settings.modal_cta_link | default: '#reports' }}">{{ section.settings.modal_cta_label }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-kundli__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.hth-kundli__title { margin: 0.75rem 0 1rem; color: var(--color-on-surface); }
+.hth-kundli__points { list-style: none; margin: 1.75rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.hth-kundli__points li { display: flex; align-items: flex-start; gap: 0.75rem; color: var(--color-on-surface); }
+.hth-kundli__tick { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(134,34,15,0.1); color: var(--color-primary); flex-shrink: 0; }
+.hth-kundli__formwrap { padding: clamp(1.5rem, 3vw, 2.5rem); border-radius: var(--radius-xl); box-shadow: var(--shadow-md); }
+.hth-kundli__form-title { color: var(--color-on-surface); margin-bottom: 1.25rem; }
+.hth-kundli__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.hth-kundli__span { grid-column: 1 / -1; }
+.hth-kundli__opt { text-transform: none; letter-spacing: 0; color: var(--color-outline); font-weight: 400; }
+.hth-kundli__disclaimer { margin-top: 0.9rem; font-size: 0.82rem; color: var(--color-on-surface-variant); text-align: center; }
+
+/* Modal */
+.hth-modal { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+.hth-modal[hidden] { display: none; }
+.hth-modal__backdrop { position: absolute; inset: 0; background: rgba(36,25,22,0.45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: hth-fade-up 0.3s var(--ease); }
+.hth-modal__panel { position: relative; width: min(760px, 100%); max-height: 90vh; overflow-y: auto; border-radius: var(--radius-xl); padding: clamp(1.5rem, 4vw, 2.75rem); box-shadow: var(--shadow-lg); animation: hth-fade-up 0.4s var(--ease); }
+.hth-modal__close { position: absolute; top: 1rem; right: 1rem; width: 42px; height: 42px; border: none; border-radius: 50%; background: rgba(255,255,255,0.4); color: var(--color-primary); }
+.hth-modal__grid { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; align-items: center; }
+.hth-modal__chart { display: flex; justify-content: center; }
+.hth-modal__details { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; margin: 1rem 0 1.25rem; }
+.hth-modal__details dt { font-size: var(--text-label); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-secondary); font-weight: 600; }
+.hth-modal__details dd { margin: 0; color: var(--color-on-surface); }
+
+@media (max-width: 900px) {
+  .hth-kundli__grid { grid-template-columns: 1fr; }
+  .hth-modal__grid { grid-template-columns: 1fr; }
+  .hth-modal__chart { max-width: 220px; margin-inline: auto; }
+}
+@media (max-width: 480px) { .hth-kundli__fields { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initKundli(scope) {
+    (scope || document).querySelectorAll('[data-kundli-form]').forEach(function (form) {
+      if (form.dataset.bound) return;
+      form.dataset.bound = '1';
+      var section = form.closest('section');
+      var modal = section.querySelector('[data-kundli-modal]');
+      var detailsEl = modal ? modal.querySelector('[data-modal-details]') : null;
+      var lastFocus = null;
+
+      function openModal() {
+        if (!modal) return;
+        lastFocus = document.activeElement;
+        modal.hidden = false;
+        document.body.classList.add('nav-open');
+        var closeBtn = modal.querySelector('[data-modal-close]');
+        if (closeBtn) closeBtn.focus();
+      }
+      function closeModal() {
+        if (!modal) return;
+        modal.hidden = true;
+        document.body.classList.remove('nav-open');
+        if (lastFocus) lastFocus.focus();
+      }
+      if (modal) {
+        modal.querySelectorAll('[data-modal-close]').forEach(function (b) { b.addEventListener('click', closeModal); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+      }
+
+      function fieldVal(sel) { var el = form.querySelector(sel); return el ? el.value : ''; }
+
+      form.addEventListener('submit', function (e) {
+        if (!form.checkValidity()) return; /* let browser show native validation */
+        e.preventDefault();
+
+        if (detailsEl) {
+          var rows = [
+            ['Name', fieldVal('[name="contact[name]"]')],
+            ['Date of Birth', fieldVal('[name="contact[Date of Birth]"]')],
+            ['Time of Birth', fieldVal('[name="contact[Time of Birth]"]') || '—'],
+            ['Place of Birth', fieldVal('[name="contact[Place of Birth]"]')]
+          ];
+          detailsEl.innerHTML = rows.map(function (r) {
+            return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? String(r[1]).replace(/</g, '&lt;') : '—') + '</dd>';
+          }).join('');
+        }
+
+        openModal();
+
+        /* Fire the real lead to Shopify's contact endpoint in the background */
+        try {
+          fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .catch(function () { /* silent — the modal already confirmed to the user */ });
+        } catch (err) {}
+
+        form.reset();
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initKundli(document); });
+  else initKundli(document);
+  document.addEventListener('shopify:section:load', function (e) { initKundli(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Free Kundli Calculator",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "free-kundli"
+    },
+    {
+      "type": "header",
+      "content": "Left column"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Free tool"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Reveal Your Free Vedic Kundli"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "Enter your birth details and instantly preview your birth chart. We’ll prepare a personalised reading and send it straight to you."
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "Form title",
+      "default": "Get Your Free Kundli"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit label",
+      "default": "Get My Kundli"
+    },
+    {
+      "type": "textarea",
+      "id": "disclaimer",
+      "label": "Disclaimer",
+      "default": "We respect your privacy. Your details are used only to prepare your reading."
+    },
+    {
+      "type": "header",
+      "content": "Result modal"
+    },
+    {
+      "type": "text",
+      "id": "modal_eyebrow",
+      "label": "Modal eyebrow",
+      "default": "Your Kundli"
+    },
+    {
+      "type": "text",
+      "id": "modal_title",
+      "label": "Modal title",
+      "default": "Your chart is ready"
+    },
+    {
+      "type": "textarea",
+      "id": "modal_text",
+      "label": "Modal text",
+      "default": "We’ve cast your birth chart and noted your details. Dr. Sneha Jain’s team will email your personalised reading shortly."
+    },
+    {
+      "type": "text",
+      "id": "modal_cta_label",
+      "label": "Modal button label",
+      "default": "Explore full reports"
+    },
+    {
+      "type": "url",
+      "id": "modal_cta_link",
+      "label": "Modal button link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour",
+      "default": "#fff0ee"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Trust point",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            }
+          ],
+          "default": "check"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Authentic Vedic calculations"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Free Kundli Calculator",
+      "blocks": [
+        {
+          "type": "point",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Instant birth-chart preview"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "icon": "shield",
+            "text": "100% private & secure"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "icon": "star",
+            "text": "Reviewed by Dr. Sneha Jain’s team"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

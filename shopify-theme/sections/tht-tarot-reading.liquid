@@ -7,6 +7,8 @@
   - assets/tht-tarot-intake.js: intake state, automatic card draw, backend and WhatsApp hand-off.
 
   Live flow: single intake -> automatic three-card draw -> WhatsApp hand-off -> final screen.
+  The automatic draw remains internal and is shown to the customer only in the
+  reading message sent by the backend.
   The hidden manual card-picker markup and suggested-question blocks are retained
   only as future implementation scaffolding; the active flow never opens them.
 {% endcomment %}
@@ -30,8 +32,7 @@
 <script type="application/json" id="tarot-reading-config-{{ section.id }}">
 {
   "sectionId": {{ section.id | json }},
-  "businessWhatsApp": {{ business_wa | json }},
-  "cardAssetBase": {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }}
+  "businessWhatsApp": {{ business_wa | json }}
 }
 </script>
 
@@ -358,12 +359,6 @@
     {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
     <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
       <div class="tr-final-content">
-        {%- comment -%} Automatically selected cards, hidden on the safety-blocked path. {%- endcomment -%}
-        {%- if section.settings.final_cards_heading != blank -%}
-          <p class="tr-final-cards-heading" id="tr-final-cards-heading-{{ section.id }}">{{ section.settings.final_cards_heading }}</p>
-        {%- endif -%}
-        <div class="tr-final-cards" id="tr-final-cards-{{ section.id }}" hidden></div>
-
         <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
         <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
 
@@ -539,12 +534,6 @@
       "default": "Your reading is delivered here on WhatsApp — please enter it correctly."
     },
 
-    {
-      "type": "text",
-      "id": "final_cards_heading",
-      "label": "Heading above automatically selected cards",
-      "default": "Your cards for Dr. Sneha Jain's reading"
-    },
     {
       "type": "header",
       "content": "WhatsApp"

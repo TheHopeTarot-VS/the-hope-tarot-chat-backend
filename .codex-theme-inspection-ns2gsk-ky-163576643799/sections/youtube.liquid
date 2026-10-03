@@ -1,0 +1,264 @@
+{%- comment -%}
+  Section: YouTube (#14)
+  A card grid of videos. Uses a lightweight "facade": we show the YouTube
+  thumbnail + a play button and only load the heavy iframe when the visitor
+  clicks — so the homepage stays fast. Paste a full YouTube URL (watch, youtu.be,
+  embed or shorts) or a bare video ID in each block.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-yt section" id="{{ section.settings.anchor | default: 'videos' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: section.settings.heading_align -%}
+
+    <div class="hth-yt__grid" style="--cols: {{ section.settings.columns }};">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign url = block.settings.video_url | strip
+          assign vid = url
+          if url contains 'youtu.be/'
+            assign vid = url | split: 'youtu.be/' | last | split: '?' | first
+          elsif url contains 'watch?v='
+            assign vid = url | split: 'watch?v=' | last | split: '&' | first
+          elsif url contains 'embed/'
+            assign vid = url | split: 'embed/' | last | split: '?' | first
+          elsif url contains 'shorts/'
+            assign vid = url | split: 'shorts/' | last | split: '?' | first
+          endif
+        -%}
+        <div class="hth-yt__card reveal" style="--reveal-delay:{{ forloop.index0 | modulo: section.settings.columns | times: 90 }}ms" {{ block.shopify_attributes }}>
+          <button class="hth-yt__player" type="button" data-yt="{{ vid | escape }}" aria-label="Play video: {{ block.settings.title | default: 'YouTube video' | escape }}">
+            <span class="hth-yt__thumb">
+              {%- if block.settings.thumbnail != blank -%}
+                <img src="{{ block.settings.thumbnail | image_url: width: 640 }}" alt="{{ block.settings.title | escape }}" loading="lazy" width="{{ block.settings.thumbnail.width }}" height="{{ block.settings.thumbnail.height }}">
+              {%- elsif vid != blank -%}
+                <img src="https://i.ytimg.com/vi/{{ vid }}/hqdefault.jpg" alt="{{ block.settings.title | escape }}" loading="lazy" width="480" height="360">
+              {%- else -%}
+                <span class="media-placeholder">{% render 'icon', name: 'play', size: 48 %}</span>
+              {%- endif -%}
+              <span class="hth-yt__play" aria-hidden="true">{% render 'icon', name: 'play', size: 26 %}</span>
+            </span>
+          </button>
+          {%- if block.settings.title != blank -%}
+            <div class="hth-yt__meta">
+              <h3 class="hth-yt__title u-title">{{ block.settings.title }}</h3>
+              {%- if block.settings.subtitle != blank -%}<p class="text-muted">{{ block.settings.subtitle }}</p>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.channel_label != blank -%}
+      <div class="hth-yt__foot reveal">
+        <a class="btn btn--glass" href="{{ section.settings.channel_link | default: '#' }}" target="_blank" rel="noopener">{% render 'icon', name: 'youtube', size: 20 %} {{ section.settings.channel_label }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-yt__grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--gutter); }
+.hth-yt__player { display: block; width: 100%; padding: 0; border: none; background: none; cursor: pointer; }
+.hth-yt__thumb { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+.hth-yt__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+.hth-yt__thumb .media-placeholder { color: var(--color-primary); }
+.hth-yt__player:hover .hth-yt__thumb img { transform: scale(1.05); }
+.hth-yt__play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(134,34,15,0.9); color: #fff; box-shadow: var(--shadow-md); transition: transform var(--transition), background var(--transition); }
+.hth-yt__play svg { fill: currentColor; margin-left: 3px; }
+.hth-yt__player:hover .hth-yt__play { transform: translate(-50%, -50%) scale(1.08); background: var(--color-primary); }
+.hth-yt__iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-lg); display: block; }
+.hth-yt__meta { padding: 1rem 0.25rem 0; }
+.hth-yt__title { color: var(--color-on-surface); }
+.hth-yt__foot { text-align: center; margin-top: 2.5rem; }
+@media (max-width: 900px) { .hth-yt__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .hth-yt__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initYT(scope) {
+    (scope || document).querySelectorAll('.hth-yt__player[data-yt]').forEach(function (btn) {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-yt');
+        if (!id) return;
+        var iframe = document.createElement('iframe');
+        iframe.className = 'hth-yt__iframe';
+        iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+        iframe.title = btn.getAttribute('aria-label') || 'YouTube video';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        btn.replaceWith(iframe);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initYT(document); });
+  else initYT(document);
+  document.addEventListener('shopify:section:load', function (e) { initYT(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "YouTube Videos",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "videos"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Watch & learn"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "From Our Channel"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Guided readings, teachings and cosmic insights — straight from Dr. Sneha Jain."
+    },
+    {
+      "type": "select",
+      "id": "heading_align",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "channel_label",
+      "label": "Channel button label",
+      "default": "Visit our YouTube channel"
+    },
+    {
+      "type": "url",
+      "id": "channel_link",
+      "label": "Channel link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "YouTube URL or ID",
+          "info": "Paste a watch/share URL or a bare video ID."
+        },
+        {
+          "type": "image_picker",
+          "id": "thumbnail",
+          "label": "Custom thumbnail (optional)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Understanding Your Birth Chart"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "A beginner’s guide"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "YouTube Videos",
+      "blocks": [
+        {
+          "type": "video",
+          "settings": {
+            "title": "Understanding Your Birth Chart",
+            "subtitle": "A beginner’s guide"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "title": "Reading Today’s Panchang",
+            "subtitle": "Daily practice"
+          }
+        },
+        {
+          "type": "video",
+          "settings": {
+            "title": "Choosing the Right Gemstone",
+            "subtitle": "Remedies explained"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

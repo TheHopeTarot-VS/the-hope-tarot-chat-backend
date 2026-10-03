@@ -1,0 +1,149 @@
+{%- comment -%}
+  Section: Report Highlights — "Why This Report" Grid
+  Card grid: image on top, a coloured category chip, a heading, and a short
+  description. The structure (image → chip → heading → paragraph, 4-up) is
+  the only thing borrowed from the reference — copy, colours, and the hover
+  animation below are original, not copied.
+
+  Each card carries its own accent colour (block setting) used to tint its
+  chip. On hover, instead of the plain lift-and-shadow treatment used
+  elsewhere on this theme, the image gets a soft zoom plus a diagonal
+  "sheen" sweep — a signature moment specific to this section.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="rpt-highlights section" id="{{ section.settings.anchor | default: 'highlights' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+
+    <div class="rpt-highlights__grid">
+      {%- for block in section.blocks -%}
+        <div class="rpt-highlights__card reveal"
+             style="--reveal-delay:{{ forloop.index0 | times: 100 }}ms; --chip-color: {{ block.settings.chip_color | default: 'var(--color-primary)' }};"
+             {{ block.shopify_attributes }}>
+          <div class="rpt-highlights__media">
+            {%- render 'responsive-image',
+                image: block.settings.image,
+                alt: block.settings.heading,
+                sizes: '(min-width: 900px) 25vw, 50vw',
+                loading: 'lazy',
+                class: 'rpt-highlights__img' -%}
+            <span class="rpt-highlights__sheen" aria-hidden="true"></span>
+          </div>
+          <div class="rpt-highlights__body">
+            {%- if block.settings.chip_label != blank -%}
+              <span class="rpt-highlights__chip">{{ block.settings.chip_label }}</span>
+            {%- endif -%}
+            {%- if block.settings.heading != blank -%}
+              <h3 class="rpt-highlights__heading u-title">{{ block.settings.heading }}</h3>
+            {%- endif -%}
+            {%- if block.settings.description != blank -%}
+              <p class="rpt-highlights__desc text-muted">{{ block.settings.description }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.rpt-highlights__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); }
+
+.rpt-highlights__card {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--color-surface, #fff);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+.rpt-highlights__card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 36px -14px rgba(134,34,15,0.3);
+}
+
+.rpt-highlights__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.rpt-highlights__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+.rpt-highlights__card:hover .rpt-highlights__img { transform: scale(1.07); }
+
+/* Signature moment for this section: a soft diagonal light sweeps across
+   the image on hover, instead of the plain lift used elsewhere. */
+.rpt-highlights__sheen {
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,0.55) 50%, transparent 58%);
+  transform: translateX(-130%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+.rpt-highlights__card:hover .rpt-highlights__sheen { transform: translateX(130%); }
+
+.rpt-highlights__body { padding: 1.4rem 1.5rem 1.75rem; }
+.rpt-highlights__chip {
+  display: inline-flex; align-items: center;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--chip-color, var(--color-primary));
+  background: color-mix(in srgb, var(--chip-color, var(--color-primary)) 16%, white);
+  transition: transform 0.35s var(--ease);
+}
+.rpt-highlights__card:hover .rpt-highlights__chip { transform: translateY(-2px); }
+.rpt-highlights__heading { margin: 0.85rem 0 0.5rem; color: var(--color-on-surface); }
+.rpt-highlights__desc { font-size: 0.95rem; line-height: 1.55; }
+
+@media (max-width: 900px) { .rpt-highlights__grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) {
+  .rpt-highlights__grid { grid-template-columns: 1fr; }
+  .rpt-highlights__card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpt-highlights__img, .rpt-highlights__sheen, .rpt-highlights__card { transition: none !important; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Report Highlights",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "highlights" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why This Report" },
+    { "type": "textarea", "id": "lede", "label": "Lede" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "highlight",
+      "name": "Highlight card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "chip_label", "label": "Chip label" },
+        { "type": "color", "id": "chip_color", "label": "Chip accent colour" },
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "description", "label": "Description" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Report Highlights",
+      "blocks": [
+        { "type": "highlight", "settings": { "chip_label": "Personalized", "chip_color": "#6B4F9E", "heading": "Built Around Your Chart", "description": "Every reading is generated from your exact birth details — no two people ever get the same report." } },
+        { "type": "highlight", "settings": { "chip_label": "Clear & Simple", "chip_color": "#C1592B", "heading": "Nothing Lost In Translation", "description": "We skip the technical jargon and explain what your chart actually means for your day-to-day life." } },
+        { "type": "highlight", "settings": { "chip_label": "Actionable", "chip_color": "#3F7D5C", "heading": "Guidance You Can Use", "description": "Every section closes with practical next steps, not just observations about your chart." } },
+        { "type": "highlight", "settings": { "chip_label": "Lifetime Access", "chip_color": "#B8862E", "heading": "Yours To Revisit Anytime", "description": "Download it once and keep it — a reference you can return to as your questions change." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

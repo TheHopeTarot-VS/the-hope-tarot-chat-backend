@@ -1,0 +1,58 @@
+{%- comment -%} Search results body: search form + paginated results. {%- endcomment -%}
+<section class="hth-search">
+  {%- render 'page-hero', eyebrow: 'Search', title: 'Search' -%}
+  <div class="section" style="padding-block: clamp(32px,5vw,56px)">
+    <div class="container">
+      <form action="{{ routes.search_url }}" method="get" role="search" class="hth-search__form glass">
+        <input class="field__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products, articles and pages…" aria-label="Search">
+        <button class="btn btn--primary btn--sm" type="submit">{% render 'icon', name: 'search', size: 18 %} Search</button>
+      </form>
+
+      {%- if search.performed -%}
+        <p class="hth-search__count text-muted">{{ search.results_count }} result(s) for “{{ search.terms }}”</p>
+        {%- if search.results_count > 0 -%}
+          {%- paginate search.results by 12 -%}
+            <div class="hth-search__grid">
+              {%- for item in search.results -%}
+                <a class="hth-search__card card card--hover glass" href="{{ item.url }}">
+                  <div class="hth-search__media">
+                    {%- assign result_image = item.featured_image | default: item.image -%}
+                    {%- if result_image -%}
+                      {%- render 'responsive-image', image: result_image, alt: item.title, sizes: '(min-width:900px) 25vw, 50vw' -%}
+                    {%- else -%}
+                      <div class="media-placeholder">{% render 'icon', name: 'sparkle', size: 32 %}</div>
+                    {%- endif -%}
+                  </div>
+                  <div class="hth-search__body">
+                    <h3 class="u-title">{{ item.title }}</h3>
+                    {%- if item.object_type == 'product' and item.price -%}<span class="hth-search__price">{{ item.price | money }}</span>{%- endif -%}
+                  </div>
+                </a>
+              {%- endfor -%}
+            </div>
+            {%- render 'pagination', paginate: paginate -%}
+          {%- endpaginate -%}
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-search__form { display: flex; gap: 0.5rem; max-width: 620px; margin: 0 auto 1.5rem; padding: 0.4rem; border-radius: var(--radius-full); }
+.hth-search__form .field__input { border: none; background: transparent; border-radius: var(--radius-full); }
+.hth-search__form .field__input:focus { box-shadow: none; }
+.hth-search__count { text-align: center; margin-bottom: 2rem; }
+.hth-search__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); }
+.hth-search__card { border-radius: var(--radius-lg); overflow: hidden; }
+.hth-search__media { aspect-ratio: 4/3; overflow: hidden; }
+.hth-search__media img { width: 100%; height: 100%; object-fit: cover; }
+.hth-search__body { padding: 1rem 1.1rem; }
+.hth-search__price { color: var(--color-primary); font-family: var(--font-display); }
+@media (max-width: 900px) { .hth-search__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .hth-search__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Search", "settings": [] }
+{% endschema %}

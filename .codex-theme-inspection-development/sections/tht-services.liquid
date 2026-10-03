@@ -1,0 +1,1372 @@
+{%- comment -%}
+  The Hope Tarot — Services Section
+
+  Layout:
+  - Desktop: 3 columns × 2 rows
+  - Tablet: 2 columns × 3 rows
+  - Mobile: 2 compact columns
+  - Small mobile: 1 column
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-services-{{ section.id }}"
+  class="tht-services-section"
+  data-tht-services
+  style="
+    --tht-services-background: {{ section.settings.background_color }};
+    --tht-services-glow: {{ section.settings.glow_color }};
+    --tht-services-gap: {{ section.settings.card_gap }}px;
+    --tht-services-card-height: {{ section.settings.card_min_height }}px;
+    --tht-services-padding-top: {{ section.settings.padding_top }}px;
+    --tht-services-padding-bottom: {{ section.settings.padding_bottom }}px;
+    --tht-services-mobile-top: {{ section.settings.mobile_padding_top }}px;
+    --tht-services-mobile-bottom: {{ section.settings.mobile_padding_bottom }}px;
+  "
+>
+  <span
+    class="tht-services-section__glow tht-services-section__glow--left"
+    aria-hidden="true"
+  ></span>
+
+  <span
+    class="tht-services-section__glow tht-services-section__glow--right"
+    aria-hidden="true"
+  ></span>
+
+  <div class="tht-services-section__container">
+    <div class="tht-services-section__frame">
+
+      {%- if section.settings.show_corners -%}
+        <span
+          class="tht-services-section__corner tht-services-section__corner--tl"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-services-section__corner tht-services-section__corner--tr"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-services-section__corner tht-services-section__corner--bl"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-services-section__corner tht-services-section__corner--br"
+          aria-hidden="true"
+        ></span>
+      {%- endif -%}
+
+      <header
+        class="tht-services-section__header"
+        data-tht-services-reveal
+      >
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-services-section__eyebrow">
+            <span aria-hidden="true">✦</span>
+            {{ section.settings.eyebrow }}
+            <span aria-hidden="true">✦</span>
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-services-section__heading">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <p class="tht-services-section__description">
+            {{ section.settings.description }}
+          </p>
+        {%- endif -%}
+      </header>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="tht-services-grid">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign service_link_text = block.settings.book_text
+
+              if service_link_text == blank
+                assign service_link_text = 'Book Now'
+              endif
+            -%}
+
+            <article
+              class="tht-service-card"
+              data-tht-service-card
+              style="
+                --tht-service-index: {{ forloop.index0 }};
+                --tht-service-accent: {{ block.settings.accent_color }};
+                --tht-service-tint: {{ block.settings.card_tint }};
+              "
+              {{ block.shopify_attributes }}
+            >
+              <span
+                class="tht-service-card__glow"
+                aria-hidden="true"
+              ></span>
+
+              <div class="tht-service-card__top">
+                <div
+                  class="tht-service-card__icon-wrap"
+                  aria-hidden="true"
+                >
+                  <div class="tht-service-card__icon">
+                    {%- render 'tht-icons', icon: block.settings.icon -%}
+                  </div>
+                </div>
+
+                <span
+                  class="tht-service-card__number"
+                  aria-hidden="true"
+                >
+                  {{ forloop.index | prepend: '0' }}
+                </span>
+              </div>
+
+              <div class="tht-service-card__content">
+                {%- if block.settings.title != blank -%}
+                  <h3 class="tht-service-card__title">
+                    {{ block.settings.title }}
+                  </h3>
+                {%- endif -%}
+
+                {%- if block.settings.description != blank -%}
+                  <p class="tht-service-card__description">
+                    {{ block.settings.description }}
+                  </p>
+                {%- endif -%}
+              </div>
+
+              {%- if block.settings.book_link != blank -%}
+                <div class="tht-service-card__action">
+                  <a
+                    class="tht-service-card__button"
+                    href="{{ block.settings.book_link }}"
+                    aria-label="{{ service_link_text | escape }} — {{ block.settings.title | escape }}"
+                  >
+                    <span>{{ service_link_text }}</span>
+
+                    <svg
+                      viewBox="0 0 20 20"
+                      aria-hidden="true"
+                      focusable="false"
+                    >
+                      <path d="M4 10h11M11 6l4 4-4 4"></path>
+                    </svg>
+                  </a>
+                </div>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div class="tht-services-section__empty">
+          <h3>Add service cards</h3>
+          <p>Add six Service blocks through the Theme Editor.</p>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.cta_text != blank
+        and section.settings.cta_link != blank
+      -%}
+        <div
+          class="tht-services-section__cta"
+          data-tht-services-reveal
+        >
+          <a
+            class="tht-services-section__main-button"
+            href="{{ section.settings.cta_link }}"
+          >
+            <span>{{ section.settings.cta_text }}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-services-{{ section.id }} {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    min-height: 0 !important;
+    height: auto !important;
+    padding:
+      var(--tht-services-padding-top)
+      clamp(1rem, 4vw, 3rem)
+      var(--tht-services-padding-bottom) !important;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 8% 12%,
+        rgba(255, 255, 255, 0.92),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 92% 88%,
+        rgba(255, 255, 255, 0.72),
+        transparent 32%
+      ),
+      var(--tht-services-background, #fff6f8);
+  }
+
+  #tht-services-{{ section.id }} *,
+  #tht-services-{{ section.id }} *::before,
+  #tht-services-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__container {
+    position: relative;
+    z-index: 2;
+    width: min(100%, 1220px);
+    margin: 0 auto;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__frame {
+    position: relative;
+    min-height: 0 !important;
+    height: auto !important;
+    padding:
+      clamp(1.5rem, 2.8vw, 2.5rem)
+      clamp(1rem, 3vw, 2.4rem);
+  }
+
+  /* Header */
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__header {
+    width: min(100%, 760px);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 0 0 0.75rem;
+    color: var(--tht-wine, #9e4259);
+    font-family: var(--tht-font-label);
+    font-size: 0.64rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.19em;
+    text-transform: uppercase;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__eyebrow span {
+    font-size: 0.55rem;
+    animation:
+      tht-services-sparkle-{{ section.id }}
+      2.8s ease-in-out infinite;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__heading {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tht-ink-on-light, #271b1e);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.25rem, 4vw, 3.45rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__description {
+    max-width: 58ch;
+    margin: 0.85rem auto 0;
+    color: var(--tht-ink-on-light-soft, #665157);
+    font-family: var(--tht-font-body);
+    font-size: 0.96rem;
+    line-height: 1.65;
+  }
+
+  /* Desktop: three cards per row */
+
+  #tht-services-{{ section.id }}
+  .tht-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--tht-services-gap);
+    width: 100%;
+    margin-top: clamp(1.8rem, 3vw, 2.5rem);
+  }
+
+  /* Service card */
+
+  #tht-services-{{ section.id }}
+  .tht-service-card {
+    --tht-service-accent: #9e4259;
+    --tht-service-tint: #fcecf0;
+
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: var(--tht-services-card-height);
+    flex-direction: column;
+    padding: 1.4rem 1.3rem 1.3rem;
+    overflow: hidden;
+    border: 1px solid rgba(158, 66, 89, 0.16);
+    border-radius: 14px;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.99) 0%,
+        rgba(255, 255, 255, 0.95) 58%,
+        var(--tht-service-tint) 155%
+      );
+    box-shadow:
+      0 16px 36px -27px rgba(80, 37, 48, 0.4),
+      0 4px 14px rgba(80, 37, 48, 0.04);
+    transition:
+      transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 400ms ease,
+      box-shadow 400ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: var(--tht-service-accent);
+    content: "";
+    opacity: 0.88;
+    transition:
+      height 350ms ease,
+      opacity 350ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__glow {
+    position: absolute;
+    top: -82px;
+    right: -82px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: var(--tht-service-accent);
+    opacity: 0.055;
+    pointer-events: none;
+    transition:
+      opacity 400ms ease,
+      transform 400ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card:hover {
+    z-index: 2;
+    border-color: var(--tht-service-accent);
+    box-shadow:
+      0 27px 52px -30px rgba(80, 37, 48, 0.48),
+      0 10px 25px rgba(80, 37, 48, 0.08);
+    transform: translateY(-7px);
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card:hover::before {
+    height: 5px;
+    opacity: 1;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card:hover
+  .tht-service-card__glow {
+    opacity: 0.1;
+    transform: scale(1.12);
+  }
+
+  /* Card top */
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.95rem;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__icon-wrap {
+    display: inline-flex;
+    flex: 0 0 50px;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border: 1px solid var(--tht-service-accent);
+    border-radius: 50%;
+    background: var(--tht-service-tint);
+    box-shadow:
+      0 8px 18px -12px rgba(80, 37, 48, 0.38),
+      inset 0 0 0 4px rgba(255, 255, 255, 0.58);
+    transition:
+      transform 400ms ease,
+      box-shadow 400ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card:hover
+  .tht-service-card__icon-wrap {
+    box-shadow:
+      0 13px 24px -14px rgba(80, 37, 48, 0.5),
+      inset 0 0 0 4px rgba(255, 255, 255, 0.68);
+    transform: translateY(-2px) rotate(-2deg);
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__icon {
+    width: 26px;
+    height: 26px;
+    color: var(--tht-service-accent);
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__number {
+    color: var(--tht-service-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.59rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    opacity: 0.55;
+  }
+
+  /* Card text */
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__title {
+    margin: 0 0 0.48rem;
+    color: var(--tht-ink-on-light, #271b1e);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.16rem, 1.8vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.24;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__description {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft, #665157);
+    font-family: var(--tht-font-body);
+    font-size: 0.86rem;
+    line-height: 1.56;
+    opacity: 0.92;
+  }
+
+  /* Card button */
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__action {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 1.05rem;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__button {
+    display: inline-flex;
+    min-height: 35px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.56rem 0.9rem;
+    border: 1px solid var(--tht-service-accent);
+    border-radius: 999px;
+    background: var(--tht-service-tint);
+    color: var(--tht-service-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.085em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      color 300ms ease,
+      background 300ms ease,
+      box-shadow 300ms ease,
+      transform 300ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__button:hover {
+    background: var(--tht-service-accent);
+    box-shadow:
+      0 9px 20px -12px
+      var(--tht-service-accent);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__button svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 300ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-service-card__button:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Main CTA */
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__main-button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.25rem;
+    border: 1px solid rgba(43, 24, 29, 0.28);
+    background: rgba(255, 255, 255, 0.68);
+    color: var(--tht-ink-on-light, #271b1e);
+    font-family: var(--tht-font-label);
+    font-size: 0.61rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      border-color 300ms ease,
+      background 300ms ease,
+      color 300ms ease,
+      transform 300ms ease;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__main-button:hover {
+    border-color: var(--tht-wine, #9e4259);
+    background: var(--tht-wine, #9e4259);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  /* Safe CSS corners */
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner {
+    position: absolute;
+    z-index: 4;
+    width: 50px;
+    height: 50px;
+    pointer-events: none;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner::before,
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner::after {
+    position: absolute;
+    background: var(--tht-wine, #9e4259);
+    content: "";
+    opacity: 0.4;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner::before {
+    width: 50px;
+    height: 1px;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner::after {
+    width: 1px;
+    height: 50px;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner--tl {
+    top: 0;
+    left: 0;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner--tr {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner--bl {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__corner--br {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1);
+  }
+
+  /* Background decoration */
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__glow {
+    position: absolute;
+    z-index: 0;
+    display: block;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: var(--tht-services-glow, #dfa3b4);
+    filter: blur(22px);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__glow--left {
+    top: -170px;
+    left: -170px;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__glow--right {
+    right: -180px;
+    bottom: -180px;
+  }
+
+  /* Empty state */
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__empty {
+    max-width: 500px;
+    margin: 2rem auto 0;
+    padding: 2rem;
+    border: 1px dashed rgba(158, 66, 89, 0.3);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__empty h3 {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.7rem;
+  }
+
+  #tht-services-{{ section.id }}
+  .tht-services-section__empty p {
+    margin: 0.5rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+  }
+
+  /* Reveal animation */
+
+  #tht-services-{{ section.id }}.has-motion
+  [data-tht-services-reveal],
+  #tht-services-{{ section.id }}.has-motion
+  [data-tht-service-card] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  #tht-services-{{ section.id }}.has-motion
+  [data-tht-services-reveal].is-visible,
+  #tht-services-{{ section.id }}.has-motion
+  [data-tht-service-card].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #tht-services-{{ section.id }}
+  [data-tht-services-reveal] {
+    transition:
+      opacity 650ms ease,
+      transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-services-{{ section.id }}
+  [data-tht-service-card] {
+    transition:
+      opacity 600ms ease,
+      transform 750ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 400ms ease,
+      box-shadow 400ms ease;
+    transition-delay:
+      calc(var(--tht-service-index) * 80ms);
+  }
+
+  #tht-services-{{ section.id }}.has-motion
+  .tht-service-card.is-visible:hover {
+    transform: translateY(-7px);
+  }
+
+  /* Tablet: two cards per row */
+
+  @media screen and (max-width: 1000px) {
+    #tht-services-{{ section.id }}
+    .tht-services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Mobile: two compact cards per row */
+
+  @media screen and (max-width: 700px) {
+    #tht-services-{{ section.id }} {
+      min-height: 0 !important;
+      padding:
+        var(--tht-services-mobile-top)
+        0.65rem
+        var(--tht-services-mobile-bottom) !important;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__frame {
+      min-height: 0 !important;
+      padding: 1.15rem 0.1rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__header {
+      width: calc(100% - 1rem);
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__eyebrow {
+      margin-bottom: 0.55rem;
+      font-size: 0.54rem;
+      letter-spacing: 0.16em;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__heading {
+      font-size: clamp(1.85rem, 8vw, 2.4rem);
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__description {
+      margin-top: 0.62rem;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.72rem;
+      margin-top: 1.4rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card {
+      min-height: 238px;
+      padding: 0.95rem 0.75rem 0.85rem;
+      border-radius: 11px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__top {
+      gap: 0.45rem;
+      margin-bottom: 0.72rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__icon-wrap {
+      flex-basis: 42px;
+      width: 42px;
+      height: 42px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__icon {
+      width: 21px;
+      height: 21px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__number {
+      font-size: 0.49rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__title {
+      margin-bottom: 0.32rem;
+      font-size: clamp(0.98rem, 4.3vw, 1.14rem);
+      line-height: 1.2;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__description {
+      font-size: 0.71rem;
+      line-height: 1.42;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__action {
+      padding-top: 0.72rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__button {
+      width: 100%;
+      min-height: 31px;
+      padding: 0.46rem 0.38rem;
+      font-size: 0.49rem;
+      letter-spacing: 0.055em;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__cta {
+      margin-top: 1.15rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__main-button {
+      min-height: 39px;
+      padding: 0.64rem 1rem;
+      font-size: 0.55rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__corner {
+      width: 32px;
+      height: 32px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__corner::before {
+      width: 32px;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-services-section__corner::after {
+      height: 32px;
+    }
+  }
+
+  /* Very narrow phones */
+
+  @media screen and (max-width: 360px) {
+    #tht-services-{{ section.id }}
+    .tht-services-grid {
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card {
+      min-height: 205px;
+      padding: 1rem;
+    }
+
+    #tht-services-{{ section.id }}
+    .tht-service-card__button {
+      width: auto;
+      padding-inline: 0.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-services-{{ section.id }} *,
+    #tht-services-{{ section.id }} *::before,
+    #tht-services-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-services-{{ section.id }}
+    [data-tht-services-reveal],
+    #tht-services-{{ section.id }}
+    [data-tht-service-card] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  @keyframes tht-services-sparkle-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.85) rotate(0deg);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.12) rotate(90deg);
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = 'tht-services-{{ section.id }}';
+
+    function initialiseServicesSection() {
+      const root = document.getElementById(sectionId);
+
+      if (
+        !root ||
+        root.dataset.servicesInitialised === 'true'
+      ) {
+        return;
+      }
+
+      root.dataset.servicesInitialised = 'true';
+
+      const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      const animatedElements = Array.from(
+        root.querySelectorAll(
+          '[data-tht-services-reveal], [data-tht-service-card]'
+        )
+      );
+
+      if (
+        reducedMotion ||
+        !('IntersectionObserver' in window)
+      ) {
+        animatedElements.forEach((element) => {
+          element.classList.add('is-visible');
+        });
+
+        return;
+      }
+
+      root.classList.add('has-motion');
+
+      const observer = new IntersectionObserver(
+        (entries, activeObserver) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+
+            entry.target.classList.add('is-visible');
+            activeObserver.unobserve(entry.target);
+          });
+        },
+        {
+          threshold: 0.12
+        }
+      );
+
+      animatedElements.forEach((element) => {
+        observer.observe(element);
+      });
+    }
+
+    initialiseServicesSection();
+
+    const sectionListenerKey =
+      '__thtServicesSectionListener_{{ section.id }}';
+
+    if (!window[sectionListenerKey]) {
+      window[sectionListenerKey] = true;
+
+      document.addEventListener(
+        'shopify:section:load',
+        (event) => {
+          const loadedSection =
+            event.target.id === sectionId ||
+            event.target.querySelector?.(
+              '#' + sectionId
+            );
+
+          if (!loadedSection) {
+            return;
+          }
+
+          const root =
+            document.getElementById(sectionId);
+
+          if (root) {
+            delete root.dataset.servicesInitialised;
+          }
+
+          initialiseServicesSection();
+        }
+      );
+    }
+
+    document.addEventListener(
+      'shopify:block:select',
+      (event) => {
+        const selectedCard =
+          event.target.closest?.(
+            '[data-tht-service-card]'
+          );
+
+        if (
+          !selectedCard ||
+          !selectedCard.closest('#' + sectionId)
+        ) {
+          return;
+        }
+
+        selectedCard.classList.add('is-visible');
+      }
+    );
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Services",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our Services"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Guidance for every chapter of your life"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Clarity and purpose through specialised tarot, face reading, and healing practices."
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#fff6f8"
+    },
+    {
+      "type": "color",
+      "id": "glow_color",
+      "label": "Background glow",
+      "default": "#dfa3b4"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners",
+      "label": "Show decorative corners",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Card gap",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_min_height",
+      "label": "Desktop card height",
+      "min": 200,
+      "max": 360,
+      "step": 10,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 20,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 20,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "min": 12,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "min": 12,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "header",
+      "content": "Bottom button"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Explore All Services"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "cup",
+              "label": "Cup"
+            },
+            {
+              "value": "face",
+              "label": "Face"
+            },
+            {
+              "value": "pentacle",
+              "label": "Pentacle"
+            },
+            {
+              "value": "career",
+              "label": "Career"
+            },
+            {
+              "value": "visa",
+              "label": "Visa"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "moon",
+              "label": "Moon"
+            }
+          ],
+          "default": "cup"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Tarot & Oracle Reading"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Clear, honest guidance on love, career, and life's biggest questions."
+        },
+        {
+          "type": "header",
+          "content": "Card colours"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Accent colour",
+          "default": "#a5425b"
+        },
+        {
+          "type": "color",
+          "id": "card_tint",
+          "label": "Card tint",
+          "default": "#fcecf0"
+        },
+        {
+          "type": "header",
+          "content": "Booking link"
+        },
+        {
+          "type": "text",
+          "id": "book_text",
+          "label": "Link text",
+          "default": "Book Now"
+        },
+        {
+          "type": "url",
+          "id": "book_link",
+          "label": "Link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Services",
+      "blocks": [
+        {
+          "type": "service",
+          "settings": {
+            "icon": "cup",
+            "title": "Tarot & Oracle Reading",
+            "description": "Clear, honest guidance on love, career, and life's biggest questions.",
+            "accent_color": "#a5425b",
+            "card_tint": "#fcecf0",
+            "book_text": "Book Now",
+            "book_link": "https://wa.me/917428474800"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "face",
+            "title": "Face Reading",
+            "description": "Understand personality and relationships through the ancient art of physiognomy.",
+            "accent_color": "#8063a8",
+            "card_tint": "#f1ebf8",
+            "book_text": "Book Now",
+            "book_link": "https://wa.me/917428474800"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "pentacle",
+            "title": "Crystal Healing",
+            "description": "Restore balance and invite abundance with a guided crystal healing session.",
+            "accent_color": "#b27a37",
+            "card_tint": "#fbf2e5",
+            "book_text": "Book Now",
+            "book_link": "https://wa.me/917428474800"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "career",
+            "title": "Career & Business Guidance",
+            "description": "Clear direction for job changes, promotions, and important business decisions.",
+            "accent_color": "#527d6c",
+            "card_tint": "#eaf4ef",
+            "book_text": "Book Now",
+            "book_link": "https://wa.me/917428474800"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "visa",
+            "title": "Visa & Foreign Settlement",
+            "description": "Guidance on visa timing, relocation, travel, and settling into a new country.",
+            "accent_color": "#557b9a",
+            "card_tint": "#eaf2f8",
+            "book_text": "Book Now",
+            "book_link": "https://wa.me/917428474800"
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Love & Relationship Guidance",
+            "description": "Gain clarity about emotional connections, commitment, and your relationship path.",
+            "accent_color": "#a55775",
+            "card_tint": "#f9eaf0",
+            "book_text": "Book Now",
+            "book_link": "https://wa.me/917428474800"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

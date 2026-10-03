@@ -1,0 +1,31 @@
+{%- comment -%}
+  address-fields.liquid — shared customer address form fields.
+  Param: form_prefix (default 'address'). Uses {{ country_option_tags }} for the
+  country select; province is a plain text field (no extra JS dependency).
+{%- endcomment -%}
+{%- assign p = form_prefix | default: 'address' -%}
+<div class="hth-af">
+  <div class="hth-af__row">
+    <div class="field"><label class="field__label" for="{{ p }}_first">First name</label><input class="field__input" id="{{ p }}_first" type="text" name="{{ p }}[first_name]" autocomplete="given-name"></div>
+    <div class="field"><label class="field__label" for="{{ p }}_last">Last name</label><input class="field__input" id="{{ p }}_last" type="text" name="{{ p }}[last_name]" autocomplete="family-name"></div>
+  </div>
+  <div class="field"><label class="field__label" for="{{ p }}_company">Company (optional)</label><input class="field__input" id="{{ p }}_company" type="text" name="{{ p }}[company]" autocomplete="organization"></div>
+  <div class="field"><label class="field__label" for="{{ p }}_a1">Address</label><input class="field__input" id="{{ p }}_a1" type="text" name="{{ p }}[address1]" autocomplete="address-line1"></div>
+  <div class="field"><label class="field__label" for="{{ p }}_a2">Apartment, suite, etc. (optional)</label><input class="field__input" id="{{ p }}_a2" type="text" name="{{ p }}[address2]" autocomplete="address-line2"></div>
+  <div class="hth-af__row">
+    <div class="field"><label class="field__label" for="{{ p }}_city">City</label><input class="field__input" id="{{ p }}_city" type="text" name="{{ p }}[city]" autocomplete="address-level2"></div>
+    <div class="field"><label class="field__label" for="{{ p }}_province">State / Province</label><input class="field__input" id="{{ p }}_province" type="text" name="{{ p }}[province]" autocomplete="address-level1"></div>
+  </div>
+  <div class="hth-af__row">
+    <div class="field"><label class="field__label" for="{{ p }}_country">Country</label>
+      <select class="field__select" id="{{ p }}_country" name="{{ p }}[country]" autocomplete="country">{{ country_option_tags }}</select>
+    </div>
+    <div class="field"><label class="field__label" for="{{ p }}_zip">ZIP / Postcode</label><input class="field__input" id="{{ p }}_zip" type="text" name="{{ p }}[zip]" autocomplete="postal-code"></div>
+  </div>
+  <div class="field"><label class="field__label" for="{{ p }}_phone">Phone (optional)</label><input class="field__input" id="{{ p }}_phone" type="tel" name="{{ p }}[phone]" autocomplete="tel"></div>
+</div>
+<style>
+  .hth-af { display: flex; flex-direction: column; gap: 1rem; }
+  .hth-af__row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 520px) { .hth-af__row { grid-template-columns: 1fr; } }
+</style>

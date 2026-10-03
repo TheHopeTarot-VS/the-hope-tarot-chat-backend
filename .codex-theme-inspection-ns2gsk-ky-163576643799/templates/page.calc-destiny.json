@@ -1,0 +1,235 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "destiny",
+        "category": "numerology",
+        "eyebrow": "Free Numerology Tool",
+        "heading": "Destiny Number Calculator",
+        "intro": "Find your Bhagyank — the single number that points to your life's purpose and direction.",
+        "purpose": "Your destiny number, its ruling planet, and the themes your life keeps returning to.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Destiny Number Calculator?",
+            "body": "<p>Your Destiny Number (Bhagyank in Vedic numerology) is the single digit you get by adding every number in your date of birth. It represents the overarching purpose and direction of your life — the lessons and opportunities that keep showing up.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Destiny Number Calculator works",
+            "body": "<p>The day, month and year of your birth are all added together and reduced to a single digit from 1 to 9. That digit is ruled by a planet whose qualities describe your life path.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Destiny Number Calculator online",
+            "body": "<ol><li>Enter your name and date of birth.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li>Unlike the Moolank (which comes from just your birth day), the Destiny Number uses your <strong>whole</strong> date of birth.</li><li>It is the \"big picture\" number — the road you're travelling, not just today's mood.</li><li>Each number carries strengths to lean into and challenges to grow through.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> The Destiny Number is sometimes called the \"Life Path\" number in Western numerology — same idea, calculated the same way.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>One clear number that captures your life direction.</li><li>Free and instant.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Focuses on destiny only — pair it with your Moolank for the full picture.</li></ul>"
+          }
+        },
+        "cmp": {
+          "type": "compare",
+          "settings": {
+            "heading": "How it compares",
+            "col_a": "Destiny Number (Bhagyank)",
+            "col_b": "Name Destiny (Expression)",
+            "rows": "From your date of birth :: From the letters of your name\nFixed at birth :: Can shift with a name change"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc",
+        "cmp"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Destiny Number the same as the Life Path number?",
+            "answer": "<p>Yes — both are derived by reducing your full date of birth to a single digit. The terms come from different traditions but describe the same number.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Can my Destiny Number change?",
+            "answer": "<p>No. It comes from your date of birth, which never changes. Your name-based numbers, however, can shift.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Destiny Number Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic numerology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Destiny Number Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Numerology Calculator",
+            "description": "Reveal your Moolank (psychic number) and Bhagyank (destiny number) and what they say about you.",
+            "link": "/pages/numerology-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Personal Year Number Calculator",
+            "description": "Find your Personal Year number (1–9) and the theme shaping your year ahead.",
+            "link": "/pages/personal-year-number-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Name Numerology Calculator",
+            "description": "Turn the letters of your name into three revealing numbers and see if they suit your birth number.",
+            "link": "/pages/name-numerology-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

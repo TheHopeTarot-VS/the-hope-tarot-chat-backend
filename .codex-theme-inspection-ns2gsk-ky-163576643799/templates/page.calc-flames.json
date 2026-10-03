@@ -1,0 +1,235 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "flames",
+        "category": "love",
+        "eyebrow": "Free Love & Fun Tool",
+        "heading": "FLAMES Calculator",
+        "intro": "The classic schoolyard game — find out what you and your crush could be.",
+        "purpose": "Friends, Lovers, Affection, Marriage, Enemies or Siblings — just for fun.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the FLAMES Calculator?",
+            "body": "<p>FLAMES is a light-hearted name game that predicts a relationship \"type\" between two people: <strong>F</strong>riends, <strong>L</strong>overs, <strong>A</strong>ffection, <strong>M</strong>arriage, <strong>E</strong>nemies or <strong>S</strong>iblings. It's pure fun — no astrology required.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the FLAMES Calculator works",
+            "body": "<p>Letters common to both names are cancelled one-for-one. The count of the letters left over is used to eliminate letters cyclically from the word F-L-A-M-E-S until a single letter — and its meaning — survives.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the FLAMES Calculator online",
+            "body": "<ol><li>Enter your name, your crush's name and your phone number.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li>It's a game, not a prediction — enjoy it in that spirit.</li><li>Different spellings or nicknames can change the result.</li><li>For a genuine compatibility read, try our Love or Match Making calculators.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> FLAMES has been played on the backs of notebooks for generations across the world.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Instant, playful and shareable.</li><li>No birth details needed — just two names.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>For entertainment only — not real compatibility.</li></ul>"
+          }
+        },
+        "cmp": {
+          "type": "compare",
+          "settings": {
+            "heading": "How it compares",
+            "col_a": "FLAMES",
+            "col_b": "Match Making",
+            "rows": "Two names, for fun :: Full birth details\nSchoolyard game :: Classical Guna Milan"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc",
+        "cmp"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "Is FLAMES accurate?",
+            "answer": "<p>It's a game — enjoy it for fun. For a real compatibility reading, try our Love Calculator or Match Making tool.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "What names should I use?",
+            "answer": "<p>Whatever you like — full names or the ones you call each other. Try a few for a laugh.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the FLAMES Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic numerology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the FLAMES Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "love",
+            "title": "Love Calculator",
+            "description": "Enter two names and get a fun love-match percentage with a friendly interpretation.",
+            "link": "/pages/love-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "dosha",
+            "title": "Match Making Calculator",
+            "description": "Compare two charts with the 36-point Ashtakoot Guna Milan and dosha checks.",
+            "link": "/pages/match-making-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "numerology",
+            "title": "Name Numerology Calculator",
+            "description": "Turn the letters of your name into three revealing numbers and see if they suit your birth number.",
+            "link": "/pages/name-numerology-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

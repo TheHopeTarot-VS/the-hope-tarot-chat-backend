@@ -1,0 +1,55 @@
+{%- comment -%} Single order detail. {%- endcomment -%}
+<section class="hth-order section" style="padding-block: clamp(40px,6vw,72px)">
+  <div class="container">
+    <a class="link-arrow hth-order__back" href="{{ routes.account_url }}" style="transform:rotate(0)">{% render 'icon', name: 'chevron-right', size: 18 %} Back to account</a>
+    <span class="eyebrow">Order {{ order.name }}</span>
+    <h1 class="u-headline hth-order__title">Placed {{ order.created_at | date: '%d %B %Y' }}</h1>
+
+    <div class="hth-order__items glass">
+      {%- for line in order.line_items -%}
+        <div class="hth-order__row">
+          <div class="hth-order__media">
+            {%- if line.image -%}<img src="{{ line.image | image_url: width: 120 }}" alt="{{ line.title | escape }}" width="60" height="60" loading="lazy">{%- else -%}<div class="media-placeholder">{% render 'icon', name: 'gem', size: 20 %}</div>{%- endif -%}
+          </div>
+          <div class="hth-order__name"><span class="u-title">{{ line.title }}</span><span class="text-muted">Qty {{ line.quantity }}</span></div>
+          <div class="hth-order__lprice">{{ line.final_line_price | money }}</div>
+        </div>
+      {%- endfor -%}
+      <div class="hth-order__totals">
+        <div><span class="text-muted">Subtotal</span><span>{{ order.line_items_subtotal_price | money }}</span></div>
+        {%- if order.shipping_price > 0 -%}<div><span class="text-muted">Shipping</span><span>{{ order.shipping_price | money }}</span></div>{%- endif -%}
+        {%- if order.tax_price > 0 -%}<div><span class="text-muted">Tax</span><span>{{ order.tax_price | money }}</span></div>{%- endif -%}
+        <div class="hth-order__grand"><span>Total</span><span>{{ order.total_price | money }}</span></div>
+      </div>
+    </div>
+
+    <div class="hth-order__addr-grid">
+      {%- if order.shipping_address -%}<div class="glass hth-order__addr-card"><h2 class="u-title">Shipping</h2><address>{{ order.shipping_address | format_address }}</address></div>{%- endif -%}
+      {%- if order.billing_address -%}<div class="glass hth-order__addr-card"><h2 class="u-title">Billing</h2><address>{{ order.billing_address | format_address }}</address></div>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-order__back { font-size: 0.95rem; margin-bottom: 1.25rem; }
+.hth-order__back svg { transform: rotate(180deg); }
+.hth-order__title { color: var(--color-on-surface); margin: 0.4rem 0 1.5rem; }
+.hth-order__items { padding: 1.5rem; border-radius: var(--radius-lg); }
+.hth-order__row { display: grid; grid-template-columns: 60px 1fr auto; gap: 1rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--glass-border); }
+.hth-order__media img, .hth-order__media .media-placeholder { width: 60px; height: 60px; border-radius: var(--radius); object-fit: cover; }
+.hth-order__name { display: flex; flex-direction: column; gap: 0.15rem; }
+.hth-order__name .u-title { color: var(--color-on-surface); }
+.hth-order__lprice { font-family: var(--font-display); color: var(--color-on-surface); }
+.hth-order__totals { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.hth-order__totals > div { display: flex; justify-content: space-between; }
+.hth-order__grand { font-family: var(--font-display); font-size: 1.25rem; color: var(--color-primary); padding-top: 0.6rem; border-top: 1px solid var(--glass-border); margin-top: 0.4rem; }
+.hth-order__addr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); margin-top: 1.5rem; }
+.hth-order__addr-card { padding: 1.25rem 1.5rem; border-radius: var(--radius-lg); }
+.hth-order__addr-card h2 { margin-bottom: 0.5rem; color: var(--color-on-surface); }
+.hth-order__addr-card address { font-style: normal; line-height: 1.6; color: var(--color-on-surface-variant); }
+@media (max-width: 640px) { .hth-order__addr-grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Order", "settings": [] }
+{% endschema %}

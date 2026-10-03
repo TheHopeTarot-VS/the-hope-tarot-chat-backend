@@ -1,0 +1,35 @@
+{%- comment -%}
+  social-links.liquid — renders social icon links from Theme settings.
+  Only outputs icons for networks that have a URL set, so admins control which
+  appear simply by filling in / clearing the URL in Theme settings → Social.
+{%- endcomment -%}
+
+{%- liquid
+  assign has_any = false
+  if settings.social_instagram != blank or settings.social_facebook != blank or settings.social_youtube != blank or settings.social_x != blank
+    assign has_any = true
+  endif
+-%}
+
+{%- if has_any -%}
+  <ul class="hth-social" role="list">
+    {%- if settings.social_instagram != blank -%}
+      <li><a href="{{ settings.social_instagram }}" target="_blank" rel="noopener" aria-label="Instagram">{% render 'icon', name: 'instagram', size: 20 %}</a></li>
+    {%- endif -%}
+    {%- if settings.social_facebook != blank -%}
+      <li><a href="{{ settings.social_facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{% render 'icon', name: 'facebook', size: 20 %}</a></li>
+    {%- endif -%}
+    {%- if settings.social_youtube != blank -%}
+      <li><a href="{{ settings.social_youtube }}" target="_blank" rel="noopener" aria-label="YouTube">{% render 'icon', name: 'youtube', size: 20 %}</a></li>
+    {%- endif -%}
+    {%- if settings.social_x != blank -%}
+      <li><a href="{{ settings.social_x }}" target="_blank" rel="noopener" aria-label="X (Twitter)">{% render 'icon', name: 'twitter', size: 20 %}</a></li>
+    {%- endif -%}
+  </ul>
+
+  <style>
+    .hth-social { display: flex; gap: 0.6rem; list-style: none; margin: 0; padding: 0; }
+    .hth-social a { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: var(--radius-full); color: var(--color-secondary); background: rgba(147,74,43,0.08); transition: color var(--transition), background var(--transition), transform var(--transition); }
+    .hth-social a:hover { color: var(--color-primary); background: rgba(134,34,15,0.12); transform: translateY(-2px); }
+  </style>
+{%- endif -%}

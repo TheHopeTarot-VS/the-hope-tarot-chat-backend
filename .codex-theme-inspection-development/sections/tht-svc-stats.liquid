@@ -1,0 +1,90 @@
+<section id="tht-svc-stats-{{ section.id }}" class="tht-svc-stats">
+  <div class="tht-svc-stats__grid tht-reveal" data-tht-reveal="{{ section.id }}">
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'stat' -%}
+        <div class="tht-svc-stat" {{ block.shopify_attributes }}>
+          <div class="tht-svc-stat__num" data-tht-count="{{ block.settings.number }}" data-tht-suffix="{{ block.settings.suffix }}">0</div>
+          <div class="tht-svc-stat__label">{{ block.settings.label }}</div>
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+<style>
+  #tht-svc-stats-{{ section.id }} {
+    background: var(--tht-parchment-dim);
+    border-top: 1px solid rgba(43,24,29,.05);
+    border-bottom: 1px solid rgba(43,24,29,.05);
+    padding: 2.6rem var(--tht-edge);
+  }
+  #tht-svc-stats-{{ section.id }} .tht-svc-stats__grid {
+    max-width: var(--tht-container); margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; text-align: center;
+  }
+  #tht-svc-stats-{{ section.id }} .tht-svc-stat__num {
+    font-family: var(--tht-font-display); font-size: clamp(2rem,4vw,3rem);
+    color: var(--tht-wine); font-weight: 600;
+  }
+  #tht-svc-stats-{{ section.id }} .tht-svc-stat__label {
+    font-family: var(--tht-font-label); font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--tht-ink-on-light-soft); margin-top: .4rem;
+  }
+  @media (max-width:1000px) {
+    #tht-svc-stats-{{ section.id }} .tht-svc-stats__grid { grid-template-columns: repeat(2,1fr); gap: 2.2rem 1rem; }
+  }
+</style>
+
+<script>
+(function(){
+  var root = document.getElementById('tht-svc-stats-{{ section.id }}');
+  if(!root) return;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('[data-tht-count]').forEach(function(el){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(!entry.isIntersecting) return;
+        obs.unobserve(entry.target);
+        var target = parseInt(el.getAttribute('data-tht-count'),10);
+        var suffix = el.getAttribute('data-tht-suffix') || '';
+        if(rm){ el.textContent = target.toLocaleString() + suffix; return; }
+        var duration = 1600, startTime = null;
+        function step(ts){
+          if(!startTime) startTime = ts;
+          var progress = Math.min((ts-startTime)/duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.floor(eased * target).toLocaleString() + suffix;
+          if(progress < 1) requestAnimationFrame(step);
+          else el.textContent = target.toLocaleString() + suffix;
+        }
+        requestAnimationFrame(step);
+      });
+    },{threshold:.5});
+    obs.observe(el);
+  });
+  root.querySelectorAll('.tht-reveal').forEach(function(el){
+    if(rm){ el.classList.add('tht-visible'); return; }
+    new IntersectionObserver(function(e,o){ e.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('tht-visible'); o.unobserve(en.target); } }); },{threshold:.15}).observe(el);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "SVC Stats Bar",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "number", "id": "number", "label": "Number", "default": 40 },
+        { "type": "text", "id": "suffix", "label": "Suffix", "default": "K+" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Happy Clients" }
+      ]
+    }
+  ]
+}
+{% endschema %}

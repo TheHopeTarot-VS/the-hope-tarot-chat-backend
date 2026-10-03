@@ -1,0 +1,1048 @@
+{%- comment -%}
+  The Hope Tarot — Our Services (v6 - Centered Desktop Cards)
+  ─────────────────────────────────────────────────────────────────
+  Desktop (≥1000px): configurable-column grid (3–6 cols, editable).
+  Tablet  (768–999px): 3-column grid.
+  Mobile  (<768px)   : static 2-column grid. No swipe/carousel —
+                       every card is visible at once, in reading
+                       order, same as desktop/tablet, just narrower.
+  
+  Desktop card rows are centered when fewer cards are shown than the
+  configured column count. Tablet and mobile card layouts remain unchanged.
+  Includes an editable Explore More button below the cards.
+{%- endcomment -%}
+
+{%- liquid
+  assign default_cta_href = section.settings.default_booking_link
+  assign desktop_columns = section.settings.desktop_columns | default: 6
+  assign desktop_gap = section.settings.card_gap | default: 20
+  assign desktop_gap_slots = desktop_columns | minus: 1
+  assign desktop_gap_total = desktop_gap_slots | times: desktop_gap
+
+  assign explore_more_label = section.settings.explore_more_text | default: 'Explore More'
+  assign explore_more_href = section.settings.explore_more_link
+  if explore_more_href == blank
+    assign explore_more_href = '/pages/services'
+  endif
+-%}
+
+{%- comment -%} ── Build each card once ── {%- endcomment -%}
+{%- capture grid_html -%}{%- endcapture -%}
+
+{%- assign card_index = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'service_card' -%}
+    {%- liquid
+      assign card_index = card_index | plus: 1
+
+      assign card_alt = block.settings.image.alt
+      if card_alt == blank
+        assign card_alt = block.settings.image_alt
+      endif
+      if card_alt == blank
+        assign card_alt = block.settings.title
+      endif
+      if card_alt == blank
+        assign card_alt = 'Service offered by The Hope Tarot'
+      endif
+
+      assign image_loading = 'lazy'
+      if card_index <= 4
+        assign image_loading = 'eager'
+      endif
+
+      assign cta_href = block.settings.link
+      if cta_href == blank
+        assign cta_href = default_cta_href
+      endif
+      if cta_href == blank
+        assign cta_href = '#'
+      endif
+
+      assign cta_label = block.settings.link_text
+      if cta_label == blank
+        assign cta_label = 'Book Now'
+      endif
+    -%}
+
+    {%- capture this_card -%}
+      <article
+        class="tht-svc-card"
+        style="--tht-index: {{ card_index }};"
+        {{ block.shopify_attributes }}
+      >
+        <div class="tht-svc-card__media">
+          {%- if block.settings.image != blank -%}
+            {{
+              block.settings.image
+              | image_url: width: 900
+              | image_tag:
+                class: 'tht-svc-card__img',
+                widths: '280, 400, 540, 680, 900',
+                sizes: '(min-width: 1000px) 16vw, (min-width: 768px) 30vw, 44vw',
+                loading: image_loading,
+                alt: card_alt
+            }}
+          {%- else -%}
+            <div class="tht-svc-card__placeholder" aria-hidden="true">
+              {%- if block.settings.icon != blank -%}
+                {%- render 'tht-icons', icon: block.settings.icon -%}
+              {%- else -%}
+                {%- render 'tht-icons', icon: 'star' -%}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          <div class="tht-svc-card__shade" aria-hidden="true"></div>
+
+          {%- if block.settings.icon != blank -%}
+            <span class="tht-svc-card__badge" aria-hidden="true">
+              {%- render 'tht-icons', icon: block.settings.icon -%}
+            </span>
+          {%- endif -%}
+        </div>
+
+        <div class="tht-svc-card__body">
+          {%- if block.settings.watermark_icon != blank -%}
+            <div class="tht-svc-card__watermark" aria-hidden="true">
+              {%- render 'tht-icons', icon: block.settings.watermark_icon -%}
+            </div>
+          {%- endif -%}
+
+          {%- comment -%} 
+            Wrapper added here to grow and push the CTA to the bottom 
+          {%- endcomment -%}
+          <div class="tht-svc-card__text-flex">
+            {%- if block.settings.title != blank -%}
+              <h3 class="tht-svc-card__name">{{ block.settings.title }}</h3>
+            {%- endif -%}
+
+            {%- if block.settings.description != blank -%}
+              <p class="tht-svc-card__desc">{{ block.settings.description }}</p>
+            {%- endif -%}
+          </div>
+
+          <a
+            class="tht-svc-card__cta"
+            href="{{ cta_href }}"
+            {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+          >
+            <span>{{ cta_label }}</span>
+            <span class="tht-svc-card__cta-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    {%- endcapture -%}
+
+    {%- assign grid_html = grid_html | append: this_card -%}
+  {%- endif -%}
+{%- endfor -%}
+
+<section
+  id="tht-svc-{{ section.id }}"
+  class="tht-arcana-section {{ section.settings.bg_class }}"
+>
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+    <div aria-hidden="true" class="tht-svc-ember-glow"></div>
+    <div aria-hidden="true" class="tht-svc-particles" data-tht-particles="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} ── HEADING ── {%- endcomment -%}
+    <div class="tht-svc-head tht-reveal" data-tht-reveal="{{ section.id }}">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-svc-title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.show_subheading and section.settings.dek != blank -%}
+        <p class="tht-svc-sub">{{ section.settings.dek }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ── ONE grid, all breakpoints. 6→3→2 columns via CSS. ── {%- endcomment -%}
+    <div class="tht-svc-grid tht-reveal" data-tht-reveal="{{ section.id }}">
+      {{ grid_html }}
+    </div>
+
+    {%- if section.settings.show_explore_more and explore_more_label != blank -%}
+      <div class="tht-svc-explore tht-reveal" data-tht-reveal="{{ section.id }}">
+        <a
+          class="tht-svc-explore__btn"
+          href="{{ explore_more_href }}"
+          {% if section.settings.explore_more_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+        >
+          <span>{{ explore_more_label }}</span>
+          <span class="tht-svc-explore__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+
+{%- comment -%} ════════════════════════════════════════════════════
+  STYLES
+════════════════════════════════════════════════════════════════ {%- endcomment -%}
+<style>
+  /* ================================================================
+     SECTION SHELL
+     ================================================================ */
+  #tht-svc-{{ section.id }} {
+    overflow: hidden;
+    padding-top: clamp(2.75rem, 4vw, 4rem);
+    padding-bottom: clamp(2.75rem, 4vw, 4rem);
+  }
+
+  #tht-svc-{{ section.id }} .tht-card-frame {
+    padding-top: clamp(0.75rem, 1.5vw, 1.25rem);
+    padding-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  /* ================================================================
+     HEADING
+     ================================================================ */
+  #tht-svc-{{ section.id }} .tht-svc-head {
+    text-align: center;
+    max-width: 54rem;
+    margin: 0 auto;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-title {
+    margin: 0 auto;
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.4rem, 5.5vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--tht-ink-on-light);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-sub {
+    max-width: 40rem;
+    margin: 0.85rem auto 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ================================================================
+     GRID
+     ================================================================ */
+  #tht-svc-{{ section.id }} .tht-svc-grid {
+    display: grid;
+    grid-template-columns: repeat({{ desktop_columns }}, 1fr);
+    gap: {{ desktop_gap }}px;
+    margin-top: 2.25rem;
+  }
+
+  /* Desktop only: preserve configured card width and center incomplete rows. */
+  @media (min-width: 1000px) {
+    #tht-svc-{{ section.id }} .tht-svc-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card {
+      flex: 0 0 calc((100% - {{ desktop_gap_total }}px) / {{ desktop_columns }});
+      max-width: calc((100% - {{ desktop_gap_total }}px) / {{ desktop_columns }});
+    }
+  }
+
+  /* ================================================================
+     EXPLORE MORE
+     ================================================================ */
+  #tht-svc-{{ section.id }} .tht-svc-explore {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-width: 11rem;
+    padding: 0.9rem 1.8rem;
+    border-radius: 999px;
+    background: var(--tht-wine);
+    color: #ffffff;
+    font-family: var(--tht-font-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-decoration: none;
+    text-transform: uppercase;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+    transition:
+      background 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.3s ease;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -10px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn:focus-visible {
+    outline: 2px solid var(--tht-wine);
+    outline-offset: 3px;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__arrow {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-explore__btn:hover .tht-svc-explore__arrow {
+    transform: translateX(3px);
+  }
+
+  /* ================================================================
+     SERVICE CARD
+     ================================================================ */
+  #tht-svc-{{ section.id }} .tht-svc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid rgba(43, 24, 29, 0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px -8px rgba(43, 24, 29, 0.1);
+    opacity: 0;
+    transition:
+      opacity 0.7s var(--tht-ease, ease) calc(var(--tht-index, 1) * 80ms),
+      transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.4s ease,
+      border-color 0.4s ease;
+    will-change: transform;
+  }
+
+  #tht-svc-{{ section.id }} .tht-visible .tht-svc-card {
+    opacity: 1;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px -16px rgba(43, 24, 29, 0.16);
+    border-color: rgba(158, 66, 89, 0.3);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card:focus-within {
+    border-color: rgba(158, 66, 89, 0.5);
+    box-shadow: 0 24px 48px -16px rgba(43, 24, 29, 0.16);
+  }
+
+  /* ── Card media ── */
+  #tht-svc-{{ section.id }} .tht-svc-card__media {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(255,245,247,0.9), rgba(252,232,236,0.6));
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.7s cubic-bezier(0.22,0.61,0.36,1), filter 0.5s ease;
+    filter: saturate(0.92);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card:hover .tht-svc-card__img {
+    transform: scale(1.06);
+    filter: saturate(1);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(158, 66, 89, 0.32);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__placeholder svg {
+    width: 38%;
+    height: 38%;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(43,24,29,0.12) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Badge ── */
+  #tht-svc-{{ section.id }} .tht-svc-card__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--tht-wine);
+    box-shadow: 0 4px 12px -4px rgba(43, 24, 29, 0.15);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__badge svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Card body ── */
+  #tht-svc-{{ section.id }} .tht-svc-card__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    /* gap: 0.55rem; */ /* REMOVED: Managed by text-flex and CTA margin now */
+    flex: 1 1 auto;
+    padding: 1.5rem 1.35rem 1.5rem;
+    overflow: hidden;
+    background: #ffffff;
+    border-top: 1px solid rgba(158, 66, 89, 0.06);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__watermark {
+    position: absolute;
+    right: -8px;
+    bottom: -14px;
+    z-index: 0;
+    width: 78px;
+    height: 78px;
+    opacity: 0.05;
+    color: var(--tht-wine);
+    pointer-events: none;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__watermark svg {
+    width: 100%;
+    height: 100%;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1;
+  }
+
+  /* ── MODIFICATION: Text Flex Wrapper ── */
+  .tht-svc-card__text-flex {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1; /* Key change: fills remaining space */
+    min-height: 0; /* Prevents text overflow issues in some browsers */
+    gap: 0.55rem; /* Original body gap applied here instead */
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__name {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.15rem, 1.3vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__desc {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  /* ── CTA — always-visible "Book Now" button ── */
+  #tht-svc-{{ section.id }} .tht-svc-card__cta {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 100%;
+    /* margin-top: auto; */ /* REMOVED: Managed by text-flex growth now */
+    margin-top: 0.55rem; /* Added standard spacing from text above */
+    padding: 0.75rem 1rem;
+    background: var(--tht-wine);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px -8px rgba(158, 66, 89, 0.45);
+    transition:
+      background 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.3s ease;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__cta:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px -10px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__cta:active {
+    transform: translateY(0);
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__cta-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-card__cta:hover .tht-svc-card__cta-arrow {
+    transform: translateX(3px);
+  }
+
+  /* ================================================================
+     EMBER GLOW + PARTICLES
+     ================================================================ */
+  #tht-svc-{{ section.id }} .tht-svc-ember-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-ember-glow::before {
+    content: '';
+    position: absolute;
+    top: -10%; left: -10%;
+    width: 60%; padding-top: 60%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(150,60,83,0.05), transparent 70%);
+    animation: tht-ember-{{ section.id }} 14s ease-in-out infinite;
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-ember-glow::after {
+    content: '';
+    position: absolute;
+    right: -8%; bottom: -12%;
+    width: 50%; padding-top: 50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(150,60,83,0.03), transparent 70%);
+    animation: tht-ember-{{ section.id }} 18s ease-in-out infinite reverse;
+  }
+
+  @keyframes tht-ember-{{ section.id }} {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50%       { transform: translate(4%,3%) scale(1.15); }
+  }
+
+  #tht-svc-{{ section.id }} .tht-svc-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* ================================================================
+     TABLET — 768px – 999px
+     ================================================================ */
+  @media (min-width: 768px) and (max-width: 999px) {
+    #tht-svc-{{ section.id }} .tht-svc-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+  }
+
+  /* ================================================================
+     MOBILE — < 768px
+     ================================================================ */
+  @media (max-width: 767px) {
+    #tht-svc-{{ section.id }} {
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
+      padding-left: 0.375rem;
+      padding-right: 0.375rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-card-frame {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-corner { opacity: 0.6; }
+
+    #tht-svc-{{ section.id }} .tht-svc-title {
+      font-size: clamp(1.85rem, 8vw, 2.5rem);
+      line-height: 1.1;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-sub {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-top: 0.5rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__body {
+      /* gap: 0.4rem; */ /* REMOVED on mobile */
+      padding: 1.05rem 1rem 1.1rem;
+    }
+
+    /* MODIFICATION: Mobile Text Flex Gap */
+    #tht-svc-{{ section.id }} .tht-svc-card__text-flex {
+      gap: 0.4rem; /* Applied trimmed gap here instead */
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__name {
+      font-size: 1.15rem;
+      line-height: 1.28;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__desc {
+      font-size: 0.85rem;
+      line-height: 1.48;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__cta {
+      /* margin-top: 0.65rem; */ /* REMOVED on mobile */
+      margin-top: 0.4rem; /* Use tighter mobile gap */
+      padding: 0.7rem 0.5rem;
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      gap: 0.3rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__badge {
+      width: 2.1rem;
+      height: 2.1rem;
+      top: 0.6rem;
+      left: 0.6rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__badge svg {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-card__watermark {
+      width: 60px;
+      height: 60px;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-explore {
+      margin-top: 1.5rem;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-explore__btn {
+      min-width: 10rem;
+      padding: 0.82rem 1.4rem;
+      font-size: 0.72rem;
+    }
+  }
+
+  /* ================================================================
+     REDUCED MOTION
+     ================================================================ */
+  @media (prefers-reduced-motion: reduce) {
+    #tht-svc-{{ section.id }} .tht-svc-card,
+    #tht-svc-{{ section.id }} .tht-svc-card__img,
+    #tht-svc-{{ section.id }} .tht-svc-card__cta,
+    #tht-svc-{{ section.id }} .tht-svc-card__cta-arrow,
+    #tht-svc-{{ section.id }} .tht-svc-explore__btn,
+    #tht-svc-{{ section.id }} .tht-svc-explore__arrow {
+      transition: none !important;
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    #tht-svc-{{ section.id }} .tht-svc-ember-glow::before,
+    #tht-svc-{{ section.id }} .tht-svc-ember-glow::after {
+      animation: none !important;
+    }
+  }
+</style>
+
+
+{%- comment -%} ════════════════════════════════════════════════════
+  SCRIPT
+════════════════════════════════════════════════════════════════ {%- endcomment -%}
+<script>
+  (function () {
+    var root = document.getElementById('tht-svc-{{ section.id }}');
+    if (!root) return;
+
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ── Reveal on scroll ── */
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) {
+        el.classList.add('tht-visible');
+        return;
+      }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('tht-visible');
+            obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 }).observe(el);
+    });
+
+    /* ── Frame in-view ── */
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) e.target.classList.add('tht-in-view');
+        });
+      }, { threshold: 0.2 }).observe(frame);
+    }
+
+    /* ── Stars ── */
+    var stars = root.querySelector('[data-tht-stars]');
+    if (stars && !rm) {
+      for (var i = 0; i < 30; i++) {
+        var s = document.createElement('span');
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDelay = Math.random() * 8 + 's';
+        stars.appendChild(s);
+      }
+    }
+
+    /* ── Particles ── */
+    var particles = root.querySelector('[data-tht-particles]');
+    if (particles && !rm) {
+      for (var j = 0; j < 4; j++) {
+        var p = document.createElement('div');
+        p.className = 'tht-particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = Math.random() * 3 + 6 + 's';
+        p.style.animationDelay = Math.random() * 5 + 's';
+        particles.appendChild(p);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Our Services",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Solutions For Your Every Concerns"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subheading",
+      "label": "Show subheading",
+      "default": false,
+      "info": "Toggle on to display the subheading below the title."
+    },
+    {
+      "type": "textarea",
+      "id": "dek",
+      "label": "Subheading text",
+      "info": "Only visible when 'Show subheading' is enabled.",
+      "default": "I offer honest, practical readings to help you get a clearer picture of where things stand."
+    },
+    {
+      "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "url",
+      "id": "default_booking_link",
+      "label": "Default booking link",
+      "info": "Used by any card's 'Book Now' button that doesn't have its own link set below."
+    },
+    {
+      "type": "header",
+      "content": "Explore More button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_explore_more",
+      "label": "Show Explore More button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "explore_more_text",
+      "label": "Button text",
+      "default": "Explore More"
+    },
+    {
+      "type": "url",
+      "id": "explore_more_link",
+      "label": "Service page link",
+      "info": "Leave blank to use /pages/services."
+    },
+    {
+      "type": "checkbox",
+      "id": "explore_more_new_tab",
+      "label": "Open in new tab",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Desktop / tablet layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Columns",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 6,
+      "info": "Number of columns on screens ≥ 1000 px. Cards wrap to additional rows automatically. Tablet (768–999px) is always 3 columns and mobile (<768px) is always 2 columns."
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Card gap (px)",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "default": 20,
+      "info": "Space between cards on desktop. Tablet and mobile use fixed, smaller gaps automatically."
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim",       "label": "Dim" },
+        { "value": "tht-bg-dark",      "label": "Dark" }
+      ],
+      "default": "tht-bg-parchment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show decorative particles",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service_card",
+      "name": "Service Card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Service image",
+          "info": "Landscape works best. Cards crop to a 5:4 frame."
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "info": "Falls back to the image's stored alt, then to the card title."
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Tarot & Oracle Reading"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "info": "One or two short sentences.",
+          "default": "Honest, caring guidance on love and relationships, read through our signature tarot style."
+        },
+        {
+          "type": "header",
+          "content": "Book Now button"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Booking link",
+          "info": "Leave blank to use the section's default booking link instead."
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Button text",
+          "default": "Book Now"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open in new tab",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Decorative icons"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Badge icon key",
+          "info": "Small badge on the image. Leave blank to hide.",
+          "default": "cup"
+        },
+        {
+          "type": "text",
+          "id": "watermark_icon",
+          "label": "Watermark icon key",
+          "info": "Faint watermark in the text area. Leave blank to hide.",
+          "default": "cup"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our Services",
+      "settings": {
+        "heading": "Solutions For Your Every Concerns",
+        "show_subheading": false,
+        "desktop_columns": 6,
+        "card_gap": 20
+      },
+      "blocks": [
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "cup",
+            "watermark_icon": "cup",
+            "title": "Tarot & Oracle Reading",
+            "description": "Honest, caring guidance on love and relationships, read through our signature tarot style.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "star",
+            "watermark_icon": "star",
+            "title": "Crystal Healing",
+            "description": "Balance your emotions and invite loving energy with a gentle crystal healing session.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "heart",
+            "watermark_icon": "heart",
+            "title": "Love & Marriage Reading",
+            "description": "Gain clarity on relationships and future marital prospects.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "face",
+            "watermark_icon": "face",
+            "title": "Face Reading",
+            "description": "See what your face already reveals about your gifts, blocks, and best paths forward.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "eye",
+            "watermark_icon": "eye",
+            "title": "Third Eye Reading",
+            "description": "Unlock deeper insight through your intuitive energy centre.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "question",
+            "watermark_icon": "question",
+            "title": "Ask Any Question",
+            "description": "Bring your burning question — one clear answer, channelled just for you.",
+            "link_text": "Book Now"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

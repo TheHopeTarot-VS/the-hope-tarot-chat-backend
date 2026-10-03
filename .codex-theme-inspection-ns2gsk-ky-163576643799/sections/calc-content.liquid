@@ -1,0 +1,173 @@
+{%- comment -%}
+  Section: Calculator Content — the editorial "details" body of a calculator
+  page. Block-driven so each calculator supplies its own Definition, How it
+  works, How to use, In-depth explanation, Pros/Cons and (optional) comparison
+  table. A sticky mini table-of-contents is built from the block headings.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="cc section" id="{{ section.settings.anchor | default: 'details' }}">
+  <div class="container--wide">
+    <div class="cc__layout">
+
+      {%- if section.settings.show_toc -%}
+        <aside class="cc__toc-wrap">
+          <nav class="cc__toc reveal" aria-label="On this page">
+            <span class="cc__toc-title">{{ section.settings.toc_title | default: 'On this page' }}</span>
+            <ul>
+              {%- for block in section.blocks -%}
+                {%- if block.settings.heading != blank -%}
+                  <li><a href="#cc-{{ section.id }}-{{ forloop.index }}">{{ block.settings.heading }}</a></li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </nav>
+        </aside>
+      {%- endif -%}
+
+      <article class="cc__body">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+
+          {%- when 'section' -%}
+            <div class="cc__block reveal" id="cc-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}<h2 class="u-headline cc__h">{{ block.settings.heading }}</h2>{%- endif -%}
+              <div class="cc__rich">{{ block.settings.body }}</div>
+            </div>
+
+          {%- when 'proscons' -%}
+            <div class="cc__block reveal" id="cc-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}<h2 class="u-headline cc__h">{{ block.settings.heading }}</h2>{%- endif -%}
+              <div class="cc__proscons">
+                <div class="cc__pc cc__pc--pro">
+                  <h3 class="cc__pc-title">{%- render 'icon', name: 'check', size: 18 -%}{{ block.settings.pros_title | default: 'Pros' }}</h3>
+                  <div class="cc__rich">{{ block.settings.pros }}</div>
+                </div>
+                <div class="cc__pc cc__pc--con">
+                  <h3 class="cc__pc-title">{%- render 'icon', name: 'minus', size: 18 -%}{{ block.settings.cons_title | default: 'Keep in mind' }}</h3>
+                  <div class="cc__rich">{{ block.settings.cons }}</div>
+                </div>
+              </div>
+            </div>
+
+          {%- when 'compare' -%}
+            <div class="cc__block reveal" id="cc-{{ section.id }}-{{ forloop.index }}" {{ block.shopify_attributes }}>
+              {%- if block.settings.heading != blank -%}<h2 class="u-headline cc__h">{{ block.settings.heading }}</h2>{%- endif -%}
+              <div class="cc__table-wrap">
+                <table class="cc__table">
+                  <thead><tr><th>{{ block.settings.col_a | default: 'This' }}</th><th>{{ block.settings.col_b | default: 'That' }}</th></tr></thead>
+                  <tbody>
+                    {%- assign rows = block.settings.rows | newline_to_br | split: '<br />' -%}
+                    {%- for row in rows -%}
+                      {%- assign cells = row | split: '::' -%}
+                      {%- if cells[0] != blank -%}
+                        <tr><td>{{ cells[0] | strip }}</td><td>{{ cells[1] | strip }}</td></tr>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          {%- when 'callout' -%}
+            <div class="cc__callout reveal" {{ block.shopify_attributes }}>
+              <span class="cc__callout-icon">{%- render 'icon', name: 'sparkle', size: 20 -%}</span>
+              <div class="cc__rich">{{ block.settings.text }}</div>
+            </div>
+
+          {%- endcase -%}
+        {%- endfor -%}
+      </article>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.cc__layout { display: grid; grid-template-columns: 240px 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.cc__toc { position: sticky; top: 100px; }
+.cc__toc-title { display: block; font-size: var(--text-label); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-secondary); margin-bottom: 0.85rem; }
+.cc__toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; border-left: 2px solid var(--color-outline-variant); }
+.cc__toc a { display: block; padding: 0.45rem 0 0.45rem 1rem; margin-left: -2px; border-left: 2px solid transparent; font-size: 0.92rem; color: var(--color-on-surface-variant); transition: color 0.25s, border-color 0.25s; }
+.cc__toc a:hover { color: var(--color-primary); border-left-color: var(--color-primary); }
+.cc__body { max-width: 760px; }
+.cc__block { margin-bottom: clamp(2.5rem, 5vw, 3.5rem); scroll-margin-top: 100px; }
+.cc__h { color: var(--color-on-surface); margin-bottom: 1rem; }
+.cc__rich { color: var(--color-on-surface-variant); line-height: 1.75; }
+.cc__rich > :first-child { margin-top: 0; }
+.cc__rich p { margin: 0 0 1rem; }
+.cc__rich h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--color-on-surface); margin: 1.5rem 0 0.75rem; }
+.cc__rich ul, .cc__rich ol { margin: 0 0 1rem; padding-left: 1.35rem; }
+.cc__rich li { margin-bottom: 0.5rem; }
+.cc__rich strong { color: var(--color-on-surface); }
+.cc__rich a { color: var(--color-primary); text-decoration: underline; }
+
+.cc__proscons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+.cc__pc { padding: 1.5rem 1.75rem; border-radius: var(--radius-lg); border: 1px solid var(--color-outline-variant); }
+.cc__pc--pro { background: rgba(63,98,18,0.06); border-color: rgba(63,98,18,0.2); }
+.cc__pc--con { background: rgba(134,34,15,0.04); border-color: rgba(134,34,15,0.15); }
+.cc__pc-title { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 0.85rem; }
+.cc__pc--pro .cc__pc-title { color: var(--color-success); }
+.cc__pc--con .cc__pc-title { color: var(--color-primary); }
+
+.cc__table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-outline-variant); }
+.cc__table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.cc__table th { text-align: left; padding: 0.9rem 1.25rem; background: var(--color-surface-high); font-family: var(--font-display); font-size: 1rem; color: var(--color-on-surface); }
+.cc__table td { padding: 0.85rem 1.25rem; border-top: 1px solid var(--color-outline-variant); color: var(--color-on-surface-variant); vertical-align: top; }
+.cc__table tbody tr:nth-child(even) td { background: rgba(0,0,0,0.015); }
+
+.cc__callout { display: flex; gap: 1rem; align-items: flex-start; padding: 1.5rem 1.75rem; margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-surface-high), var(--color-surface-container)); border: 1px solid var(--color-outline-variant); }
+.cc__callout-icon { color: var(--color-primary); flex-shrink: 0; margin-top: 2px; }
+.cc__callout .cc__rich { color: var(--color-on-surface-variant); }
+
+@media (max-width: 900px) {
+  .cc__layout { grid-template-columns: 1fr; }
+  .cc__toc-wrap { display: none; }
+  .cc__proscons { grid-template-columns: 1fr; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Calculator Content",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "details" },
+    { "type": "checkbox", "id": "show_toc", "label": "Show sticky table of contents", "default": true },
+    { "type": "text", "id": "toc_title", "label": "Table-of-contents title", "default": "On this page" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour", "default": "#ffffff" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding top", "default": 88 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding bottom", "default": 88 }
+  ],
+  "blocks": [
+    { "type": "section", "name": "Content section", "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "What is this calculator?" },
+      { "type": "richtext", "id": "body", "label": "Body", "default": "<p>Explain the calculator here. Use bullet lists and bold text to break things up.</p>" }
+    ] },
+    { "type": "proscons", "name": "Pros & Cons", "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Pros & Cons" },
+      { "type": "text", "id": "pros_title", "label": "Pros title", "default": "What it's great for" },
+      { "type": "richtext", "id": "pros", "label": "Pros", "default": "<ul><li>Instant, free insight.</li></ul>" },
+      { "type": "text", "id": "cons_title", "label": "Cons title", "default": "Keep in mind" },
+      { "type": "richtext", "id": "cons", "label": "Cons", "default": "<ul><li>A starting point, not a full reading.</li></ul>" }
+    ] },
+    { "type": "compare", "name": "Comparison table", "settings": [
+      { "type": "text", "id": "heading", "label": "Heading", "default": "How it differs" },
+      { "type": "text", "id": "col_a", "label": "Column A header", "default": "This calculator" },
+      { "type": "text", "id": "col_b", "label": "Column B header", "default": "The alternative" },
+      { "type": "textarea", "id": "rows", "label": "Rows (one per line, use :: to split columns)", "default": "Based on your date of birth :: Based on your name\nInstant & free :: Needs an expert" }
+    ] },
+    { "type": "callout", "name": "Callout", "settings": [
+      { "type": "richtext", "id": "text", "label": "Text", "default": "<p><strong>Did you know?</strong> A helpful, engaging fact goes here.</p>" }
+    ] }
+  ],
+  "presets": [ { "name": "Calculator Content" } ]
+}
+{% endschema %}

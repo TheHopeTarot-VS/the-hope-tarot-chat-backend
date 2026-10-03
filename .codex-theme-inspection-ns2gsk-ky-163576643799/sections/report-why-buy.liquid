@@ -1,0 +1,337 @@
+{%- comment -%}
+  Section: Report Why Buy (§3) — Value & Deliverables
+  Fully block/setting-driven from the theme editor. Structure:
+
+    LAYER 1 — Story card + Included card (2-col)
+      • Story card (left): image on top, then icon + kicker + heading,
+        a short storytelling paragraph, then bullet "pointers"
+      • Included card (right): "What's Included" feature bullets
+
+    LAYER 2 — "Inside Your Report"
+      • Left column: one row per numbered block — heading + sub-heading,
+        with a numbered circle sitting in a "strip" between the text and
+        the image (dashed connector line)
+      • Right column: eyebrow + big heading sit above the report image
+      • Optional CTA button under the numbered rows
+
+    LAYER 3 — Life-area icon grid
+
+  Nothing below is hardcoded copy — every heading, paragraph, image and
+  icon is a setting or a block, so the section can be rebuilt end-to-end
+  from the theme editor without touching this file.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+{{ 'report-why-buy.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'report-why-buy.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign features = section.blocks | where: 'type', 'feature'
+  assign pointers = section.blocks | where: 'type', 'pointer'
+  assign insides  = section.blocks | where: 'type', 'inside'
+  assign areas    = section.blocks | where: 'type', 'life_area'
+-%}
+
+<section class="rpt-why section" id="{{ section.settings.anchor | default: 'why-buy' }}" data-report-why-buy>
+  <div class="container--wide">
+    {%- render 'section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        lede: section.settings.lede,
+        align: 'center' -%}
+
+    {%- comment -%} ===== VALUE OVERVIEW ===== {%- endcomment -%}
+    {%- assign has_story = false -%}
+    {%- if section.settings.image_card_heading != blank or section.settings.image_card_image != blank or section.settings.image_card_paragraph != blank or pointers.size > 0 -%}
+      {%- assign has_story = true -%}
+    {%- endif -%}
+
+    {%- if has_story or features.size > 0 -%}
+      <div class="rpt-why__overview">
+
+        {%- if has_story -%}
+          <article class="rpt-why__story-panel">
+            {%- if section.settings.image_card_image != blank -%}
+              <div class="rpt-why__story-media">
+                <img
+                  src="{{ section.settings.image_card_image | image_url: width: 900 }}"
+                  srcset="{{ section.settings.image_card_image | image_url: width: 450 }} 450w,
+                          {{ section.settings.image_card_image | image_url: width: 900 }} 900w"
+                  sizes="(max-width: 768px) 100vw, 480px"
+                  alt="{{ section.settings.image_card_image.alt | default: section.settings.image_card_heading | escape }}"
+                  width="{{ section.settings.image_card_image.width }}"
+                  height="{{ section.settings.image_card_image.height }}"
+                  loading="lazy">
+                <div class="rpt-why__story-shade" aria-hidden="true"></div>
+                <svg class="rpt-why__constellation" viewBox="0 0 600 380" fill="none" aria-hidden="true">
+                  <path class="rpt-why__constellation-path" d="M44 294C112 251 116 165 190 162C264 158 268 246 344 214C420 182 446 75 557 73" pathLength="1" />
+                  <circle class="rpt-why__constellation-node rpt-why__constellation-node--1" cx="44" cy="294" r="6" />
+                  <circle class="rpt-why__constellation-node rpt-why__constellation-node--2" cx="190" cy="162" r="7" />
+                  <circle class="rpt-why__constellation-node rpt-why__constellation-node--3" cx="344" cy="214" r="6" />
+                  <circle class="rpt-why__constellation-node rpt-why__constellation-node--4" cx="557" cy="73" r="8" />
+                </svg>
+              </div>
+            {%- endif -%}
+
+            <div class="rpt-why__story-content">
+              {%- if section.settings.image_card_kicker != blank or section.settings.image_card_heading != blank -%}
+                <div class="rpt-why__story-heading">
+                  <span class="rpt-why__story-icon">{%- render 'icon', name: section.settings.image_card_icon, size: 26 -%}</span>
+                  <div class="rpt-why__story-heading-copy">
+                    {%- if section.settings.image_card_kicker != blank -%}<span class="rpt-why__card-kicker">{{ section.settings.image_card_kicker }}</span>{%- endif -%}
+                    {%- if section.settings.image_card_heading != blank -%}<h3 class="u-title rpt-why__card-title">{{ section.settings.image_card_heading }}</h3>{%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+
+              {%- if section.settings.image_card_paragraph != blank -%}
+                <p class="rpt-why__story">{{ section.settings.image_card_paragraph }}</p>
+              {%- endif -%}
+
+              {%- if pointers.size > 0 -%}
+                <ul class="rpt-why__promises" role="list">
+                  {%- for block in pointers -%}
+                    <li class="rpt-why__promise" style="--item-index: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                      <span class="rpt-why__promise-check">{%- render 'icon', name: 'check', size: 15 -%}</span>
+                      <span>{{ block.settings.text }}</span>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endif -%}
+
+        {%- if features.size > 0 -%}
+          <aside class="rpt-why__included" aria-labelledby="WhyIncluded-{{ section.id }}">
+            <div class="rpt-why__included-head">
+              <span class="rpt-why__included-icon">{%- render 'icon', name: 'document', size: 25 -%}</span>
+              <div class="rpt-why__included-heading-copy">
+                {%- if section.settings.features_kicker != blank -%}<span class="rpt-why__card-kicker">{{ section.settings.features_kicker }}</span>{%- endif -%}
+                <h3 class="u-title rpt-why__card-title" id="WhyIncluded-{{ section.id }}">{{ section.settings.features_title | default: "What's Included" }}</h3>
+              </div>
+            </div>
+            <ol class="rpt-why__feature-list">
+              {%- for block in features -%}
+                <li class="rpt-why__feature" style="--item-index: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                  <span class="rpt-why__feature-number" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                  <div class="rpt-why__feature-copy">
+                    {%- if block.settings.title != blank -%}<h4>{{ block.settings.title }}</h4>{%- endif -%}
+                    {%- if block.settings.text != blank -%}<p>{{ block.settings.text }}</p>{%- endif -%}
+                  </div>
+                </li>
+              {%- endfor -%}
+            </ol>
+          </aside>
+        {%- endif -%}
+
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ===== REPORT CHAPTERS ===== {%- endcomment -%}
+    {%- if insides.size > 0 -%}
+      <div class="rpt-inside">
+        <div class="rpt-inside__head">
+          <div>
+            {%- if section.settings.inside_eyebrow != blank -%}
+              <span class="rpt-inside__eyebrow">{{ section.settings.inside_eyebrow }}</span>
+            {%- endif -%}
+            {%- if section.settings.inside_title != blank -%}
+              <h3 class="rpt-inside__heading">{{ section.settings.inside_title }}</h3>
+            {%- endif -%}
+          </div>
+          <span class="rpt-inside__count" aria-label="{{ insides.size }} sections">{{ insides.size | prepend: '0' | slice: -2, 2 }}</span>
+        </div>
+
+        <div class="rpt-inside__grid">
+          {%- if section.settings.inside_image != blank -%}
+            <div class="rpt-inside__visual">
+              <div class="rpt-inside__image">
+                <img
+                  src="{{ section.settings.inside_image | image_url: width: 1000 }}"
+                  srcset="{{ section.settings.inside_image | image_url: width: 600 }} 600w,
+                          {{ section.settings.inside_image | image_url: width: 1000 }} 1000w"
+                  sizes="(max-width: 900px) 100vw, 42vw"
+                  alt="{{ section.settings.inside_image.alt | default: section.settings.inside_title | escape }}"
+                  width="{{ section.settings.inside_image.width }}"
+                  height="{{ section.settings.inside_image.height }}"
+                  loading="lazy">
+                <span class="rpt-inside__image-corner rpt-inside__image-corner--one" aria-hidden="true"></span>
+                <span class="rpt-inside__image-corner rpt-inside__image-corner--two" aria-hidden="true"></span>
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div class="rpt-inside__content">
+            <div class="rpt-inside__track" aria-hidden="true"><span></span></div>
+            {%- for block in insides -%}
+              <article class="rpt-inside__chapter" style="--chapter-index: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                <span class="rpt-inside__chapter-number" aria-hidden="true">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                <div>
+                  <h4 class="rpt-inside__row-title">{{ block.settings.title }}</h4>
+                  {%- if block.settings.text != blank -%}<p class="rpt-inside__row-sub">{{ block.settings.text }}</p>{%- endif -%}
+                </div>
+              </article>
+            {%- endfor -%}
+
+            {%- if section.settings.inside_cta_label != blank -%}
+              <a class="rpt-inside__cta"
+                 {% if section.settings.inside_cta_link != blank %}href="{{ section.settings.inside_cta_link }}"{% else %}href="#"{% endif %}>
+                <span>{{ section.settings.inside_cta_label }}</span>
+                {%- render 'icon', name: 'arrow-right', size: 18 -%}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ===== LAYER 3 — Life-area icon grid ===== {%- endcomment -%}
+    {%- if areas.size > 0 -%}
+      <div class="rpt-why__areas">
+        <div class="rpt-why__areas-head">
+          <span class="rpt-why__areas-mark" aria-hidden="true">{%- render 'icon', name: 'star', size: 20 -%}</span>
+          <h3 class="u-title rpt-why__areas-title">{{ section.settings.areas_title | default: 'Life Areas Covered' }}</h3>
+        </div>
+        <div class="rpt-why__areas-grid">
+          {%- for block in areas -%}
+            <div class="rpt-why__area" style="--area-index: {{ forloop.index0 }}" {{ block.shopify_attributes }}>
+              <span class="rpt-why__area-icon">{%- render 'icon', name: block.settings.icon, size: 24 -%}</span>
+              <span class="rpt-why__area-label">{{ block.settings.label }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+
+{% schema %}
+{
+  "name": "Report Why Buy",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "why-buy" },
+
+    { "type": "header", "content": "Section heading" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Your Cosmic Blueprint" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What the Stars Reveal" },
+    { "type": "textarea", "id": "lede", "label": "Lede", "default": "A deep dive into your astrological markers, providing actionable insights rooted in ancient wisdom." },
+
+    { "type": "header", "content": "Story card (left)" },
+    {
+      "type": "select", "id": "image_card_icon", "label": "Icon",
+      "options": [
+        { "value": "briefcase", "label": "Career" },
+        { "value": "heart", "label": "Love" },
+        { "value": "gem", "label": "Wealth" },
+        { "value": "pulse", "label": "Health" },
+        { "value": "compass", "label": "Purpose" },
+        { "value": "users", "label": "Family" },
+        { "value": "star", "label": "Spirituality" },
+        { "value": "book", "label": "Education" }
+      ],
+      "default": "compass"
+    },
+    { "type": "image_picker", "id": "image_card_image", "label": "Image" },
+    { "type": "text", "id": "image_card_kicker", "label": "Kicker", "default": "Your Journey" },
+    { "type": "text", "id": "image_card_heading", "label": "Heading", "default": "Understand Yourself Deeply" },
+    { "type": "textarea", "id": "image_card_paragraph", "label": "Story paragraph", "default": "Every chart tells a story. Yours begins with the exact moment you took your first breath, when the planets froze in place above you and quietly began shaping who you are and who you're becoming." },
+
+    { "type": "header", "content": "Included card (right)" },
+    { "type": "text", "id": "features_kicker", "label": "Kicker", "default": "Included" },
+    { "type": "text", "id": "features_title", "label": "Heading", "default": "What's Included" },
+
+    { "type": "header", "content": "Inside Your Report" },
+    { "type": "text", "id": "inside_eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "inside_title", "label": "Big heading (sits above the image)", "default": "Inside Your Report" },
+    { "type": "image_picker", "id": "inside_image", "label": "Image" },
+    { "type": "text", "id": "inside_cta_label", "label": "Button label", "default": "Order Now" },
+    { "type": "url", "id": "inside_cta_link", "label": "Button link" },
+
+    { "type": "header", "content": "Life areas" },
+    { "type": "text", "id": "areas_title", "label": "Heading", "default": "Life Areas Covered" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "pointer",
+      "name": "Story pointer",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Personalised insight, not generic sun-sign advice." }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "Included item",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Bold title", "default": "20+ Pages of Analysis" },
+        { "type": "text", "id": "text", "label": "Description", "default": "In-depth exploration of your planetary positions, house placements and Dasha periods." }
+      ]
+    },
+    {
+      "type": "inside",
+      "name": "Numbered point",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading", "default": "Your Birth Chart" },
+        { "type": "text", "id": "text", "label": "Sub-heading", "default": "A precise North-Indian diamond chart mapped from your exact birth details." }
+      ]
+    },
+    {
+      "type": "life_area",
+      "name": "Life Area",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon",
+          "options": [
+            { "value": "briefcase", "label": "Career" },
+            { "value": "heart", "label": "Love" },
+            { "value": "gem", "label": "Wealth" },
+            { "value": "pulse", "label": "Health" },
+            { "value": "compass", "label": "Purpose" },
+            { "value": "users", "label": "Family" },
+            { "value": "star", "label": "Spirituality" },
+            { "value": "book", "label": "Education" }
+          ],
+          "default": "briefcase"
+        },
+        { "type": "text", "id": "label", "label": "Label", "default": "Career" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Report Why Buy",
+      "blocks": [
+        { "type": "pointer", "settings": { "text": "Personalised insight, not generic sun-sign advice." } },
+        { "type": "pointer", "settings": { "text": "Written in plain language, no jargon to decode." } },
+        { "type": "pointer", "settings": { "text": "Grounded in your exact birth time, date and place." } },
+        { "type": "feature", "settings": { "title": "20+ Pages of Analysis", "text": "In-depth exploration of planetary positions, house placements and Dasha periods." } },
+        { "type": "feature", "settings": { "title": "Personalised Remedies", "text": "Gemstone, Rudraksha, mantra and lifestyle remedies tailored to your chart." } },
+        { "type": "feature", "settings": { "title": "Numerology Snapshot", "text": "Your key numbers for a complete picture." } },
+        { "type": "inside", "settings": { "title": "Your Birth Chart", "text": "A precise North-Indian diamond chart mapped from your exact birth details." } },
+        { "type": "inside", "settings": { "title": "Planet & House Table", "text": "Every planet's sign, house and strength laid out clearly." } },
+        { "type": "inside", "settings": { "title": "Life-Area Predictions", "text": "Career, marriage, health and finance, each in its own section." } },
+        { "type": "inside", "settings": { "title": "Dasha & Timing", "text": "The planetary periods shaping your next moves." } },
+        { "type": "life_area", "settings": { "icon": "briefcase", "label": "Career" } },
+        { "type": "life_area", "settings": { "icon": "heart", "label": "Love" } },
+        { "type": "life_area", "settings": { "icon": "gem", "label": "Wealth" } },
+        { "type": "life_area", "settings": { "icon": "pulse", "label": "Health" } },
+        { "type": "life_area", "settings": { "icon": "compass", "label": "Purpose" } },
+        { "type": "life_area", "settings": { "icon": "users", "label": "Family" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

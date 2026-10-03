@@ -1,0 +1,749 @@
+{%- comment -%}
+  The Hope Tarot — The Process
+  ─────────────────────────────────────────────────────────────
+  Rebuilt from a standalone HTML reference into a fully modular
+  Shopify section. Core interaction kept intact: a numbered step
+  list with an animated progress ring drives a crossfading image
+  panel, auto-advancing on a timer and jumping on click/tap.
+
+  What changed from the reference, and why:
+  - Steps + images are now section blocks (image_picker + text),
+    not a hardcoded JS array — so every word and photo is editable
+    in the Theme Editor, and merchants can add/remove steps.
+  - Slides render as real <img> elements (not CSS background-image)
+    for proper lazy-loading, responsive srcset, and alt text.
+  - Added Media Settings to control image aspect ratios dynamically 
+    (1:1, 8:7, 4:3, 16:9) to prevent wide images from cropping.
+  - Colour/type tokens swapped for the site's existing wine /
+    parchment / display-serif system — no new visual language.
+  - Timing (--tht-proc-step-duration) and pause-on-interaction are
+    both Theme Editor settings instead of hardcoded constants.
+  - Mobile gets its own tuned layout: smaller rings, a shorter
+    image panel, and touch-pause (not just desktop hover-pause) —
+    tuned as its own breakpoint rather than a scaled-down desktop.
+{%- endcomment -%}
+
+{%- assign step_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'step' -%}{%- assign step_count = step_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+
+<section
+  id="tht-proc-{{ section.id }}"
+  class="tht-proc {{ section.settings.bg_class }}"
+  data-image-side="{{ section.settings.image_side }}"
+  data-step-duration="{{ section.settings.step_duration }}"
+  data-pause-on-interaction="{{ section.settings.pause_on_interaction }}"
+  style="
+    --tht-proc-step-duration: {{ section.settings.step_duration }}s;
+    --tht-image-ratio: {{ section.settings.image_ratio }};
+    --tht-image-fit: {{ section.settings.image_fit }};
+  "
+>
+  <div class="tht-card-frame" data-tht-frame>
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} ── Header ── {%- endcomment -%}
+    <div class="tht-proc__head tht-reveal" data-tht-reveal>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-proc__eyebrow">
+          <span class="tht-proc__eyebrow-line" aria-hidden="true"></span>
+          {{ section.settings.eyebrow }}
+        </p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-proc__title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="tht-proc__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="tht-proc__grid tht-reveal" data-tht-reveal>
+
+      {%- comment -%} ── Image panel ── {%- endcomment -%}
+      <div class="tht-proc__media" aria-hidden="true">
+        {%- if section.settings.show_deck_edge -%}
+          <div class="tht-proc__edge" aria-hidden="true"></div>
+        {%- endif -%}
+
+        {%- assign s_i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'step' -%}
+            {%- assign s_i = s_i | plus: 1 -%}
+            <div class="tht-proc__slide{% if s_i == 1 %} tht-active{% endif %}" data-proc-slide="{{ s_i }}">
+              {%- if block.settings.image != blank -%}
+                {%- assign step_alt = block.settings.image_alt -%}
+                {%- if step_alt == blank -%}{%- assign step_alt = block.settings.title -%}{%- endif -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1100
+                  | image_tag:
+                    class: 'tht-proc__slide-img',
+                    widths: '480, 640, 860, 1100',
+                    sizes: '(min-width: 860px) 42vw, 92vw',
+                    loading: 'lazy',
+                    alt: step_alt
+                }}
+              {%- else -%}
+                <div class="tht-proc__slide-placeholder">
+                  {% render 'tht-icons', icon: 'star' %}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- comment -%} ── Step list ── {%- endcomment -%}
+      <div class="tht-proc__steps" data-proc-steps role="tablist" aria-label="{{ section.settings.heading | default: 'Process steps' | escape }}">
+        {%- assign s_i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'step' -%}
+            {%- assign s_i = s_i | plus: 1 -%}
+            <button
+              type="button"
+              class="tht-proc__step{% if s_i == 1 %} tht-active{% endif %}"
+              role="tab"
+              aria-selected="{% if s_i == 1 %}true{% else %}false{% endif %}"
+              data-proc-step="{{ s_i }}"
+              style="--tht-index: {{ s_i }};"
+              {{ block.shopify_attributes }}
+            >
+              <span class="tht-proc__num">
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="tht-proc__ring-track" cx="50" cy="50" r="46" fill="none" stroke-width="3"></circle>
+                  <circle class="tht-proc__ring-fill"  cx="50" cy="50" r="46" fill="none" stroke-width="3"></circle>
+                </svg>
+                <span class="tht-proc__num-label">{{ s_i }}</span>
+              </span>
+
+              <span class="tht-proc__step-body">
+                {%- if block.settings.title != blank -%}
+                  <span class="tht-proc__step-title">{{ block.settings.title }}</span>
+                {%- endif -%}
+                {%- if block.settings.description != blank -%}
+                  <span class="tht-proc__step-desc">
+                    <span><p>{{ block.settings.description }}</p></span>
+                  </span>
+                {%- endif -%}
+              </span>
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+
+    {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+      <div class="tht-proc__cta-wrap tht-reveal" data-tht-reveal>
+        <a class="tht-proc__cta" href="{{ section.settings.cta_link }}">
+          <span>{{ section.settings.cta_label }}</span>
+          <span class="tht-proc__cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #tht-proc-{{ section.id }} {
+    position: relative;
+    padding: clamp(3rem, 6vw, 5.5rem) 0;
+    overflow: hidden;
+  }
+
+  /* ───────── Header ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__head {
+    text-align: center;
+    max-width: 42rem;
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 0.9rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__eyebrow-line {
+    width: 28px;
+    height: 1px;
+    background: var(--tht-wine);
+    opacity: 0.55;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__title {
+    margin: 0 0 0.9rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__sub {
+    margin: 0 auto;
+    max-width: 32rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  /* ───────── Grid ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__media { order: 2; }
+  #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__steps { order: 1; }
+
+  /* ───────── Image panel ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__media {
+    position: relative;
+    /* Uses dynamic aspect ratio selected from schema */
+    aspect-ratio: var(--tht-image-ratio, 4 / 3);
+    border-radius: 16px;
+    overflow: hidden;
+    isolation: isolate;
+    /* Softer, cleaner shadow for the padded card look */
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.1);
+    /* Soft transparent white background to frame the image */
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  /* Ornamental edge — echoes a tarot deck's spine, not literal wood-grain */
+  #tht-proc-{{ section.id }} .tht-proc__edge {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10%;
+    z-index: 2;
+    background: repeating-linear-gradient(
+      115deg,
+      var(--tht-forest-800) 0px,
+      var(--tht-wine) 3px,
+      #4a1f2c 6px,
+      var(--tht-wine) 9px
+    );
+    box-shadow: inset -8px 0 16px rgba(0, 0, 0, 0.28);
+  }
+
+  #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__edge {
+    inset: 0 0 0 auto;
+    box-shadow: inset 8px 0 16px rgba(0, 0, 0, 0.28);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.045);
+    transition: opacity 1s var(--tht-ease, ease), transform 6.5s var(--tht-ease, ease);
+    z-index: 0;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide.tht-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-position: center;
+    /* Respects user choice for cover or contain */
+    object-fit: var(--tht-image-fit, contain); 
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(158, 66, 89, 0.26);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__slide-placeholder svg {
+    width: 26%;
+    height: 26%;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  /* ───────── Steps ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step {
+    position: relative;
+    display: flex;
+    gap: 1.35rem;
+    padding: 0 0 2.1rem;
+    text-align: left;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* connector line */
+  #tht-proc-{{ section.id }} .tht-proc__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    top: 3.25rem;
+    bottom: 0;
+    width: 1px;
+    background: rgba(43, 24, 29, 0.12);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step:focus-visible {
+    outline: 2px solid var(--tht-wine);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  /* ── Ring ── */
+  #tht-proc-{{ section.id }} .tht-proc__num {
+    position: relative;
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__num svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__ring-track {
+    stroke: rgba(158, 66, 89, 0.16);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__ring-fill {
+    stroke: var(--tht-wine);
+    stroke-dasharray: 289;
+    stroke-dashoffset: 289;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__ring-fill {
+    animation: tht-proc-ring-{{ section.id }} var(--tht-proc-step-duration, 6s) linear forwards;
+  }
+
+  @keyframes tht-proc-ring-{{ section.id }} {
+    from { stroke-dashoffset: 289; }
+    to   { stroke-dashoffset: 0; }
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__num-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-display);
+    font-size: 1rem;
+    transition: color 0.35s ease;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__num-label {
+    color: var(--tht-ink-on-light);
+    font-weight: 700;
+  }
+
+  /* ── Text ── */
+  #tht-proc-{{ section.id }} .tht-proc__step-body {
+    padding-top: 0.4rem;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step-title {
+    display: block;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: color 0.35s ease;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__step-title {
+    color: var(--tht-ink-on-light);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step-desc {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.45s var(--tht-ease, ease), opacity 0.35s ease 0.05s, margin-top 0.45s var(--tht-ease, ease);
+    margin-top: 0;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step-desc > span {
+    overflow: hidden;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step-desc p {
+    margin: 0;
+    padding-top: 0.55rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.96rem;
+    line-height: 1.65;
+    max-width: 42ch;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__step.tht-active .tht-proc__step-desc {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 0.2rem;
+  }
+
+  /* ───────── CTA ───────── */
+  #tht-proc-{{ section.id }} .tht-proc__cta-wrap {
+    text-align: center;
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.4rem;
+    background: var(--tht-wine);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+    transition: background 0.3s ease, transform 0.3s cubic-bezier(0.22,0.61,0.36,1), box-shadow 0.3s ease;
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__cta:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -12px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-proc-{{ section.id }} .tht-proc__cta-arrow { transition: transform 0.3s ease; }
+  #tht-proc-{{ section.id }} .tht-proc__cta:hover .tht-proc__cta-arrow { transform: translateX(3px); }
+
+  /* ───────── Reveal ───────── */
+  #tht-proc-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--tht-ease, ease), transform 0.8s var(--tht-ease, ease);
+  }
+  #tht-proc-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ───────── Tablet ───────── */
+  @media (max-width: 899px) {
+    #tht-proc-{{ section.id }} .tht-proc__grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      max-width: 34rem;
+      margin: 0 auto;
+    }
+
+    /* Image always first on smaller screens, regardless of desktop side setting */
+    #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__media { order: 1; }
+    #tht-proc-{{ section.id }}[data-image-side="right"] .tht-proc__steps { order: 2; }
+  }
+
+  /* ───────── Mobile — tuned separately, not just scaled ───────── */
+  @media (max-width: 560px) {
+    #tht-proc-{{ section.id }} .tht-proc__media {
+      border-radius: 12px;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__edge {
+      width: 8%;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__step {
+      gap: 1rem;
+      padding-bottom: 1.7rem;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__num {
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__step:not(:last-child)::after {
+      left: 1.2rem;
+      top: 2.65rem;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__num-label {
+      font-size: 0.88rem;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__step-title {
+      font-size: 1.08rem;
+    }
+
+    #tht-proc-{{ section.id }} .tht-proc__step-desc p {
+      font-size: 0.92rem;
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-proc-{{ section.id }} .tht-proc__slide,
+    #tht-proc-{{ section.id }} .tht-proc__step-desc,
+    #tht-proc-{{ section.id }} .tht-proc__ring-fill,
+    #tht-proc-{{ section.id }} .tht-reveal {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    #tht-proc-{{ section.id }} .tht-proc__slide { display: none; }
+    #tht-proc-{{ section.id }} .tht-proc__slide.tht-active { display: block; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-proc-{{ section.id }}');
+    if (!root) return;
+
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ── Reveal on scroll ── */
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 }).observe(el);
+    });
+
+    /* ── Frame in-view (matches other sections) ── */
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('tht-in-view'); });
+      }, { threshold: 0.2 }).observe(frame);
+    }
+
+    /* ────────────────────────────────────────────────────────
+       STEP / SLIDE SYNC + AUTO-ADVANCE
+       ──────────────────────────────────────────────────────── */
+    var stepsWrap = root.querySelector('[data-proc-steps]');
+    if (!stepsWrap) return;
+
+    var steps  = Array.prototype.slice.call(root.querySelectorAll('[data-proc-step]'));
+    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-proc-slide]'));
+    if (steps.length < 2) return;
+
+    var stepMs        = (parseFloat(root.dataset.stepDuration) || 6) * 1000;
+    var pauseEnabled   = root.dataset.pauseOnInteraction !== 'false';
+    var active         = 0;
+    var timer          = null;
+    var paused         = false;
+
+    function goTo(idx, manual) {
+      active = idx;
+      steps.forEach(function (el, i) {
+        var isActive = i === idx;
+        el.classList.toggle('tht-active', isActive);
+        el.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        if (isActive && !rm) {
+          var fill = el.querySelector('.tht-proc__ring-fill');
+          if (fill) {
+            fill.style.animation = 'none';
+            void fill.offsetWidth; /* reflow — restarts the CSS animation cleanly */
+            fill.style.animation = '';
+          }
+        }
+      });
+      slides.forEach(function (el, i) { el.classList.toggle('tht-active', i === idx); });
+      if (manual) restart();
+    }
+
+    function tick() {
+      goTo((active + 1) % steps.length, false);
+    }
+
+    function restart() {
+      clearInterval(timer);
+      if (!paused && !rm) timer = setInterval(tick, stepMs);
+    }
+
+    steps.forEach(function (btn, i) {
+      btn.addEventListener('click', function () { goTo(i, true); });
+    });
+
+    if (pauseEnabled) {
+      /* Desktop — hover / keyboard focus pauses */
+      stepsWrap.addEventListener('mouseenter', function () { paused = true; clearInterval(timer); });
+      stepsWrap.addEventListener('mouseleave', function () { paused = false; restart(); });
+      stepsWrap.addEventListener('focusin',  function () { paused = true; clearInterval(timer); });
+      stepsWrap.addEventListener('focusout', function () { paused = false; restart(); });
+
+      /* Mobile — touch pauses, resumes shortly after release */
+      stepsWrap.addEventListener('touchstart', function () { paused = true; clearInterval(timer); }, { passive: true });
+      stepsWrap.addEventListener('touchend',   function () { paused = false; restart(); }, { passive: true });
+    }
+
+    if (!rm) restart();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "The Process",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "How It Works" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The Process" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Four honest steps — from your first message to a next step you can actually use." },
+
+    { "type": "header", "content": "Media Settings" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image container ratio",
+      "default": "4 / 3",
+      "info": "Change this to Wide Landscape (16:9) if your text is getting cut off.",
+      "options": [
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "8 / 7", "label": "Tarot Card (8:7)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "16 / 9", "label": "Wide Landscape (16:9)" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "default": "contain",
+      "info": "Choose 'Fit inside' to prevent images from ever being cropped.",
+      "options": [
+        { "value": "cover", "label": "Fill container (crop)" },
+        { "value": "contain", "label": "Fit inside (no crop)" }
+      ]
+    },
+    {
+      "type": "select", "id": "image_side", "label": "Image position (desktop)",
+      "default": "right",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_deck_edge", "label": "Show ornamental deck-edge accent", "default": false },
+
+    { "type": "header", "content": "Timing" },
+    {
+      "type": "range", "id": "step_duration", "label": "Time per step", "min": 3, "max": 15, "step": 0.5, "default": 6, "unit": "s",
+      "info": "How long each step stays highlighted before auto-advancing."
+    },
+    {
+      "type": "checkbox", "id": "pause_on_interaction", "label": "Pause on hover / touch", "default": true,
+      "info": "Pauses auto-advance while someone is engaging with the steps, on both desktop and mobile."
+    },
+
+    { "type": "header", "content": "Call to action" },
+    { "type": "text", "id": "cta_label", "label": "Button text", "default": "Book a Reading" },
+    { "type": "url",  "id": "cta_link",  "label": "Button link" },
+
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_alt", "label": "Image alt text" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Step title" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "One or two sentences describing this step." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "The Process",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Reach Out",
+            "description": "Message me on WhatsApp, Instagram, or email and tell me, in a line or two, what's actually on your mind."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "We Find Your Fit",
+            "description": "Based on what you share, I recommend the right reading — tarot, face reading, crystal healing, or a combination built around your question."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "The Reading",
+            "description": "We meet, online or in person, for an unhurried session with no script and no filler — just your question, worked through properly."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Your Next Step",
+            "description": "You leave with a clear read on where things stand, and one practical thing to actually do about it."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

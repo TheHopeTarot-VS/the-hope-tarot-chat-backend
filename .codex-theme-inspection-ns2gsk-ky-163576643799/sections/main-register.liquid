@@ -1,0 +1,25 @@
+{%- comment -%} Customer registration. {%- endcomment -%}
+{%- render 'auth-styles' -%}
+<section class="hth-auth">
+  <div class="hth-auth__card glass">
+    <div class="text-center"><span class="eyebrow">Join us</span></div>
+    <h1 class="u-headline hth-auth__title">Create account</h1>
+
+    {%- form 'create_customer', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}<div class="hth-auth__error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <div class="hth-auth__form">
+        <div class="field"><label class="field__label" for="rg-first">First name</label><input class="field__input" id="rg-first" type="text" name="customer[first_name]" autocomplete="given-name"></div>
+        <div class="field"><label class="field__label" for="rg-last">Last name</label><input class="field__input" id="rg-last" type="text" name="customer[last_name]" autocomplete="family-name"></div>
+        <div class="field"><label class="field__label" for="rg-email">Email</label><input class="field__input" id="rg-email" type="email" name="customer[email]" autocomplete="email" required></div>
+        <div class="field"><label class="field__label" for="rg-pass">Password</label><input class="field__input" id="rg-pass" type="password" name="customer[password]" autocomplete="new-password" required></div>
+        <button type="submit" class="btn btn--primary btn--full">Create account</button>
+      </div>
+    {%- endform -%}
+
+    <p class="hth-auth__foot">Already have an account? <a href="{{ routes.account_login_url }}">Log in</a></p>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Register", "settings": [] }
+{% endschema %}

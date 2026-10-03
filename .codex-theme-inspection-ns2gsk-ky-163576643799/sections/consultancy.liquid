@@ -1,0 +1,291 @@
+{%- comment -%}
+  Section: Consultancy & Session Booking (#12)
+  A grid of "concern" cards (career, relationships, health…) using premium line
+  icons rather than photos. Each card is a block with icon, title, description
+  and a booking link. An optional footer CTA links to a full booking page.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-consult section" id="{{ section.settings.anchor | default: 'consultancy' }}">
+  <div class="container--wide">
+    {%- render 'section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        lede: section.settings.lede,
+        align: 'center',
+        divider: section.settings.show_divider -%}
+
+    <div class="hth-consult__grid" style="--cols: {{ section.settings.columns }};">
+      {%- for block in section.blocks -%}
+        <a class="hth-consult__card glass card card--hover reveal"
+           href="{{ block.settings.link | default: '#' }}"
+           style="--reveal-delay:{{ forloop.index0 | modulo: section.settings.columns | times: 80 }}ms"
+           {{ block.shopify_attributes }}>
+          <span class="hth-consult__icon">{% render 'card-icon', icon_image: block.settings.icon_image, icon_name: block.settings.icon, svg_size: 34, img_size: 42, alt: block.settings.title %}</span>
+          <h3 class="hth-consult__title u-title">{{ block.settings.title }}</h3>
+          {%- if block.settings.description != blank -%}<p class="hth-consult__desc text-muted">{{ block.settings.description }}</p>{%- endif -%}
+          <span class="hth-consult__cta">{{ block.settings.cta | default: 'Book a session' }} {% render 'icon', name: 'arrow-right', size: 16 %}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.footer_label != blank -%}
+      <div class="hth-consult__foot reveal">
+        <a class="btn btn--primary" href="{{ section.settings.footer_link | default: '#' }}">{{ section.settings.footer_label }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-consult__grid { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--gutter); }
+.hth-consult__card { padding: clamp(1.75rem, 3vw, 2.5rem); border-radius: var(--radius-xl); align-items: flex-start; gap: 0.75rem; }
+.hth-consult__icon { display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: var(--radius-lg); background: linear-gradient(135deg, rgba(253,158,121,0.35), rgba(134,34,15,0.12)); color: var(--color-primary); margin-bottom: 0.5rem; transition: transform var(--transition); }
+.hth-consult__card:hover .hth-consult__icon { transform: translateY(-3px) rotate(-4deg); }
+.hth-consult__title { color: var(--color-on-surface); }
+.hth-consult__desc { font-size: 0.98rem; line-height: 1.55; }
+.hth-consult__cta { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.75rem; color: var(--color-primary); font-family: var(--font-display); font-size: 1rem; }
+.hth-consult__cta svg { transition: transform var(--transition); }
+.hth-consult__card:hover .hth-consult__cta svg { transform: translateX(4px); }
+.hth-consult__foot { text-align: center; margin-top: 2.5rem; }
+@media (max-width: 900px) { .hth-consult__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 540px) { .hth-consult__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Consultancy",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "consultancy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "1:1 Guidance"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Consultancy & Session Booking"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Bring your questions to a personal session with Dr. Sneha Jain. Choose the area of life you’d like to focus on."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "Show celestial divider",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "text",
+      "id": "footer_label",
+      "label": "Footer button label",
+      "default": "See all consultation options"
+    },
+    {
+      "type": "url",
+      "id": "footer_link",
+      "label": "Footer button link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "concern",
+      "name": "Concern card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "briefcase",
+              "label": "Career"
+            },
+            {
+              "value": "heart",
+              "label": "Relationships"
+            },
+            {
+              "value": "pulse",
+              "label": "Health"
+            },
+            {
+              "value": "gem",
+              "label": "Wealth"
+            },
+            {
+              "value": "users",
+              "label": "Family"
+            },
+            {
+              "value": "scale",
+              "label": "Legal / balance"
+            },
+            {
+              "value": "book",
+              "label": "Education"
+            },
+            {
+              "value": "compass",
+              "label": "Life direction"
+            },
+            {
+              "value": "lotus",
+              "label": "Spiritual growth"
+            },
+            {
+              "value": "home",
+              "label": "Home"
+            },
+            {
+              "value": "sparkle",
+              "label": "General"
+            }
+          ],
+          "default": "briefcase"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon image (optional)",
+          "info": "If set, this image replaces the icon above for this card."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Career & Finance"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Clarity on direction, timing and decisions for work and money."
+        },
+        {
+          "type": "text",
+          "id": "cta",
+          "label": "CTA text",
+          "default": "Book a session"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Consultancy",
+      "blocks": [
+        {
+          "type": "concern",
+          "settings": {
+            "icon": "briefcase",
+            "title": "Career & Finance",
+            "description": "Clarity on direction, timing and decisions for work and money."
+          }
+        },
+        {
+          "type": "concern",
+          "settings": {
+            "icon": "heart",
+            "title": "Love & Relationships",
+            "description": "Compatibility, healing and guidance for matters of the heart."
+          }
+        },
+        {
+          "type": "concern",
+          "settings": {
+            "icon": "pulse",
+            "title": "Health & Wellbeing",
+            "description": "Constitutional insight and remedies to support your vitality."
+          }
+        },
+        {
+          "type": "concern",
+          "settings": {
+            "icon": "users",
+            "title": "Family & Home",
+            "description": "Harmony, timing and support for family and domestic life."
+          }
+        },
+        {
+          "type": "concern",
+          "settings": {
+            "icon": "compass",
+            "title": "Life Direction",
+            "description": "Find purpose and navigate crossroads with confidence."
+          }
+        },
+        {
+          "type": "concern",
+          "settings": {
+            "icon": "lotus",
+            "title": "Spiritual Growth",
+            "description": "Deepen your practice and align with your higher path."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

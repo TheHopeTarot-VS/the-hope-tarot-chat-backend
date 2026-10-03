@@ -1,0 +1,97 @@
+{%- comment -%}
+  Shared hero for the Reports and Free Calculators directory pages.
+  All copy, links and imagery are editable in the Theme Customizer.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --directory-hero-accent: {% if section.settings.variant == 'calculators' %}var(--color-secondary){% else %}var(--color-primary){% endif %};
+  }
+{%- endstyle -%}
+{{ 'directory-hero.css' | asset_url | stylesheet_tag }}
+
+<section class="directory-hero directory-hero--{{ section.settings.variant }}" aria-labelledby="DirectoryHero-{{ section.id }}">
+  <div class="directory-hero__glow directory-hero__glow--one" aria-hidden="true"></div>
+  <div class="directory-hero__glow directory-hero__glow--two" aria-hidden="true"></div>
+  <div class="container--wide directory-hero__inner">
+    <div class="directory-hero__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="directory-hero__eyebrow reveal">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+      <h1 class="directory-hero__heading u-display reveal" id="DirectoryHero-{{ section.id }}" style="--reveal-delay:60ms">
+        {{ section.settings.heading }}
+      </h1>
+      {%- if section.settings.description != blank -%}
+        <p class="directory-hero__description u-body-lg reveal" style="--reveal-delay:120ms">{{ section.settings.description }}</p>
+      {%- endif -%}
+      <div class="directory-hero__actions reveal" style="--reveal-delay:180ms">
+        {%- if section.settings.primary_label != blank -%}
+          <a class="btn btn--primary" href="{{ section.settings.primary_link | default: '#directory-content' }}">
+            {{ section.settings.primary_label }}
+            {%- render 'icon', name: 'arrow-right', size: 18 -%}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_label != blank -%}
+          <a class="btn btn--glass" href="{{ section.settings.secondary_link | default: routes.root_url }}">
+            {{ section.settings.secondary_label }}
+          </a>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.trust_line != blank -%}
+        <p class="directory-hero__trust reveal" style="--reveal-delay:220ms">
+          {%- render 'icon', name: 'sparkle', size: 15 -%}
+          {{ section.settings.trust_line }}
+        </p>
+      {%- endif -%}
+    </div>
+
+    <div class="directory-hero__visual reveal" style="--reveal-delay:130ms">
+      <div class="directory-hero__orbit" aria-hidden="true"></div>
+      <div class="directory-hero__media">
+        {%- render 'responsive-image',
+          image: section.settings.image,
+          alt: section.settings.image_alt,
+          sizes: '(min-width: 990px) 42vw, 88vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'directory-hero__image',
+          placeholder: 'lifestyle-1'
+        -%}
+      </div>
+      <span class="directory-hero__badge directory-hero__badge--top">{{ section.settings.floating_label_one }}</span>
+      <span class="directory-hero__badge directory-hero__badge--bottom">{{ section.settings.floating_label_two }}</span>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Directory Hero",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select", "id": "variant", "label": "Page style",
+      "options": [
+        { "value": "reports", "label": "Reports" },
+        { "value": "calculators", "label": "Calculators" }
+      ],
+      "default": "reports"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Personalized guidance" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Clarity for Every Chapter of Your Life" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Explore thoughtful readings designed around your birth details, questions and timing." },
+    { "type": "text", "id": "trust_line", "label": "Supporting line", "default": "Private, personalized and easy to understand" },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Explore now" },
+    { "type": "url", "id": "primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" },
+    { "type": "header", "content": "Visual" },
+    { "type": "image_picker", "id": "image", "label": "Hero image" },
+    { "type": "text", "id": "image_alt", "label": "Image alt text", "default": "Astrology guidance and celestial artwork" },
+    { "type": "text", "id": "floating_label_one", "label": "Top floating label", "default": "Made for you" },
+    { "type": "text", "id": "floating_label_two", "label": "Bottom floating label", "default": "Trusted guidance" }
+  ],
+  "presets": [ { "name": "Directory Hero" } ]
+}
+{% endschema %}

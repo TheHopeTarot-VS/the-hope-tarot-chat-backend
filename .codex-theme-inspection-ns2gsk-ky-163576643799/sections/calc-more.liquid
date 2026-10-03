@@ -1,0 +1,102 @@
+{%- comment -%}
+  Section: Calculator More — end-of-page navigation to related calculators plus
+  a CTA to the full directory. Block-driven related cards (mini calc cards).
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="calc-more section" id="{{ section.settings.anchor | default: 'more-calculators' }}">
+  <div class="container--wide">
+    {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+
+    <div class="calc-more__grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign accent = '#86220f'
+          case block.settings.category
+            when 'love'
+              assign accent = '#c1592b'
+            when 'numerology'
+              assign accent = '#6b4f9e'
+            when 'lucky'
+              assign accent = '#b8862e'
+            when 'chart'
+              assign accent = '#86220f'
+            when 'dosha'
+              assign accent = '#3f7d5c'
+          endcase
+          if block.settings.accent_color != blank
+            assign accent = block.settings.accent_color
+          endif
+        -%}
+        <a class="calc-more__card reveal" href="{{ block.settings.link | default: '#' }}" style="--accent: {{ accent }}; --reveal-delay:{{ forloop.index0 | times: 80 }}ms" {{ block.shopify_attributes }}>
+          <h3 class="calc-more__title">{{ block.settings.title }}</h3>
+          {%- if block.settings.description != blank -%}<p class="calc-more__desc">{{ block.settings.description }}</p>{%- endif -%}
+          <span class="calc-more__go">Open {%- render 'icon', name: 'arrow-right', size: 16 -%}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.cta_label != blank -%}
+      <div class="calc-more__cta reveal">
+        <a class="btn btn--primary" href="{{ section.settings.cta_link | default: '/pages/calculators' }}">{{ section.settings.cta_label }}{%- render 'icon', name: 'arrow-right', size: 20 -%}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.calc-more__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+.calc-more__card { --accent: var(--color-primary); position: relative; display: flex; flex-direction: column; gap: 0.5rem;
+  padding: 1.6rem 1.75rem; border-radius: var(--radius-xl); background: var(--color-surface-lowest); border: 1px solid var(--color-outline-variant);
+  text-decoration: none; overflow: hidden; transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition); }
+.calc-more__card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease); }
+.calc-more__card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: transparent; }
+.calc-more__card:hover::before { transform: scaleX(1); }
+.calc-more__title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.2; color: var(--color-on-surface); transition: color 0.3s var(--ease); }
+.calc-more__card:hover .calc-more__title { color: var(--accent); }
+.calc-more__desc { font-size: 1rem; line-height: 1.5; color: var(--color-on-surface-variant); }
+.calc-more__go { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: auto; padding-top: 0.6rem; font-size: 0.85rem; font-weight: 700; color: var(--accent); }
+.calc-more__go svg { transition: transform 0.3s var(--ease); }
+.calc-more__card:hover .calc-more__go svg { transform: translateX(3px); }
+.calc-more__cta { text-align: center; margin-top: clamp(2rem, 4vw, 3rem); }
+@media (max-width: 900px) { .calc-more__grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .calc-more__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Calculator More",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "more-calculators" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Keep Exploring" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "More Free Calculators" },
+    { "type": "textarea", "id": "lede", "label": "Lede" },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "See all 25 free calculators" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour", "default": "#fff0ee" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding top", "default": 88 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding bottom", "default": 88 }
+  ],
+  "blocks": [
+    { "type": "related", "name": "Related calculator", "settings": [
+      { "type": "select", "id": "category", "label": "Category (colour)", "options": [
+        { "value": "love", "label": "Love & Fun" }, { "value": "numerology", "label": "Numerology" },
+        { "value": "lucky", "label": "Lucky Picks" }, { "value": "chart", "label": "Birth Chart" },
+        { "value": "dosha", "label": "Doshas & Timing" } ], "default": "numerology" },
+      { "type": "color", "id": "accent_color", "label": "Custom accent (optional)", "info": "Overrides the category colour above." },
+      { "type": "text", "id": "title", "label": "Title", "default": "Lo Shu Grid Calculator" },
+      { "type": "textarea", "id": "description", "label": "Description", "default": "See your numbers laid out in the 3×3 grid." },
+      { "type": "url", "id": "link", "label": "Link" }
+    ] }
+  ],
+  "presets": [ { "name": "Calculator More" } ]
+}
+{% endschema %}

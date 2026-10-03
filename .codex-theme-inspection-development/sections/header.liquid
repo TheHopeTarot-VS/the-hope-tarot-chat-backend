@@ -1,0 +1,1752 @@
+{%- liquid
+  assign header_id = 'tht-custom-header-' | append: section.id
+  assign selected_menu = section.settings.menu
+  assign brand_text = section.settings.brand_text | default: shop.name
+  assign logo_alt = section.settings.logo.alt | default: brand_text
+  assign country_form_id = header_id | append: '-country-form'
+  assign language_form_id = header_id | append: '-language-form'
+
+  assign has_social = false
+  if section.settings.show_social_icons and section.settings.instagram_url != blank
+    assign has_social = true
+  endif
+  if section.settings.show_social_icons and section.settings.youtube_url != blank
+    assign has_social = true
+  endif
+  if section.settings.show_social_icons and section.settings.facebook_url != blank
+    assign has_social = true
+  endif
+
+  assign show_cta = false
+  if section.settings.show_booking_button and section.settings.booking_button_text != blank
+    assign show_cta = true
+  endif
+-%}
+
+{%- if section.settings.show_announcement and section.settings.announcement_text != blank -%}
+  <div
+    class="tht-header-announcement"
+    style="
+      --tht-announcement-bg: {{ section.settings.announcement_background }};
+      --tht-announcement-text: {{ section.settings.announcement_text_color }};
+    "
+  >
+    {%- if section.settings.announcement_link != blank -%}
+      <a href="{{ section.settings.announcement_link }}">
+    {%- endif -%}
+
+    <span>{{ section.settings.announcement_text }}</span>
+
+    {%- if section.settings.announcement_link != blank -%}
+      <span aria-hidden="true">â†’</span></a>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+<header
+  id="{{ header_id }}"
+  class="tht-custom-header tht-custom-header--{{ section.settings.sticky_behavior }}{% if section.settings.enable_shadow %} tht-custom-header--shadow{% endif %}"
+  data-tht-header
+  data-sticky="{{ section.settings.sticky_behavior }}"
+  data-hover-dropdown="{{ section.settings.open_dropdown_on_hover }}"
+  style="
+    --tht-header-bg: {{ section.settings.background_color }};
+    --tht-header-text: {{ section.settings.text_color }};
+    --tht-header-soft: {{ section.settings.soft_text_color }};
+    --tht-header-accent: {{ section.settings.accent_color }};
+    --tht-header-accent-dark: {{ section.settings.accent_dark_color }};
+    --tht-header-border: {{ section.settings.border_color }};
+    --tht-header-dropdown: {{ section.settings.dropdown_background }};
+    --tht-header-d-height: {{ section.settings.desktop_height }}px;
+    --tht-header-m-height: {{ section.settings.mobile_height }}px;
+    --tht-header-width: {{ section.settings.container_width }}px;
+    --tht-header-logo-width: {{ section.settings.logo_width }}px;
+  "
+>
+  <div class="tht-header-inner">
+    <div class="tht-header-mobile-start">
+      <button
+        class="tht-header-action tht-header-menu-trigger"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="{{ header_id }}-drawer"
+        data-tht-open-drawer
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+
+      {%- if section.settings.show_search -%}
+        <button
+          class="tht-header-action"
+          type="button"
+          aria-label="Open search"
+          aria-controls="{{ header_id }}-search"
+          data-tht-open-search
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      {%- endif -%}
+    </div>
+
+    <a class="tht-header-brand" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+      {%- if section.settings.logo != blank -%}
+        {{-
+          section.settings.logo
+          | image_url: width: 600
+          | image_tag:
+            class: 'tht-header-logo',
+            widths: '120, 180, 240, 360, 480, 600',
+            sizes: '(max-width: 749px) 150px, 200px',
+            loading: 'eager',
+            alt: logo_alt
+        -}}
+      {%- endif -%}
+
+      {%- if section.settings.logo == blank or section.settings.show_brand_text -%}
+        <span class="tht-header-brand-text">{{ brand_text }}</span>
+      {%- else -%}
+        <span class="tht-header-brand-text tht-header-brand-text--mobile-only">The Hope Tarot</span>
+      {%- endif -%}
+    </a>
+
+    <nav class="tht-header-nav" aria-label="Primary navigation">
+      <ul class="tht-header-menu" role="list">
+        {%- for link in selected_menu.links -%}
+          <li class="tht-header-menu-item{% if link.links != blank %} has-children{% endif %}">
+            {%- if link.links != blank -%}
+              <details class="tht-header-dropdown" data-tht-dropdown>
+                <summary
+                  class="tht-header-menu-link{% if link.current or link.child_active %} is-active{% endif %}"
+                  aria-label="Open {{ link.title | escape }} menu"
+                >
+                  <span>{{ link.title }}</span>
+                  <svg viewBox="0 0 12 8" aria-hidden="true">
+                    <path d="m1 1 5 5 5-5"/>
+                  </svg>
+                </summary>
+
+                <div class="tht-header-dropdown-panel">
+                  <div class="tht-header-dropdown-inner">
+                    {%- if section.settings.show_parent_link -%}
+                      <a class="tht-header-dropdown-parent" href="{{ link.url }}">
+                        View all {{ link.title }}
+                        <span aria-hidden="true">â†’</span>
+                      </a>
+                    {%- endif -%}
+
+                    <ul role="list">
+                      {%- for childlink in link.links -%}
+                        <li{% if childlink.links != blank %} class="has-grandchildren"{% endif %}>
+                          <a class="tht-header-dropdown-link{% if childlink.current %} is-active{% endif %}"
+                            href="{{ childlink.url }}"
+                          >
+                            {{ childlink.title }}
+                          </a>
+
+                          {%- if childlink.links != blank -%}
+                            <ul class="tht-header-grandchildren" role="list">
+                              {%- for grandchildlink in childlink.links -%}
+                                <li>
+                                  <a class="{% if grandchildlink.current %}is-active{% endif %}"
+                                    href="{{ grandchildlink.url }}"
+                                  >
+                                    {{ grandchildlink.title }}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                </div>
+              </details>
+            {%- else -%}
+              <a class="tht-header-menu-link{% if link.current %} is-active{% endif %}"
+                href="{{ link.url }}"
+                {% if link.current %}aria-current="page"{% endif %}
+              >
+                {{ link.title }}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="tht-header-actions">
+      {%- if has_social -%}
+        <div class="tht-header-social" data-tht-desktop-social>
+          {%- if section.settings.instagram_url != blank -%}
+            <a href="{{ section.settings.instagram_url }}" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4.5"/>
+                <circle cx="12" cy="12" r="3.4"/>
+                <circle cx="16.6" cy="7.4" r="0.55" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.youtube_url != blank -%}
+            <a href="{{ section.settings.youtube_url }}" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="4"/>
+                <path d="M10.4 9.6v4.8l4.3-2.4-4.3-2.4Z" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.facebook_url != blank -%}
+            <a href="{{ section.settings.facebook_url }}" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M13.7 20.3v-6.1h1.9l.3-2.4h-2.2V10c0-.68.2-1.14 1.16-1.14h1.15V6.7c-.55-.06-1.2-.1-1.9-.1-1.9 0-3.2 1.13-3.2 3.28v1.9H8.9v2.4h1.98v6.1"/>
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_search -%}
+        <button
+          class="tht-header-action tht-header-search-desktop"
+          type="button"
+          aria-label="Open search"
+          aria-controls="{{ header_id }}-search"
+          data-tht-open-search
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a class="tht-header-action"
+          href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}"
+          aria-label="{% if customer %}Open account{% else %}Log in{% endif %}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5.5 20c.5-4 2.8-6 6.5-6s6 2 6.5 6"/>
+          </svg>
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_cart -%}
+        <a class="tht-header-action tht-header-cart" href="{{ routes.cart_url }}" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 8.5h11l1 11h-13l1-11Z"/>
+            <path d="M9 9V6.5a3 3 0 0 1 6 0V9"/>
+          </svg>
+
+          {%- if section.settings.show_cart_count -%}
+            <span
+              class="tht-header-cart-count{% if cart.item_count == 0 %} is-empty{% endif %}"
+              data-tht-cart-count
+              aria-label="{{ cart.item_count }} items in cart"
+            >
+              {{ cart.item_count }}
+            </span>
+          {%- endif -%}
+        </a>
+      {%- endif -%}
+
+      {%- if show_cta -%}
+        <a href="{{ section.settings.booking_button_url }}" class="tht-header-cta" data-tht-desktop-cta>
+          {{ section.settings.booking_button_text }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</header>
+
+<dialog id="{{ header_id }}-drawer" class="tht-header-drawer" data-tht-drawer aria-label="Mobile navigation">
+  <div class="tht-header-drawer-panel">
+    <div class="tht-header-drawer-head">
+      <span>{{ section.settings.mobile_menu_heading }}</span>
+      <button class="tht-header-action" type="button" aria-label="Close menu" data-tht-close-drawer>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5 5 19"/>
+        </svg>
+      </button>
+    </div>
+
+    {%- if show_cta -%}
+      <div class="tht-header-drawer-cta-wrap">
+        <a href="{{ section.settings.booking_button_url }}" class="tht-header-drawer-cta">
+          {{ section.settings.booking_button_text }}
+        </a>
+      </div>
+    {%- endif -%}
+
+    <nav class="tht-header-mobile-nav" aria-label="Mobile navigation">
+      <ul role="list">
+        {%- for link in selected_menu.links -%}
+          <li>
+            {%- if link.links != blank -%}
+              <details class="tht-header-mobile-submenu">
+                <summary>
+                  <span>{{ link.title }}</span>
+                  <svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg>
+                </summary>
+
+                <div class="tht-header-mobile-submenu-panel">
+                  {%- if section.settings.show_parent_link -%}
+                    <a href="{{ link.url }}">View all {{ link.title }}</a>
+                  {%- endif -%}
+
+                  {%- for childlink in link.links -%}
+                    {%- if childlink.links != blank -%}
+                      <details class="tht-header-mobile-nested">
+                        <summary>
+                          <span>{{ childlink.title }}</span>
+                          <span aria-hidden="true">+</span>
+                        </summary>
+                        <div>
+                          <a href="{{ childlink.url }}">View {{ childlink.title }}</a>
+                          {%- for grandchildlink in childlink.links -%}
+                            <a href="{{ grandchildlink.url }}">{{ grandchildlink.title }}</a>
+                          {%- endfor -%}
+                        </div>
+                      </details>
+                    {%- else -%}
+                      <a href="{{ childlink.url }}">{{ childlink.title }}</a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="tht-header-drawer-footer">
+      {%- if has_social -%}
+        <div class="tht-header-drawer-social">
+          {%- if section.settings.instagram_url != blank -%}
+            <a href="{{ section.settings.instagram_url }}" aria-label="Instagram" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="4.5"/>
+                <circle cx="12" cy="12" r="3.4"/>
+                <circle cx="16.6" cy="7.4" r="0.55" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.youtube_url != blank -%}
+            <a href="{{ section.settings.youtube_url }}" aria-label="YouTube" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="4"/>
+                <path d="M10.4 9.6v4.8l4.3-2.4-4.3-2.4Z" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.facebook_url != blank -%}
+            <a href="{{ section.settings.facebook_url }}" aria-label="Facebook" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"/>
+                <path d="M13.7 20.3v-6.1h1.9l.3-2.4h-2.2V10c0-.68.2-1.14 1.16-1.14h1.15V6.7c-.55-.06-1.2-.1-1.9-.1-1.9 0-3.2 1.13-3.2 3.28v1.9H8.9v2.4h1.98v6.1"/>
+              </svg>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">
+          {% if customer %}My account{% else %}Log in{% endif %}
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_country and localization.available_countries.size > 1 -%}
+        {%- form 'localization', id: country_form_id -%}
+          <label for="{{ header_id }}-country">Country/region</label>
+          <select id="{{ header_id }}-country" name="country_code" data-tht-localization-select>
+            {%- for country in localization.available_countries -%}
+              <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+                {{ country.name }} ({{ country.currency.iso_code }})
+              </option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- endif -%}
+
+      {%- if section.settings.show_language and localization.available_languages.size > 1 -%}
+        {%- form 'localization', id: language_form_id -%}
+          <label for="{{ header_id }}-language">Language</label>
+          <select id="{{ header_id }}-language" name="locale_code" data-tht-localization-select>
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+                {{ language.endonym_name }}
+              </option>
+            {%- endfor -%}
+          </select>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</dialog>
+
+{%- if section.settings.show_search -%}
+  <dialog id="{{ header_id }}-search" class="tht-header-search-modal" data-tht-search aria-label="Search">
+    <div class="tht-header-search-panel">
+      <button class="tht-header-action tht-header-search-close" type="button" aria-label="Close search" data-tht-close-search>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 5l14 14M19 5 5 19"/>
+        </svg>
+      </button>
+
+      <p class="tht-header-search-eyebrow">{{ section.settings.search_eyebrow }}</p>
+      <h2>{{ section.settings.search_heading }}</h2>
+
+      <form class="tht-header-search-form" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="visually-hidden" for="{{ header_id }}-search-input">Search the store</label>
+        <input
+          id="{{ header_id }}-search-input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ section.settings.search_placeholder | escape }}"
+          autocomplete="off"
+          data-tht-search-input
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" aria-label="Submit search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4 4"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </dialog>
+{%- endif -%}
+
+<style>
+  .tht-header-announcement {
+    position: relative;
+    z-index: 51;
+    display: flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1rem;
+    color: var(--tht-announcement-text);
+    background: var(--tht-announcement-bg);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .tht-header-announcement a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #{{ header_id }} {
+    position: relative;
+    z-index: 50;
+    width: 100%;
+    color: var(--tht-header-text);
+    background: var(--tht-header-bg);
+    border-bottom: 1px solid var(--tht-header-border);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, background 0.3s ease;
+  }
+
+  #{{ header_id }} *,
+  #{{ header_id }} *::before,
+  #{{ header_id }} *::after,
+  #{{ header_id }} + .tht-header-drawer *,
+  #{{ header_id }} ~ .tht-header-search-modal * {
+    box-sizing: border-box;
+  }
+
+  #{{ header_id }}.tht-custom-header--always,
+  #{{ header_id }}.tht-custom-header--scroll-up {
+    position: sticky;
+    top: 0;
+  }
+
+  #{{ header_id }}.tht-custom-header--shadow.is-scrolled {
+    box-shadow: 0 12px 32px -24px rgba(43, 24, 29, 0.55);
+  }
+
+  #{{ header_id }}.tht-custom-header--scroll-up.is-hidden {
+    transform: translateY(-105%);
+  }
+
+  #{{ header_id }} .tht-header-inner {
+    display: grid;
+    width: min(var(--tht-header-width), 100%);
+    min-height: var(--tht-header-d-height);
+    margin: 0 auto;
+    padding: 0 clamp(1rem, 3.5vw, 3rem);
+    grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  #{{ header_id }} .tht-header-brand {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--tht-header-text);
+    text-decoration: none;
+  }
+
+  #{{ header_id }} .tht-header-logo {
+    display: block;
+    width: auto;
+    max-width: var(--tht-header-logo-width);
+    max-height: calc(var(--tht-header-d-height) - 20px);
+    object-fit: contain;
+  }
+
+  #{{ header_id }} .tht-header-brand-text {
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  #{{ header_id }} .tht-header-brand-text--mobile-only {
+    display: none;
+  }
+
+  #{{ header_id }} .tht-header-nav {
+    justify-self: center;
+  }
+
+  #{{ header_id }} .tht-header-menu,
+  #{{ header_id }} .tht-header-dropdown-panel ul,
+  #{{ header_id }} .tht-header-grandchildren {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #{{ header_id }} .tht-header-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.1rem, 2vw, 2rem);
+  }
+
+  #{{ header_id }} .tht-header-menu-item {
+    position: relative;
+  }
+
+  #{{ header_id }} .tht-header-menu-link {
+    position: relative;
+    display: flex;
+    min-height: var(--tht-header-d-height);
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  #{{ header_id }} .tht-header-menu-link::after {
+    position: absolute;
+    right: 0;
+    bottom: calc((var(--tht-header-d-height) - 1.2rem) / 2 - 10px);
+    left: 0;
+    height: 1px;
+    content: "";
+    background: var(--tht-header-accent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.25s ease;
+  }
+
+  #{{ header_id }} .tht-header-menu-link:hover::after,
+  #{{ header_id }} .tht-header-menu-link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  #{{ header_id }} summary.tht-header-menu-link {
+    list-style: none;
+  }
+
+  #{{ header_id }} summary.tht-header-menu-link::-webkit-details-marker {
+    display: none;
+  }
+
+  #{{ header_id }} .tht-header-menu-link svg {
+    width: 10px;
+    height: 7px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform 0.25s ease;
+  }
+
+  #{{ header_id }} .tht-header-dropdown[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  #{{ header_id }} .tht-header-dropdown-panel {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 50%;
+    visibility: hidden;
+    width: max-content;
+    min-width: 240px;
+    max-width: min(700px, 86vw);
+    padding-top: 0.6rem;
+    opacity: 0;
+    transform: translate(-50%, 9px);
+    transition: opacity 0.22s ease, transform 0.25s ease, visibility 0.22s;
+  }
+
+  #{{ header_id }} .tht-header-dropdown[open] .tht-header-dropdown-panel {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  #{{ header_id }} .tht-header-dropdown-inner {
+    overflow: hidden;
+    padding: 0.7rem;
+    border: 1px solid var(--tht-header-border);
+    border-radius: 8px;
+    background: var(--tht-header-dropdown);
+    box-shadow: 0 18px 45px -24px rgba(43, 24, 29, 0.42);
+  }
+
+  #{{ header_id }} .tht-header-dropdown-parent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.35rem;
+    padding: 0.65rem 0.7rem;
+    color: var(--tht-header-accent);
+    border-bottom: 1px solid var(--tht-header-border);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  #{{ header_id }} .tht-header-dropdown-link,
+  #{{ header_id }} .tht-header-grandchildren a {
+    display: block;
+    padding: 0.62rem 0.7rem;
+    color: var(--tht-header-text);
+    border-radius: 4px;
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.86rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-dropdown-link:hover,
+  #{{ header_id }} .tht-header-dropdown-link.is-active,
+  #{{ header_id }} .tht-header-grandchildren a:hover {
+    color: var(--tht-header-accent);
+    background: rgba(158, 66, 89, 0.07);
+  }
+
+  #{{ header_id }} .tht-header-grandchildren {
+    margin: 0 0 0.4rem 0.75rem;
+    padding-left: 0.55rem;
+    border-left: 1px solid var(--tht-header-border);
+  }
+
+  #{{ header_id }} .tht-header-grandchildren a {
+    color: var(--tht-header-soft);
+    font-size: 0.78rem;
+  }
+
+  #{{ header_id }} .tht-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+  }
+
+  #{{ header_id }} .tht-header-social {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding-right: 0.7rem;
+    margin-right: 0.15rem;
+    border-right: 1px solid var(--tht-header-border);
+  }
+
+  #{{ header_id }} .tht-header-social a {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: var(--tht-header-soft);
+    border-radius: 50%;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-social a:hover {
+    color: var(--tht-header-accent);
+    background: rgba(158, 66, 89, 0.07);
+  }
+
+  #{{ header_id }} .tht-header-social svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #{{ header_id }} .tht-header-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    margin-left: 0.35rem;
+    padding: 0 1.35rem;
+    color: #ffffff;
+    background: var(--tht-header-accent-dark, var(--tht-header-accent));
+    border-radius: 999px;
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-cta:hover {
+    background: var(--tht-header-accent);
+    transform: translateY(-1px);
+  }
+
+  #{{ header_id }} .tht-header-action,
+  .tht-header-drawer .tht-header-action,
+  .tht-header-search-modal .tht-header-action {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    padding: 0;
+    place-items: center;
+    color: var(--tht-header-text);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  #{{ header_id }} .tht-header-action:hover,
+  .tht-header-drawer .tht-header-action:hover,
+  .tht-header-search-modal .tht-header-action:hover {
+    color: var(--tht-header-accent);
+    background: rgba(158, 66, 89, 0.07);
+  }
+
+  #{{ header_id }} .tht-header-action:focus-visible,
+  .tht-header-drawer .tht-header-action:focus-visible,
+  .tht-header-search-modal .tht-header-action:focus-visible {
+    outline: 2px solid var(--tht-header-accent);
+    outline-offset: 2px;
+  }
+
+  #{{ header_id }} .tht-header-action svg,
+  .tht-header-drawer .tht-header-action svg,
+  .tht-header-search-modal .tht-header-action svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #{{ header_id }} .tht-header-cart-count {
+    position: absolute;
+    top: 1px;
+    right: 0;
+    display: grid;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    place-items: center;
+    color: #ffffff;
+    background: var(--tht-header-accent);
+    border: 2px solid var(--tht-header-bg);
+    border-radius: 999px;
+    font-family: Arial, sans-serif;
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  #{{ header_id }} .tht-header-cart-count.is-empty {
+    display: none;
+  }
+
+  #{{ header_id }} .tht-header-mobile-start {
+    display: none;
+  }
+
+  .tht-header-drawer,
+  .tht-header-search-modal {
+    --tht-header-bg: {{ section.settings.background_color }};
+    --tht-header-text: {{ section.settings.text_color }};
+    --tht-header-soft: {{ section.settings.soft_text_color }};
+    --tht-header-accent: {{ section.settings.accent_color }};
+    --tht-header-accent-dark: {{ section.settings.accent_dark_color }};
+    --tht-header-border: {{ section.settings.border_color }};
+    --tht-header-m-height: {{ section.settings.mobile_height }}px;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: var(--tht-header-text);
+    background: transparent;
+    border: 0;
+  }
+
+  .tht-header-drawer::backdrop,
+  .tht-header-search-modal::backdrop {
+    background: rgba(43, 24, 29, 0.38);
+    backdrop-filter: blur(3px);
+  }
+
+  .tht-header-drawer[open],
+  .tht-header-search-modal[open] {
+    display: block;
+  }
+
+  .tht-header-drawer-panel {
+    display: flex;
+    width: 100%;
+    max-height: min(85vh, 640px);
+    flex-direction: column;
+    overflow-y: auto;
+    background: var(--tht-header-bg);
+    box-shadow: 0 26px 55px -30px rgba(43, 24, 29, 0.6);
+    animation: tht-drawer-in-{{ section.id }} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tht-header-drawer-cta-wrap {
+    padding: 0.9rem 1.3rem 0.2rem;
+  }
+
+  .tht-header-drawer-cta {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    background: var(--tht-header-accent-dark, var(--tht-header-accent));
+    border-radius: 999px;
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .tht-header-drawer-head {
+    display: flex;
+    min-height: var(--tht-header-m-height);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.1rem 0 1.3rem;
+    border-bottom: 1px solid var(--tht-header-border);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .tht-header-mobile-nav {
+    overflow-y: auto;
+    padding: 0.75rem 1rem 1.5rem;
+  }
+
+  .tht-header-mobile-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tht-header-mobile-nav > ul > li {
+    border-bottom: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-mobile-nav > ul > li > a,
+  .tht-header-mobile-submenu > summary {
+    display: flex;
+    min-height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 0.3rem;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: 1.35rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .tht-header-mobile-submenu > summary {
+    list-style: none;
+  }
+
+  .tht-header-mobile-submenu > summary::-webkit-details-marker,
+  .tht-header-mobile-nested > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tht-header-mobile-submenu > summary svg {
+    width: 11px;
+    height: 8px;
+    fill: none;
+    stroke: currentColor;
+    transition: transform 0.25s ease;
+  }
+
+  .tht-header-mobile-submenu[open] > summary svg {
+    transform: rotate(180deg);
+  }
+
+  .tht-header-mobile-submenu-panel {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0 0.4rem 1rem 0.85rem;
+  }
+
+  .tht-header-mobile-submenu-panel > a,
+  .tht-header-mobile-nested a {
+    display: block;
+    padding: 0.65rem 0;
+    color: var(--tht-header-soft);
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .tht-header-mobile-nested > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 0.95rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .tht-header-mobile-nested > div {
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-drawer-footer {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem 1.3rem 1.35rem;
+    border-top: 1px solid var(--tht-header-border);
+  }
+
+  .tht-header-drawer-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+
+  .tht-header-drawer-social a {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    color: var(--tht-header-text);
+    border: 1px solid var(--tht-header-border);
+    border-radius: 50%;
+  }
+
+  .tht-header-drawer-social svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tht-header-drawer-footer > a {
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  .tht-header-drawer-footer form {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .tht-header-drawer-footer label {
+    color: var(--tht-header-soft);
+    font-size: 0.68rem;
+  }
+
+  .tht-header-drawer-footer select {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 0.65rem;
+    color: var(--tht-header-text);
+    background: var(--tht-header-bg);
+    border: 1px solid var(--tht-header-border);
+    border-radius: 4px;
+  }
+
+  .tht-header-search-modal {
+    place-items: start center;
+    padding: clamp(4rem, 12vh, 8rem) 1rem 1rem;
+  }
+
+  .tht-header-search-modal[open] {
+    display: grid;
+  }
+
+  .tht-header-search-panel {
+    position: relative;
+    width: min(680px, 100%);
+    padding: clamp(2rem, 5vw, 4rem);
+    color: var(--tht-header-text);
+    background: var(--tht-header-bg);
+    border: 1px solid var(--tht-header-border);
+    border-radius: 12px;
+    box-shadow: 0 28px 70px -32px rgba(43, 24, 29, 0.65);
+    text-align: center;
+    animation: tht-search-in-{{ section.id }} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tht-header-search-close {
+    position: absolute !important;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .tht-header-search-eyebrow {
+    margin: 0 0 0.6rem;
+    color: var(--tht-header-accent);
+    font-family: var(--tht-font-label, Arial, sans-serif);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .tht-header-search-panel h2 {
+    margin: 0 0 1.5rem;
+    color: var(--tht-header-text);
+    font-family: var(--tht-font-display, Georgia, serif);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 500;
+  }
+
+  .tht-header-search-form {
+    display: grid;
+    grid-template-columns: 1fr 52px;
+    overflow: hidden;
+    border: 1px solid var(--tht-header-border);
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .tht-header-search-form:focus-within {
+    border-color: var(--tht-header-accent);
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.1);
+  }
+
+  .tht-header-search-form input {
+    min-width: 0;
+    min-height: 54px;
+    padding: 0 1rem;
+    color: var(--tht-header-text);
+    background: transparent;
+    border: 0;
+    outline: 0;
+    font-family: var(--tht-font-body, Arial, sans-serif);
+    font-size: 1rem;
+  }
+
+  .tht-header-search-form button {
+    display: grid;
+    padding: 0;
+    place-items: center;
+    color: #ffffff;
+    background: var(--tht-header-accent-dark, #713044);
+    border: 0;
+    cursor: pointer;
+  }
+
+  .tht-header-search-form button svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+
+  body.tht-header-overlay-open {
+    overflow: hidden;
+  }
+
+  @keyframes tht-drawer-in-{{ section.id }} {
+    from { opacity: 0; transform: translateY(-22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes tht-search-in-{{ section.id }} {
+    from { opacity: 0; transform: translateY(-12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media screen and (max-width: 989px) {
+    #{{ header_id }} .tht-header-inner {
+      min-height: var(--tht-header-m-height);
+      padding: 0 0.75rem;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas: "brand actions mobile-start";
+      gap: 0.5rem;
+    }
+
+    #{{ header_id }} .tht-header-mobile-start {
+      display: flex;
+      grid-area: mobile-start;
+      align-items: center;
+      justify-self: end;
+    }
+
+    #{{ header_id }} .tht-header-brand {
+      grid-area: brand;
+      min-width: 0;
+      max-width: 100%;
+      gap: 0.45rem;
+      justify-self: start;
+    }
+
+    #{{ header_id }} .tht-header-logo {
+      max-height: calc(var(--tht-header-m-height) - 18px);
+    }
+
+    #{{ header_id }} .tht-header-brand-text {
+      font-size: 0.95rem;
+    }
+
+    #{{ header_id }} .tht-header-brand-text--mobile-only {
+      display: inline-block;
+    }
+
+    #{{ header_id }} .tht-header-nav,
+    #{{ header_id }} .tht-header-search-desktop,
+    #{{ header_id }} .tht-header-social,
+    #{{ header_id }} .tht-header-cta {
+      display: none;
+    }
+
+    #{{ header_id }} .tht-header-actions {
+      grid-area: actions;
+      gap: 0.05rem;
+      justify-self: end;
+    }
+
+    #{{ header_id }} .tht-header-action {
+      width: 38px;
+      height: 38px;
+      flex-basis: 38px;
+    }
+
+    #{{ header_id }} {
+      --tht-header-bg: var(--tht-parchment, #f7f0e1) !important;
+    }
+
+    .tht-header-drawer-panel,
+    .tht-header-search-panel {
+      background: var(--tht-parchment, #f7f0e1);
+    }
+  }
+
+  @media screen and (max-width: 430px) {
+    #{{ header_id }} .tht-header-inner {
+      padding: 0 0.45rem;
+    }
+
+    #{{ header_id }} .tht-header-action {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+    }
+
+    #{{ header_id }} .tht-header-action svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    #{{ header_id }} .tht-header-brand {
+      gap: 0.4rem;
+    }
+
+    #{{ header_id }} .tht-header-brand-text {
+      display: inline-block;
+      overflow: hidden;
+      font-size: 0.88rem;
+      text-overflow: ellipsis;
+    }
+
+    .tht-header-announcement {
+      font-size: 0.58rem;
+      letter-spacing: 0.07em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ header_id }} *,
+    #{{ header_id }} *::before,
+    #{{ header_id }} *::after,
+    .tht-header-drawer *,
+    .tht-header-search-modal * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var header = document.getElementById({{ header_id | json }});
+    if (!header || header.dataset.thtInitialized === 'true') return;
+
+    header.dataset.thtInitialized = 'true';
+
+    var drawer = document.getElementById({{ header_id | append: '-drawer' | json }});
+    var searchModal = document.getElementById({{ header_id | append: '-search' | json }});
+    var drawerOpeners = header.querySelectorAll('[data-tht-open-drawer]');
+    var searchOpeners = header.querySelectorAll('[data-tht-open-search]');
+    var drawerCloser = drawer ? drawer.querySelector('[data-tht-close-drawer]') : null;
+    var searchCloser = searchModal ? searchModal.querySelector('[data-tht-close-search]') : null;
+    var searchInput = searchModal ? searchModal.querySelector('[data-tht-search-input]') : null;
+    var dropdowns = Array.prototype.slice.call(header.querySelectorAll('[data-tht-dropdown]'));
+    var cartCount = header.querySelector('[data-tht-cart-count]');
+    var lastScrollY = window.scrollY;
+    var ticking = false;
+
+    function setOverlayState() {
+      var overlayOpen = (drawer && drawer.open) || (searchModal && searchModal.open);
+      document.body.classList.toggle('tht-header-overlay-open', Boolean(overlayOpen));
+    }
+
+    function closeDialog(dialog) {
+      if (dialog && dialog.open) dialog.close();
+      setOverlayState();
+    }
+
+    function openDialog(dialog, focusElement) {
+      if (!dialog) return;
+
+      if (dialog === drawer) closeDialog(searchModal);
+      if (dialog === searchModal) closeDialog(drawer);
+
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+
+      setOverlayState();
+
+      window.requestAnimationFrame(function () {
+        if (focusElement) focusElement.focus();
+      });
+    }
+
+    drawerOpeners.forEach(function (button) {
+      button.addEventListener('click', function () {
+        openDialog(drawer, drawerCloser);
+      });
+    });
+
+    searchOpeners.forEach(function (button) {
+      button.addEventListener('click', function () {
+        openDialog(searchModal, searchInput);
+      });
+    });
+
+    if (drawerCloser) drawerCloser.addEventListener('click', function () { closeDialog(drawer); });
+    if (searchCloser) searchCloser.addEventListener('click', function () { closeDialog(searchModal); });
+
+    [drawer, searchModal].forEach(function (dialog) {
+      if (!dialog) return;
+
+      dialog.addEventListener('click', function (event) {
+        if (event.target === dialog) closeDialog(dialog);
+      });
+
+      dialog.addEventListener('close', setOverlayState);
+    });
+
+    dropdowns.forEach(function (details) {
+      details.addEventListener('toggle', function () {
+        if (!details.open) return;
+
+        dropdowns.forEach(function (other) {
+          if (other !== details) other.removeAttribute('open');
+        });
+      });
+
+      if (header.dataset.hoverDropdown === 'true') {
+        details.addEventListener('mouseenter', function () {
+          dropdowns.forEach(function (other) {
+            if (other !== details) other.removeAttribute('open');
+          });
+          details.setAttribute('open', '');
+        });
+
+        details.addEventListener('mouseleave', function () {
+          details.removeAttribute('open');
+        });
+      }
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!header.contains(event.target)) {
+        dropdowns.forEach(function (details) {
+          details.removeAttribute('open');
+        });
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+
+      dropdowns.forEach(function (details) {
+        details.removeAttribute('open');
+      });
+    });
+
+    function updateStickyHeader() {
+      var currentScrollY = window.scrollY;
+      header.classList.toggle('is-scrolled', currentScrollY > 12);
+
+      if (header.dataset.sticky === 'scroll-up') {
+        var scrollingDown = currentScrollY > lastScrollY && currentScrollY > header.offsetHeight + 40;
+        header.classList.toggle('is-hidden', scrollingDown);
+      }
+
+      lastScrollY = currentScrollY;
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(updateStickyHeader);
+    }, { passive: true });
+
+    function refreshCartCount() {
+      if (!cartCount) return;
+
+      fetch({{ routes.cart_url | append: '.js' | json }}, {
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' }
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Unable to read cart');
+          return response.json();
+        })
+        .then(function (cartData) {
+          var count = Number(cartData.item_count) || 0;
+          cartCount.textContent = count;
+          cartCount.classList.toggle('is-empty', count === 0);
+          cartCount.setAttribute('aria-label', count + ' items in cart');
+        })
+        .catch(function () {});
+    }
+
+    ['cart:updated', 'cart:update', 'cart:refresh', 'product:added'].forEach(function (eventName) {
+      document.addEventListener(eventName, refreshCartCount);
+    });
+
+    document.querySelectorAll('[data-tht-localization-select]').forEach(function (select) {
+      select.addEventListener('change', function () {
+        if (select.form) select.form.submit();
+      });
+    });
+
+    window.addEventListener('pageshow', refreshCartCount);
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 989) closeDialog(drawer);
+    });
+
+    updateStickyHeader();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Custom Header",
+  "tag": "section",
+  "class": "tht-custom-header-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Brand text",
+      "default": "The Hope Tarot"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brand_text",
+      "label": "Show brand text next to logo",
+      "info": "When off, brand text only appears if no logo is uploaded.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width",
+      "min": 80,
+      "max": 240,
+      "step": 5,
+      "unit": "px",
+      "default": 160
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_parent_link",
+      "label": "Show â€œView allâ€ link in dropdowns",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "open_dropdown_on_hover",
+      "label": "Open desktop dropdowns on hover",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "mobile_menu_heading",
+      "label": "Mobile drawer heading",
+      "default": "Menu"
+    },
+    {
+      "type": "header",
+      "content": "Header functions"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show customer account",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart item count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "Show country selector in mobile menu",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "Show language selector in mobile menu",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "sticky_behavior",
+      "label": "Sticky behavior",
+      "options": [
+        { "value": "none", "label": "Not sticky" },
+        { "value": "always", "label": "Always visible" },
+        { "value": "scroll-up", "label": "Show while scrolling up" }
+      ],
+      "default": "always"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_shadow",
+      "label": "Show shadow after scrolling",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Social links"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social_icons",
+      "label": "Show social icons",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "YouTube URL"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL"
+    },
+    {
+      "type": "header",
+      "content": "Booking button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_booking_button",
+      "label": "Show booking button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "booking_button_text",
+      "label": "Button text",
+      "default": "Book a Reading"
+    },
+    {
+      "type": "url",
+      "id": "booking_button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Announcement bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show announcement bar",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement text",
+      "default": "Book your personal consultation with Dr. Sneha Jain"
+    },
+    {
+      "type": "url",
+      "id": "announcement_link",
+      "label": "Announcement link"
+    },
+    {
+      "type": "color",
+      "id": "announcement_background",
+      "label": "Announcement background",
+      "default": "#713044"
+    },
+    {
+      "type": "color",
+      "id": "announcement_text_color",
+      "label": "Announcement text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Search modal"
+    },
+    {
+      "type": "text",
+      "id": "search_eyebrow",
+      "label": "Search eyebrow",
+      "default": "Find Your Guidance"
+    },
+    {
+      "type": "text",
+      "id": "search_heading",
+      "label": "Search heading",
+      "default": "What are you looking for?"
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search services, crystals and guidance"
+    },
+    {
+      "type": "header",
+      "content": "Sizing"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Header content width",
+      "min": 1000,
+      "max": 1800,
+      "step": 50,
+      "unit": "px",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop height",
+      "min": 56,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 56,
+      "max": 88,
+      "step": 2,
+      "unit": "px",
+      "default": 68
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text and icons",
+      "default": "#20171a"
+    },
+    {
+      "type": "color",
+      "id": "soft_text_color",
+      "label": "Secondary text",
+      "default": "#6f5b61"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Wine accent",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "accent_dark_color",
+      "label": "Dark wine accent",
+      "default": "#713044"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Borders",
+      "default": "#ead7dc"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_background",
+      "label": "Dropdown background",
+      "default": "#fffafa"
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Custom Header"
+    }
+  ]
+}
+{% endschema %}

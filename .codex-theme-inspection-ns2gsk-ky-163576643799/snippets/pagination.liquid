@@ -1,0 +1,29 @@
+{%- comment -%}
+  pagination.liquid — shared pager for collection/blog/search grids.
+  Render it inside a paginate block, passing the paginate object:
+  render 'pagination', paginate: paginate
+{%- endcomment -%}
+{%- if paginate.parts.size > 0 -%}
+  <nav class="hth-pagination" role="navigation" aria-label="Pagination">
+    {%- if paginate.previous -%}
+      <a class="hth-pagination__arrow" href="{{ paginate.previous.url }}" aria-label="Previous page">{% render 'icon', name: 'chevron-right', size: 18 %}</a>
+    {%- endif -%}
+    {%- for part in paginate.parts -%}
+      {%- if part.is_link -%}
+        <a class="hth-pagination__num" href="{{ part.url }}">{{ part.title }}</a>
+      {%- else -%}
+        <span class="hth-pagination__num{% if part.title == paginate.current_page %} is-current{% endif %}">{{ part.title }}</span>
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if paginate.next -%}
+      <a class="hth-pagination__arrow hth-pagination__arrow--next" href="{{ paginate.next.url }}" aria-label="Next page">{% render 'icon', name: 'chevron-right', size: 18 %}</a>
+    {%- endif -%}
+  </nav>
+  <style>
+    .hth-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 3rem; }
+    .hth-pagination__num, .hth-pagination__arrow { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 42px; padding: 0 0.5rem; border-radius: var(--radius-full); color: var(--color-on-surface-variant); border: 1px solid transparent; transition: all var(--transition); }
+    .hth-pagination__num:hover, .hth-pagination__arrow:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    .hth-pagination__num.is-current { background: var(--color-primary); color: var(--color-on-primary); }
+    .hth-pagination__arrow[data-prev] svg, .hth-pagination__arrow:not(.hth-pagination__arrow--next) svg { transform: rotate(180deg); }
+  </style>
+{%- endif -%}

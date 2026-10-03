@@ -1,0 +1,1486 @@
+{%- liquid
+  assign contact_section_id = 'tht-contact-' | append: section.id
+  assign contact_form_id = 'tht-contact-form-' | append: section.id
+
+  assign intro_block = blank
+  assign contact_items_count = 0
+
+  for block in section.blocks
+    if block.type == 'intro' and intro_block == blank
+      assign intro_block = block
+    endif
+
+    if block.type == 'contact_item'
+      assign contact_items_count = contact_items_count | plus: 1
+    endif
+  endfor
+
+  if intro_block != blank
+    assign contact_eyebrow = intro_block.settings.eyebrow
+    assign contact_heading = intro_block.settings.heading
+    assign contact_description = intro_block.settings.description
+  else
+    assign contact_eyebrow = section.settings.eyebrow
+    assign contact_heading = section.settings.heading
+    assign contact_description = section.settings.description
+  endif
+
+  assign fallback_phone_link = section.settings.default_phone
+  assign fallback_phone_link = fallback_phone_link | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+-%}
+
+<section
+  id="{{ contact_section_id }}"
+  class="tht-arcana-section tht-bg-dim"
+  data-tht-contact-section="{{ section.id }}"
+>
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div
+      class="tht-section-head tht-reveal"
+      data-tht-reveal
+      {% if intro_block != blank %}{{ intro_block.shopify_attributes }}{% endif %}
+    >
+      {%- if contact_eyebrow != blank -%}
+        <p class="tht-eyebrow">{{ contact_eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if contact_heading != blank -%}
+        <h2>{{ contact_heading }}</h2>
+      {%- endif -%}
+
+      {%- if contact_description != blank -%}
+        <p class="tht-dek">{{ contact_description }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="tht-contact-grid">
+      <div class="tht-contact-info tht-reveal" data-tht-reveal>
+        {%- if contact_items_count > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'contact_item' -%}
+              <div class="tht-contact-item" {{ block.shopify_attributes }}>
+                <div class="tht-contact-icon" aria-hidden="true">
+                  {%- render 'tht-icons', icon: block.settings.icon -%}
+                </div>
+                <div class="tht-contact-item-content">
+                  {%- if block.settings.label != blank -%}
+                    <h3>{{ block.settings.label }}</h3>
+                  {%- endif -%}
+                  {%- if block.settings.value != blank -%}
+                    {%- if block.settings.link != blank -%}
+                      <a href="{{ block.settings.link }}">{{ block.settings.value }}</a>
+                    {%- else -%}
+                      <p>{{ block.settings.value }}</p>
+                    {%- endif -%}
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- if section.settings.default_location != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'pin' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_location_label }}</h3>
+                <p>{{ section.settings.default_location }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.default_email != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'mail' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_email_label }}</h3>
+                <a href="mailto:{{ section.settings.default_email | escape }}">{{ section.settings.default_email }}</a>
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.default_phone != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'phone' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_phone_label }}</h3>
+                <a href="tel:{{ fallback_phone_link }}">{{ section.settings.default_phone }}</a>
+              </div>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.default_timing != blank -%}
+            <div class="tht-contact-item">
+              <div class="tht-contact-icon" aria-hidden="true">{%- render 'tht-icons', icon: 'clock' -%}</div>
+              <div class="tht-contact-item-content">
+                <h3>{{ section.settings.default_timing_label }}</h3>
+                <p>{{ section.settings.default_timing }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      <div class="tht-contact-form-wrap tht-reveal" data-tht-reveal>
+        {%- form 'contact', id: contact_form_id, class: 'tht-contact-form', data-shopify-captcha: 'true' -%}
+
+          {%- comment -%} Compact inline success — hidden until JS shows it {%- endcomment -%}
+          <div class="tht-contact-done" data-tht-contact-done role="status" tabindex="-1" hidden>
+            <svg class="tht-contact-done__icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.2"/>
+              <path d="M11 18.5l4.5 4.5L25.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="tht-contact-done__text">{{ section.settings.success_message }}</p>
+          </div>
+
+          {%- if form.posted_successfully? -%}
+            {%- comment -%} Server-side fallback for no-JS {%- endcomment -%}
+            <div class="tht-contact-done" role="status" tabindex="-1">
+              <svg class="tht-contact-done__icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <circle cx="18" cy="18" r="16.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M11 18.5l4.5 4.5L25.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <p class="tht-contact-done__text">{{ section.settings.success_message }}</p>
+            </div>
+          {%- else -%}
+            <div class="tht-contact-form-content" data-tht-contact-form-content>
+              <p class="tht-contact-ajax-error" data-tht-contact-ajax-error role="alert" hidden>
+                {{ section.settings.ajax_error_message }}
+              </p>
+
+              {%- if form.errors -%}
+                <div id="tht-contact-errors-{{ section.id }}" class="tht-form-errors" role="alert" tabindex="-1">
+                  <strong>{{ section.settings.error_heading }}</strong>
+                  {{ form.errors | default_errors }}
+                </div>
+              {%- endif -%}
+
+              <div class="tht-form-field">
+                {%- if section.settings.show_field_labels -%}
+                  <label for="tht-contact-name-{{ section.id }}">{{ section.settings.name_label }}</label>
+                {%- else -%}
+                  <label class="visually-hidden" for="tht-contact-name-{{ section.id }}">{{ section.settings.name_label }}</label>
+                {%- endif -%}
+                <input id="tht-contact-name-{{ section.id }}" type="text" name="contact[name]" placeholder="{{ section.settings.name_placeholder | escape }}" autocomplete="name" required value="{{ form.name | escape }}">
+              </div>
+
+              <div class="tht-form-field">
+                {%- if section.settings.show_field_labels -%}
+                  <label for="tht-contact-email-{{ section.id }}">{{ section.settings.email_label }}</label>
+                {%- else -%}
+                  <label class="visually-hidden" for="tht-contact-email-{{ section.id }}">{{ section.settings.email_label }}</label>
+                {%- endif -%}
+                <input id="tht-contact-email-{{ section.id }}" type="email" name="contact[email]" placeholder="{{ section.settings.email_placeholder | escape }}" autocomplete="email" autocorrect="off" autocapitalize="off" spellcheck="false" required value="{{ form.email | escape }}" {% if form.errors contains 'email' %}aria-invalid="true" aria-describedby="tht-contact-errors-{{ section.id }}"{% endif %}>
+              </div>
+
+              {%- if section.settings.enable_phone_field -%}
+                <div class="tht-form-field">
+                  {%- if section.settings.show_field_labels -%}
+                    <label for="tht-contact-phone-{{ section.id }}">{{ section.settings.phone_label }}</label>
+                  {%- else -%}
+                    <label class="visually-hidden" for="tht-contact-phone-{{ section.id }}">{{ section.settings.phone_label }}</label>
+                  {%- endif -%}
+                  <div class="tht-phone-field" data-tht-phone-field>
+                    <div class="tht-phone-field__country">
+                      <label class="visually-hidden" for="tht-contact-country-code-{{ section.id }}">
+                        {{ section.settings.country_code_label }}
+                      </label>
+
+                      <select
+                        id="tht-contact-country-code-{{ section.id }}"
+                        class="tht-phone-field__select"
+                        name="contact[Country code]"
+                        autocomplete="tel-country-code"
+                        aria-label="{{ section.settings.country_code_label | escape }}"
+                        data-tht-country-code
+                        required
+                      >
+                        <option value="+91" selected>India (+91)</option>
+                        <option value="+93">Afghanistan (+93)</option>
+                        <option value="+355">Albania (+355)</option>
+                        <option value="+213">Algeria (+213)</option>
+                        <option value="+1684">American Samoa (+1684)</option>
+                        <option value="+376">Andorra (+376)</option>
+                        <option value="+244">Angola (+244)</option>
+                        <option value="+1264">Anguilla (+1264)</option>
+                        <option value="+1268">Antigua &amp; Barbuda (+1268)</option>
+                        <option value="+54">Argentina (+54)</option>
+                        <option value="+374">Armenia (+374)</option>
+                        <option value="+297">Aruba (+297)</option>
+                        <option value="+61">Australia (+61)</option>
+                        <option value="+43">Austria (+43)</option>
+                        <option value="+994">Azerbaijan (+994)</option>
+                        <option value="+1242">Bahamas (+1242)</option>
+                        <option value="+973">Bahrain (+973)</option>
+                        <option value="+880">Bangladesh (+880)</option>
+                        <option value="+1246">Barbados (+1246)</option>
+                        <option value="+375">Belarus (+375)</option>
+                        <option value="+32">Belgium (+32)</option>
+                        <option value="+501">Belize (+501)</option>
+                        <option value="+229">Benin (+229)</option>
+                        <option value="+1441">Bermuda (+1441)</option>
+                        <option value="+975">Bhutan (+975)</option>
+                        <option value="+591">Bolivia (+591)</option>
+                        <option value="+387">Bosnia &amp; Herzegovina (+387)</option>
+                        <option value="+267">Botswana (+267)</option>
+                        <option value="+55">Brazil (+55)</option>
+                        <option value="+673">Brunei (+673)</option>
+                        <option value="+359">Bulgaria (+359)</option>
+                        <option value="+226">Burkina Faso (+226)</option>
+                        <option value="+257">Burundi (+257)</option>
+                        <option value="+855">Cambodia (+855)</option>
+                        <option value="+237">Cameroon (+237)</option>
+                        <option value="+1">Canada (+1)</option>
+                        <option value="+238">Cape Verde (+238)</option>
+                        <option value="+1345">Cayman Islands (+1345)</option>
+                        <option value="+236">Central African Republic (+236)</option>
+                        <option value="+235">Chad (+235)</option>
+                        <option value="+56">Chile (+56)</option>
+                        <option value="+86">China (+86)</option>
+                        <option value="+57">Colombia (+57)</option>
+                        <option value="+269">Comoros (+269)</option>
+                        <option value="+242">Congo (+242)</option>
+                        <option value="+243">Congo, Democratic Republic (+243)</option>
+                        <option value="+682">Cook Islands (+682)</option>
+                        <option value="+506">Costa Rica (+506)</option>
+                        <option value="+225">Côte d’Ivoire (+225)</option>
+                        <option value="+385">Croatia (+385)</option>
+                        <option value="+53">Cuba (+53)</option>
+                        <option value="+599">Curaçao (+599)</option>
+                        <option value="+357">Cyprus (+357)</option>
+                        <option value="+420">Czechia (+420)</option>
+                        <option value="+45">Denmark (+45)</option>
+                        <option value="+253">Djibouti (+253)</option>
+                        <option value="+1767">Dominica (+1767)</option>
+                        <option value="+1809">Dominican Republic (+1809)</option>
+                        <option value="+593">Ecuador (+593)</option>
+                        <option value="+20">Egypt (+20)</option>
+                        <option value="+503">El Salvador (+503)</option>
+                        <option value="+240">Equatorial Guinea (+240)</option>
+                        <option value="+291">Eritrea (+291)</option>
+                        <option value="+372">Estonia (+372)</option>
+                        <option value="+268">Eswatini (+268)</option>
+                        <option value="+251">Ethiopia (+251)</option>
+                        <option value="+500">Falkland Islands (+500)</option>
+                        <option value="+298">Faroe Islands (+298)</option>
+                        <option value="+679">Fiji (+679)</option>
+                        <option value="+358">Finland (+358)</option>
+                        <option value="+33">France (+33)</option>
+                        <option value="+594">French Guiana (+594)</option>
+                        <option value="+689">French Polynesia (+689)</option>
+                        <option value="+241">Gabon (+241)</option>
+                        <option value="+220">Gambia (+220)</option>
+                        <option value="+995">Georgia (+995)</option>
+                        <option value="+49">Germany (+49)</option>
+                        <option value="+233">Ghana (+233)</option>
+                        <option value="+350">Gibraltar (+350)</option>
+                        <option value="+30">Greece (+30)</option>
+                        <option value="+299">Greenland (+299)</option>
+                        <option value="+1473">Grenada (+1473)</option>
+                        <option value="+590">Guadeloupe (+590)</option>
+                        <option value="+1671">Guam (+1671)</option>
+                        <option value="+502">Guatemala (+502)</option>
+                        <option value="+44">Guernsey (+44)</option>
+                        <option value="+224">Guinea (+224)</option>
+                        <option value="+245">Guinea-Bissau (+245)</option>
+                        <option value="+592">Guyana (+592)</option>
+                        <option value="+509">Haiti (+509)</option>
+                        <option value="+504">Honduras (+504)</option>
+                        <option value="+852">Hong Kong (+852)</option>
+                        <option value="+36">Hungary (+36)</option>
+                        <option value="+354">Iceland (+354)</option>
+                        <option value="+62">Indonesia (+62)</option>
+                        <option value="+98">Iran (+98)</option>
+                        <option value="+964">Iraq (+964)</option>
+                        <option value="+353">Ireland (+353)</option>
+                        <option value="+44">Isle of Man (+44)</option>
+                        <option value="+972">Israel (+972)</option>
+                        <option value="+39">Italy (+39)</option>
+                        <option value="+1876">Jamaica (+1876)</option>
+                        <option value="+81">Japan (+81)</option>
+                        <option value="+44">Jersey (+44)</option>
+                        <option value="+962">Jordan (+962)</option>
+                        <option value="+7">Kazakhstan (+7)</option>
+                        <option value="+254">Kenya (+254)</option>
+                        <option value="+686">Kiribati (+686)</option>
+                        <option value="+383">Kosovo (+383)</option>
+                        <option value="+965">Kuwait (+965)</option>
+                        <option value="+996">Kyrgyzstan (+996)</option>
+                        <option value="+856">Laos (+856)</option>
+                        <option value="+371">Latvia (+371)</option>
+                        <option value="+961">Lebanon (+961)</option>
+                        <option value="+266">Lesotho (+266)</option>
+                        <option value="+231">Liberia (+231)</option>
+                        <option value="+218">Libya (+218)</option>
+                        <option value="+423">Liechtenstein (+423)</option>
+                        <option value="+370">Lithuania (+370)</option>
+                        <option value="+352">Luxembourg (+352)</option>
+                        <option value="+853">Macao (+853)</option>
+                        <option value="+261">Madagascar (+261)</option>
+                        <option value="+265">Malawi (+265)</option>
+                        <option value="+60">Malaysia (+60)</option>
+                        <option value="+960">Maldives (+960)</option>
+                        <option value="+223">Mali (+223)</option>
+                        <option value="+356">Malta (+356)</option>
+                        <option value="+692">Marshall Islands (+692)</option>
+                        <option value="+596">Martinique (+596)</option>
+                        <option value="+222">Mauritania (+222)</option>
+                        <option value="+230">Mauritius (+230)</option>
+                        <option value="+262">Mayotte (+262)</option>
+                        <option value="+52">Mexico (+52)</option>
+                        <option value="+691">Micronesia (+691)</option>
+                        <option value="+373">Moldova (+373)</option>
+                        <option value="+377">Monaco (+377)</option>
+                        <option value="+976">Mongolia (+976)</option>
+                        <option value="+382">Montenegro (+382)</option>
+                        <option value="+1664">Montserrat (+1664)</option>
+                        <option value="+212">Morocco (+212)</option>
+                        <option value="+258">Mozambique (+258)</option>
+                        <option value="+95">Myanmar (+95)</option>
+                        <option value="+264">Namibia (+264)</option>
+                        <option value="+674">Nauru (+674)</option>
+                        <option value="+977">Nepal (+977)</option>
+                        <option value="+31">Netherlands (+31)</option>
+                        <option value="+687">New Caledonia (+687)</option>
+                        <option value="+64">New Zealand (+64)</option>
+                        <option value="+505">Nicaragua (+505)</option>
+                        <option value="+227">Niger (+227)</option>
+                        <option value="+234">Nigeria (+234)</option>
+                        <option value="+683">Niue (+683)</option>
+                        <option value="+850">North Korea (+850)</option>
+                        <option value="+389">North Macedonia (+389)</option>
+                        <option value="+47">Norway (+47)</option>
+                        <option value="+968">Oman (+968)</option>
+                        <option value="+92">Pakistan (+92)</option>
+                        <option value="+680">Palau (+680)</option>
+                        <option value="+970">Palestine (+970)</option>
+                        <option value="+507">Panama (+507)</option>
+                        <option value="+675">Papua New Guinea (+675)</option>
+                        <option value="+595">Paraguay (+595)</option>
+                        <option value="+51">Peru (+51)</option>
+                        <option value="+63">Philippines (+63)</option>
+                        <option value="+48">Poland (+48)</option>
+                        <option value="+351">Portugal (+351)</option>
+                        <option value="+1787">Puerto Rico (+1787)</option>
+                        <option value="+974">Qatar (+974)</option>
+                        <option value="+262">Réunion (+262)</option>
+                        <option value="+40">Romania (+40)</option>
+                        <option value="+7">Russia (+7)</option>
+                        <option value="+250">Rwanda (+250)</option>
+                        <option value="+1869">Saint Kitts &amp; Nevis (+1869)</option>
+                        <option value="+1758">Saint Lucia (+1758)</option>
+                        <option value="+1784">Saint Vincent &amp; Grenadines (+1784)</option>
+                        <option value="+685">Samoa (+685)</option>
+                        <option value="+378">San Marino (+378)</option>
+                        <option value="+239">São Tomé &amp; Príncipe (+239)</option>
+                        <option value="+966">Saudi Arabia (+966)</option>
+                        <option value="+221">Senegal (+221)</option>
+                        <option value="+381">Serbia (+381)</option>
+                        <option value="+248">Seychelles (+248)</option>
+                        <option value="+232">Sierra Leone (+232)</option>
+                        <option value="+65">Singapore (+65)</option>
+                        <option value="+1721">Sint Maarten (+1721)</option>
+                        <option value="+421">Slovakia (+421)</option>
+                        <option value="+386">Slovenia (+386)</option>
+                        <option value="+677">Solomon Islands (+677)</option>
+                        <option value="+252">Somalia (+252)</option>
+                        <option value="+27">South Africa (+27)</option>
+                        <option value="+82">South Korea (+82)</option>
+                        <option value="+211">South Sudan (+211)</option>
+                        <option value="+34">Spain (+34)</option>
+                        <option value="+94">Sri Lanka (+94)</option>
+                        <option value="+249">Sudan (+249)</option>
+                        <option value="+597">Suriname (+597)</option>
+                        <option value="+46">Sweden (+46)</option>
+                        <option value="+41">Switzerland (+41)</option>
+                        <option value="+963">Syria (+963)</option>
+                        <option value="+886">Taiwan (+886)</option>
+                        <option value="+992">Tajikistan (+992)</option>
+                        <option value="+255">Tanzania (+255)</option>
+                        <option value="+66">Thailand (+66)</option>
+                        <option value="+670">Timor-Leste (+670)</option>
+                        <option value="+228">Togo (+228)</option>
+                        <option value="+676">Tonga (+676)</option>
+                        <option value="+1868">Trinidad &amp; Tobago (+1868)</option>
+                        <option value="+216">Tunisia (+216)</option>
+                        <option value="+90">Türkiye (+90)</option>
+                        <option value="+993">Turkmenistan (+993)</option>
+                        <option value="+1649">Turks &amp; Caicos Islands (+1649)</option>
+                        <option value="+688">Tuvalu (+688)</option>
+                        <option value="+256">Uganda (+256)</option>
+                        <option value="+380">Ukraine (+380)</option>
+                        <option value="+971">United Arab Emirates (+971)</option>
+                        <option value="+44">United Kingdom (+44)</option>
+                        <option value="+1">United States (+1)</option>
+                        <option value="+598">Uruguay (+598)</option>
+                        <option value="+998">Uzbekistan (+998)</option>
+                        <option value="+678">Vanuatu (+678)</option>
+                        <option value="+39">Vatican City (+39)</option>
+                        <option value="+58">Venezuela (+58)</option>
+                        <option value="+84">Vietnam (+84)</option>
+                        <option value="+1284">Virgin Islands, British (+1284)</option>
+                        <option value="+1340">Virgin Islands, U.S. (+1340)</option>
+                        <option value="+967">Yemen (+967)</option>
+                        <option value="+260">Zambia (+260)</option>
+                        <option value="+263">Zimbabwe (+263)</option>
+                      </select>
+
+                      <svg class="tht-phone-field__chevron" viewBox="0 0 12 8" aria-hidden="true">
+                        <path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+
+                    <input
+                      id="tht-contact-phone-{{ section.id }}"
+                      class="tht-phone-field__number"
+                      type="tel"
+                      name="contact[phone]"
+                      placeholder="{{ section.settings.phone_placeholder | escape }}"
+                      autocomplete="tel-national"
+                      inputmode="tel"
+                      pattern="[0-9\s().-]{6,20}"
+                      maxlength="20"
+                      title="{{ section.settings.phone_validation_message | escape }}"
+                      value="{{ form.phone | escape }}"
+                      data-tht-phone-number
+                      {% if section.settings.phone_required %}required{% endif %}
+                      {% if section.settings.phone_help_text != blank %}aria-describedby="tht-contact-phone-help-{{ section.id }}"{% endif %}
+                    >
+                  </div>
+
+                  {%- if section.settings.phone_help_text != blank -%}
+                    <p class="tht-form-field__help" id="tht-contact-phone-help-{{ section.id }}">
+                      {{ section.settings.phone_help_text }}
+                    </p>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+              <div class="tht-form-field">
+                {%- if section.settings.show_field_labels -%}
+                  <label for="tht-contact-message-{{ section.id }}">{{ section.settings.message_label }}</label>
+                {%- else -%}
+                  <label class="visually-hidden" for="tht-contact-message-{{ section.id }}">{{ section.settings.message_label }}</label>
+                {%- endif -%}
+                <textarea id="tht-contact-message-{{ section.id }}" name="contact[body]" placeholder="{{ section.settings.message_placeholder | escape }}" required>{{ form.body }}</textarea>
+              </div>
+
+              <button type="submit" class="tht-btn tht-btn-primary tht-contact-submit" data-tht-contact-submit>
+                <span data-tht-submit-label>{{ section.settings.submit_text }}</span>
+                <span class="tht-contact-submit__loading" data-tht-submit-loading hidden>
+                  <span class="tht-contact-spinner" aria-hidden="true"></span>
+                  {{ section.settings.sending_text }}
+                </span>
+              </button>
+
+              {%- if section.settings.privacy_note != blank -%}
+                <p class="tht-contact-privacy">{{ section.settings.privacy_note }}</p>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ contact_section_id }} {
+    padding-top: clamp(1.5rem, 3vw, 2.5rem) !important;
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem) !important;
+  }
+
+  #{{ contact_section_id }} *,
+  #{{ contact_section_id }} *::before,
+  #{{ contact_section_id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ contact_section_id }} .tht-card-frame {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+  }
+
+  #{{ contact_section_id }} .tht-contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    margin-top: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  #{{ contact_section_id }} .tht-contact-info {
+    order: 1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form-wrap {
+    order: 2;
+    min-width: 0;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-icon {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    color: var(--tht-wine);
+  }
+
+  #{{ contact_section_id }} .tht-contact-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item-content {
+    min-width: 0;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item h3 {
+    margin: 0 0 0.3rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.64rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item p,
+  #{{ contact_section_id }} .tht-contact-item a {
+    display: block;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-body);
+    font-size: 0.94rem;
+    line-height: 1.65;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item a {
+    transition: color 0.25s ease;
+  }
+
+  #{{ contact_section_id }} .tht-contact-item a:hover {
+    color: var(--tht-wine);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* --- Form ------------------------------------------------------------- */
+  #{{ contact_section_id }} .tht-contact-form {
+    display: block;
+    width: 100%;
+    margin: 0;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form-content {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form-content[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-form-field {
+    width: 100%;
+  }
+
+  #{{ contact_section_id }} .tht-form-field > label:not(.visually-hidden) {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #{{ contact_section_id }} .tht-phone-field {
+    display: grid;
+    grid-template-columns: minmax(142px, 0.38fr) minmax(0, 1fr);
+    width: 100%;
+    min-height: 48px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(158, 66, 89, 0.03);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #{{ contact_section_id }} .tht-phone-field:focus-within {
+    border-color: var(--tht-wine);
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.1);
+  }
+
+  #{{ contact_section_id }} .tht-phone-field__country {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    border-right: 1px solid rgba(158, 66, 89, 0.16);
+  }
+
+  #{{ contact_section_id }} .tht-phone-field__select {
+    width: 100%;
+    height: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 0.78rem 2rem 0.78rem 0.85rem;
+    overflow: hidden;
+    color: var(--tht-ink-on-light);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-family: var(--tht-font-body);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  #{{ contact_section_id }} .tht-phone-field__select:focus {
+    outline: none;
+  }
+
+  #{{ contact_section_id }} .tht-phone-field__chevron {
+    position: absolute;
+    right: 0.8rem;
+    width: 11px;
+    height: 7px;
+    color: var(--tht-wine);
+    pointer-events: none;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input.tht-phone-field__number {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.8rem 0.9rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input.tht-phone-field__number:focus {
+    outline: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #{{ contact_section_id }} .tht-form-field__help {
+    margin: 0.35rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    opacity: 0.75;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input,
+  #{{ contact_section_id }} .tht-contact-form textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0.8rem 0.9rem;
+    color: var(--tht-ink-on-light);
+    background: #ffffff;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(158, 66, 89, 0.03);
+    font-family: var(--tht-font-body);
+    font-size: 0.94rem;
+    line-height: 1.5;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input {
+    min-height: 48px;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form textarea {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input::placeholder,
+  #{{ contact_section_id }} .tht-contact-form textarea::placeholder {
+    color: var(--tht-ink-on-light-soft);
+    opacity: 0.65;
+  }
+
+  #{{ contact_section_id }} .tht-contact-form input:focus,
+  #{{ contact_section_id }} .tht-contact-form textarea:focus {
+    outline: none;
+    border-color: var(--tht-wine);
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.1);
+  }
+
+  /* --- Submit button ---------------------------------------------------- */
+  #{{ contact_section_id }} .tht-contact-submit {
+    display: inline-flex;
+    min-width: 190px;
+    min-height: 46px;
+    align-items: center;
+    align-self: flex-start;
+    justify-content: center;
+    gap: 0.55rem;
+    cursor: pointer;
+  }
+
+  #{{ contact_section_id }} .tht-contact-submit:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  #{{ contact_section_id }} .tht-contact-submit__loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-submit__loading[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-contact-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: tht-contact-spin-{{ section.id }} 0.8s linear infinite;
+  }
+
+  /* --- Compact success (replaces the form in-place) --------------------- */
+  #{{ contact_section_id }} .tht-contact-done {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-left: 3px solid var(--tht-wine);
+    border-radius: 6px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.96), rgba(250,234,239,0.86));
+    animation: tht-contact-fade-{{ section.id }} 0.35s ease both;
+  }
+
+  #{{ contact_section_id }} .tht-contact-done[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-contact-done__icon {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    color: var(--tht-wine);
+  }
+
+  #{{ contact_section_id }} .tht-contact-done__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #{{ contact_section_id }} .tht-contact-done__text {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-body);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  /* --- Errors ----------------------------------------------------------- */
+  #{{ contact_section_id }} .tht-contact-ajax-error {
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    color: #8f1d18;
+    background: #fff3f2;
+    border: 1px solid rgba(180, 35, 24, 0.2);
+    border-radius: 5px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  #{{ contact_section_id }} .tht-contact-ajax-error[hidden] {
+    display: none;
+  }
+
+  #{{ contact_section_id }} .tht-form-errors {
+    padding: 0.85rem 1rem;
+    color: #8f1d18;
+    background: #fff3f2;
+    border: 1px solid rgba(180, 35, 24, 0.2);
+    border-radius: 5px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  #{{ contact_section_id }} .tht-form-errors strong {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  #{{ contact_section_id }} .tht-contact-privacy {
+    margin: -0.15rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-size: 0.74rem;
+    line-height: 1.5;
+    opacity: 0.78;
+  }
+
+  /* --- Animations ------------------------------------------------------- */
+  @keyframes tht-contact-spin-{{ section.id }} {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes tht-contact-fade-{{ section.id }} {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* --- Tablet ----------------------------------------------------------- */
+  @media screen and (max-width: 1000px) {
+    #{{ contact_section_id }} .tht-contact-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form-wrap { order: 1; }
+    #{{ contact_section_id }} .tht-contact-info { order: 2; }
+  }
+
+  /* --- Mobile ----------------------------------------------------------- */
+  @media screen and (max-width: 560px) {
+    #{{ contact_section_id }} {
+      padding-top: 1.25rem !important;
+      padding-bottom: 1.25rem !important;
+    }
+
+    #{{ contact_section_id }} .tht-card-frame {
+      padding-top: 2rem !important;
+      padding-bottom: 2rem !important;
+    }
+
+    #{{ contact_section_id }} .tht-contact-grid {
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form-content {
+      gap: 0.75rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form input {
+      min-height: 50px;
+    }
+
+    #{{ contact_section_id }} .tht-phone-field {
+      grid-template-columns: 128px minmax(0, 1fr);
+      min-height: 50px;
+    }
+
+    #{{ contact_section_id }} .tht-phone-field__select,
+    #{{ contact_section_id }} .tht-contact-form input.tht-phone-field__number {
+      min-height: 50px;
+    }
+
+    #{{ contact_section_id }} .tht-phone-field__select {
+      padding-left: 0.72rem;
+      font-size: 0.82rem;
+    }
+
+    #{{ contact_section_id }} .tht-contact-form textarea {
+      min-height: 110px;
+    }
+
+    #{{ contact_section_id }} .tht-contact-submit {
+      width: 100%;
+    }
+
+    #{{ contact_section_id }} .tht-contact-info {
+      gap: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ contact_section_id }} *,
+    #{{ contact_section_id }} *::before,
+    #{{ contact_section_id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var sectionRootId = {{ contact_section_id | json }};
+
+    function initContactSection(root) {
+      if (!root || root.getAttribute('data-tht-initialized') === 'true') return;
+      root.setAttribute('data-tht-initialized', 'true');
+
+      var contactForm = root.querySelector('.tht-contact-form');
+      var formContent = root.querySelector('[data-tht-contact-form-content]');
+      var doneMessage = root.querySelector('[data-tht-contact-done]');
+      var submitButton = root.querySelector('[data-tht-contact-submit]');
+      var submitLabel = root.querySelector('[data-tht-submit-label]');
+      var submitLoading = root.querySelector('[data-tht-submit-loading]');
+      var ajaxError = root.querySelector('[data-tht-contact-ajax-error]');
+      var countryCodeField = root.querySelector('[data-tht-country-code]');
+      var phoneNumberField = root.querySelector('[data-tht-phone-number]');
+      var isSubmitting = false;
+
+      function setSubmitting(on) {
+        isSubmitting = on;
+        if (!submitButton) return;
+
+        submitButton.disabled = on;
+        if (on) submitButton.setAttribute('aria-busy', 'true');
+        else submitButton.removeAttribute('aria-busy');
+
+        if (submitLabel) submitLabel.hidden = on;
+        if (submitLoading) submitLoading.hidden = !on;
+      }
+
+      function showAjaxError() {
+        setSubmitting(false);
+        if (ajaxError) ajaxError.hidden = false;
+      }
+
+      function responseShowsSuccess(response, html) {
+        var responseUrl = response.url || '';
+
+        if (/[?&]contact_posted=true(?:&|$)/.test(responseUrl)) return true;
+        if (html.indexOf('contact_posted=true') !== -1) return true;
+
+        try {
+          var responseDocument = new DOMParser().parseFromString(html, 'text/html');
+          return Boolean(
+            responseDocument.querySelector(
+              '.tht-contact-form > .tht-contact-done:not([data-tht-contact-done]), ' +
+              '.form-status-list.form__message'
+            )
+          );
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function responseShowsChallenge(response, html) {
+        var responseUrl = response.url || '';
+        return /\/challenge(?:[/?#]|$)/i.test(responseUrl) ||
+          /shopify-challenge__container|shopify-challenge__message/i.test(html);
+      }
+
+      function showSuccess() {
+        var savedX = window.pageXOffset || document.documentElement.scrollLeft || 0;
+        var savedY = window.pageYOffset || document.documentElement.scrollTop || 0;
+
+        contactForm.reset();
+        if (formContent) formContent.hidden = true;
+
+        if (doneMessage) {
+          doneMessage.hidden = false;
+          try {
+            doneMessage.focus({ preventScroll: true });
+          } catch (error) {
+            /* Older browsers can display the status without moving focus. */
+          }
+        }
+
+        window.requestAnimationFrame(function () {
+          window.scrollTo(savedX, savedY);
+        });
+      }
+
+      function postContactForm() {
+        var actionUrl;
+
+        try {
+          actionUrl = new URL(contactForm.action, window.location.href);
+          actionUrl.hash = '';
+          actionUrl = actionUrl.toString();
+        } catch (error) {
+          actionUrl = contactForm.action.split('#')[0];
+        }
+
+        var formData = new FormData(contactForm);
+
+        /* Submit one complete international phone value to Shopify while
+           retaining the selected country code as a separate contact field. */
+        if (countryCodeField && phoneNumberField && phoneNumberField.value.trim()) {
+          var countryCode = countryCodeField.value.trim();
+          var nationalNumber = phoneNumberField.value.trim();
+          var internationalNumber = countryCode + ' ' + nationalNumber;
+
+          formData.set('contact[phone]', internationalNumber);
+          formData.set('contact[Country code]', countryCode);
+        }
+
+        fetch(actionUrl, {
+          method: 'POST',
+          body: formData,
+          credentials: 'same-origin',
+          headers: { 'Accept': 'text/html' },
+          redirect: 'follow'
+        })
+          .then(function (response) {
+            return response.text().then(function (html) {
+              return { response: response, html: html };
+            });
+          })
+          .then(function (result) {
+            if (!result.response.ok) throw new Error('http_' + result.response.status);
+            if (responseShowsChallenge(result.response, result.html)) throw new Error('captcha_challenge');
+            if (!responseShowsSuccess(result.response, result.html)) throw new Error('shopify_rejected');
+
+            showSuccess();
+          })
+          .catch(function () {
+            showAjaxError();
+          });
+      }
+
+      function protectAndPost() {
+        var captcha = window.Shopify && window.Shopify.captcha;
+        var postStarted = false;
+
+        function postOnceCaptchaIsReady(attempt) {
+          if (postStarted) return;
+
+          var captchaResponse = contactForm.querySelector('[name="h-captcha-response"]');
+          var captchaIsWaiting = captchaResponse && !captchaResponse.value.trim();
+
+          if (captchaIsWaiting && attempt < 240) {
+            window.setTimeout(function () {
+              postOnceCaptchaIsReady(attempt + 1);
+            }, 250);
+            return;
+          }
+
+          if (captchaIsWaiting) {
+            showAjaxError();
+            return;
+          }
+
+          postStarted = true;
+          postContactForm();
+        }
+
+        if (captcha && typeof captcha.protect === 'function') {
+          try {
+            captcha.protect(contactForm, function () {
+              postOnceCaptchaIsReady(0);
+            });
+            return;
+          } catch (error) {
+            /* Continue with Shopify's normal contact endpoint. */
+          }
+        }
+
+        postOnceCaptchaIsReady(0);
+      }
+
+      if (contactForm && submitButton && window.fetch && window.FormData) {
+        contactForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+
+          if (isSubmitting) return;
+          if (!contactForm.reportValidity()) return;
+
+          if (ajaxError) ajaxError.hidden = true;
+          setSubmitting(true);
+          protectAndPost();
+        });
+      }
+
+      window.addEventListener('pageshow', function () {
+        setSubmitting(false);
+      });
+
+      /* ── Scroll-reveal ───────────────────────────────────────────── */
+      var reveals = root.querySelectorAll('[data-tht-reveal]');
+      if (!('IntersectionObserver' in window)) {
+        reveals.forEach(function (el) { el.classList.add('tht-visible'); });
+      } else {
+        var obs = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 });
+        reveals.forEach(function (el) { obs.observe(el); });
+      }
+
+      var frame = root.querySelector('[data-tht-frame]');
+      if (frame) {
+        if (!('IntersectionObserver' in window)) {
+          frame.classList.add('tht-in-view');
+        } else {
+          new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('tht-in-view');
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.2 }).observe(frame);
+        }
+      }
+    }
+
+    initContactSection(document.getElementById(sectionRootId));
+
+    /* Re-initialize when Shopify reloads this section in the Theme Editor. */
+    document.addEventListener('shopify:section:load', function (event) {
+      var root = event.target && event.target.querySelector
+        ? event.target.querySelector('#' + sectionRootId)
+        : null;
+
+      if (!root && event.target && event.target.id === sectionRootId) {
+        root = event.target;
+      }
+
+      initContactSection(root);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Contact",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 10,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Fallback heading and text"
+    },
+    {
+      "type": "paragraph",
+      "content": "These settings are used when no Heading & Text block has been added."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Get In Touch"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Connect with us"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself."
+    },
+    {
+      "type": "header",
+      "content": "Fallback contact information"
+    },
+    {
+      "type": "paragraph",
+      "content": "These details are displayed only when no Contact Information blocks have been added."
+    },
+    {
+      "type": "text",
+      "id": "default_location_label",
+      "label": "Location label",
+      "default": "Location"
+    },
+    {
+      "type": "textarea",
+      "id": "default_location",
+      "label": "Location",
+      "default": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi"
+    },
+    {
+      "type": "text",
+      "id": "default_email_label",
+      "label": "Email label",
+      "default": "E-mail"
+    },
+    {
+      "type": "text",
+      "id": "default_email",
+      "label": "Email address",
+      "default": "thehopetarot@gmail.com"
+    },
+    {
+      "type": "text",
+      "id": "default_phone_label",
+      "label": "Phone label",
+      "default": "Phone"
+    },
+    {
+      "type": "text",
+      "id": "default_phone",
+      "label": "Phone number",
+      "default": "+91 83779 47737"
+    },
+    {
+      "type": "text",
+      "id": "default_timing_label",
+      "label": "Timing label",
+      "default": "Our Timing"
+    },
+    {
+      "type": "text",
+      "id": "default_timing",
+      "label": "Timing",
+      "default": "Mon – Sun : 09:00 AM – 08:00 PM"
+    },
+    {
+      "type": "header",
+      "content": "Form content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_field_labels",
+      "label": "Show labels above fields",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name field label",
+      "default": "Your Name"
+    },
+    {
+      "type": "text",
+      "id": "name_placeholder",
+      "label": "Name placeholder",
+      "default": "Your Name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email field label",
+      "default": "Your Email"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "Your Email"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_phone_field",
+      "label": "Show phone field",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "phone_required",
+      "label": "Make phone number required",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "country_code_label",
+      "label": "Country code label",
+      "default": "Country code"
+    },
+    {
+      "type": "text",
+      "id": "phone_label",
+      "label": "Phone field label",
+      "default": "Your Phone Number"
+    },
+    {
+      "type": "text",
+      "id": "phone_placeholder",
+      "label": "Phone placeholder",
+      "default": "Phone number"
+    },
+    {
+      "type": "text",
+      "id": "phone_validation_message",
+      "label": "Invalid phone message",
+      "default": "Enter 6–20 digits without the country code. Spaces, brackets and hyphens are allowed."
+    },
+    {
+      "type": "text",
+      "id": "phone_help_text",
+      "label": "Phone help text",
+      "default": "Select your country code, then enter your phone number."
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message field label",
+      "default": "Your Message"
+    },
+    {
+      "type": "text",
+      "id": "message_placeholder",
+      "label": "Message placeholder",
+      "default": "Your Message"
+    },
+    {
+      "type": "text",
+      "id": "submit_text",
+      "label": "Submit button text",
+      "default": "Send Message"
+    },
+    {
+      "type": "text",
+      "id": "sending_text",
+      "label": "Sending text",
+      "default": "Sending..."
+    },
+    {
+      "type": "textarea",
+      "id": "privacy_note",
+      "label": "Privacy note",
+      "default": "Your information will only be used to respond to your enquiry."
+    },
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "text",
+      "id": "error_heading",
+      "label": "Error heading",
+      "default": "Please check the information below:"
+    },
+    {
+      "type": "text",
+      "id": "ajax_error_message",
+      "label": "Submission error message",
+      "default": "We could not send your message. Please try again."
+    },
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "Thank you — Dr. Sneha's team will reach out shortly. ✿"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "intro",
+      "name": "Heading & Text",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Get In Touch"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Connect with us"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself."
+        }
+      ]
+    },
+    {
+      "type": "contact_item",
+      "name": "Contact Information",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "pin", "label": "Location" },
+            { "value": "mail", "label": "Email" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "clock", "label": "Hours" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "globe", "label": "Website" }
+          ],
+          "default": "pin"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Small heading",
+          "default": "Location"
+        },
+        {
+          "type": "textarea",
+          "id": "value",
+          "label": "Information",
+          "default": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Contact",
+      "blocks": [
+        {
+          "type": "intro",
+          "settings": {
+            "eyebrow": "Get In Touch",
+            "heading": "Connect with us",
+            "description": "Have a question before booking? Reach out directly — Dr. Sneha reads every message herself."
+          }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "pin", "label": "Location", "value": "4/1460, Bhola Nath Nagar, Shalimar Park, Shahdara, Delhi" }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "mail", "label": "E-mail", "value": "thehopetarot@gmail.com" }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "phone", "label": "Phone", "value": "+91 83779 47737" }
+        },
+        {
+          "type": "contact_item",
+          "settings": { "icon": "clock", "label": "Our Timing", "value": "Mon – Sun : 09:00 AM – 08:00 PM" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

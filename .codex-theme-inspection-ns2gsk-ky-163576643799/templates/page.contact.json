@@ -1,0 +1,71 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "contact": {
+      "type": "contact-main",
+      "blocks": {
+        "d1": { "type": "detail", "settings": { "icon": "mail", "title": "Email Us", "text": "For readings, orders & partnerships.", "value": "hello@thehopetarot.com", "link": "mailto:hello@thehopetarot.com" } },
+        "d2": { "type": "detail", "settings": { "icon": "phone", "title": "WhatsApp", "text": "Fastest way to reach us.", "value": "+91 00000 00000", "link": "" } },
+        "d3": { "type": "detail", "settings": { "icon": "clock", "title": "Reading Hours", "text": "Mon–Sat, 10am – 7pm IST", "value": "", "link": "" } },
+        "d4": { "type": "detail", "settings": { "icon": "instagram", "title": "Follow Along", "text": "Daily guidance & insights.", "value": "@thehopetarot", "link": "" } }
+      },
+      "block_order": ["d1", "d2", "d3", "d4"],
+      "settings": {
+        "anchor": "contact",
+        "eyebrow": "Get in Touch",
+        "heading": "Reach Out to the Stars",
+        "lede": "Have a question about a reading or a consultation? Send us a message — we'd love to help guide your journey.",
+        "background": "",
+        "padding_top": 60,
+        "padding_bottom": 96
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": { "type": "faq", "settings": { "question": "What information do I need for a reading?", "answer": "<p>For most reports we need your name, date of birth, exact time of birth (if known) and place of birth. Time of birth sharpens house-based details — if you don't know it, we use a noon chart with a clearly marked accuracy note.</p>" } },
+        "q2": { "type": "faq", "settings": { "question": "How long until I get my report?", "answer": "<p>Most reports are hand-prepared and delivered on WhatsApp and email within 24–48 hours.</p>" } },
+        "q3": { "type": "faq", "settings": { "question": "How do consultations work?", "answer": "<p>A 1-on-1 consultation with Dr. Sneha Jain is booked by appointment and held over call or video. Reach out and we'll find a time that suits you.</p>" } },
+        "q4": { "type": "faq", "settings": { "question": "Is my information private?", "answer": "<p>Completely. Your details are used only to prepare and deliver your reading, and are never shared with anyone.</p>" } }
+      },
+      "block_order": ["q1", "q2", "q3", "q4"],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Before You Ask",
+        "heading": "Frequently Asked Questions",
+        "body": "A few quick answers — and we're always happy to help with the rest.",
+        "support_label": "",
+        "support_link": "",
+        "background": "#fff0ee",
+        "padding_top": 96,
+        "padding_bottom": 96
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "compass",
+        "eyebrow": "Not sure where to start?",
+        "heading": "Begin With a Personalized Reading",
+        "description": "Explore our reports to find the reading that fits your question — or book a 1-on-1 with Dr. Sneha Jain.",
+        "cta_label": "Explore Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": ["contact", "faq", "cta"]
+}

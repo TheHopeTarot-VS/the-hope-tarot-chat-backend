@@ -1,0 +1,148 @@
+<section id="tht-svc-formats-{{ section.id }}" class="tht-arcana-section tht-bg-parchment">
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+    <div aria-hidden="true" class="tht-svc-particles" data-tht-particles="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-section-head tht-reveal" data-tht-reveal="{{ section.id }}">
+      <p class="tht-eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2>{{ section.settings.heading }}</h2>
+      <p class="tht-dek">{{ section.settings.dek }}</p>
+    </div>
+
+    <div class="tht-svc-format-grid" data-tht-reveal="{{ section.id }}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'format_card' -%}
+          <div class="tht-svc-format-card tht-svc-flip-card" {{ block.shopify_attributes }}>
+            <div class="tht-svc-flip-inner">
+              <div class="tht-svc-flip-face tht-svc-flip-front">
+                <div class="tht-svc-format-icon">{%- render 'tht-icons', icon: block.settings.icon -%}</div>
+                <h3>{{ block.settings.title }}</h3>
+                <p>{{ block.settings.front_text }}</p>
+              </div>
+              <div class="tht-svc-flip-face tht-svc-flip-back">
+                <p>{{ block.settings.back_text }}</p>
+                {%- if block.settings.cta_text != blank -%}
+                  <a class="tht-btn tht-btn-primary tht-btn-sm" href="{{ block.settings.cta_link }}" target="_blank" rel="noopener">{{ block.settings.cta_text }}</a>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-svc-formats-{{ section.id }} { overflow: hidden; }
+  #tht-svc-formats-{{ section.id }} .tht-svc-format-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.75rem; margin-top: 2.6rem;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-card {
+    padding: 0; border: none; box-shadow: none; background: transparent;
+    min-height: 260px; perspective: 1400px; cursor: pointer;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-inner {
+    position: relative; width: 100%; height: 100%; min-height: 260px;
+    transition: transform .8s var(--tht-ease); transform-style: preserve-3d;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border: 1px solid rgba(43,24,29,.08); box-shadow: 0 4px 15px -5px rgba(0,0,0,.05);
+    border-radius: 6px; padding: 2.2rem 1.6rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-front { background: #ffffff; }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-back {
+    transform: rotateY(180deg); background: rgba(255,245,247,0.9); gap: 1.2rem;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-back p {
+    font-size: .92rem; color: var(--tht-ink-on-light-soft); margin: 0;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-flip-card.tht-flipped .tht-svc-flip-inner {
+    transform: rotateY(180deg);
+  }
+  @media (hover:hover) {
+    #tht-svc-formats-{{ section.id }} .tht-svc-flip-card:hover .tht-svc-flip-inner {
+      transform: rotateY(180deg);
+    }
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-format-icon {
+    width: 44px; height: 44px; margin: 0 auto 1.1rem; color: var(--tht-wine);
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-format-icon svg {
+    width: 100%; height: 100%; fill: none !important; stroke: currentColor !important;
+    stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round;
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-format-card h3 {
+    font-size: 1.3rem; margin-bottom: .5rem; color: var(--tht-ink-on-light);
+  }
+  #tht-svc-formats-{{ section.id }} .tht-svc-format-card p {
+    font-size: .92rem; color: var(--tht-ink-on-light-soft); margin: 0;
+  }
+  .tht-btn-sm { padding: .75em 1.5em !important; font-size: .7rem !important; }
+  #tht-svc-formats-{{ section.id }} .tht-svc-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  @media (max-width:1000px) {
+    #tht-svc-formats-{{ section.id }} .tht-svc-format-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+(function(){
+  var root = document.getElementById('tht-svc-formats-{{ section.id }}');
+  if(!root) return;
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('.tht-reveal').forEach(function(el){
+    if(rm){ el.classList.add('tht-visible'); return; }
+    new IntersectionObserver(function(e,o){ e.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('tht-visible'); o.unobserve(en.target); } }); },{threshold:.15}).observe(el);
+  });
+  var frame = root.querySelector('[data-tht-frame]');
+  if(frame){ new IntersectionObserver(function(entries){ entries.forEach(function(entry){ if(entry.isIntersecting) entry.target.classList.add('tht-in-view'); }); },{threshold:.2}).observe(frame); }
+  /* Flip card click */
+  root.querySelectorAll('.tht-svc-flip-card').forEach(function(card){
+    card.addEventListener('click', function(e){
+      if(e.target.closest('a')) return;
+      card.classList.toggle('tht-flipped');
+    });
+  });
+  var stars = root.querySelector('[data-tht-stars]');
+  if(stars && !rm){ for(var i=0;i<30;i++){ var s=document.createElement('span'); s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%'; s.style.animationDelay=Math.random()*8+'s'; stars.appendChild(s); } }
+  var particles = root.querySelector('[data-tht-particles]');
+  if(particles && !rm){ for(var i=0;i<4;i++){ var p=document.createElement('div'); p.className='tht-particle'; p.style.left=Math.random()*100+'%'; p.style.animationDuration=(Math.random()*3+6)+'s'; p.style.animationDelay=Math.random()*5+'s'; particles.appendChild(p); } }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "SVC Session Formats",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Session Formats" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "However you reach out, Dr. Sneha reads in person" },
+    { "type": "textarea", "id": "dek", "label": "Description", "default": "Choose whichever format feels most comfortable, then tap a card to see how it works." },
+    { "type": "checkbox", "id": "show_particles", "label": "Show decorative particles", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "format_card",
+      "name": "Format Card",
+      "settings": [
+        { "type": "text", "id": "icon", "label": "Icon key", "default": "video" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Live Video or Phone Call" },
+        { "type": "textarea", "id": "front_text", "label": "Front text", "default": "A face-to-face reading from anywhere — popular with clients outside India." },
+        { "type": "textarea", "id": "back_text", "label": "Back text", "default": "Speak with Dr. Sneha live over video or phone, wherever you are in the world." },
+        { "type": "text", "id": "cta_text", "label": "CTA text", "default": "Continue on WhatsApp" },
+        { "type": "url", "id": "cta_link", "label": "CTA link" }
+      ]
+    }
+  ]
+}
+{% endschema %}

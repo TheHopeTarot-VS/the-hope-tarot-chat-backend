@@ -1,0 +1,26 @@
+{%- comment -%} Generic page template body: renders a page's title + rich content. {%- endcomment -%}
+<article class="hth-page">
+  {%- render 'page-hero', title: page.title -%}
+  <div class="section" style="padding-block: clamp(40px,6vw,72px)">
+    <div class="container hth-page__content rte">
+      {{ page.content }}
+    </div>
+  </div>
+</article>
+
+{%- stylesheet -%}
+.hth-page__content { max-width: 760px; }
+.rte { line-height: 1.7; color: var(--color-on-surface-variant); }
+.rte h2, .rte h3 { font-family: var(--font-display); color: var(--color-on-surface); margin: 2rem 0 0.75rem; }
+.rte h2 { font-size: var(--text-headline); }
+.rte h3 { font-size: var(--text-title); }
+.rte p { margin: 0 0 1.1rem; }
+.rte a { color: var(--color-primary); text-decoration: underline; }
+.rte ul, .rte ol { padding-left: 1.25rem; margin: 0 0 1.1rem; }
+.rte img { border-radius: var(--radius-lg); }
+.rte blockquote { border-left: 3px solid var(--color-primary); padding-left: 1.25rem; font-style: italic; color: var(--color-on-surface); margin: 1.5rem 0; }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Page", "settings": [] }
+{% endschema %}

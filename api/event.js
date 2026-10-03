@@ -57,17 +57,16 @@ export default async function handler(req, res) {
     const tally = {};
     for (const name of eventNames) tally[name] = (tally[name] || 0) + 1;
     tally.message_sent = session.message_count || 0;
-    if (session.contact_email || session.contact_phone || phone) tally.contact_provided = 1;
+    if (session.email || session.phone || phone) tally.contact_provided = 1;
     if ((session.visit_count || 1) > 1) tally.repeat_visitor = 1;
 
     const { score, status } = computeScore(tally);
     const patch = { lead_score: score, lead_status: status };
-    if (phone && (!session.contact_phone || session.contact_phone !== phone)) {
-      patch.contact_phone = phone;
-      if (!session.consent_granted) {
-        patch.consent_granted = true;
-        patch.consent_at = new Date().toISOString();
-      }
+    // Backfill the phone if this event carried one the lead row didn't have.
+    // The leads schema stores contact as `phone`/`email` and has no consent
+    // columns, so only the phone is reconciled here.
+    if (phone && session.phone !== phone) {
+      patch.phone = phone;
     }
     await updateLead(sessionId, patch);
 

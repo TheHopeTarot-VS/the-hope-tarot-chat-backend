@@ -1,0 +1,175 @@
+{%- comment -%}
+  Section: Footer
+  Brand blurb + editable link columns (blocks) + social icons + optional
+  newsletter + legal bar. Columns are repeatable blocks; social links pull from
+  Theme settings so they stay consistent site-wide.
+{%- endcomment -%}
+
+<footer class="hth-footer" role="contentinfo">
+  <div class="container--wide">
+    <div class="hth-footer__top">
+
+      {%- comment -%} Brand column {%- endcomment -%}
+      <div class="hth-footer__brand reveal">
+        {%- if section.settings.logo != blank -%}
+          <img src="{{ section.settings.logo | image_url: width: 320 }}" alt="{{ shop.name | escape }}"
+               style="height:40px;width:auto" width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}" loading="lazy">
+        {%- else -%}
+          <span class="hth-header__wordmark" style="font-size:1.9rem">{{ section.settings.logo_text | default: shop.name }}</span>
+        {%- endif -%}
+        {%- if section.settings.about != blank -%}
+          <p class="hth-footer__about text-muted">{{ section.settings.about }}</p>
+        {%- endif -%}
+        {%- render 'social-links' -%}
+      </div>
+
+      {%- comment -%} Link columns (blocks) {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'menu' -%}
+          <nav class="hth-footer__col reveal" aria-label="{{ block.settings.title | escape }}" {{ block.shopify_attributes }}>
+            {%- if block.settings.title != blank -%}<h3 class="hth-footer__col-title">{{ block.settings.title }}</h3>{%- endif -%}
+            <ul>
+              {%- for link in block.settings.menu.links -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {%- elsif block.type == 'contact' -%}
+          <div class="hth-footer__col reveal" {{ block.shopify_attributes }}>
+            {%- if block.settings.title != blank -%}<h3 class="hth-footer__col-title">{{ block.settings.title }}</h3>{%- endif -%}
+            <ul class="hth-footer__contact">
+              {%- if settings.contact_email != blank -%}
+                <li><a href="mailto:{{ settings.contact_email }}">{% render 'icon', name: 'mail', size: 18 %}<span>{{ settings.contact_email }}</span></a></li>
+              {%- endif -%}
+              {%- if settings.contact_phone != blank -%}
+                <li><a href="tel:{{ settings.contact_phone | remove: ' ' }}">{% render 'icon', name: 'phone', size: 18 %}<span>{{ settings.contact_phone }}</span></a></li>
+              {%- endif -%}
+              {%- if block.settings.address != blank -%}
+                <li>{% render 'icon', name: 'map-pin', size: 18 %}<span>{{ block.settings.address }}</span></li>
+              {%- endif -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- comment -%} Newsletter {%- endcomment -%}
+      {%- if section.settings.show_newsletter -%}
+        <div class="hth-footer__news reveal">
+          <h3 class="hth-footer__col-title">{{ section.settings.newsletter_title | default: 'Join the Inner Circle' }}</h3>
+          {%- if section.settings.newsletter_text != blank -%}
+            <p class="text-muted">{{ section.settings.newsletter_text }}</p>
+          {%- endif -%}
+          {%- form 'customer', class: 'hth-footer__form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter,footer">
+            {%- if form.posted_successfully? -%}
+              <p class="hth-footer__success">{% render 'icon', name: 'check', size: 18 %} {{ section.settings.newsletter_success | default: 'Thank you for subscribing.' }}</p>
+            {%- else -%}
+              <label class="visually-hidden" for="FooterEmail">Email</label>
+              <div class="hth-footer__inputgroup glass">
+                <input class="field__input" id="FooterEmail" type="email" name="contact[email]"
+                       placeholder="{{ section.settings.newsletter_placeholder | default: 'your.email@example.com' }}"
+                       autocomplete="email" required>
+                <button type="submit" class="btn btn--primary btn--sm" aria-label="Subscribe">{% render 'icon', name: 'arrow-right', size: 20 %}</button>
+              </div>
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Legal bar {%- endcomment -%}
+    <div class="hth-footer__bottom">
+      <p>© {{ 'now' | date: '%Y' }} {{ shop.name }}. {{ section.settings.rights | default: 'All rights reserved.' }}</p>
+      <div class="hth-footer__legal">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'legal_link' and block.settings.link != blank -%}
+            <a href="{{ block.settings.link }}" {{ block.shopify_attributes }}>{{ block.settings.label }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</footer>
+
+{%- stylesheet -%}
+.hth-footer { background: var(--color-surface-low); border-top: 1px solid var(--color-outline-variant); padding-block: clamp(48px, 7vw, 80px) 2rem; margin-top: 2rem; }
+.hth-footer__top { display: grid; grid-template-columns: 1.5fr repeat(auto-fit, minmax(140px, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); padding-bottom: 3rem; border-bottom: 1px solid var(--color-outline-variant); }
+.hth-footer__brand { max-width: 340px; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
+.hth-footer__about { line-height: 1.6; }
+.hth-footer__col-title { font-family: var(--font-display); font-size: 1.15rem; color: var(--color-on-surface); margin-bottom: 1.1rem; }
+.hth-footer__col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+.hth-footer__col a { color: var(--color-on-surface-variant); transition: color var(--transition); }
+.hth-footer__col a:hover { color: var(--color-primary); }
+.hth-footer__contact li, .hth-footer__contact a { display: flex; align-items: center; gap: 0.6rem; color: var(--color-on-surface-variant); }
+.hth-footer__news { max-width: 340px; }
+.hth-footer__inputgroup { display: flex; gap: 0.4rem; padding: 0.4rem; border-radius: var(--radius-full); margin-top: 1rem; }
+.hth-footer__inputgroup .field__input { border: none; background: transparent; border-radius: var(--radius-full); }
+.hth-footer__inputgroup .field__input:focus { box-shadow: none; }
+.hth-footer__inputgroup .btn { padding-inline: 0.9rem; }
+.hth-footer__success { display: flex; align-items: center; gap: 0.5rem; color: var(--color-success); margin-top: 1rem; }
+.hth-footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; color: var(--color-on-surface-variant); font-size: 0.95rem; }
+.hth-footer__legal { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.hth-footer__legal a { color: var(--color-on-surface-variant); transition: color var(--transition); }
+.hth-footer__legal a:hover { color: var(--color-primary); }
+@media (max-width: 700px) {
+  .hth-footer__top { grid-template-columns: 1fr 1fr; }
+  .hth-footer__brand, .hth-footer__news { grid-column: 1 / -1; }
+}
+@media (max-width: 460px) { .hth-footer__top { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "header", "content": "Brand" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image" },
+    { "type": "text", "id": "logo_text", "label": "Logo text (if no image)", "default": "TheHopeTarot" },
+    { "type": "textarea", "id": "about", "label": "About blurb", "default": "Ancient wisdom, modern clarity. Personalised Vedic reports, calculators and consultations guided by Dr. Sneha Jain." },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter signup", "default": true },
+    { "type": "text", "id": "newsletter_title", "label": "Title", "default": "Join the Inner Circle" },
+    { "type": "textarea", "id": "newsletter_text", "label": "Text", "default": "Weekly celestial guidance, new report drops and early access." },
+    { "type": "text", "id": "newsletter_placeholder", "label": "Input placeholder", "default": "your.email@example.com" },
+    { "type": "text", "id": "newsletter_success", "label": "Success message", "default": "Thank you for subscribing." },
+    { "type": "header", "content": "Legal bar" },
+    { "type": "text", "id": "rights", "label": "Rights text", "default": "All rights reserved." }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Link column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Column title", "default": "Explore" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "info": "Pick a Navigation menu for this column." }
+      ]
+    },
+    {
+      "type": "contact",
+      "name": "Contact column",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Contact" },
+        { "type": "text", "id": "address", "label": "Address / location" }
+      ]
+    },
+    {
+      "type": "legal_link",
+      "name": "Legal link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Privacy Policy" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "menu", "settings": { "title": "Explore" } },
+      { "type": "menu", "settings": { "title": "Services" } },
+      { "type": "contact", "settings": { "title": "Contact" } },
+      { "type": "legal_link", "settings": { "label": "Privacy Policy" } },
+      { "type": "legal_link", "settings": { "label": "Terms of Service" } }
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,543 @@
+{%- comment -%}
+  The Hope Tarot — About : YouTube
+  ─────────────────────────────────────────────────────────────
+  Lite-YouTube pattern. On first render each slot shows only a
+  thumbnail + play button (no iframe, no third-party JS). The
+  iframe is created on click. This saves ~500KB per video for
+  every visitor who doesn't hit play — critical on mobile data.
+
+  Layout: one featured video (large) + supporting thumbnails (flex grid).
+  Each is a block with its own YouTube ID, title, and duration.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign feat_url = section.settings.featured_url -%}
+{%- assign feat_id = '' -%}
+{%- if feat_url contains 'youtu.be/' -%}
+  {%- assign feat_id = feat_url | split: 'youtu.be/' | last | split: '?' | first -%}
+{%- elsif feat_url contains 'youtube.com/watch' -%}
+  {%- assign feat_id = feat_url | split: 'v=' | last | split: '&' | first -%}
+{%- elsif feat_url contains 'youtube.com/embed/' -%}
+  {%- assign feat_id = feat_url | split: '/embed/' | last | split: '?' | first -%}
+{%- endif -%}
+
+<section
+  id="tht-abt-vid-{{ section.id }}"
+  class="tht-abt-vid {{ section.settings.bg_class }}"
+>
+  <div class="tht-abt-vid__head tht-reveal" data-tht-reveal>
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="tht-abt-vid__eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    {%- if section.settings.heading != blank -%}
+      <h2 class="tht-abt-vid__title">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.subheading != blank -%}
+      <p class="tht-abt-vid__sub">{{ section.settings.subheading }}</p>
+    {%- endif -%}
+    {%- if section.settings.channel_link != blank -%}
+      <a class="tht-abt-vid__channel" href="{{ section.settings.channel_link }}" target="_blank" rel="noopener noreferrer">
+        <span>{{ section.settings.channel_link_label }}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    {%- endif -%}
+  </div>
+
+  <div class="tht-abt-vid__body tht-reveal" data-tht-reveal>
+
+    {%- if feat_id != blank -%}
+      <div class="tht-abt-vid__featured">
+        <div
+          class="tht-abt-vid__lite"
+          data-yt-id="{{ feat_id }}"
+          role="button"
+          tabindex="0"
+          aria-label="Play video: {{ section.settings.featured_title | escape }}"
+        >
+          <img
+            class="tht-abt-vid__thumb"
+            src="https://i.ytimg.com/vi/{{ feat_id }}/hqdefault.jpg"
+            srcset="https://i.ytimg.com/vi/{{ feat_id }}/mqdefault.jpg 320w, https://i.ytimg.com/vi/{{ feat_id }}/hqdefault.jpg 480w, https://i.ytimg.com/vi/{{ feat_id }}/sddefault.jpg 640w, https://i.ytimg.com/vi/{{ feat_id }}/maxresdefault.jpg 1280w"
+            sizes="(min-width: 900px) 65vw, 96vw"
+            width="1280"
+            height="720"
+            loading="lazy"
+            alt="{{ section.settings.featured_title | escape }}"
+          />
+          <span class="tht-abt-vid__play" aria-hidden="true">
+            <svg viewBox="0 0 68 48"><path d="M66.5 7.7a8 8 0 00-5.6-5.6C56 0.7 34 0.7 34 0.7s-22 0-26.9 1.4A8 8 0 001.5 7.7C0 12.6 0 24 0 24s0 11.4 1.5 16.3a8 8 0 005.6 5.6C12 47.3 34 47.3 34 47.3s22 0 26.9-1.4a8 8 0 005.6-5.6C68 35.4 68 24 68 24s0-11.4-1.5-16.3z" fill="#fff" opacity=".92"/><path d="M27 34l18-10-18-10z" fill="#9E4259"/></svg>
+          </span>
+        </div>
+        {%- if section.settings.featured_title != blank -%}
+          <div class="tht-abt-vid__featured-caption">
+            <h3>{{ section.settings.featured_title }}</h3>
+            {%- if section.settings.featured_meta != blank -%}
+              <p>{{ section.settings.featured_meta }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- assign has_grid = false -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'video' -%}{%- assign has_grid = true -%}{%- endif -%}
+    {%- endfor -%}
+
+    {%- if has_grid -%}
+      <ul class="tht-abt-vid__grid">
+        {%- assign v_i = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'video' -%}
+            {%- assign v_i = v_i | plus: 1 -%}
+
+            {%- assign v_url = block.settings.url -%}
+            {%- assign yt_id = '' -%}
+            {%- if v_url contains 'youtu.be/' -%}
+              {%- assign yt_id = v_url | split: 'youtu.be/' | last | split: '?' | first -%}
+            {%- elsif v_url contains 'youtube.com/watch' -%}
+              {%- assign yt_id = v_url | split: 'v=' | last | split: '&' | first -%}
+            {%- elsif v_url contains 'youtube.com/embed/' -%}
+              {%- assign yt_id = v_url | split: '/embed/' | last | split: '?' | first -%}
+            {%- endif -%}
+
+            {%- if yt_id != blank -%}
+              <li
+                class="tht-abt-vid__item"
+                style="--tht-index: {{ v_i }};"
+                {{ block.shopify_attributes }}
+              >
+                <div
+                  class="tht-abt-vid__lite"
+                  data-yt-id="{{ yt_id }}"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Play video: {{ block.settings.title | escape }}"
+                >
+                  <img
+                    class="tht-abt-vid__thumb"
+                    src="https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg"
+                    srcset="https://i.ytimg.com/vi/{{ yt_id }}/mqdefault.jpg 320w, https://i.ytimg.com/vi/{{ yt_id }}/hqdefault.jpg 480w"
+                    sizes="(min-width: 900px) 22vw, 45vw"
+                    width="480"
+                    height="270"
+                    loading="lazy"
+                    alt="{{ block.settings.title | escape }}"
+                  />
+                  {%- if block.settings.duration != blank -%}
+                    <span class="tht-abt-vid__duration">{{ block.settings.duration }}</span>
+                  {%- endif -%}
+                  <span class="tht-abt-vid__play tht-abt-vid__play--sm" aria-hidden="true">
+                    <svg viewBox="0 0 68 48"><path d="M66.5 7.7a8 8 0 00-5.6-5.6C56 0.7 34 0.7 34 0.7s-22 0-26.9 1.4A8 8 0 001.5 7.7C0 12.6 0 24 0 24s0 11.4 1.5 16.3a8 8 0 005.6 5.6C12 47.3 34 47.3 34 47.3s22 0 26.9-1.4a8 8 0 005.6-5.6C68 35.4 68 24 68 24s0-11.4-1.5-16.3z" fill="#fff" opacity=".92"/><path d="M27 34l18-10-18-10z" fill="#9E4259"/></svg>
+                  </span>
+                </div>
+                {%- if block.settings.title != blank -%}
+                  <h4 class="tht-abt-vid__item-title">{{ block.settings.title }}</h4>
+                {%- endif -%}
+              </li>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- if section.settings.bottom_link != blank -%}
+      <div class="tht-abt-vid__bottom-cta tht-reveal" data-tht-reveal>
+        <a class="tht-abt-vid__channel" href="{{ section.settings.bottom_link }}" target="_blank" rel="noopener noreferrer">
+          <span>{{ section.settings.bottom_link_label }}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- comment -%} ────────── STRUCTURED DATA (VideoObject) ────────── {%- endcomment -%}
+{%- if feat_id != blank and section.settings.featured_title != blank -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": {{ section.settings.featured_title | json }},
+  "description": {{ section.settings.featured_meta | default: section.settings.featured_title | json }},
+  "thumbnailUrl": "https://i.ytimg.com/vi/{{ feat_id }}/maxresdefault.jpg",
+  "uploadDate": {{ section.settings.featured_date | default: '2025-01-01' | json }},
+  "contentUrl": "https://www.youtube.com/watch?v={{ feat_id }}",
+  "embedUrl": "https://www.youtube.com/embed/{{ feat_id }}"
+}
+</script>
+{%- endif -%}
+
+<style>
+  #tht-abt-vid-{{ section.id }} {
+    position: relative;
+    padding: clamp(3rem, 6vw, 5.5rem) 1.25rem;
+    overflow: hidden;
+  }
+
+  /* ───────── Head ───────── */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__head {
+    text-align: center;
+    max-width: 44rem;
+    margin: 0 auto clamp(2rem, 5vw, 3rem);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__title {
+    margin: 0 0 0.85rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2rem, 4.5vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__sub {
+    margin: 0 auto 1.15rem;
+    max-width: 34rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__channel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(158, 66, 89, 0.4);
+    transition: color 0.3s ease, border-color 0.3s ease;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__channel:hover {
+    color: var(--tht-forest-800);
+    border-color: var(--tht-forest-800);
+  }
+
+  /* ───────── Body ───────── */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__body {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ───────── Featured ───────── */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured {
+    max-width: 800px;
+    margin: 0 auto 2.5rem auto;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(158, 66, 89, 0.14);
+    box-shadow: 0 20px 60px -25px rgba(43, 24, 29, 0.28);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured .tht-abt-vid__lite {
+    aspect-ratio: 16 / 9;
+    border-radius: 14px 14px 0 0;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured-caption {
+    padding: 1.25rem 1.4rem 1.4rem;
+    border-top: 1px solid rgba(158, 66, 89, 0.08);
+    text-align: center;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured-caption h3 {
+    margin: 0 0 0.35rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__featured-caption p {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  /* ───────── Lite YouTube facade ───────── */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__lite {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    cursor: pointer;
+    background: #000;
+    outline: none;
+    transition: box-shadow 0.3s ease;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__lite:focus-visible {
+    box-shadow: 0 0 0 3px var(--tht-wine);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__lite:hover .tht-abt-vid__thumb {
+    transform: scale(1.04);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 48px;
+    pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.3));
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__play svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__play--sm {
+    width: 48px;
+    height: 34px;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__lite:hover .tht-abt-vid__play {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__duration {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    padding: 3px 6px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border-radius: 3px;
+  }
+
+  /* ───────── Grid (Flexbox implementation for centering) ───────── */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__item {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    width: 275px; /* Fixed width ensures completely identical sizing across all blocks */
+    gap: 0.75rem;
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.6s var(--tht-ease, ease) calc(var(--tht-index, 1) * 70ms),
+      transform 0.6s var(--tht-ease, ease) calc(var(--tht-index, 1) * 70ms);
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-visible .tht-abt-vid__item {
+    opacity: 1;
+    transform: none;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__item .tht-abt-vid__lite {
+    border-radius: 10px;
+  }
+
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__item-title {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center; /* Center-aligns the text beneath the smaller videos */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Bottom CTA */
+  #tht-abt-vid-{{ section.id }} .tht-abt-vid__bottom-cta {
+    text-align: center;
+    margin-top: 3rem;
+  }
+
+  /* ───────── Reveal ───────── */
+  #tht-abt-vid-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--tht-ease, ease), transform 0.8s var(--tht-ease, ease);
+  }
+  #tht-abt-vid-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ───────── Tablet ───────── */
+  @media (max-width: 899px) {
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__grid {
+      gap: 1rem;
+    }
+  }
+
+  /* ───────── Mobile ───────── */
+  @media (max-width: 560px) {
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__item {
+      width: 100%;
+      max-width: 380px; /* Expands to take up more space on mobile */
+    }
+
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__play {
+      width: 54px;
+      height: 38px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__thumb,
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__play,
+    #tht-abt-vid-{{ section.id }} .tht-abt-vid__item,
+    #tht-abt-vid-{{ section.id }} .tht-reveal {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-abt-vid-{{ section.id }}');
+    if (!root) return;
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Reveal */
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 }).observe(el);
+    });
+
+    /* Lite YouTube */
+    function activate(facade) {
+      var id = facade.getAttribute('data-yt-id');
+      if (!id) return;
+      var iframe = document.createElement('iframe');
+      iframe.setAttribute('src', 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0');
+      iframe.setAttribute('title', facade.getAttribute('aria-label') || 'YouTube video');
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.style.cssText = 'position:absolute; inset:0; width:100%; height:100%; border:0; z-index:2;';
+      facade.appendChild(iframe);
+      facade.classList.add('tht-abt-vid__lite--active');
+    }
+
+    root.querySelectorAll('.tht-abt-vid__lite').forEach(function (facade) {
+      facade.addEventListener('click', function () { activate(facade); });
+      facade.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(facade); }
+      });
+      /* Warm the DNS */
+      facade.addEventListener('mouseenter', function () {
+        if (facade.dataset.warm) return;
+        facade.dataset.warm = '1';
+        var l = document.createElement('link');
+        l.rel = 'preconnect'; l.href = 'https://www.youtube-nocookie.com';
+        document.head.appendChild(l);
+      }, { once: true });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About: Video",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "header", "content": "Head" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "On YouTube" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Watch a reading, then decide" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "The best introduction to how I work is watching one — my channel has weekly readings, remedies, and horoscopes for 1.5M+ viewers." },
+    { "type": "url",  "id": "channel_link", "label": "Channel link" },
+    { "type": "text", "id": "channel_link_label", "label": "Channel link label", "default": "Visit the channel" },
+
+    { "type": "header", "content": "Featured video" },
+    { "type": "video_url", "accept": ["youtube"], "id": "featured_url", "label": "YouTube URL (watch, embed, or short link)" },
+    { "type": "text", "id": "featured_title", "label": "Title", "default": "Weekly Tarot Reading" },
+    { "type": "text", "id": "featured_meta",  "label": "Meta line", "default": "A recent Sunday reading — a good introduction to how I work." },
+    { "type": "text", "id": "featured_date",  "label": "Upload date (YYYY-MM-DD)", "info": "Used in structured data." },
+
+    { "type": "header", "content": "Additional Links" },
+    { "type": "url",  "id": "bottom_link", "label": "Bottom link URL", "info": "Optional link at the bottom to view more videos" },
+    { "type": "text", "id": "bottom_link_label", "label": "Bottom link label", "default": "View more videos" },
+
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Grid video",
+      "settings": [
+        { "type": "video_url", "accept": ["youtube"], "id": "url", "label": "YouTube URL" },
+        { "type": "text", "id": "title",    "label": "Title", "default": "Video title" },
+        { "type": "text", "id": "duration", "label": "Duration overlay", "default": "8:24", "info": "Shown bottom-right of thumbnail (optional)." }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "About: Video" }
+  ]
+}
+{% endschema %}

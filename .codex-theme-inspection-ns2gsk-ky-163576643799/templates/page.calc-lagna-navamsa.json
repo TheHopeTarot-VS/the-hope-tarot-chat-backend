@@ -1,0 +1,235 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "calc-hero",
+      "settings": {
+        "anchor": "calculator",
+        "calc_id": "lagnaNavamsa",
+        "category": "chart",
+        "eyebrow": "Free Birth Chart Tool",
+        "heading": "Lagna Navamsa Calculator",
+        "intro": "See your D1 and D9 charts side by side — the birth chart and the marriage/destiny chart.",
+        "purpose": "Your Lagna (D1) and Navamsa (D9) charts and what they reveal about marriage and inner strength.",
+        "chip_1": "100% Free",
+        "chip_2": "Instant result",
+        "chip_3": "No sign-up",
+        "cta_label": "Want the full reading? See our reports",
+        "cta_link": "/pages/reports",
+        "padding_top": 112,
+        "padding_bottom": 80
+      }
+    },
+    "content": {
+      "type": "calc-content",
+      "blocks": {
+        "s1": {
+          "type": "section",
+          "settings": {
+            "heading": "What is the Lagna Navamsa Calculator?",
+            "body": "<p>The Lagna chart (D1) is your main birth chart; the <strong>Navamsa (D9)</strong> divides each sign into nine parts to reveal deeper themes — especially marriage, inner character and long-term destiny. Read together, they add nuance a single chart can't.</p>"
+          }
+        },
+        "s2": {
+          "type": "section",
+          "settings": {
+            "heading": "How the Lagna Navamsa Calculator works",
+            "body": "<p>From your birth details we build the D1 chart, then subdivide every 30° sign into nine 3°20′ Navamsa slices to plot the D9 chart, and highlight your Navamsa Lagna.</p>"
+          }
+        },
+        "s3": {
+          "type": "section",
+          "settings": {
+            "heading": "How to use the Lagna Navamsa Calculator online",
+            "body": "<ol><li>Enter your name, date, time and place of birth.</li><li>Tap the <strong>Get&nbsp;My&nbsp;Result</strong> button.</li><li>Read your instant result — then save it, share it on WhatsApp, or go deeper with a full personalised report.</li></ol>"
+          }
+        },
+        "s4": {
+          "type": "section",
+          "settings": {
+            "heading": "Understanding your result",
+            "body": "<ul><li>The D9 is traditionally read for <strong>marriage</strong> strength and spousal themes.</li><li>A planet weak in D1 but strong in D9 gains lasting strength (Vargottama).</li><li>Together they show both the surface and the depth of your chart.</li></ul>"
+          }
+        },
+        "callout": {
+          "type": "callout",
+          "settings": {
+            "text": "<p><strong>Did you know?</strong> A planet in the same sign in both D1 and D9 is called \"Vargottama\" and is considered especially strong.</p>"
+          }
+        },
+        "pc": {
+          "type": "proscons",
+          "settings": {
+            "heading": "Pros & Cons",
+            "pros_title": "What it's great for",
+            "pros": "<ul><li>Adds a crucial second layer to your birth chart.</li><li>Especially valuable for marriage questions.</li></ul>",
+            "cons_title": "Keep in mind",
+            "cons": "<ul><li>Interpretation is advanced — best with an astrologer.</li></ul>"
+          }
+        },
+        "cmp": {
+          "type": "compare",
+          "settings": {
+            "heading": "How it compares",
+            "col_a": "Lagna (D1)",
+            "col_b": "Navamsa (D9)",
+            "rows": "Your main birth chart :: A 9-fold divisional chart\nSurface life themes :: Marriage, character, destiny"
+          }
+        }
+      },
+      "block_order": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "callout",
+        "pc",
+        "cmp"
+      ],
+      "settings": {
+        "anchor": "details",
+        "show_toc": true,
+        "background": "#ffffff",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "Why is the D9 chart important?",
+            "answer": "<p>It's the go-to chart for marriage and inner strength, and it confirms or qualifies what the D1 shows.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "Do I need my birth time?",
+            "answer": "<p>Yes — divisional charts are time-sensitive, so an accurate birth time matters.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "Is the Lagna Navamsa Calculator free?",
+            "answer": "<p>Yes — completely free, with an instant result and no sign-up required.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>100%. Your details are used only to show (and optionally send) your result, and are never shared.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is it?",
+            "answer": "<p>It uses authentic Vedic astrology methods and is a wonderful tool for guidance and self-reflection. For a deep, personalised analysis, explore our full reports.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything about the Lagna Navamsa Calculator, answered.",
+        "support_label": "",
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "more": {
+      "type": "calc-more",
+      "blocks": {
+        "r1": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "Kundli Calculator",
+            "description": "Create your full Vedic birth chart from your birth details — planets, houses and doshas.",
+            "link": "/pages/kundli-calculator"
+          }
+        },
+        "r2": {
+          "type": "related",
+          "settings": {
+            "category": "chart",
+            "title": "MoonSign Calculator",
+            "description": "Reveal your Vedic Moon sign (Rashi) — the sign that shapes your emotional nature.",
+            "link": "/pages/moonsign-calculator"
+          }
+        },
+        "r3": {
+          "type": "related",
+          "settings": {
+            "category": "dosha",
+            "title": "Match Making Calculator",
+            "description": "Compare two charts with the 36-point Ashtakoot Guna Milan and dosha checks.",
+            "link": "/pages/match-making-calculator"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "anchor": "more-calculators",
+        "eyebrow": "Keep Exploring",
+        "heading": "More Free Calculators",
+        "lede": "",
+        "cta_label": "See all 25 free calculators",
+        "cta_link": "/pages/calculators",
+        "background": "#fff8f6",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    },
+    "cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "sparkle",
+        "eyebrow": "Go deeper",
+        "heading": "Want More Than a Quick Answer?",
+        "description": "A personalised report reads your complete chart in depth — timing, remedies and all. Or talk to Dr. Sneha Jain directly.",
+        "cta_label": "Explore Full Reports",
+        "cta_link": "/pages/reports",
+        "secondary_label": "Book a Consultation",
+        "secondary_link": "/pages/consultation",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 112,
+        "padding_bottom": 112
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "faq",
+    "more",
+    "cta"
+  ]
+}

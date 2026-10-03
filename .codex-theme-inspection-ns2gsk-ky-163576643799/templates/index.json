@@ -1,0 +1,910 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "hero-slider",
+      "blocks": {
+        "belt_image_ehMEib": {
+          "type": "belt_image",
+          "settings": {}
+        },
+        "belt_image_83jHFH": {
+          "type": "belt_image",
+          "settings": {}
+        },
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "cutout_image": "shopify://shop_images/ChatGPT_Image_Aug_4_2026_02_16_21_PM-Photoroom.png",
+            "heading": "The Premium Personalized Kundli",
+            "text": "<p>Get a complete, easy-to-read map of your life’s path, natural strengths, and true potential</p>",
+            "button_label": "View Reports",
+            "button_link": "",
+            "button_label_2": "",
+            "button_link_2": ""
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "heading": "Find Your Ideal Career Path",
+            "text": "<p>A clear map of your professional strengths, best career choices, and wealth potential</p>",
+            "button_label": "View Reports",
+            "button_link": "",
+            "button_label_2": "Book a Consultation",
+            "button_link_2": ""
+          }
+        }
+      },
+      "block_order": [
+        "belt_image_ehMEib",
+        "belt_image_83jHFH",
+        "slide_1",
+        "slide_2"
+      ],
+      "settings": {
+        "visual_height": 520,
+        "visual_height_mobile": 380,
+        "belt_opacity": 55,
+        "belt_speed": 26,
+        "belt_fade_start": 34,
+        "belt_fade_right": 8,
+        "autoplay": true,
+        "autoplay_speed": 6,
+        "bg_color": "#f8f3ee",
+        "heading_color": "#1f1a17",
+        "body_color": "#6b6058",
+        "accent_color": "#6d2a1c",
+        "accent_light": "#f1dcda",
+        "padding_top": 32,
+        "padding_bottom": 28
+      }
+    },
+    "cta": {
+      "type": "cta-cards",
+      "blocks": {
+        "c1": {
+          "type": "card",
+          "settings": {
+            "icon": "document",
+            "title": "Explore Reports",
+            "subtitle": "Personalised Vedic insight",
+            "link": "",
+            "external": false
+          }
+        },
+        "c2": {
+          "type": "card",
+          "settings": {
+            "icon": "gem",
+            "title": "Crystals & More",
+            "subtitle": "Shop our crystal store",
+            "link": "",
+            "external": true
+          }
+        },
+        "c3": {
+          "type": "card",
+          "settings": {
+            "icon": "sparkle",
+            "title": "One Free Question",
+            "subtitle": "Ask the cosmos, on us",
+            "link": "",
+            "external": false
+          }
+        },
+        "c4": {
+          "type": "card",
+          "settings": {
+            "icon": "users",
+            "title": "Consultation",
+            "subtitle": "Book a 1:1 session",
+            "link": "",
+            "external": false
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ],
+      "settings": {
+        "anchor": "quick-links",
+        "eyebrow": "Start here",
+        "heading": "",
+        "lede": "",
+        "background": "",
+        "padding_top": 40,
+        "padding_bottom": 40
+      }
+    },
+    "reports": {
+      "type": "reports-grid",
+      "blocks": {
+        "r1": {
+          "type": "report",
+          "settings": {
+            "icon": "briefcase",
+            "title": "Career & Success Report",
+            "description": "Understand your professional dharma, ideal timing and remedies to unlock momentum.",
+            "badge": "Bestseller",
+            "badge_style": "primary",
+            "price": "",
+            "buy_label": "Buy Now",
+            "buy_link": "",
+            "external": false
+          }
+        },
+        "r2": {
+          "type": "report",
+          "settings": {
+            "icon": "heart",
+            "title": "Love & Marriage Report",
+            "description": "Compatibility, timing and remedies for lasting, harmonious relationships.",
+            "badge": "Popular",
+            "badge_style": "secondary",
+            "price": "",
+            "buy_label": "Buy Now",
+            "buy_link": "",
+            "external": false
+          }
+        },
+        "r3": {
+          "type": "report",
+          "settings": {
+            "icon": "gem",
+            "title": "Wealth & Finance Report",
+            "description": "Map your financial yogas, favourable periods and wealth-building remedies.",
+            "badge": "Premium",
+            "badge_style": "",
+            "price": "",
+            "buy_label": "Buy Now",
+            "buy_link": "",
+            "external": false
+          }
+        },
+        "r4": {
+          "type": "report",
+          "settings": {
+            "icon": "pulse",
+            "title": "Health & Wellbeing Report",
+            "description": "Constitutional insights and preventive guidance aligned to your chart.",
+            "badge": "New",
+            "badge_style": "primary",
+            "price": "",
+            "buy_label": "Buy Now",
+            "buy_link": "",
+            "external": false
+          }
+        },
+        "r5": {
+          "type": "report",
+          "settings": {
+            "icon": "lotus",
+            "title": "Life Path & Purpose Report",
+            "description": "Discover your soul's blueprint, karmic themes and dharmic direction.",
+            "badge": "",
+            "badge_style": "secondary",
+            "price": "",
+            "buy_label": "Buy Now",
+            "buy_link": "",
+            "external": false
+          }
+        },
+        "r6": {
+          "type": "report",
+          "settings": {
+            "icon": "moon",
+            "title": "Year Ahead Report",
+            "description": "A month-by-month forecast of the transits shaping your coming year.",
+            "badge": "Premium",
+            "badge_style": "primary",
+            "price": "",
+            "buy_label": "Buy Now",
+            "buy_link": "",
+            "external": false
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ],
+      "settings": {
+        "anchor": "reports",
+        "eyebrow": "Our Reports",
+        "heading": "Guidance Written in the Stars",
+        "lede": "Deeply personal, human-guided Vedic reports crafted around your exact birth chart.",
+        "heading_align": "center",
+        "show_divider": false,
+        "columns": 3,
+        "footer_label": "View all reports",
+        "footer_link": "",
+        "background": "",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "kundli": {
+      "type": "kundli-calculator",
+      "blocks": {
+        "p1": {
+          "type": "point",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Instant birth-chart preview"
+          }
+        },
+        "p2": {
+          "type": "point",
+          "settings": {
+            "icon": "shield",
+            "text": "100% private & secure"
+          }
+        },
+        "p3": {
+          "type": "point",
+          "settings": {
+            "icon": "star",
+            "text": "Reviewed by Dr. Sneha Jain's team"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "anchor": "free-kundli",
+        "eyebrow": "Free tool",
+        "heading": "Reveal Your Free Vedic Kundli",
+        "body": "Enter your birth details and instantly preview your birth chart. We’ll prepare a personalised reading and send it straight to you.",
+        "form_title": "Get Your Free Kundli",
+        "submit_label": "Get My Kundli",
+        "disclaimer": "We respect your privacy. Your details are used only to prepare your reading.",
+        "modal_eyebrow": "Your Kundli",
+        "modal_title": "Your chart is ready",
+        "modal_text": "We’ve cast your birth chart and noted your details. Dr. Sneha Jain’s team will email your personalised reading shortly.",
+        "modal_cta_label": "Explore full reports",
+        "modal_cta_link": "",
+        "background": "#fff0ee",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "calculators": {
+      "type": "calculators-hub",
+      "blocks": {
+        "t1": {
+          "type": "tool",
+          "settings": {
+            "icon": "planet",
+            "title": "Kundli / Birth Chart",
+            "description": "Generate your Vedic birth chart",
+            "link": "",
+            "external": false
+          }
+        },
+        "t2": {
+          "type": "tool",
+          "settings": {
+            "icon": "heart",
+            "title": "Love Compatibility",
+            "description": "Guna Milan & synastry",
+            "link": "",
+            "external": false
+          }
+        },
+        "t3": {
+          "type": "tool",
+          "settings": {
+            "icon": "moon",
+            "title": "Nakshatra Finder",
+            "description": "Discover your birth star",
+            "link": "",
+            "external": false
+          }
+        },
+        "t4": {
+          "type": "tool",
+          "settings": {
+            "icon": "sun",
+            "title": "Rashi / Moon Sign",
+            "description": "Find your Vedic moon sign",
+            "link": "",
+            "external": false
+          }
+        },
+        "t5": {
+          "type": "tool",
+          "settings": {
+            "icon": "gem",
+            "title": "Lucky Gemstone",
+            "description": "Your ideal crystal & metal",
+            "link": "",
+            "external": false
+          }
+        },
+        "t6": {
+          "type": "tool",
+          "settings": {
+            "icon": "clock",
+            "title": "Mangal Dosha",
+            "description": "Check for Manglik status",
+            "link": "",
+            "external": false
+          }
+        },
+        "t7": {
+          "type": "tool",
+          "settings": {
+            "icon": "chart-pie",
+            "title": "Dasha Periods",
+            "description": "Vimshottari planetary timeline",
+            "link": "",
+            "external": false
+          }
+        },
+        "t8": {
+          "type": "tool",
+          "settings": {
+            "icon": "calculator",
+            "title": "Numerology",
+            "description": "Life-path & destiny numbers",
+            "link": "",
+            "external": false
+          }
+        },
+        "t9": {
+          "type": "tool",
+          "settings": {
+            "icon": "star",
+            "title": "Sun Sign",
+            "description": "Know your zodiac sign",
+            "link": "",
+            "external": false
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "t8",
+        "t9"
+      ],
+      "settings": {
+        "anchor": "calculators",
+        "eyebrow": "Free tools",
+        "heading": "Calculators & Free Tools",
+        "lede": "Every free calculator in one place — explore what the numbers and stars reveal.",
+        "show_divider": true,
+        "background": "",
+        "padding_top": 32,
+        "padding_bottom": 48
+      }
+    },
+    "panchang": {
+      "type": "panchang",
+      "blocks": {
+        "l1": {
+          "type": "location",
+          "settings": {
+            "city": "New Delhi",
+            "tithi": "Shukla Panchami",
+            "nakshatra": "Rohini",
+            "yoga": "Siddhi",
+            "karana": "Bava",
+            "sunrise": "05:52",
+            "sunset": "18:48"
+          }
+        },
+        "l2": {
+          "type": "location",
+          "settings": {
+            "city": "Mumbai",
+            "tithi": "Shukla Panchami",
+            "nakshatra": "Mrigashira",
+            "yoga": "Siddhi",
+            "karana": "Bava",
+            "sunrise": "06:08",
+            "sunset": "19:02"
+          }
+        },
+        "l3": {
+          "type": "location",
+          "settings": {
+            "city": "Bengaluru",
+            "tithi": "Shukla Panchami",
+            "nakshatra": "Ardra",
+            "yoga": "Shubha",
+            "karana": "Bava",
+            "sunrise": "06:04",
+            "sunset": "18:36"
+          }
+        },
+        "l4": {
+          "type": "location",
+          "settings": {
+            "city": "Kolkata",
+            "tithi": "Shukla Panchami",
+            "nakshatra": "Punarvasu",
+            "yoga": "Siddhi",
+            "karana": "Bava",
+            "sunrise": "05:12",
+            "sunset": "17:58"
+          }
+        }
+      },
+      "block_order": [
+        "l1",
+        "l2",
+        "l3",
+        "l4"
+      ],
+      "settings": {
+        "anchor": "panchang",
+        "eyebrow": "",
+        "heading": "Today's Panchang",
+        "body": "The Panchang is the Vedic almanac — five limbs of time that shape the day’s energy. Choose your city to see today’s alignment and daylight cycle.",
+        "background": "#fff0ee",
+        "padding_top": 48,
+        "padding_bottom": 52
+      }
+    },
+    "quick_calc": {
+      "type": "quick-calculator",
+      "settings": {
+        "enabled": true
+      }
+    },
+    "banner": {
+      "type": "banner",
+      "settings": {
+        "anchor": "banner",
+        "alt": "Special offer — festive report bundle",
+        "link": "",
+        "external": false,
+        "overlay_eyebrow": "Limited time",
+        "overlay_text": "Festive Report Bundle — 30% Off",
+        "button_label": "Claim Offer",
+        "text_position": "left",
+        "background": "",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "crystals": {
+      "type": "crystals-more",
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "icon": "gem",
+            "text": "Ethically sourced & energy-cleansed"
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Curated for intention & ritual"
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "icon": "shield",
+            "text": "Authenticity guaranteed"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3"
+      ],
+      "settings": {
+        "anchor": "crystals",
+        "store_url": "",
+        "image_aria": "Crystals & More store",
+        "image_badge": "Visit Store",
+        "image_position": "left",
+        "eyebrow": "Sister brand",
+        "heading": "Crystals & More",
+        "body": "Ethically sourced crystals, malas and ritual tools — hand-picked to support your practice. Tap the image to explore the full collection.",
+        "primary_label": "Shop Crystals & More",
+        "primary_link": "",
+        "secondary_label": "Learn About Crystals",
+        "secondary_link": "",
+        "background": "",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "awards": {
+      "type": "awards",
+      "blocks": {
+        "a1": {
+          "type": "award",
+          "settings": {
+            "icon": "trophy",
+            "title": "Best Astrology Brand",
+            "subtitle": "2024",
+            "link": ""
+          }
+        },
+        "a2": {
+          "type": "award",
+          "settings": {
+            "icon": "star",
+            "title": "10,000+ Readings",
+            "subtitle": "Delivered",
+            "link": ""
+          }
+        },
+        "a3": {
+          "type": "award",
+          "settings": {
+            "icon": "award",
+            "title": "Featured in Media",
+            "subtitle": "Nationwide",
+            "link": ""
+          }
+        },
+        "a4": {
+          "type": "award",
+          "settings": {
+            "icon": "shield",
+            "title": "Verified Practitioner",
+            "subtitle": "Certified",
+            "link": ""
+          }
+        },
+        "a5": {
+          "type": "award",
+          "settings": {
+            "icon": "sparkle",
+            "title": "4.9★ Avg Rating",
+            "subtitle": "2,000+ reviews",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5"
+      ],
+      "settings": {
+        "anchor": "awards",
+        "eyebrow": "Recognition",
+        "heading": "Awards & Achievements",
+        "lede": "Trusted by seekers worldwide and recognised across media and industry.",
+        "speed": 40,
+        "background": "#fff0ee",
+        "padding_top": 36,
+        "padding_bottom": 44
+      }
+    },
+    "consultancy": {
+      "type": "consultancy",
+      "blocks": {
+        "cc1": {
+          "type": "concern",
+          "settings": {
+            "icon": "briefcase",
+            "title": "Career & Finance",
+            "description": "Clarity on direction, timing and decisions for work and money.",
+            "cta": "Book a session",
+            "link": ""
+          }
+        },
+        "cc2": {
+          "type": "concern",
+          "settings": {
+            "icon": "heart",
+            "title": "Love & Relationships",
+            "description": "Compatibility, healing and guidance for matters of the heart.",
+            "cta": "Book a session",
+            "link": ""
+          }
+        },
+        "cc3": {
+          "type": "concern",
+          "settings": {
+            "icon": "pulse",
+            "title": "Health & Wellbeing",
+            "description": "Constitutional insight and remedies to support your vitality.",
+            "cta": "Book a session",
+            "link": ""
+          }
+        },
+        "cc4": {
+          "type": "concern",
+          "settings": {
+            "icon": "users",
+            "title": "Family & Home",
+            "description": "Harmony, timing and support for family and domestic life.",
+            "cta": "Book a session",
+            "link": ""
+          }
+        },
+        "cc5": {
+          "type": "concern",
+          "settings": {
+            "icon": "compass",
+            "title": "Life Direction",
+            "description": "Find purpose and navigate crossroads with confidence.",
+            "cta": "Book a session",
+            "link": ""
+          }
+        },
+        "cc6": {
+          "type": "concern",
+          "settings": {
+            "icon": "lotus",
+            "title": "Spiritual Growth",
+            "description": "Deepen your practice and align with your higher path.",
+            "cta": "Book a session",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "cc1",
+        "cc2",
+        "cc3",
+        "cc4",
+        "cc5",
+        "cc6"
+      ],
+      "settings": {
+        "anchor": "consultancy",
+        "eyebrow": "1:1 Guidance",
+        "heading": "Consultancy & Session Booking",
+        "lede": "Bring your questions to a personal session with Dr. Sneha Jain. Choose the area of life you’d like to focus on.",
+        "show_divider": true,
+        "columns": 3,
+        "footer_label": "See all consultation options",
+        "footer_link": "",
+        "background": "",
+        "padding_top": 40,
+        "padding_bottom": 36
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "blocks": {
+        "rv1": {
+          "type": "review",
+          "settings": {
+            "quote": "The report was uncannily accurate and the guidance genuinely changed how I approached a big decision.",
+            "rating": 5,
+            "name": "Ananya S.",
+            "detail": "Career Report • Mumbai"
+          }
+        },
+        "rv2": {
+          "type": "review",
+          "settings": {
+            "quote": "Dr. Sneha was warm, precise and deeply insightful. I left the session with real clarity.",
+            "rating": 5,
+            "name": "Rohan M.",
+            "detail": "Consultation • Bengaluru"
+          }
+        },
+        "rv3": {
+          "type": "review",
+          "settings": {
+            "quote": "Beautifully written and thoughtful. It felt like it was made just for me — because it was.",
+            "rating": 5,
+            "name": "Priya K.",
+            "detail": "Love & Marriage Report • Delhi"
+          }
+        }
+      },
+      "block_order": [
+        "rv1",
+        "rv2",
+        "rv3"
+      ],
+      "settings": {
+        "anchor": "reviews",
+        "eyebrow": "Kind words",
+        "heading": "Loved by Seekers Everywhere",
+        "lede": "Real stories from people who found clarity with TheHopeTarot.",
+        "columns": 3,
+        "rating_avg": "4.9",
+        "rating_count": "2,140",
+        "background": "",
+        "padding_top": 20,
+        "padding_bottom": 24
+      }
+    },
+    "youtube": {
+      "type": "youtube",
+      "blocks": {
+        "v1": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "title": "Understanding Your Birth Chart",
+            "subtitle": "A beginner's guide"
+          }
+        },
+        "v2": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "title": "Reading Today's Panchang",
+            "subtitle": "Daily practice"
+          }
+        },
+        "v3": {
+          "type": "video",
+          "settings": {
+            "video_url": "",
+            "title": "Choosing the Right Gemstone",
+            "subtitle": "Remedies explained"
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2",
+        "v3"
+      ],
+      "settings": {
+        "anchor": "videos",
+        "eyebrow": "Watch & learn",
+        "heading": "From Our Channel",
+        "lede": "Guided readings, teachings and cosmic insights — straight from Dr. Sneha Jain.",
+        "heading_align": "center",
+        "columns": 3,
+        "channel_label": "Visit our YouTube channel",
+        "channel_link": "",
+        "background": "",
+        "padding_top": 36,
+        "padding_bottom": 44
+      }
+    },
+    "faqs": {
+      "type": "faqs",
+      "blocks": {
+        "faq1": {
+          "type": "faq",
+          "settings": {
+            "category": "Reports",
+            "question": "Why choose our reports?",
+            "answer": "<p>Every report is grounded in authentic Vedic methods and personally reviewed by Dr. Sneha Jain's team — never auto-generated. You receive clear, practical, deeply personalised guidance based on your exact birth details.</p>"
+          }
+        },
+        "faq2": {
+          "type": "faq",
+          "settings": {
+            "category": "Reports",
+            "question": "How long does it take to receive my report?",
+            "answer": "<p>Most reports are delivered by email within 24–48 hours. Premium and consultation-linked reports may take a little longer as they involve deeper analysis.</p>"
+          }
+        },
+        "faq3": {
+          "type": "faq",
+          "settings": {
+            "category": "Reports",
+            "question": "What details do I need to provide?",
+            "answer": "<p>Your name, date of birth, exact time of birth (if known) and place of birth. The more accurate your birth time, the more precise your reading.</p>"
+          }
+        },
+        "faq4": {
+          "type": "faq",
+          "settings": {
+            "category": "Calculators",
+            "question": "Are the calculators free to use?",
+            "answer": "<p>Yes — all calculators and tools on TheHopeTarot are free. Some tools invite you to leave your details so we can email a fuller, personalised result.</p>"
+          }
+        },
+        "faq5": {
+          "type": "faq",
+          "settings": {
+            "category": "Calculators",
+            "question": "How accurate is the free Kundli calculator?",
+            "answer": "<p>It uses standard Vedic calculations to generate your birth chart. For nuanced interpretation and remedies, we recommend a full report or consultation.</p>"
+          }
+        },
+        "faq6": {
+          "type": "faq",
+          "settings": {
+            "category": "Brand",
+            "question": "What is TheHopeTarot?",
+            "answer": "<p>TheHopeTarot is a modern spiritual-guidance brand blending authentic Vedic astrology, tarot and numerology with a warm, editorial experience — offering reports, free calculators and 1:1 consultations.</p>"
+          }
+        },
+        "faq7": {
+          "type": "faq",
+          "settings": {
+            "category": "Brand",
+            "question": "Is my personal information kept private?",
+            "answer": "<p>Absolutely. Your birth details and contact information are used only to prepare your readings and are never sold or shared.</p>"
+          }
+        },
+        "faq8": {
+          "type": "faq",
+          "settings": {
+            "category": "Dr. Sneha Jain",
+            "question": "Who is Dr. Sneha Jain?",
+            "answer": "<p>Dr. Sneha Jain is the founder and lead astrologer of TheHopeTarot, guiding thousands of seekers with an approach that pairs traditional Vedic wisdom with compassionate, practical counsel.</p>"
+          }
+        },
+        "faq9": {
+          "type": "faq",
+          "settings": {
+            "category": "Dr. Sneha Jain",
+            "question": "Can I book a personal session with Dr. Sneha Jain?",
+            "answer": "<p>Yes. Visit the Consultancy section to choose your area of focus and book a one-to-one session.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq1",
+        "faq2",
+        "faq3",
+        "faq4",
+        "faq5",
+        "faq6",
+        "faq7",
+        "faq8",
+        "faq9"
+      ],
+      "settings": {
+        "anchor": "faqs",
+        "eyebrow": "Questions & answers",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything you need to know about our reports, calculators, the brand and Dr. Sneha Jain.",
+        "support_label": "Still have questions? Contact us",
+        "support_link": "",
+        "show_filters": true,
+        "background": "#fff0ee",
+        "padding_top": 88,
+        "padding_bottom": 88
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "cta",
+    "reports",
+    "kundli",
+    "calculators",
+    "panchang",
+    "quick_calc",
+    "banner",
+    "crystals",
+    "awards",
+    "consultancy",
+    "reviews",
+    "youtube",
+    "faqs"
+  ]
+}

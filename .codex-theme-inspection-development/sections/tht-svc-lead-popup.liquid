@@ -1,0 +1,433 @@
+{%- comment -%}
+  The Hope Tarot — Service Details Lead Capture Popup
+  ─────────────────────────────────────────────────────────────
+  Non-persistent modal popup that appears when a user views
+  a service details page. Asks for Name & Phone Number.
+  Can be dismissed by clicking the X button or clicking outside
+  the modal overlay.
+{%- endcomment -%}
+
+<div
+  id="tht-svc-popup-{{ section.id }}"
+  class="tht-svc-popup-overlay"
+  style="display: none;"
+  aria-hidden="true"
+  role="dialog"
+  aria-labelledby="tht-popup-title-{{ section.id }}"
+>
+  <div class="tht-svc-popup-modal" role="document">
+    <button
+      type="button"
+      class="tht-svc-popup-close"
+      id="tht-popup-close-{{ section.id }}"
+      aria-label="Close popup"
+    >
+      &times;
+    </button>
+
+    <div class="tht-svc-popup-content" id="tht-popup-body-{{ section.id }}">
+      <div class="tht-svc-popup-head">
+        <p class="tht-svc-popup-eyebrow">
+          <span class="tht-svc-popup-line" aria-hidden="true"></span>
+          {{ section.settings.eyebrow | default: "Personalized Guidance" }}
+        </p>
+        <h3 class="tht-svc-popup-title" id="tht-popup-title-{{ section.id }}">
+          {{ section.settings.heading | default: "Have questions about this session?" }}
+        </h3>
+        <p class="tht-svc-popup-sub">
+          {{ section.settings.subheading | default: "Share your details below and Dr. Sneha's team will connect with you on WhatsApp." }}
+        </p>
+      </div>
+
+      <form id="tht-svc-popup-form-{{ section.id }}" class="tht-svc-popup-form">
+        <div class="tht-svc-popup-field">
+          <label class="tht-svc-popup-label" for="tht-pop-name-{{ section.id }}">Full Name</label>
+          <input
+            class="tht-svc-popup-input"
+            type="text"
+            id="tht-pop-name-{{ section.id }}"
+            name="name"
+            required
+            placeholder="Enter your full name"
+          >
+        </div>
+
+        <div class="tht-svc-popup-field">
+          <label class="tht-svc-popup-label" for="tht-pop-phone-{{ section.id }}">WhatsApp / Phone Number</label>
+          <input
+            class="tht-svc-popup-input"
+            type="tel"
+            id="tht-pop-phone-{{ section.id }}"
+            name="phone"
+            required
+            placeholder="+91 98765 43210"
+          >
+        </div>
+
+        <button type="submit" class="tht-svc-popup-btn" id="tht-pop-submit-{{ section.id }}">
+          <span>{{ section.settings.button_label | default: "Request Guidance" }}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="tht-svc-popup-success" id="tht-popup-success-{{ section.id }}" style="display: none;">
+      <div class="tht-svc-popup-check">✓</div>
+      <h3 class="tht-svc-popup-title">Thank You!</h3>
+      <p class="tht-svc-popup-sub">We have received your details. Our team will reach out on WhatsApp shortly.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tht-svc-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(27, 18, 20, 0.65);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: thtPopFadeIn 0.3s ease-out forwards;
+  }
+
+  .tht-svc-popup-modal {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1.5px solid rgba(158, 66, 89, 0.3);
+    border-radius: 18px;
+    padding: 2.25rem 2rem;
+    box-shadow: 0 24px 60px -15px rgba(43, 24, 29, 0.35), 0 4px 12px rgba(43, 24, 29, 0.1);
+    transform: scale(0.92);
+    animation: thtPopScaleUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes thtPopFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes thtPopScaleUp {
+    from { opacity: 0; transform: scale(0.92) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .tht-svc-popup-close {
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    background: transparent;
+    border: none;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #782a3d;
+    opacity: 0.7;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 50%;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .tht-svc-popup-close:hover {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+
+  .tht-svc-popup-head {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .tht-svc-popup-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #9e4259;
+    margin: 0 0 0.5rem;
+  }
+  .tht-svc-popup-line {
+    width: 20px;
+    height: 1.5px;
+    background: #9e4259;
+    opacity: 0.6;
+  }
+
+  .tht-svc-popup-title {
+    font-family: var(--tht-font-display, serif);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #2b181d;
+    margin: 0 0 0.5rem;
+  }
+
+  .tht-svc-popup-sub {
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #5a4b4e;
+    margin: 0;
+  }
+
+  .tht-svc-popup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .tht-svc-popup-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .tht-svc-popup-label {
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #2b181d;
+  }
+
+  .tht-svc-popup-input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #2b181d;
+    background: #ffffff;
+    border: 1.5px solid rgba(158, 66, 89, 0.35);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    box-sizing: border-box;
+  }
+  .tht-svc-popup-input:focus {
+    border-color: #9e4259;
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.12);
+  }
+  .tht-svc-popup-input::placeholder {
+    color: rgba(43, 24, 29, 0.45);
+    font-weight: 500;
+  }
+
+  .tht-svc-popup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.9rem 1.25rem;
+    margin-top: 0.4rem;
+    border: none;
+    border-radius: 999px;
+    background: #9e4259;
+    color: #ffffff;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    box-shadow: 0 10px 22px -8px rgba(158, 66, 89, 0.5);
+  }
+  .tht-svc-popup-btn:hover {
+    background: #782a3d;
+    transform: translateY(-1px);
+  }
+
+  .tht-svc-popup-success {
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .tht-svc-popup-check {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #9e4259;
+    color: #ffffff;
+    font-size: 1.6rem;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px rgba(158, 66, 89, 0.4);
+  }
+</style>
+
+<script>
+(function() {
+  var popupId = 'tht-svc-popup-{{ section.id }}';
+  var overlay = document.getElementById(popupId);
+  var closeBtn = document.getElementById('tht-popup-close-{{ section.id }}');
+  var form = document.getElementById('tht-svc-popup-form-{{ section.id }}');
+  var popupBody = document.getElementById('tht-popup-body-{{ section.id }}');
+  var popupSuccess = document.getElementById('tht-popup-success-{{ section.id }}');
+
+  var delayMs = ({{ section.settings.popup_delay | default: 2 }}) * 1000;
+  var isEnabled = {{ section.settings.enable_popup | default: true }};
+
+  if (!isEnabled) return;
+
+  // Check if user already dismissed or submitted in this session
+  if (sessionStorage.getItem('tht_svc_popup_dismissed') === 'true') {
+    return;
+  }
+
+  // Show popup after delay
+  setTimeout(function() {
+    if (overlay) {
+      overlay.style.display = 'flex';
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+  }, delayMs);
+
+  function dismissPopup() {
+    if (overlay) {
+      overlay.style.display = 'none';
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    sessionStorage.setItem('tht_svc_popup_dismissed', 'true');
+  }
+
+  // Dismiss on Close Button click
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      dismissPopup();
+    });
+  }
+
+  // Dismiss on clicking outside modal backdrop
+  if (overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) {
+        dismissPopup();
+      }
+    });
+  }
+
+  // Dismiss on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && overlay && overlay.style.display === 'flex') {
+      dismissPopup();
+    }
+  });
+
+  // Handle Form Submission
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var nameVal = document.getElementById('tht-pop-name-{{ section.id }}').value.trim();
+      var phoneVal = document.getElementById('tht-pop-phone-{{ section.id }}').value.trim();
+
+      if (!nameVal || !phoneVal) return;
+
+      var sessId = localStorage.getItem('tht_svc_popup_session');
+      if (!sessId) {
+        sessId = 'svc-pop-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem('tht_svc_popup_session', sessId);
+      }
+
+      var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
+
+      fetch(apiEndpoint + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessId,
+          message: 'Lead Inquiry from Service Page: ' + document.title + '\n• Name: ' + nameVal + '\n• Phone: ' + phoneVal,
+          name: nameVal,
+          phone: phoneVal,
+          consent: true,
+          visitCount: 1,
+          context: {
+            sourcePage: window.location.pathname,
+            pageType: 'service-details-popup'
+          }
+        })
+      }).then(function(res) { return res.json(); })
+      .then(function(data) {
+        console.log('[THT Popup] Lead saved to database:', data);
+      }).catch(function(err) {
+        console.error('[THT Popup] API call failed:', err);
+      });
+
+      // Show success message inside modal
+      if (popupBody) popupBody.style.display = 'none';
+      if (popupSuccess) popupSuccess.style.display = 'block';
+
+      // Auto close after 1.8 seconds
+      setTimeout(function() {
+        dismissPopup();
+      }, 1800);
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Service Lead Popup",
+  "tag": "section",
+  "class": "section-tht-svc-lead-popup",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enable_popup",
+      "label": "Enable Lead Popup",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "popup_delay",
+      "label": "Delay before showing (seconds)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Label",
+      "default": "Personalized Guidance"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Have questions about this session?"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Request Guidance"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Details Lead Popup"
+    }
+  ]
+}
+{% endschema %}

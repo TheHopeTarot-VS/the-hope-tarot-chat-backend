@@ -1,0 +1,65 @@
+{%- comment -%} Customer addresses: list + add + edit + delete. {%- endcomment -%}
+<section class="hth-addr section" style="padding-block: clamp(40px,6vw,72px)">
+  <div class="container">
+    <a class="link-arrow hth-addr__back" href="{{ routes.account_url }}">{% render 'icon', name: 'chevron-right', size: 18 %} Back to account</a>
+    <span class="eyebrow">My account</span>
+    <h1 class="u-headline hth-addr__title">Addresses</h1>
+
+    {%- comment -%} Add new {%- endcomment -%}
+    <details class="hth-addr__new glass">
+      <summary class="hth-addr__summary">{% render 'icon', name: 'plus', size: 18 %} Add a new address</summary>
+      {%- form 'customer_address', customer.new_address -%}
+        {%- render 'address-fields', form_prefix: 'address' -%}
+        <div class="field hth-addr__check"><label><input type="checkbox" name="address[default]" value="1"> Set as default address</label></div>
+        <button type="submit" class="btn btn--primary">Add address</button>
+      {%- endform -%}
+    </details>
+
+    {%- comment -%} Existing {%- endcomment -%}
+    <div class="hth-addr__list">
+      {%- for address in customer.addresses -%}
+        <div class="hth-addr__card glass">
+          {%- if address == customer.default_address -%}<span class="chip chip--primary hth-addr__badge">Default</span>{%- endif -%}
+          <address class="hth-addr__body">{{ address | format_address }}</address>
+          <div class="hth-addr__actions">
+            <details class="hth-addr__edit">
+              <summary class="btn btn--glass btn--sm">Edit</summary>
+              {%- form 'customer_address', address -%}
+                {%- render 'address-fields', form_prefix: 'address' -%}
+                <div class="field hth-addr__check"><label><input type="checkbox" name="address[default]" value="1" {% if address == customer.default_address %}checked{% endif %}> Set as default</label></div>
+                <button type="submit" class="btn btn--primary btn--sm">Save</button>
+              {%- endform -%}
+            </details>
+            {%- form 'customer_address', address -%}
+              <input type="hidden" name="_method" value="delete">
+              <button type="submit" class="btn btn--ghost btn--sm" onclick="return confirm('Delete this address?');">Delete</button>
+            {%- endform -%}
+          </div>
+        </div>
+      {%- else -%}
+        <p class="text-muted">You have no saved addresses.</p>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-addr__back { font-size: 0.95rem; margin-bottom: 1.25rem; }
+.hth-addr__back svg { transform: rotate(180deg); }
+.hth-addr__title { color: var(--color-on-surface); margin: 0.4rem 0 1.5rem; }
+.hth-addr__new { padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 1.5rem; }
+.hth-addr__summary { cursor: pointer; font-family: var(--font-display); color: var(--color-primary); display: inline-flex; align-items: center; gap: 0.4rem; }
+.hth-addr__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
+.hth-addr__card { position: relative; padding: 1.5rem; border-radius: var(--radius-lg); }
+.hth-addr__badge { position: absolute; top: 1rem; right: 1rem; }
+.hth-addr__body { font-style: normal; line-height: 1.6; color: var(--color-on-surface-variant); margin-bottom: 1.1rem; }
+.hth-addr__actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.hth-addr__edit { width: 100%; }
+.hth-addr__check { margin: 1rem 0; }
+.hth-addr__new .hth-af, .hth-addr__edit .hth-af { margin-top: 1rem; }
+@media (max-width: 700px) { .hth-addr__list { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "Addresses", "settings": [] }
+{% endschema %}

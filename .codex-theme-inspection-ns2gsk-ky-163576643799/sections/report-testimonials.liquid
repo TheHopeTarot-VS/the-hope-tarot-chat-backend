@@ -1,0 +1,224 @@
+{%- comment -%}
+  Section: Report Testimonials (§5) — User Stories
+  Story-based testimonials (problem → transformation), presented as a
+  drag/scroll slider with arrow controls. Each card leads with the challenge
+  the reader faced, then how the report gave them a roadmap.
+
+  Cards animate in one at a time (staggered fade + rise + settle) via a
+  pure-CSS keyframe animation with a per-card animation-delay — it plays
+  automatically whenever this markup renders, so it can't depend on a
+  script executing at the right time (which is what broke it previously
+  inside the theme editor's AJAX section reloads). Card dimensions are
+  fixed/predictable: a consistent min-height plus line-clamped
+  problem/quote text, so testimonials of very different lengths still
+  produce evenly sized cards instead of the row stretching to fit the
+  longest one.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="rpt-stories section" id="{{ section.settings.anchor | default: 'testimonials' }}" data-rpt-slider>
+  <div class="container--wide">
+    <div class="rpt-stories__top">
+      <div class="section-head reveal" style="margin-bottom:0">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="section-head__title u-headline">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.lede != blank -%}<p class="section-head__lede">{{ section.settings.lede }}</p>{%- endif -%}
+      </div>
+      <div class="rpt-stories__nav reveal" aria-hidden="true">
+        <button class="rpt-stories__arrow" type="button" data-slider-prev aria-label="Previous">{%- render 'icon', name: 'chevron-right', size: 22 -%}</button>
+        <button class="rpt-stories__arrow" type="button" data-slider-next aria-label="Next">{%- render 'icon', name: 'chevron-right', size: 22 -%}</button>
+      </div>
+    </div>
+
+    <div class="rpt-stories__track no-scrollbar" data-slider-track style="--cols: {{ section.settings.columns }};">
+      {%- for block in section.blocks -%}
+        <figure class="rpt-stories__card glass" style="--reveal-delay:{{ forloop.index0 | modulo: section.settings.columns | times: 140 }}ms" {{ block.shopify_attributes }}>
+          <span class="rpt-stories__qmark" aria-hidden="true">{%- render 'icon', name: 'quote', size: 34 -%}</span>
+
+          {%- if block.settings.rating > 0 -%}
+            <div class="rpt-stories__rating" aria-label="{{ block.settings.rating }} out of 5 stars">
+              {%- for i in (1..5) -%}<span class="{% if i <= block.settings.rating %}is-on{% endif %}">{%- render 'icon', name: 'star', size: 15 -%}</span>{%- endfor -%}
+            </div>
+          {%- endif -%}
+
+          {%- if block.settings.problem != blank -%}
+            <p class="rpt-stories__problem"><span class="rpt-stories__problem-tag">The challenge</span>{{ block.settings.problem }}</p>
+          {%- endif -%}
+
+          <blockquote class="rpt-stories__quote">{{ block.settings.quote }}</blockquote>
+
+          <figcaption class="rpt-stories__author">
+            {%- if block.settings.avatar != blank -%}
+              <img class="rpt-stories__avatar" src="{{ block.settings.avatar | image_url: width: 96 }}" alt="{{ block.settings.name | escape }}" loading="lazy" width="48" height="48">
+            {%- else -%}
+              <span class="rpt-stories__avatar rpt-stories__avatar--initial">{{ block.settings.name | slice: 0 }}</span>
+            {%- endif -%}
+            <span>
+              <span class="rpt-stories__name">{{ block.settings.name }}</span>
+              {%- if block.settings.detail != blank -%}<span class="rpt-stories__detail text-muted">{{ block.settings.detail }}</span>{%- endif -%}
+            </span>
+          </figcaption>
+        </figure>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.rpt-stories__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
+.rpt-stories__nav { display: flex; gap: 0.6rem; flex-shrink: 0; }
+.rpt-stories__arrow { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px;
+  border-radius: 50%; border: 1px solid var(--color-outline-variant); background: var(--color-surface-lowest);
+  color: var(--color-primary); transition: background 0.3s var(--ease), transform 0.3s var(--ease), border-color 0.3s var(--ease); }
+.rpt-stories__arrow:hover { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); transform: scale(1.06); }
+.rpt-stories__arrow:active { transform: scale(0.94); }
+.rpt-stories__arrow[data-slider-prev] svg { transform: rotate(180deg); }
+.rpt-stories__arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.rpt-stories__track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--gutter)) / var(--cols));
+  gap: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding-bottom: 0.5rem; margin-inline: calc(-1 * var(--margin-inline)); padding-inline: var(--margin-inline); cursor: grab; }
+.rpt-stories__track.is-dragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; }
+
+/* ===== Card — fixed, predictable dimensions ===== */
+.rpt-stories__card { position: relative; scroll-snap-align: start; display: flex; flex-direction: column; gap: 0.9rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: var(--radius-xl); overflow: hidden;
+  min-height: 420px; transition: transform var(--transition), box-shadow var(--transition); }
+.rpt-stories__card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+.rpt-stories__qmark { position: absolute; top: 1.1rem; right: 1.2rem; color: var(--color-primary); opacity: 0.14; }
+.rpt-stories__rating { display: flex; gap: 0.12rem; color: var(--color-outline-variant); }
+.rpt-stories__rating .is-on { color: var(--color-secondary-container); }
+.rpt-stories__rating .is-on svg { fill: currentColor; }
+
+.rpt-stories__problem { font-size: 0.92rem; color: var(--color-on-surface-variant); background: rgba(134,34,15,0.06);
+  padding: 0.85rem 1rem; border-radius: var(--radius); border-left: 3px solid var(--color-primary); margin: 0;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.rpt-stories__problem-tag { display: block; font-size: var(--text-label); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-primary); margin-bottom: 0.3rem; }
+
+.rpt-stories__quote { margin: 0; font-family: var(--font-display); font-size: 1.08rem; font-style: italic; line-height: 1.55; color: var(--color-on-surface);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+
+.rpt-stories__author { display: flex; align-items: center; gap: 0.85rem; margin-top: auto; padding-top: 0.5rem; }
+.rpt-stories__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.rpt-stories__avatar--initial { display: inline-flex; align-items: center; justify-content: center; background: rgba(134,34,15,0.12);
+  color: var(--color-primary); font-family: var(--font-display); font-size: 1.3rem; text-transform: uppercase; }
+.rpt-stories__name { display: block; font-family: var(--font-display); font-size: 1.05rem; color: var(--color-on-surface); }
+.rpt-stories__detail { display: block; font-size: 0.86rem; }
+
+/* ===== Entrance animation — one card at a time =====
+   Pure CSS, no JS/class-toggle dependency — plays automatically whenever
+   this markup renders (page load, and every re-render in the theme
+   editor), so it can't silently fail to trigger. animation-fill-mode:both
+   holds the hidden state through the delay, then holds the settled state
+   afterwards. Delay is staggered per card via --reveal-delay so they
+   appear one at a time instead of all at once. */
+.rpt-stories__card {
+  animation: rptStoryReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+@keyframes rptStoryReveal {
+  0%   { opacity: 0; transform: translateY(30px) scale(0.96); }
+  60%  { opacity: 1; transform: translateY(-4px) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpt-stories__card { animation: none; }
+}
+
+@media (max-width: 900px) { .rpt-stories__track { grid-auto-columns: 78%; } .rpt-stories__card { min-height: 400px; } }
+@media (max-width: 560px) { .rpt-stories__track { grid-auto-columns: 88%; } .rpt-stories__nav { display: none; } .rpt-stories__card { min-height: 380px; } }
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initSlider(scope) {
+    (scope || document).querySelectorAll('[data-rpt-slider]').forEach(function (root) {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+      var track = root.querySelector('[data-slider-track]');
+      var prev = root.querySelector('[data-slider-prev]');
+      var next = root.querySelector('[data-slider-next]');
+      if (!track) return;
+      function step() { var card = track.querySelector('.rpt-stories__card'); return card ? card.offsetWidth + parseInt(getComputedStyle(track).columnGap || 24, 10) : 320; }
+      function update() {
+        if (!prev || !next) return;
+        prev.disabled = track.scrollLeft < 8;
+        next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 8;
+      }
+      if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+      if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+      track.addEventListener('scroll', update, { passive: true });
+      update();
+
+      /* Drag-to-scroll (pointer) */
+      var down = false, startX = 0, startLeft = 0, moved = false;
+      track.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+      });
+      track.addEventListener('pointermove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) { moved = true; track.classList.add('is-dragging'); }
+        track.scrollLeft = startLeft - dx;
+      });
+      function end() { down = false; track.classList.remove('is-dragging'); update(); }
+      track.addEventListener('pointerup', end);
+      track.addEventListener('pointerleave', end);
+      track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initSlider(document); });
+  else initSlider(document);
+  document.addEventListener('shopify:section:load', function (e) { initSlider(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Report Testimonials",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "testimonials" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Real Stories" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "From Seekers Who Found Clarity" },
+    { "type": "textarea", "id": "lede", "label": "Lede", "default": "Real transformations from people who discovered their path through this report." },
+    { "type": "range", "id": "columns", "min": 2, "max": 4, "step": 1, "label": "Cards per view (desktop)", "default": 3 },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour", "default": "#fff0ee" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "story",
+      "name": "User Story",
+      "settings": [
+        { "type": "textarea", "id": "problem", "label": "The challenge (context)", "default": "I was at a career crossroads and didn't know which direction to take." },
+        { "type": "textarea", "id": "quote", "label": "Their story", "default": "The report pinpointed exactly what I'd been feeling and gave me a clear roadmap. Within two months of following the timing guidance, I landed a role that fits perfectly." },
+        { "type": "range", "id": "rating", "min": 0, "max": 5, "step": 1, "label": "Stars", "default": 5 },
+        { "type": "image_picker", "id": "avatar", "label": "Avatar (optional)" },
+        { "type": "text", "id": "name", "label": "Name", "default": "Ananya S." },
+        { "type": "text", "id": "detail", "label": "Detail", "default": "Career Report • Mumbai" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Report Testimonials",
+      "blocks": [
+        { "type": "story", "settings": { "problem": "I was at a career crossroads and didn't know which direction to take.", "quote": "The report pinpointed exactly what I'd been feeling and gave me a clear roadmap. Within two months of following the timing guidance, I landed a role that fits perfectly.", "name": "Ananya S.", "detail": "Career Report • Mumbai" } },
+        { "type": "story", "settings": { "problem": "My relationships kept falling into the same pattern and I couldn't understand why.", "quote": "Reading about my Venus placement and 7th house was like someone holding up a mirror. The remedies were simple but they genuinely shifted things. I feel much more at peace now.", "name": "Rohan M.", "detail": "Love Report • Bengaluru" } },
+        { "type": "story", "settings": { "problem": "I had a general sense that 'something is off' but couldn't articulate what it was.", "quote": "Beautifully written and deeply personal. It connected dots I'd never seen before and the soul-purpose section gave me words for something I've always felt.", "name": "Priya K.", "detail": "Soul Purpose Report • Delhi" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

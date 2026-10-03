@@ -1,0 +1,548 @@
+{%- comment -%}
+  The Hope Tarot — Why Trust Dr. Sneha Jain
+  ─────────────────────────────────────────────────────────────
+  1. Text card — now uses standard paragraphs via a rich text 
+     setting instead of a list of pointer blocks. Expanded to 
+     cover more space, with reduced empty margins.
+  2. Two marquee lanes below the card (L→R, then R→L), each with
+     its own speed. Images render bare.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign lane1_count = 0 -%}
+{%- assign lane2_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {%- when 'lane1_image' -%} {%- assign lane1_count = lane1_count | plus: 1 -%}
+    {%- when 'lane2_image' -%} {%- assign lane2_count = lane2_count | plus: 1 -%}
+  {%- endcase -%}
+{%- endfor -%}
+
+<section
+  id="tht-trs-{{ section.id }}"
+  class="tht-trs tht-arcana-section {{ section.settings.bg_class }}"
+  style="
+    --tht-trs-lane1-duration: {{ section.settings.lane1_speed }}s;
+    --tht-trs-lane2-duration: {{ section.settings.lane2_speed }}s;
+    --tht-trs-lane-height: {{ section.settings.lane_height }}px;
+    --tht-trs-lane-gap: {{ section.settings.lane_gap }}px;
+    --tht-trs-lane-ratio: {{ section.settings.lane_aspect_ratio }};
+  "
+>
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} ══════════ HEAD ══════════ {%- endcomment -%}
+    <div class="tht-trs__head tht-reveal" data-tht-reveal>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-trs__eyebrow">
+          <span class="tht-trs__eyebrow-line" aria-hidden="true"></span>
+          {{ section.settings.eyebrow }}
+        </p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-trs__title">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="tht-trs__sub">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} ══════════ TRUST CARD (PARAGRAPHS) ══════════ {%- endcomment -%}
+    {%- if section.settings.card_content != blank -%}
+      <div class="tht-trs__card tht-reveal" data-tht-reveal>
+        <div class="tht-trs__card-content">
+          {{ section.settings.card_content }}
+        </div>
+
+        {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+          <a class="tht-trs__cta" href="{{ section.settings.cta_link }}">
+            <span>{{ section.settings.cta_label }}</span>
+            <span class="tht-trs__cta-arrow" aria-hidden="true">→</span>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ══════════ LANES ══════════ {%- endcomment -%}
+    {%- if section.settings.lanes_caption != blank -%}
+      <p class="tht-trs__lanes-caption tht-reveal" data-tht-reveal>
+        {{ section.settings.lanes_caption }}
+      </p>
+    {%- endif -%}
+
+    {%- comment -%} ── Lane 1 : left → right ── {%- endcomment -%}
+    {%- if section.settings.show_lane1 and lane1_count > 0 -%}
+      <div class="tht-trs__lane tht-trs__lane--ltr tht-reveal" data-tht-reveal data-tht-lane>
+        <div class="tht-trs__lane-track">
+          {%- for pass in (1..2) -%}
+            <div class="tht-trs__lane-group" {% if pass == 2 %}aria-hidden="true"{% endif %}>
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'lane1_image' and block.settings.image != blank -%}
+                  {%- assign l1_alt = block.settings.image.alt -%}
+                  {%- if l1_alt == blank -%}{%- assign l1_alt = block.settings.caption -%}{%- endif -%}
+                  {%- if l1_alt == blank -%}{%- assign l1_alt = 'Credibility marker' -%}{%- endif -%}
+
+                  <div class="tht-trs__lane-item" {% if pass == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                    {{
+                      block.settings.image
+                      | image_url: width: 800
+                      | image_tag:
+                        class: 'tht-trs__lane-img',
+                        widths: '320, 480, 640, 800',
+                        sizes: '(min-width: 900px) 260px, 180px',
+                        loading: 'lazy',
+                        alt: l1_alt
+                    }}
+                    {%- if block.settings.caption != blank -%}
+                      <span class="tht-trs__lane-caption">{{ block.settings.caption }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ── Lane 2 : right → left ── {%- endcomment -%}
+    {%- if section.settings.show_lane2 and lane2_count > 0 -%}
+      <div class="tht-trs__lane tht-trs__lane--rtl tht-reveal" data-tht-reveal data-tht-lane>
+        <div class="tht-trs__lane-track">
+          {%- for pass in (1..2) -%}
+            <div class="tht-trs__lane-group" {% if pass == 2 %}aria-hidden="true"{% endif %}>
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'lane2_image' and block.settings.image != blank -%}
+                  {%- assign l2_alt = block.settings.image.alt -%}
+                  {%- if l2_alt == blank -%}{%- assign l2_alt = block.settings.caption -%}{%- endif -%}
+                  {%- if l2_alt == blank -%}{%- assign l2_alt = 'Credibility marker' -%}{%- endif -%}
+
+                  <div class="tht-trs__lane-item" {% if pass == 1 %}{{ block.shopify_attributes }}{% endif %}>
+                    {{
+                      block.settings.image
+                      | image_url: width: 800
+                      | image_tag:
+                        class: 'tht-trs__lane-img',
+                        widths: '320, 480, 640, 800',
+                        sizes: '(min-width: 900px) 260px, 180px',
+                        loading: 'lazy',
+                        alt: l2_alt
+                    }}
+                    {%- if block.settings.caption != blank -%}
+                      <span class="tht-trs__lane-caption">{{ block.settings.caption }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #tht-trs-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 4vw, 3.5rem) 0; /* Reduced external vertical spacing */
+  }
+
+  /* ═════════════════ HEAD ═════════════════ */
+  #tht-trs-{{ section.id }} .tht-trs__head {
+    text-align: center;
+    max-width: 44rem;
+    margin: 0 auto clamp(1.5rem, 3vw, 2.5rem); /* Reduced bottom margin */
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 0.9rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__eyebrow-line {
+    width: 28px;
+    height: 1px;
+    background: var(--tht-wine);
+    opacity: 0.55;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__title {
+    margin: 0 0 0.9rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__sub {
+    margin: 0 auto;
+    max-width: 32rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+
+  /* ═════════════════ TRUST CARD ═════════════════ */
+  #tht-trs-{{ section.id }} .tht-trs__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 54rem; /* Increased to cover more space horizontally */
+    margin: 0 auto clamp(1.5rem, 4vw, 2.5rem); /* Reduced vertical margin */
+    padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(158, 66, 89, 0.14);
+    border-radius: 18px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow:
+      0 30px 80px -30px rgba(43, 24, 29, 0.28),
+      0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  }
+
+  /* ───── Card Text Formatting ───── */
+  #tht-trs-{{ section.id }} .tht-trs__card-content {
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-body);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    text-align: left; /* Switch to left for easier paragraph reading */
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__card-content p { 
+    margin: 0 0 1.25rem; 
+  }
+  
+  #tht-trs-{{ section.id }} .tht-trs__card-content p:last-child { 
+    margin-bottom: 0; 
+  }
+
+  /* ───── Card CTA ───── */
+  #tht-trs-{{ section.id }} .tht-trs__cta {
+    display: inline-flex;
+    align-items: center;
+    align-self: center; /* Keeps button centered even if text is left-aligned */
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+    padding: 0.85rem 1.4rem;
+    background: var(--tht-wine);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+    transition: background 0.3s ease, transform 0.3s cubic-bezier(0.22,0.61,0.36,1), box-shadow 0.3s ease;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__cta:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -12px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__cta-arrow { transition: transform 0.3s ease; }
+  #tht-trs-{{ section.id }} .tht-trs__cta:hover .tht-trs__cta-arrow { transform: translateX(3px); }
+
+  /* ═════════════════ LANES ═════════════════ */
+  #tht-trs-{{ section.id }} .tht-trs__lanes-caption {
+    text-align: center;
+    margin: 0 auto 1.15rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane {
+    position: relative;
+    overflow: hidden;
+    padding: 0.5rem 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane + .tht-trs__lane {
+    margin-top: 1rem;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane-group {
+    display: flex;
+    gap: var(--tht-trs-lane-gap, 24px);
+    padding-right: var(--tht-trs-lane-gap, 24px);
+    flex: 0 0 auto;
+  }
+
+  /* ── Lane items — bare images, no card behind them ── */
+  #tht-trs-{{ section.id }} .tht-trs__lane-item {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane-img {
+    display: block;
+    height: clamp(150px, 32vw, var(--tht-trs-lane-height, 190px));
+    width: auto;
+    aspect-ratio: var(--tht-trs-lane-ratio, 3 / 4);
+    object-fit: cover;
+    border-radius: 14px;
+    filter: saturate(0.97);
+    box-shadow: 0 14px 30px -16px rgba(43, 24, 29, 0.28);
+    transition: filter 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane-item:hover .tht-trs__lane-img {
+    filter: saturate(1.05);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px -18px rgba(43, 24, 29, 0.36);
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane-caption {
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    max-width: 12rem;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* ── Animations ── */
+  #tht-trs-{{ section.id }} .tht-trs__lane--ltr .tht-trs__lane-track {
+    animation: tht-trs-ltr-{{ section.id }} var(--tht-trs-lane1-duration, 40s) linear infinite;
+  }
+
+  #tht-trs-{{ section.id }} .tht-trs__lane--rtl .tht-trs__lane-track {
+    animation: tht-trs-rtl-{{ section.id }} var(--tht-trs-lane2-duration, 40s) linear infinite;
+  }
+
+  @keyframes tht-trs-ltr-{{ section.id }} {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
+  }
+
+  @keyframes tht-trs-rtl-{{ section.id }} {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #tht-trs-{{ section.id }} .tht-trs__lane:hover .tht-trs__lane-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* ═════════════════ REVEAL ═════════════════ */
+  #tht-trs-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--tht-ease, ease), transform 0.8s var(--tht-ease, ease);
+  }
+  #tht-trs-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ═════════════════ MOBILE ═════════════════ */
+  @media (max-width: 720px) {
+    #tht-trs-{{ section.id }} .tht-trs__card {
+      max-width: none;
+    }
+
+    #tht-trs-{{ section.id }} .tht-trs__lane-caption {
+      font-size: 0.56rem;
+    }
+  }
+
+  /* ═════════════════ REDUCED MOTION ═════════════════ */
+  @media (prefers-reduced-motion: reduce) {
+    #tht-trs-{{ section.id }} .tht-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    #tht-trs-{{ section.id }} .tht-trs__lane-track {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    #tht-trs-{{ section.id }} .tht-trs__lane-group[aria-hidden="true"] {
+      display: none;
+    }
+
+    #tht-trs-{{ section.id }} .tht-trs__lane {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-trs-{{ section.id }}');
+    if (!root) return;
+
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 }).observe(el);
+    });
+
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame) {
+      if (!('IntersectionObserver' in window)) {
+        frame.classList.add('tht-in-view');
+      } else {
+        new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-in-view');
+            obs.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 }).observe(frame);
+      }
+    }
+
+    var lanes = root.querySelectorAll('[data-tht-lane] .tht-trs__lane-track');
+    document.addEventListener('visibilitychange', function () {
+      var state = document.hidden ? 'paused' : 'running';
+      lanes.forEach(function (t) { t.style.animationPlayState = state; });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Trust Section",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "max_blocks": 50,
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Why Trust Her" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Why You Should Trust Dr. Sneha Jain" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Before you book a reading with anyone, you deserve to know exactly who's on the other side of the conversation." },
+
+    { "type": "header", "content": "Trust card" },
+    {
+      "type": "richtext", "id": "card_content", "label": "Card content",
+      "default": "<p>The tarot space is full of promises. What follows are things I can actually prove — every one of them stands on paper, on record, or on the reputation of forty thousand clients who came before you.</p><p><strong>Two decades in the seat:</strong> Nineteen years of one-on-one readings — this isn't a side hustle or a weekend certification.</p><p><strong>PhD-verified, not just self-taught:</strong> A doctoral thesis in spiritual healing, backed by an M.Sc. in Biotechnology.</p>"
+    },
+
+    { "type": "header", "content": "Card CTA" },
+    { "type": "text", "id": "cta_label", "label": "Button text", "default": "Book a Reading" },
+    { "type": "url",  "id": "cta_link",  "label": "Button link" },
+
+    { "type": "header", "content": "Marquee lanes" },
+    { "type": "text", "id": "lanes_caption", "label": "Small caption above lanes", "default": "As seen, awarded, and trusted" },
+    {
+      "type": "range", "id": "lane_height", "label": "Image height", "min": 100, "max": 320, "step": 10, "default": 190, "unit": "px",
+      "info": "Applies to both lanes. Shrinks proportionally on small screens, down to a minimum of ~150px."
+    },
+    {
+      "type": "select", "id": "lane_aspect_ratio", "label": "Image shape",
+      "default": "3 / 4",
+      "options": [
+        { "value": "3 / 4", "label": "Portrait (3:4)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 3", "label": "Landscape (4:3)" },
+        { "value": "16 / 9", "label": "Wide (16:9)" }
+      ]
+    },
+    {
+      "type": "range", "id": "lane_gap", "label": "Gap between images", "min": 8, "max": 60, "step": 2, "default": 24, "unit": "px"
+    },
+
+    { "type": "header", "content": "Lane 1 — scrolls left to right" },
+    { "type": "checkbox", "id": "show_lane1", "label": "Show lane 1", "default": true },
+    {
+      "type": "range", "id": "lane1_speed", "label": "Cycle duration (lower = faster)", "min": 15, "max": 120, "step": 5, "default": 40, "unit": "s",
+      "info": "How many seconds one full loop takes. Lower is faster."
+    },
+
+    { "type": "header", "content": "Lane 2 — scrolls right to left" },
+    { "type": "checkbox", "id": "show_lane2", "label": "Show lane 2", "default": true },
+    {
+      "type": "range", "id": "lane2_speed", "label": "Cycle duration (lower = faster)", "min": 15, "max": 120, "step": 5, "default": 45, "unit": "s"
+    },
+
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "lane1_image",
+      "name": "Lane 1 image (L → R)",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "Award photo, press mention, event shot — anything that reinforces credibility." },
+        { "type": "text", "id": "caption", "label": "Caption (optional)", "info": "Small label shown below the image." }
+      ]
+    },
+    {
+      "type": "lane2_image",
+      "name": "Lane 2 image (R → L)",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "caption", "label": "Caption (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why Trust Her",
+      "blocks": []
+    }
+  ]
+}
+{% endschema %}

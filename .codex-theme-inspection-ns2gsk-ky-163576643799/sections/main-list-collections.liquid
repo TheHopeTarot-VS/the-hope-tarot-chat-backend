@@ -1,0 +1,41 @@
+{%- comment -%} All-collections directory. {%- endcomment -%}
+<section class="hth-collections">
+  {%- render 'page-hero', eyebrow: 'Explore', title: 'Collections' -%}
+  <div class="section" style="padding-block: clamp(32px,5vw,56px)">
+    <div class="container--wide">
+      <div class="hth-collections__grid">
+        {%- for collection in collections -%}
+          <a class="hth-collections__card card card--hover" href="{{ collection.url }}">
+            <div class="hth-collections__media">
+              {%- if collection.featured_image -%}
+                {%- render 'responsive-image', image: collection.featured_image, alt: collection.title, sizes: '(min-width:900px) 33vw, 100vw', class: 'hth-collections__img' -%}
+              {%- else -%}
+                <div class="media-placeholder">{% render 'icon', name: 'sparkle', size: 34 %}</div>
+              {%- endif -%}
+              <div class="hth-collections__overlay">
+                <h3 class="hth-collections__title u-title">{{ collection.title }}</h3>
+                <span class="hth-collections__count">{{ collection.products_count }} items</span>
+              </div>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-collections__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+.hth-collections__card { border-radius: var(--radius-lg); overflow: hidden; }
+.hth-collections__media { position: relative; aspect-ratio: 3/2; overflow: hidden; }
+.hth-collections__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--ease); }
+.hth-collections__card:hover .hth-collections__img { transform: scale(1.05); }
+.hth-collections__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.2rem; padding: 1.25rem; background: linear-gradient(0deg, rgba(36,25,22,0.7), transparent 60%); color: #fff; }
+.hth-collections__count { font-size: 0.85rem; opacity: 0.85; }
+@media (max-width: 900px) { .hth-collections__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .hth-collections__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "List Collections", "settings": [] }
+{% endschema %}

@@ -1,0 +1,255 @@
+{%- comment -%}
+  The Hope Tarot — persistent "One Free Question" widget.
+  A site-wide floating widget (static section, rendered from theme.liquid),
+  editable in the Theme Editor. Expanded by default; the visitor can minimize it
+  to a circular logo button that STAYS on screen (never disappears) and can be
+  re-expanded. A soft "sun-ray" pulse keeps drawing the eye to it. Auto-hidden on
+  the chat/reading pages. Responsive: on mobile it sits a little above the bottom.
+{%- endcomment -%}
+
+{%- liquid
+  assign raw_hide = section.settings.hidden_suffixes | default: 'chat,reading'
+  assign hide_list = raw_hide | replace: ' ', '' | split: ','
+  assign is_hidden = false
+  for suf in hide_list
+    if template.suffix == suf
+      assign is_hidden = true
+    endif
+  endfor
+-%}
+
+{%- unless is_hidden or section.settings.enable == false -%}
+  <div
+    id="tht-fq-{{ section.id }}"
+    class="tht-fq"
+    data-tht-fq
+    data-state="expanded"
+    data-start-min="{{ section.settings.start_minimized | default: false }}"
+  >
+    {%- comment -%} Sun-ray highlight (behind everything) {%- endcomment -%}
+    <span class="tht-fq__rays" aria-hidden="true"></span>
+
+    {%- comment -%} Minimized: circular logo button {%- endcomment -%}
+    <button type="button" class="tht-fq__orb" data-expand aria-label="{{ section.settings.heading | default: 'One Free Question' | escape }}">
+      <span class="tht-fq__pulse" aria-hidden="true"></span>
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 120 | image_tag: class: 'tht-fq__logo-img', loading: 'lazy', alt: '' }}
+      {%- else -%}
+        <svg class="tht-fq__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5 H20 a1.6 1.6 0 0 1 1.6 1.6 V14.9 a1.6 1.6 0 0 1 -1.6 1.6 H15 L12 20 L9 16.5 H4 a1.6 1.6 0 0 1 -1.6 -1.6 V6.1 A1.6 1.6 0 0 1 4 4.5 Z"/><circle cx="8" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10.6" r="1.1" fill="currentColor" stroke="none"/></svg>
+      {%- endif -%}
+    </button>
+
+    {%- comment -%} Expanded: the CTA card {%- endcomment -%}
+    <div class="tht-fq__card" role="dialog" aria-label="{{ section.settings.heading | default: 'One Free Question' | escape }}">
+      <button type="button" class="tht-fq__min" data-minimize aria-label="Minimize">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+
+      <span class="tht-fq__card-logo">
+        {%- if section.settings.logo != blank -%}
+          {{ section.settings.logo | image_url: width: 96 | image_tag: loading: 'lazy', alt: '' }}
+        {%- else -%}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5 H20 a1.6 1.6 0 0 1 1.6 1.6 V14.9 a1.6 1.6 0 0 1 -1.6 1.6 H15 L12 20 L9 16.5 H4 a1.6 1.6 0 0 1 -1.6 -1.6 V6.1 A1.6 1.6 0 0 1 4 4.5 Z"/><circle cx="8" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10.6" r="1.1" fill="currentColor" stroke="none"/></svg>
+        {%- endif -%}
+      </span>
+
+      {%- if section.settings.badge != blank -%}
+        <span class="tht-fq__badge">{{ section.settings.badge }}</span>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <span class="tht-fq__title">{{ section.settings.heading }}</span>
+      {%- endif -%}
+      {%- if section.settings.subtext != blank -%}
+        <span class="tht-fq__sub">{{ section.settings.subtext }}</span>
+      {%- endif -%}
+
+      <a class="tht-fq__btn" href="{{ section.settings.link | default: '/pages/chat' }}"
+        {% if section.settings.open_new_tab %}target="_blank" rel="noopener"{% endif %}>
+        {{ section.settings.button_text | default: 'Ask Now' }}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <style>
+    #tht-fq-{{ section.id }} {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 46;
+      --fq-wine: var(--tht-wine, #9e4259);
+      --fq-gold: #c9a657;
+    }
+
+    /* Sun-ray backdrop — slow rotating rays behind the widget */
+    #tht-fq-{{ section.id }} .tht-fq__rays {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 220px;
+      height: 220px;
+      transform: translate(35%, 35%);
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 0deg, rgba(201, 166, 87, 0.22) 0deg 4deg, transparent 4deg 16deg);
+      -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+      mask-image: radial-gradient(circle, #000 30%, transparent 68%);
+      animation: tht-fq-spin 22s linear infinite;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    @keyframes tht-fq-spin { to { transform: translate(35%, 35%) rotate(360deg); } }
+
+    /* State visibility */
+    #tht-fq-{{ section.id }} .tht-fq__orb { display: none; }
+    #tht-fq-{{ section.id }} .tht-fq__card { display: block; }
+    #tht-fq-{{ section.id }}[data-state="minimized"] .tht-fq__orb { display: grid; }
+    #tht-fq-{{ section.id }}[data-state="minimized"] .tht-fq__card { display: none; }
+
+    /* ── Orb (minimized) ── */
+    #tht-fq-{{ section.id }} .tht-fq__orb {
+      position: relative;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(140deg, var(--fq-wine) 0%, #7d2f45 100%);
+      box-shadow: 0 14px 30px -10px rgba(158, 66, 89, 0.6), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: transform 0.25s ease;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__orb:hover { transform: scale(1.06); }
+    #tht-fq-{{ section.id }} .tht-fq__logo { width: 30px; height: 30px; }
+    #tht-fq-{{ section.id }} .tht-fq__logo-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    /* Take the pulse rings OUT of the grid flow — otherwise the empty span
+       claims a grid cell and shoves the icon off-centre in the orb. */
+    #tht-fq-{{ section.id }} .tht-fq__pulse { position: absolute; inset: 0; pointer-events: none; }
+    #tht-fq-{{ section.id }} .tht-fq__pulse::before,
+    #tht-fq-{{ section.id }} .tht-fq__pulse::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid var(--fq-gold);
+      animation: tht-fq-pulse 2.6s ease-out infinite;
+      pointer-events: none;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__pulse::after { animation-delay: 1.3s; }
+    @keyframes tht-fq-pulse {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+
+    /* ── Card (expanded) ── */
+    #tht-fq-{{ section.id }} .tht-fq__card {
+      position: relative;
+      width: min(280px, calc(100vw - 36px));
+      padding: 1.4rem 1.1rem 1.1rem;
+      border-radius: 18px;
+      text-align: center;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f5 100%);
+      border: 1px solid rgba(158, 66, 89, 0.16);
+      box-shadow: 0 24px 54px -18px rgba(43, 24, 29, 0.4), 0 4px 14px -6px rgba(43, 24, 29, 0.12);
+      animation: tht-fq-in 0.35s ease;
+    }
+    @keyframes tht-fq-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+    #tht-fq-{{ section.id }} .tht-fq__min {
+      position: absolute; top: 8px; right: 8px;
+      display: grid; place-items: center;
+      width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+      cursor: pointer; color: #8a6b72; background: rgba(158, 66, 89, 0.08);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__min:hover { background: rgba(158, 66, 89, 0.16); color: #5b1e2f; }
+    #tht-fq-{{ section.id }} .tht-fq__card-logo {
+      display: grid; place-items: center;
+      width: 54px; height: 54px; margin: 0 auto 0.7rem;
+      border-radius: 50%; color: #fff;
+      background: linear-gradient(140deg, var(--fq-wine) 0%, #7d2f45 100%);
+      box-shadow: 0 8px 20px -8px rgba(158, 66, 89, 0.55);
+    }
+    #tht-fq-{{ section.id }} .tht-fq__card-logo svg { width: 27px; height: 27px; }
+    #tht-fq-{{ section.id }} .tht-fq__card-logo img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    #tht-fq-{{ section.id }} .tht-fq__badge {
+      display: inline-block; margin-bottom: 0.45rem; padding: 0.2rem 0.6rem; border-radius: 999px;
+      background: linear-gradient(135deg, #e7c56e, var(--fq-gold)); color: #3a1220;
+      font-family: var(--tht-font-label, sans-serif); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__title {
+      display: block; font-family: var(--tht-font-display, serif); font-size: 1.3rem; font-weight: 600; line-height: 1.15; color: #2b181d;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__sub {
+      display: block; margin-top: 0.35rem; font-family: var(--tht-font-body, sans-serif); font-size: 0.82rem; line-height: 1.45; color: #6b545a;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__btn {
+      display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+      margin-top: 0.95rem; padding: 0.66rem 1rem; border-radius: 999px; text-decoration: none;
+      background: linear-gradient(135deg, var(--fq-wine) 0%, #7d2f45 100%); color: #fff;
+      font-family: var(--tht-font-label, sans-serif); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #tht-fq-{{ section.id }} .tht-fq__btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -8px rgba(158, 66, 89, 0.6); }
+    #tht-fq-{{ section.id }} .tht-fq__btn:focus-visible,
+    #tht-fq-{{ section.id }} .tht-fq__orb:focus-visible { outline: 3px solid var(--fq-gold); outline-offset: 3px; }
+
+    /* Mobile — sit a little above the bottom, keep it compact */
+    @media screen and (max-width: 600px) {
+      #tht-fq-{{ section.id }} { right: 14px; bottom: 84px; }
+      #tht-fq-{{ section.id }} .tht-fq__card { width: min(255px, calc(100vw - 28px)); }
+      #tht-fq-{{ section.id }} .tht-fq__orb { width: 58px; height: 58px; margin-left: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #tht-fq-{{ section.id }} .tht-fq__rays,
+      #tht-fq-{{ section.id }} .tht-fq__pulse::before,
+      #tht-fq-{{ section.id }} .tht-fq__pulse::after,
+      #tht-fq-{{ section.id }} .tht-fq__card { animation: none; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      var el = document.getElementById('tht-fq-{{ section.id }}');
+      if (!el) return;
+      var KEY = 'tht_fq_state';
+      var minBtn = el.querySelector('[data-minimize]');
+      var orb = el.querySelector('[data-expand]');
+
+      // Expanded by default on first load; remember a minimize for the session.
+      try {
+        if (sessionStorage.getItem(KEY) === 'min' || el.getAttribute('data-start-min') === 'true') {
+          el.setAttribute('data-state', 'minimized');
+        }
+      } catch (e) {}
+
+      function set(state) {
+        el.setAttribute('data-state', state);
+        try { sessionStorage.setItem(KEY, state === 'minimized' ? 'min' : 'exp'); } catch (e) {}
+      }
+      if (minBtn) minBtn.addEventListener('click', function () { set('minimized'); });
+      if (orb) orb.addEventListener('click', function () { set('expanded'); });
+    })();
+  </script>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "THT Persistent CTA",
+  "settings": [
+    { "type": "checkbox", "id": "enable", "label": "Enable floating CTA", "default": true },
+    { "type": "paragraph", "content": "A floating 'One Free Question' widget on every page (except the pages listed below). Expanded by default; visitors can minimize it to a circular button that stays on screen." },
+    { "type": "image_picker", "id": "logo", "label": "Widget logo (optional)", "info": "Leave empty to use the built-in chat icon." },
+    { "type": "text", "id": "badge", "label": "Badge", "default": "Free · No Sign-up" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "One Free Question" },
+    { "type": "textarea", "id": "subtext", "label": "Subtext", "default": "Honest, personal tarot guidance from Dr. Sneha Jain." },
+    { "type": "text", "id": "button_text", "label": "Button text", "default": "Ask Now" },
+    { "type": "url", "id": "link", "label": "Button link", "info": "Point at your chat page." },
+    { "type": "checkbox", "id": "open_new_tab", "label": "Open in new tab", "default": false },
+    { "type": "header", "content": "Behaviour" },
+    { "type": "checkbox", "id": "start_minimized", "label": "Start minimized", "default": false },
+    { "type": "text", "id": "hidden_suffixes", "label": "Hide on template suffixes", "info": "Comma-separated template suffixes to hide the widget on. Default: chat,reading", "default": "chat,reading" }
+  ]
+}
+{% endschema %}

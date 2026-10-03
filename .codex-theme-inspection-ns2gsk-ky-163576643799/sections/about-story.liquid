@@ -1,0 +1,93 @@
+{%- comment -%}
+  Section: About Story — alternating editorial "chapters" (image + eyebrow +
+  heading + rich text), image side flips each row. Block-driven so the admin can
+  tell the brand story in as many chapters as they like.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="about-story section" id="{{ section.settings.anchor | default: 'story' }}">
+  <div class="container--wide">
+    {%- if section.settings.heading != blank -%}
+      {%- render 'section-heading', eyebrow: section.settings.eyebrow, heading: section.settings.heading, lede: section.settings.lede, align: 'center' -%}
+    {%- endif -%}
+
+    <div class="about-story__chapters">
+      {%- for block in section.blocks -%}
+        <div class="about-story__row {% cycle 'is-left', 'is-right' %} reveal" {{ block.shopify_attributes }}>
+          <div class="about-story__media">
+            {%- if block.settings.image != blank -%}
+              <img src="{{ block.settings.image | image_url: width: 900 }}"
+                   alt="{{ block.settings.image.alt | default: block.settings.heading | escape }}"
+                   width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}" loading="lazy">
+            {%- else -%}
+              <div class="media-placeholder" style="aspect-ratio:4/3">{%- render 'icon', name: block.settings.icon, size: 56 -%}</div>
+            {%- endif -%}
+          </div>
+          <div class="about-story__text">
+            {%- if block.settings.eyebrow != blank -%}<span class="eyebrow">{{ block.settings.eyebrow }}</span>{%- endif -%}
+            <h3 class="u-headline about-story__h">{{ block.settings.heading }}</h3>
+            <div class="about-story__body">{{ block.settings.body }}</div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.about-story__chapters { display: flex; flex-direction: column; gap: clamp(3rem, 7vw, 6rem); }
+.about-story__row { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.about-story__row.is-right .about-story__media { order: 2; }
+.about-story__media { border-radius: var(--radius-2xl); overflow: hidden; box-shadow: var(--shadow-md); }
+.about-story__media img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/3; transition: transform 1s var(--ease); }
+.about-story__row:hover .about-story__media img { transform: scale(1.04); }
+.about-story__h { color: var(--color-on-surface); margin: 0.6rem 0 1rem; }
+.about-story__body { color: var(--color-on-surface-variant); line-height: 1.7; }
+.about-story__body p { margin: 0 0 1rem; }
+.about-story__body p:last-child { margin-bottom: 0; }
+@media (max-width: 800px) {
+  .about-story__row, .about-story__row.is-right .about-story__media { grid-template-columns: 1fr; order: 0; }
+  .about-story__media { order: -1 !important; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "About Story",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "story" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Section heading" },
+    { "type": "textarea", "id": "lede", "label": "Lede" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour", "default": "#ffffff" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding top", "default": 96 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "label": "Padding bottom", "default": 96 }
+  ],
+  "blocks": [
+    { "type": "chapter", "name": "Chapter", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "select", "id": "icon", "label": "Placeholder icon", "options": [
+        { "value": "sparkle", "label": "Sparkle" }, { "value": "lotus", "label": "Lotus" },
+        { "value": "compass", "label": "Compass" }, { "value": "planet", "label": "Planet" },
+        { "value": "moon", "label": "Moon" }, { "value": "heart", "label": "Heart" } ], "default": "sparkle" },
+      { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Genesis" },
+      { "type": "text", "id": "heading", "label": "Heading", "default": "Where It Began" },
+      { "type": "richtext", "id": "body", "label": "Body", "default": "<p>Tell this chapter of your story here.</p>" }
+    ] }
+  ],
+  "presets": [
+    { "name": "About Story", "settings": { "eyebrow": "Our Journey", "heading": "The Story Behind TheHopeTarot" }, "blocks": [
+      { "type": "chapter", "settings": { "eyebrow": "Genesis", "heading": "Rooted in Authentic Vedic Tradition", "body": "<p>TheHopeTarot began with a simple frustration: astrology online had become vague, generic and auto-generated. We believed the ancient sciences deserved better — real charts, real interpretation, real care.</p><p>Drawing on classical Vedic astrology, tarot and numerology, we set out to make timeless wisdom feel personal again — calculated from your exact details and explained in language that actually helps.</p>" } },
+      { "type": "chapter", "settings": { "eyebrow": "Our Approach", "heading": "Every Reading, Personally Guided", "body": "<p>No two charts are alike, so no two of our reports are either. Each one is prepared from your precise birth details and reviewed by our astrologers before it reaches you — never spat out by a template.</p><p>We pair that rigour with warmth. You get clarity you can act on, honest timing, and practical remedies — not fear, jargon or empty predictions.</p>" } }
+    ] }
+  ]
+}
+{% endschema %}

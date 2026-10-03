@@ -1,0 +1,45 @@
+{%- comment -%}
+  responsive-image.liquid — one place for all <img> output.
+  Emits a lazy-loaded, srcset-backed image with width/height (no layout shift),
+  or a branded placeholder when the admin hasn't uploaded an image yet.
+  Params:
+    image      (image)   Shopify image object                — optional
+    alt        (string)  alt text (falls back to image.alt)  — optional
+    sizes      (string)  CSS sizes attr (default '100vw')
+    loading    (string)  'lazy' (default) | 'eager'
+    fetchpriority (string) e.g. 'high' for LCP images        — optional
+    class      (string)  extra class on the <img>
+    placeholder(string)  Shopify placeholder name for empty state (default 'image')
+{%- endcomment -%}
+
+{%- liquid
+  assign img_sizes = sizes | default: '100vw'
+  assign img_loading = loading | default: 'lazy'
+  assign img_alt = alt | default: image.alt | default: ''
+  assign ph = placeholder | default: 'image'
+-%}
+
+{%- if image != blank -%}
+  <img
+    src="{{ image | image_url: width: 1200 }}"
+    srcset="
+      {{ image | image_url: width: 320 }} 320w,
+      {{ image | image_url: width: 480 }} 480w,
+      {{ image | image_url: width: 640 }} 640w,
+      {{ image | image_url: width: 800 }} 800w,
+      {{ image | image_url: width: 1000 }} 1000w,
+      {{ image | image_url: width: 1200 }} 1200w,
+      {{ image | image_url: width: 1600 }} 1600w"
+    sizes="{{ img_sizes }}"
+    width="{{ image.width }}"
+    height="{{ image.height }}"
+    alt="{{ img_alt | escape }}"
+    loading="{{ img_loading }}"
+    decoding="async"
+    {% if fetchpriority %}fetchpriority="{{ fetchpriority }}"{% endif %}
+    class="{{ class }}">
+{%- else -%}
+  <div class="media-placeholder {{ class }}" role="img" aria-label="{{ img_alt | default: 'Placeholder image' | escape }}">
+    {{ ph | placeholder_svg_tag: 'placeholder-svg' }}
+  </div>
+{%- endif -%}

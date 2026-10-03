@@ -1,0 +1,585 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "report-hero",
+      "settings": {
+        "anchor": "report-hero",
+        "eyebrow": "",
+        "heading": "Kaal Sarp And Manglik Dosh",
+        "description": "A straight answer, first: present or absent for both Kaal Sarp and Manglik dosha — then how it forms in your chart and what truly helps.",
+        "rating": "",
+        "rating_count": "",
+        "price": "₹999",
+        "original_price": "₹1,999",
+        "discount_label": "50% OFF",
+        "fields_note": "",
+        "cta_label": "Get My Report",
+        "cta_link": "",
+        "secondary_label": "Gift to a Friend",
+        "secondary_link": "",
+        "show_scroll_cue": true,
+        "background_video_url": "",
+        "overlay_opacity": 55,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "trust": {
+      "type": "report-trust-bar",
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "label": "Kaal Sarp Verdict"
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "label": "Manglik Verdict"
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "label": "Cancellation Factors"
+          }
+        },
+        "f4": {
+          "type": "feature",
+          "settings": {
+            "label": "Targeted Remedies"
+          }
+        },
+        "t1": {
+          "type": "tag",
+          "settings": {
+            "icon": "heart",
+            "label": "Love"
+          }
+        },
+        "t2": {
+          "type": "tag",
+          "settings": {
+            "icon": "users",
+            "label": "Family"
+          }
+        },
+        "t3": {
+          "type": "tag",
+          "settings": {
+            "icon": "award",
+            "label": "Career"
+          }
+        },
+        "t4": {
+          "type": "tag",
+          "settings": {
+            "icon": "shield",
+            "label": "Health"
+          }
+        },
+        "t5": {
+          "type": "tag",
+          "settings": {
+            "icon": "star",
+            "label": "Wealth"
+          }
+        },
+        "t6": {
+          "type": "tag",
+          "settings": {
+            "icon": "sparkle",
+            "label": "Purpose"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6"
+      ],
+      "settings": {
+        "anchor": "trust",
+        "astrologer_name": "Dr. Sneha Jain",
+        "heading": "Everything You Need, In One Report",
+        "subheading": "Get personalized insights across every area of your reading.",
+        "background": "",
+        "padding_top": 24,
+        "padding_bottom": 12
+      }
+    },
+    "why_buy": {
+      "type": "report-why-buy",
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "title": "Kaal Sarp Verdict",
+            "text": "Whether all 7 planets fall between Rahu and Ketu — and which of 12 types."
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "title": "Manglik Verdict",
+            "text": "Mars placement checked against classical Manglik rules."
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "title": "Cancellation Factors",
+            "text": "Any factors that soften or cancel a dosha."
+          }
+        },
+        "f4": {
+          "type": "feature",
+          "settings": {
+            "title": "Targeted Remedies",
+            "text": "Specific supports where a dosha is confirmed."
+          }
+        },
+        "f5": {
+          "type": "feature",
+          "settings": {
+            "title": "Personalised Remedies",
+            "text": "Practical remedies and lucky levers matched to your reading, where relevant."
+          }
+        },
+        "i1": {
+          "type": "inside",
+          "settings": {
+            "title": "Two Clear Verdicts",
+            "text": "Kaal Sarp and Manglik: present or absent, first."
+          }
+        },
+        "i2": {
+          "type": "inside",
+          "settings": {
+            "title": "How It Forms",
+            "text": "The exact placements in your chart."
+          }
+        },
+        "i3": {
+          "type": "inside",
+          "settings": {
+            "title": "Sub-Type Detail",
+            "text": "Which of the classical types applies."
+          }
+        },
+        "i4": {
+          "type": "inside",
+          "settings": {
+            "title": "Area Impact",
+            "text": "Where a present dosha tends to show."
+          }
+        },
+        "i5": {
+          "type": "inside",
+          "settings": {
+            "title": "Remedies",
+            "text": "Only what's relevant to your chart."
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5"
+      ],
+      "settings": {
+        "anchor": "why-buy",
+        "eyebrow": "Value & Deliverables",
+        "heading": "Two Verdicts, Zero Guesswork",
+        "lede": "A personalized reading designed to help you understand your strengths, challenges, opportunities, and the important phases ahead.",
+        "image_card_icon": "shield",
+        "image_card_kicker": "Your Journey",
+        "image_card_heading": "Understand Your Life More Deeply",
+        "image_card_paragraph": "Every chart tells a story. Yours begins with the exact moment you took your first breath — when the planets settled into place above you and quietly began shaping who you are, and who you're becoming.",
+        "features_kicker": "Included",
+        "features_title": "What's Inside Your Report",
+        "inside_eyebrow": "",
+        "inside_title": "Who Can Benefit From The Fortune Report",
+        "inside_cta_label": "Order Now",
+        "inside_cta_link": "",
+        "areas_title": "Life Areas Covered",
+        "background": "",
+        "padding_top": 48,
+        "padding_bottom": 48
+      }
+    },
+    "who": {
+      "type": "report-who-should-buy",
+      "blocks": {
+        "reason_tzcK4U": {
+          "type": "reason",
+          "settings": {
+            "icon": "compass",
+            "label": "No More Guesswork",
+            "description": "Every choice you put off while unsure gets made for you by circumstance instead. This report gives you a clear read on your path, so you can decide with confidence."
+          }
+        },
+        "r4": {
+          "type": "reason",
+          "settings": {
+            "icon": "star",
+            "label": "A Real Plan, Not Just Predictions",
+            "description": "You don't just get told what might happen — you get practical, doable next steps and remedies you can actually follow."
+          }
+        }
+      },
+      "block_order": [
+        "reason_tzcK4U",
+        "r4"
+      ],
+      "settings": {
+        "anchor": "why-it-matters",
+        "eyebrow": "Why It Matters",
+        "heading": "The Difference This Report Makes",
+        "lede": "Most big decisions get made with half the picture. This report fills in the other half — so you act on clarity, not chance.",
+        "badge_one_icon": "star",
+        "badge_one_text": "Mapped to your exact birth chart",
+        "badge_two_icon": "heart",
+        "badge_two_text": "Real timing, not vague horoscopes",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "purchase_flow": {
+      "type": "report-purchase-flow",
+      "blocks": {
+        "p1": {
+          "type": "step",
+          "settings": {
+            "title": "Submit Your Details",
+            "description": "Your name, date of birth, exact time, place of birth and gender."
+          }
+        },
+        "p2": {
+          "type": "step",
+          "settings": {
+            "title": "Secure Checkout",
+            "description": "Complete the payment through our encrypted, secure gateway."
+          }
+        },
+        "p3": {
+          "type": "step",
+          "settings": {
+            "title": "Get Your Report",
+            "description": "Receive your personalised report on WhatsApp & email within 24–48 hours."
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "anchor": "how-to-buy",
+        "eyebrow": "Simple 3-Step Process",
+        "heading": "Your Journey to Clarity",
+        "subheading": "A simple process to unlock your cosmic blueprint.",
+        "cta_label": "Get My Report",
+        "cta_link": "#report-hero",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "testimonials": {
+      "type": "report-testimonials",
+      "blocks": {
+        "t1": {
+          "type": "story",
+          "settings": {
+            "problem": "I'd been told I was \"Manglik\" and panicked for years.",
+            "quote": "The verdict was clear and calm — and it explained cancellation factors nobody had mentioned. Huge relief.",
+            "rating": 5,
+            "name": "Ritu S.",
+            "detail": "Kaal Sarp And Manglik Dosh • Kanpur"
+          }
+        },
+        "t2": {
+          "type": "story",
+          "settings": {
+            "problem": "Family pressure over Kaal Sarp was stressing me out.",
+            "quote": "One clear report, present-or-absent first. It settled the whole conversation.",
+            "rating": 5,
+            "name": "Vivek M.",
+            "detail": "Kaal Sarp And Manglik Dosh • Gwalior"
+          }
+        },
+        "t3": {
+          "type": "story",
+          "settings": {
+            "problem": "I just wanted a straight answer.",
+            "quote": "That's exactly what I got — no jargon, no fear-mongering.",
+            "rating": 5,
+            "name": "Ayesha K.",
+            "detail": "Kaal Sarp And Manglik Dosh • Bareilly"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "anchor": "testimonials",
+        "eyebrow": "Real Stories",
+        "heading": "From Seekers Who Found Clarity",
+        "lede": "Real transformations from people who read the Kaal Sarp And Manglik Dosh.",
+        "columns": 3,
+        "background": "#fff0ee",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "media": {
+      "type": "report-media-authority",
+      "blocks": {
+        "m1": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "YouTube",
+            "title": "Understanding Your Birth Chart",
+            "subtitle": "A beginner's guide to Vedic astrology",
+            "link": "",
+            "external": true
+          }
+        },
+        "m2": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "Blog",
+            "title": "How Dasha Periods Shape Your Life",
+            "subtitle": "Why timing matters in your chart",
+            "link": "",
+            "external": true
+          }
+        },
+        "m3": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "Podcast",
+            "title": "The Power of Personalised Remedies",
+            "subtitle": "Why generic advice doesn't work",
+            "link": "",
+            "external": true
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "settings": {
+        "anchor": "media",
+        "eyebrow": "In the Spotlight",
+        "heading": "Learn More from Our Channel",
+        "lede": "Guided readings, teachings and cosmic insights — straight from Dr. Sneha Jain.",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "Will this report just scare me?",
+            "answer": "<p>No. We lead with the answer — a calm present/absent verdict for each dosha — before any explanation. If a dosha is present, we show how it forms in your chart, its realistic impact, and specific remedies. If it's absent, you'll know clearly.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "What details do I need to provide?",
+            "answer": "<p>Your name, date of birth, time of birth, place of birth and gender. Manglik rules are gender-specific in classical texts, so gender matters here.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Most reports are hand-prepared and delivered on WhatsApp and email within <strong>24–48 hours</strong>. You get a beautifully designed PDF plus a digital copy you can return to any time.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "What if I don't know my exact birth time?",
+            "answer": "<p>You can still order. We use a noon chart with a clearly marked accuracy note. House-dependent details (like precise timing) are sharper with an exact time, so add it if you can find it — but you're never blocked from continuing.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How personalised is it really?",
+            "answer": "<p>Completely. The Kaal Sarp And Manglik Dosh is calculated from your unique details — no two reports are alike. Every insight and remedy is specific to you, never auto-generated boilerplate.</p>"
+          }
+        },
+        "q6": {
+          "type": "faq",
+          "settings": {
+            "question": "What format will I receive?",
+            "answer": "<p>A polished PDF delivered to your WhatsApp and email, designed to read cleanly on both phone and desktop, plus a digital copy in your account.</p>"
+          }
+        },
+        "q7": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>Yes — 100%. Your birth details and contact number are used only to prepare and deliver your report, and are never shared. Your phone number is simply the delivery channel.</p>"
+          }
+        },
+        "q8": {
+          "type": "faq",
+          "settings": {
+            "question": "Does a dosha mean something bad will happen?",
+            "answer": "<p>Not at all. Many charts have a dosha and live full, happy lives — cancellation factors often soften them. This report gives you a clear, grounded read rather than fear.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Common Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything you need to know about the Kaal Sarp And Manglik Dosh before ordering.",
+        "support_label": "Still have questions?",
+        "support_link": "#consultation",
+        "background": "#fff0ee",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "more_reports": {
+      "type": "report-more-reports",
+      "blocks": {
+        "h1": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Personalized",
+            "chip_color": "#6b4f9e",
+            "heading": "Built Around You",
+            "description": "Every reading is generated from your exact details — no two reports are ever the same."
+          }
+        },
+        "h2": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Clear & Simple",
+            "chip_color": "#c1592b",
+            "heading": "Nothing Lost in Translation",
+            "description": "We skip the jargon and explain what your reading actually means for daily life."
+          }
+        },
+        "h3": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Actionable",
+            "chip_color": "#3f7d5c",
+            "heading": "Guidance You Can Use",
+            "description": "Every section closes with practical next steps, not just observations."
+          }
+        },
+        "h4": {
+          "type": "highlight",
+          "settings": {
+            "chip_label": "Trusted",
+            "chip_color": "#b8862e",
+            "heading": "Reviewed by Experts",
+            "description": "Personally prepared and reviewed by Dr. Sneha Jain's team — never auto-generated."
+          }
+        }
+      },
+      "block_order": [
+        "h1",
+        "h2",
+        "h3",
+        "h4"
+      ],
+      "settings": {
+        "anchor": "highlights",
+        "eyebrow": "Why Choose Us",
+        "heading": "Why This Report",
+        "lede": "",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "final_cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "calendar",
+        "eyebrow": "Want to go deeper?",
+        "heading": "Seeking Deeper Clarity?",
+        "description": "Sometimes, the stars require a conversation. Connect directly with Dr. Sneha Jain for a personalised reading.",
+        "cta_label": "Book a 1-on-1 Consultation",
+        "cta_link": "/pages/consultation",
+        "secondary_label": "Chat on WhatsApp",
+        "secondary_link": "",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 120,
+        "padding_bottom": 120
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "trust",
+    "why_buy",
+    "who",
+    "purchase_flow",
+    "testimonials",
+    "media",
+    "faq",
+    "more_reports",
+    "final_cta"
+  ]
+}

@@ -1,0 +1,295 @@
+{%- comment -%}
+  Section: Calculators Hub (#6)
+  A directory grid that links out to every calculator / free tool. This is an
+  index — not a lead form. Each tile is a block (icon, title, description, link).
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-hub section" id="{{ section.settings.anchor | default: 'calculators' }}">
+  <div class="container--wide">
+    {%- render 'section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        lede: section.settings.lede,
+        align: 'center',
+        divider: section.settings.show_divider -%}
+
+    <div class="hth-hub__grid">
+      {%- for block in section.blocks -%}
+        <a class="hth-hub__tile card card--hover reveal"
+           href="{{ block.settings.link | default: '#' }}"
+           style="--reveal-delay:{{ forloop.index0 | modulo: 4 | times: 70 }}ms"
+           {% if block.settings.external %}target="_blank" rel="noopener"{% endif %}
+           {{ block.shopify_attributes }}>
+          <span class="hth-hub__icon">{% render 'card-icon', icon_image: block.settings.icon_image, icon_name: block.settings.icon, svg_size: 26, img_size: 30, alt: block.settings.title %}</span>
+          <span class="hth-hub__meta">
+            <span class="hth-hub__title">{{ block.settings.title }}</span>
+            {%- if block.settings.description != blank -%}<span class="hth-hub__desc text-muted">{{ block.settings.description }}</span>{%- endif -%}
+          </span>
+          <span class="hth-hub__go" aria-hidden="true">{% render 'icon', name: 'arrow-right', size: 18 %}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-hub__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); }
+.hth-hub__tile { flex-direction: row; align-items: center; gap: 1rem; padding: 1.25rem 1.4rem; border-radius: var(--radius-lg); background: var(--color-surface-lowest); border: 1px solid var(--color-outline-variant); }
+.hth-hub__tile:hover { border-color: var(--color-primary); }
+.hth-hub__icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius); background: rgba(134,34,15,0.08); color: var(--color-primary); flex-shrink: 0; transition: background var(--transition); }
+.hth-hub__tile:hover .hth-hub__icon { background: rgba(134,34,15,0.15); }
+.hth-hub__meta { display: flex; flex-direction: column; gap: 0.15rem; flex: 1; min-width: 0; }
+.hth-hub__title { font-family: var(--font-display); font-size: 1.1rem; color: var(--color-on-surface); }
+.hth-hub__desc { font-size: 0.9rem; line-height: 1.4; }
+.hth-hub__go { color: var(--color-primary); opacity: 0.4; transition: opacity var(--transition), transform var(--transition); flex-shrink: 0; }
+.hth-hub__tile:hover .hth-hub__go { opacity: 1; transform: translateX(3px); }
+@media (max-width: 860px) { .hth-hub__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .hth-hub__grid { grid-template-columns: 1fr; } }
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Calculators Hub",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "calculators"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Free tools"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Calculators & Free Tools"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Every free calculator in one place — explore what the numbers and stars reveal."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "Show celestial divider",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tool",
+      "name": "Calculator",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "calculator",
+              "label": "Calculator"
+            },
+            {
+              "value": "moon",
+              "label": "Moon"
+            },
+            {
+              "value": "sun",
+              "label": "Sun"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "gem",
+              "label": "Gem"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "planet",
+              "label": "Planet"
+            },
+            {
+              "value": "chart-pie",
+              "label": "Chart"
+            },
+            {
+              "value": "compass",
+              "label": "Compass"
+            },
+            {
+              "value": "document",
+              "label": "Report"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "lotus",
+              "label": "Lotus"
+            }
+          ],
+          "default": "calculator"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon image (optional)",
+          "info": "If set, this image replaces the icon above for this card."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Kundli / Birth Chart"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Generate your Vedic birth chart"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "external",
+          "label": "Open in new tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Calculators Hub",
+      "blocks": [
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "planet",
+            "title": "Kundli / Birth Chart",
+            "description": "Generate your Vedic birth chart"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "heart",
+            "title": "Love Compatibility",
+            "description": "Guna Milan & synastry"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "moon",
+            "title": "Nakshatra Finder",
+            "description": "Discover your birth star"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "sun",
+            "title": "Rashi / Moon Sign",
+            "description": "Find your Vedic moon sign"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "gem",
+            "title": "Lucky Gemstone",
+            "description": "Your ideal stone & metal"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "clock",
+            "title": "Mangal Dosha",
+            "description": "Check for Manglik status"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "chart-pie",
+            "title": "Dasha Periods",
+            "description": "Vimshottari planetary timeline"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "calculator",
+            "title": "Numerology",
+            "description": "Life-path & destiny numbers"
+          }
+        },
+        {
+          "type": "tool",
+          "settings": {
+            "icon": "star",
+            "title": "Sun Sign",
+            "description": "Your Western zodiac sign"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

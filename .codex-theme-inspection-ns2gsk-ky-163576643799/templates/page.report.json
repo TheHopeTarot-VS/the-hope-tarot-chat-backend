@@ -1,0 +1,536 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "report-hero",
+      "settings": {
+        "anchor": "report-hero",
+        "eyebrow": "Premium Report",
+        "heading": "Premium Personalized Kundli",
+        "description": "A complete, easy-to-read map of your life's path, natural strengths and true potential — built from your exact birth chart with Dasha timing, Lal Kitab remedies and numerology.",
+        "rating": "",
+        "rating_count": "",
+        "price": "₹1,499",
+        "original_price": "₹2,999",
+        "discount_label": "50% OFF",
+        "fields_note": "Name · DOB · Time · Place · Gender · 100% private",
+        "cta_label": "Get My Report",
+        "cta_link": "",
+        "secondary_label": "Gift to a Friend",
+        "secondary_link": "",
+        "show_scroll_cue": true,
+        "background_video_url": "",
+        "overlay_opacity": 55,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "trust": {
+      "type": "report-trust-bar",
+      "blocks": {
+        "tag_xxCzYR": {
+          "type": "tag",
+          "settings": {
+            "icon": "heart",
+            "label": "Marriage"
+          }
+        },
+        "feature_gjmcE9": {
+          "type": "feature",
+          "settings": {
+            "icon_image": "shopify://shop_images/Screenshot_2026-07-21_10205o2.png",
+            "label": "Personalized Insights"
+          }
+        }
+      },
+      "block_order": [
+        "tag_xxCzYR",
+        "feature_gjmcE9"
+      ],
+      "settings": {
+        "anchor": "trust",
+        "astrologer_name": "",
+        "heading": "Everything You Need To Know, In One Report",
+        "subheading": "Get personalized insights across all areas of your life",
+        "background": "",
+        "padding_top": 24,
+        "padding_bottom": 12
+      }
+    },
+    "why_buy": {
+      "type": "report-why-buy",
+      "blocks": {
+        "f1": {
+          "type": "feature",
+          "settings": {
+            "title": "D1 (Lagna) Birth Chart",
+            "text": "Your complete Vedic chart with planetary positions and house placements."
+          }
+        },
+        "f2": {
+          "type": "feature",
+          "settings": {
+            "title": "Dasha Period Timeline",
+            "text": "Current and upcoming planetary periods, and what each one brings."
+          }
+        },
+        "f3": {
+          "type": "feature",
+          "settings": {
+            "title": "Lal Kitab Remedies",
+            "text": "Simple, behaviour-based remedies mapped to your chart."
+          }
+        },
+        "f4": {
+          "type": "feature",
+          "settings": {
+            "title": "Numerology Snapshot",
+            "text": "Mulank, Bhagyank and Name Number with your strengths and gaps."
+          }
+        },
+        "i1": {
+          "type": "inside",
+          "settings": {
+            "title": "Your Birth Chart",
+            "text": "A precise North-Indian diamond chart from your exact birth details."
+          }
+        },
+        "i2": {
+          "type": "inside",
+          "settings": {
+            "title": "Planet & House Table",
+            "text": "Every planet's sign, house and strength, laid out clearly."
+          }
+        },
+        "i3": {
+          "type": "inside",
+          "settings": {
+            "title": "Life-Area Predictions",
+            "text": "Career, marriage, health and finance, each in its own section."
+          }
+        },
+        "i4": {
+          "type": "inside",
+          "settings": {
+            "title": "Dasha & Timing",
+            "text": "The planetary periods shaping your next chapters."
+          }
+        },
+        "i5": {
+          "type": "inside",
+          "settings": {
+            "title": "Remedies & Gemstones",
+            "text": "Personalised gemstone, Rudraksha and mantra guidance."
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5"
+      ],
+      "settings": {
+        "anchor": "why-buy",
+        "eyebrow": "Value & Deliverables",
+        "heading": "Your Life, Fully Mapped",
+        "lede": "Clarity you can act on — here's exactly what your report does, and everything it includes.",
+        "image_card_icon": "compass",
+        "image_card_image": "shopify://shop_images/images_5.jpg",
+        "image_card_kicker": "",
+        "image_card_heading": "",
+        "image_card_paragraph": "Every chart tells a story. Yours begins with the exact moment you took your first breath, when the planets froze in place above you and quietly began shaping who you are and who you're becoming.",
+        "features_kicker": "Included",
+        "features_title": "What Is Premium Personalized Kundli",
+        "inside_eyebrow": "",
+        "inside_title": "Inside Your Report",
+        "inside_image": "shopify://shop_images/images_5.jpg",
+        "inside_cta_label": "Order Now",
+        "inside_cta_link": "",
+        "areas_title": "Life Areas Covered",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "who": {
+      "type": "report-who-should-buy",
+      "blocks": {
+        "reason_QkqBee": {
+          "type": "reason",
+          "settings": {
+            "icon": "lotus",
+            "label": "No More Guesswork",
+            "description": "Every choice you put off while unsure gets made for you by circumstance instead. This report gives you a clear read on your path, so you can decide with confidence."
+          }
+        },
+        "reason_DPAyXj": {
+          "type": "reason",
+          "settings": {
+            "icon": "compass",
+            "label": "No More Guesswork",
+            "description": "Every choice you put off while unsure gets made for you by circumstance instead. This report gives you a clear read on your path, so you can decide with confidence."
+          }
+        }
+      },
+      "block_order": [
+        "reason_QkqBee",
+        "reason_DPAyXj"
+      ],
+      "settings": {
+        "anchor": "who",
+        "eyebrow": "Made For You",
+        "heading": "Why This Report Is Important For You",
+        "lede": "If any of these sound like you, this reading will meet you exactly where you are.",
+        "badge_one_icon": "star",
+        "badge_one_text": "Mapped to your exact birth chart",
+        "badge_two_icon": "heart",
+        "badge_two_text": "Real, not vague horoscopes",
+        "background": "",
+        "padding_top": 48,
+        "padding_bottom": 80
+      }
+    },
+    "testimonials": {
+      "type": "report-testimonials",
+      "blocks": {
+        "t1": {
+          "type": "story",
+          "settings": {
+            "problem": "I felt directionless in my late twenties and couldn't explain why.",
+            "quote": "The Dasha timeline showed exactly why the last few years felt heavy — and what's finally opening up. It gave me language for my own life.",
+            "rating": 5,
+            "name": "Ananya S.",
+            "detail": "Premium Personalized Kundli • Mumbai"
+          }
+        },
+        "t2": {
+          "type": "story",
+          "settings": {
+            "problem": "I wanted one place that pulled my whole chart together.",
+            "quote": "Everything was here — chart, remedies, numerology — in plain English. The remedies were simple enough that I actually do them.",
+            "rating": 5,
+            "name": "Rohan M.",
+            "detail": "Premium Personalized Kundli • Bengaluru"
+          }
+        },
+        "t3": {
+          "type": "story",
+          "settings": {
+            "problem": "I was skeptical it would just be generic astrology.",
+            "quote": "It was uncannily specific. It read like someone genuinely studied my chart, not a template.",
+            "rating": 5,
+            "name": "Priya K.",
+            "detail": "Premium Personalized Kundli • Delhi"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "disabled": true,
+      "settings": {
+        "anchor": "testimonials",
+        "eyebrow": "Real Stories",
+        "heading": "From Seekers Who Found Clarity",
+        "lede": "Real transformations from people who read the Premium Personalized Kundli.",
+        "columns": 3,
+        "background": "#fff0ee",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "purchase_flow": {
+      "type": "report-purchase-flow",
+      "blocks": {
+        "step_eBGh3w": {
+          "type": "step",
+          "settings": {
+            "icon_image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+            "title": "Submit Your Details",
+            "description": "Enter your birth details (name, place, time)."
+          }
+        },
+        "step_Yn8g96": {
+          "type": "step",
+          "settings": {
+            "title": "We Analyze Your Details",
+            "description": "Your information is sent to our Astrologer."
+          }
+        },
+        "step_GrVJ9w": {
+          "type": "step",
+          "settings": {
+            "title": "Submit Your Details",
+            "description": "A personalized report is delivered to you."
+          }
+        }
+      },
+      "block_order": [
+        "step_eBGh3w",
+        "step_Yn8g96",
+        "step_GrVJ9w"
+      ],
+      "settings": {
+        "anchor": "how-to-buy",
+        "eyebrow": "",
+        "heading": "How To Get Your Personalized Report",
+        "subheading": "A simple process to unlock your cosmic blueprint.",
+        "cta_label": "Get My Report",
+        "cta_link": "",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "more_reports": {
+      "type": "report-more-reports",
+      "blocks": {
+        "highlight_MJaC8y": {
+          "type": "highlight",
+          "settings": {
+            "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+            "chip_label": "",
+            "chip_color": "",
+            "heading": "Personalized Couple Kundli",
+            "description": ""
+          }
+        },
+        "highlight_L7XRR8": {
+          "type": "highlight",
+          "settings": {
+            "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+            "chip_label": "",
+            "chip_color": "",
+            "heading": "Fortune Report",
+            "description": ""
+          }
+        },
+        "highlight_beT8Qg": {
+          "type": "highlight",
+          "settings": {
+            "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+            "chip_label": "",
+            "chip_color": "",
+            "heading": "Love Report",
+            "description": ""
+          }
+        },
+        "highlight_n6dqn3": {
+          "type": "highlight",
+          "settings": {
+            "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+            "chip_label": "",
+            "chip_color": "",
+            "heading": "Kaal Sarp And Manglik Dosh",
+            "description": ""
+          }
+        }
+      },
+      "block_order": [
+        "highlight_MJaC8y",
+        "highlight_L7XRR8",
+        "highlight_beT8Qg",
+        "highlight_n6dqn3"
+      ],
+      "settings": {
+        "anchor": "more-reports",
+        "eyebrow": "Continue Your Journey",
+        "heading": "Explore More Reports",
+        "lede": "",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "banner_TUHAPH": {
+      "type": "banner",
+      "name": "Banner",
+      "settings": {
+        "anchor": "banner",
+        "image": "shopify://shop_images/person-fishing-on-the-beach-is-silhouetted-at-sunset.jpg",
+        "alt": "Special offer",
+        "link": "",
+        "external": false,
+        "overlay_eyebrow": "",
+        "overlay_text": "Get Your Personalized Guidance, At Once",
+        "button_label": "Buy Bundle",
+        "text_position": "left",
+        "background": "",
+        "padding_top": 24,
+        "padding_bottom": 24
+      }
+    },
+    "media": {
+      "type": "report-media-authority",
+      "blocks": {
+        "m1": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "YouTube",
+            "title": "Understanding Your Birth Chart",
+            "subtitle": "A beginner's guide to Vedic astrology",
+            "link": "",
+            "external": true
+          }
+        },
+        "m2": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "Blog",
+            "title": "How Dasha Periods Shape Your Life",
+            "subtitle": "Why timing matters in your chart",
+            "link": "",
+            "external": true
+          }
+        },
+        "m3": {
+          "type": "media",
+          "settings": {
+            "video_url": "",
+            "chip": "Podcast",
+            "title": "The Power of Personalised Remedies",
+            "subtitle": "Why generic advice doesn't work",
+            "link": "",
+            "external": true
+          }
+        }
+      },
+      "block_order": [
+        "m1",
+        "m2",
+        "m3"
+      ],
+      "settings": {
+        "anchor": "media",
+        "eyebrow": "",
+        "heading": "Learn More from Our Channel",
+        "lede": "Guided readings, teachings and cosmic insights — straight from Dr. Sneha Jain.",
+        "background": "",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "faq": {
+      "type": "report-faq",
+      "blocks": {
+        "q1": {
+          "type": "faq",
+          "settings": {
+            "question": "How accurate is the Premium Personalized Kundli?",
+            "answer": "<p>It's grounded in authentic Vedic methods and personally reviewed by Dr. Sneha Jain's team. We use your exact birth details for precise D1 chart calculation, Dasha analysis and Lal Kitab remedy mapping — never generic content.</p>"
+          }
+        },
+        "q2": {
+          "type": "faq",
+          "settings": {
+            "question": "What details do I need to provide?",
+            "answer": "<p>Your full name, date of birth, time of birth, place of birth, gender and phone number. If you don't know your exact time, we use a noon chart with a visible accuracy note.</p>"
+          }
+        },
+        "q3": {
+          "type": "faq",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "<p>Most reports are hand-prepared and delivered on WhatsApp and email within <strong>24–48 hours</strong>. You get a beautifully designed PDF plus a digital copy you can return to any time.</p>"
+          }
+        },
+        "q4": {
+          "type": "faq",
+          "settings": {
+            "question": "What if I don't know my exact birth time?",
+            "answer": "<p>You can still order. We use a noon chart with a clearly marked accuracy note. House-dependent details (like precise timing) are sharper with an exact time, so add it if you can find it — but you're never blocked from continuing.</p>"
+          }
+        },
+        "q5": {
+          "type": "faq",
+          "settings": {
+            "question": "How personalised is it really?",
+            "answer": "<p>Completely. The Premium Personalized Kundli is calculated from your unique details — no two reports are alike. Every insight and remedy is specific to you, never auto-generated boilerplate.</p>"
+          }
+        },
+        "q6": {
+          "type": "faq",
+          "settings": {
+            "question": "What format will I receive?",
+            "answer": "<p>A polished PDF delivered to your WhatsApp and email, designed to read cleanly on both phone and desktop, plus a digital copy in your account.</p>"
+          }
+        },
+        "q7": {
+          "type": "faq",
+          "settings": {
+            "question": "Is my information private?",
+            "answer": "<p>Yes — 100%. Your birth details and contact number are used only to prepare and deliver your report, and are never shared. Your phone number is simply the delivery channel.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7"
+      ],
+      "settings": {
+        "anchor": "faq",
+        "eyebrow": "Common Questions",
+        "heading": "Frequently Asked Questions",
+        "body": "Everything you need to know about the Premium Personalized Kundli before ordering.",
+        "support_label": "Still have questions?",
+        "support_link": "#consultation",
+        "background": "#fff0ee",
+        "padding_top": 80,
+        "padding_bottom": 80
+      }
+    },
+    "final_cta": {
+      "type": "report-final-cta",
+      "settings": {
+        "anchor": "consultation",
+        "icon": "calendar",
+        "eyebrow": "Want to go deeper?",
+        "heading": "Seeking Deeper Clarity?",
+        "description": "Sometimes, the stars require a conversation. Connect directly with Dr. Sneha Jain for a personalised reading.",
+        "cta_label": "Book a 1-on-1 Consultation",
+        "cta_link": "/pages/consultation",
+        "secondary_label": "Chat on WhatsApp",
+        "secondary_link": "",
+        "trust_note": "Trusted by 10,000+ seekers · 100% private & confidential",
+        "padding_top": 120,
+        "padding_bottom": 120
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "trust",
+    "why_buy",
+    "who",
+    "testimonials",
+    "purchase_flow",
+    "more_reports",
+    "banner_TUHAPH",
+    "media",
+    "faq",
+    "final_cta"
+  ]
+}

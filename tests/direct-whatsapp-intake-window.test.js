@@ -21,6 +21,22 @@ const state = {
   onLeadUpdate: null,
 };
 
+function completeResolverOutput(value) {
+  if (!value) return value;
+  const hasQuestion = Boolean(String(value.question || '').trim());
+  return {
+    name: '',
+    dob: '',
+    decision: hasQuestion ? 'one_concern' : 'no_question',
+    question: '',
+    concern: hasQuestion ? 'general life concern' : '',
+    subject: hasQuestion ? 'user' : '',
+    direction: hasQuestion ? 'requested guidance' : '',
+    excluded_concerns: [],
+    ...value,
+  };
+}
+
 function reset() {
   state.sessions.clear();
   state.leads.clear();
@@ -49,6 +65,7 @@ class Query {
   update(patch) { this.operation = 'update'; this.patch = patch; return this; }
   eq(field, value) { this.filters.push((row) => row[field] === value); return this; }
   lte(field, value) { this.filters.push((row) => String(row[field] || '') <= String(value)); return this; }
+  lt(field, value) { this.filters.push((row) => String(row[field] || '') < String(value)); return this; }
   in(field, values) { this.filters.push((row) => values.includes(row[field])); return this; }
   order() { return this; }
   limit(value) { this.max = value; return this; }
@@ -127,7 +144,7 @@ mock.module('../lib/claude.js', {
       const input = messages?.[0]?.content || '';
       state.extractInputs.push(input);
       if (state.onExtract) await state.onExtract();
-      return JSON.stringify(state.extracted);
+      return JSON.stringify(completeResolverOutput(state.extracted));
     },
   },
 });
@@ -165,6 +182,24 @@ const {
 function makeDue() {
   state.sessions.get(TAIL).updated_at = new Date(Date.now() - 6 * 60_000).toISOString();
 }
+
+test('punctuated greeting never starts the five-minute intake or calls either LLM', { concurrency: false }, async () => {
+  reset();
+
+  const buffered = await bufferDirectContact({
+    phone: PHONE,
+    text: '?Hii',
+    messageId: 'm-punctuated-greeting',
+  });
+  const finalized = await finalizeDueDirectIntakes({ reason: 'test-punctuated-greeting', budgetMs: 38_000 });
+
+  assert.equal(buffered.action, 'awaiting_info');
+  assert.equal(finalized.due, 0);
+  assert.equal(state.extractInputs.length, 0);
+  assert.equal(state.generated.length, 0);
+  assert.equal(state.leads.size, 0);
+  assert.equal(state.thankYous.length, 0);
+});
 
 test('separate details are buffered, combined, and finalized only after five quiet minutes', { concurrency: false }, async () => {
   reset();
@@ -223,6 +258,66 @@ test('name and DOB without a verified question send no thank-you and use no read
   assert.equal(state.leads.size, 0);
   assert.equal(state.thankYous.length, 0);
   assert.equal(state.generated.length, 0);
+});
+
+test('authoritative no_question cannot be revived by raw service or ad text', { concurrency: false }, async () => {
+  const invalidMessages = [
+    'Do you offer online consultations?',
+    'HiHello! Can I get more info on this?',
+    'नमस्ते! क्या मुझे इस बारे में और पता चल सकता है?',
+    'And it’s 2:05pm now. Can we have a call at 3pm sharp?',
+    'Kya aap meri madad kr skte ho',
+    'Kya aap meri help krengi?',
+    'My son is 8 years old.',
+    'Mera bhi kar dijiye taro card reading paise nai mere paas abi dene ko',
+  ];
+
+  for (const [index, message] of invalidMessages.entries()) {
+    reset();
+    state.extracted = {
+      name: '', dob: '', decision: 'no_question', question: '', concern: '',
+      subject: '', direction: '', excluded_concerns: [],
+    };
+    await bufferDirectContact({ phone: PHONE, text: message, messageId: `m-invalid-${index}` });
+    const session = state.sessions.get(TAIL);
+    if (session.status === 'collecting') {
+      makeDue();
+      const result = await finalizeDueDirectIntakes({ reason: `test-authoritative-${index}`, budgetMs: 38_000 });
+      assert.deepEqual(result.actions, ['awaiting_real_question'], message);
+    }
+    assert.equal(state.leads.size, 0, message);
+    assert.equal(state.thankYous.length, 0, message);
+    assert.equal(state.generated.length, 0, message);
+  }
+});
+
+test('classifier-selected real concern wins over surrounding service boilerplate', { concurrency: false }, async () => {
+  reset();
+  state.extracted = {
+    name: 'Jaideep',
+    dob: '2002-12-30',
+    decision: 'one_concern',
+    question: 'careear kaisa rahay ga',
+    concern: 'career',
+    subject: 'user career',
+    direction: 'future outlook',
+    excluded_concerns: [],
+  };
+  await bufferDirectContact({
+    phone: PHONE,
+    text: 'Do you offer online consultations?\nJaideep 30.12.2002 careear kaisa rahay ga',
+    messageId: 'm-service-plus-career',
+  });
+  makeDue();
+
+  const result = await finalizeDueDirectIntakes({ reason: 'test-service-plus-career', budgetMs: 38_000 });
+
+  assert.equal(result.finalized, 1);
+  const lead = state.leads.get(state.insertedLeadIds[0]);
+  assert.equal(lead.question, 'careear kaisa rahay ga');
+  assert.equal(lead.star_matches.selected_concern, 'career');
+  assert.equal(state.thankYous.length, 1);
+  assert.equal(state.generated.length, 1);
 });
 
 test('a new user bubble during extraction invalidates the claim and creates no lead', { concurrency: false }, async () => {
@@ -329,4 +424,57 @@ test('legacy contaminated lead is repaired after the window without repeating it
   assert.equal(state.leads.get(leadId).reading_status, 'pending');
   assert.equal(state.thankYous.length, 0);
   assert.equal(state.generated.length, 1);
+});
+
+test('multiple concerns are reduced to the first coherent concern before every downstream step', { concurrency: false }, async () => {
+  reset();
+  state.extracted = {
+    name: 'Deepika',
+    dob: '',
+    decision: 'multiple_concerns',
+    question: 'Mera ghar kab banega?',
+    concern: 'property',
+    subject: 'user home',
+    direction: 'completion timing',
+    excluded_concerns: ['relationship reconciliation'],
+  };
+
+  await bufferDirectContact({
+    phone: PHONE,
+    text: 'Mera ghar kab banega, aur Satyam se breakup hua hai, kya woh wapas aayega?',
+    messageId: 'm-multiple',
+  });
+  makeDue();
+  const result = await finalizeDueDirectIntakes({ reason: 'test-multiple', budgetMs: 38_000 });
+
+  assert.equal(result.finalized, 1);
+  const lead = state.leads.get(state.insertedLeadIds[0]);
+  // Verbatim: the customer's exact words for the first concern (they wrote a
+  // comma after "banega", not a "?"), so no model-added "?" reaches the reading.
+  assert.equal(lead.question, 'Mera ghar kab banega');
+  assert.equal(lead.star_matches.selected_concern, 'property');
+  assert.deepEqual(lead.star_matches.excluded_concerns, ['relationship reconciliation']);
+  assert.equal(state.generated.length, 1);
+  assert.equal(state.generated[0].question, 'Mera ghar kab banega');
+  assert.equal(state.generated[0].concern, 'property');
+  assert.equal(state.thankYous.length, 1);
+});
+
+test('resolver failure preserves the buffer for retry and sends nothing', { concurrency: false }, async () => {
+  reset();
+  state.extracted = null;
+  await bufferDirectContact({
+    phone: PHONE,
+    text: 'Will my career improve?',
+    messageId: 'm-resolver-failure',
+  });
+  makeDue();
+
+  const result = await finalizeDueDirectIntakes({ reason: 'test-resolver-failure', budgetMs: 38_000 });
+
+  assert.deepEqual(result.actions, ['resolver_failed_retry']);
+  assert.equal(state.sessions.get(TAIL).status, 'collecting');
+  assert.equal(state.leads.size, 0);
+  assert.equal(state.thankYous.length, 0);
+  assert.equal(state.generated.length, 0);
 });

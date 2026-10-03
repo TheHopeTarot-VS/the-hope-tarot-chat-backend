@@ -1,0 +1,240 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "contact-form": {
+      "type": "tht-contact-form",
+      "blocks": {
+        "t1": {
+          "type": "topic",
+          "settings": {
+            "label": "Book a Reading"
+          }
+        },
+        "t2": {
+          "type": "topic",
+          "settings": {
+            "label": "Media & Press"
+          }
+        },
+        "t3": {
+          "type": "topic",
+          "settings": {
+            "label": "Collaboration"
+          }
+        },
+        "t4": {
+          "type": "topic",
+          "settings": {
+            "label": "General Question"
+          }
+        },
+        "t5": {
+          "type": "topic",
+          "settings": {
+            "label": "Something Else"
+          }
+        },
+        "e1": {
+          "type": "expect_point",
+          "settings": {
+            "title": "Response time",
+            "description": "Within 24 hours, usually sooner."
+          }
+        },
+        "e2": {
+          "type": "expect_point",
+          "settings": {
+            "title": "Time zone",
+            "description": "Based in Delhi (IST) — Dr. Sneha read clients across every time zone, so don't let the hour stop you from writing."
+          }
+        },
+        "e3": {
+          "type": "expect_point",
+          "settings": {
+            "title": "In a hurry?",
+            "description": "WhatsApp is checked more often than email — use the button below for anything time-sensitive."
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "settings": {
+        "eyebrow": "Write It Out",
+        "heading": "Send a Message",
+        "subheading": "If it's easier to write it all out, use the form below — I'll follow up by email or WhatsApp, whichever you gave me.",
+        "name_label": "Your name",
+        "email_label": "Email",
+        "phone_label": "Phone / WhatsApp",
+        "reason_label": "What's this about?",
+        "message_label": "Your message",
+        "submit_label": "Send Message",
+        "success_title": "Got it — thank you.",
+        "success_body": "I'll reply within a day. If it's time-sensitive, message me on WhatsApp in the meantime.",
+        "side_heading": "What Happens Next",
+        "whatsapp_link": "https://wa.me/918377947737",
+        "whatsapp_label": "Message me directly",
+        "bg_class": "tht-bg-dim"
+      }
+    },
+    "contact_free_cta": {
+      "type": "tht-contact-free-cta",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "",
+        "heading": "Looking for an Immediate Answer?",
+        "description": "Claim your One Free Question online right now to draw your tarot cards and receive instant guidance.",
+        "button_label": "Ask Your Free Question Now",
+        "redirect_url": "https://thehopetarot.in/pages/chat",
+        "show_particles": true
+      }
+    },
+    "contact-hero": {
+      "type": "tht-contact-hero",
+      "blocks": {
+        "m-whatsapp": {
+          "type": "method",
+          "settings": {
+            "platform": "whatsapp",
+            "label": "WhatsApp-call",
+            "value": "+91 83779 47737",
+            "link": "https://wa.me/918377947737",
+            "button_text": "Contact Now",
+            "highlight": true,
+            "highlight_label": "Fastest reply"
+          }
+        },
+        "m-email": {
+          "type": "method",
+          "settings": {
+            "platform": "email",
+            "label": "Email",
+            "value": "thehopetarot08@gmail.com",
+            "link": "mailto:the.hope.tarot.vs@gmail.com",
+            "button_text": "Send an Email",
+            "highlight": false,
+            "highlight_label": "Fastest reply"
+          }
+        },
+        "m-instagram": {
+          "type": "method",
+          "settings": {
+            "platform": "instagram",
+            "label": "Instagram",
+            "value": "@thehopetarot",
+            "link": "https://www.instagram.com/thehopetarot/",
+            "button_text": "Follow Along",
+            "highlight": false,
+            "highlight_label": "Fastest reply"
+          }
+        }
+      },
+      "block_order": [
+        "m-whatsapp",
+        "m-email",
+        "m-instagram"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "However You'd Like To Reach Me",
+        "subheading": "WhatsApp, email, or the form below — pick whatever's easiest.",
+        "bg_class": "tht-bg-parchment"
+      }
+    },
+    "contact-faq": {
+      "type": "tht-contact-faq",
+      "blocks": {
+        "f1": {
+          "type": "faq",
+          "settings": {
+            "question": "How quickly will I hear back?",
+            "answer": "<p>I personally read every message and reply within 24 hours — usually much sooner on WhatsApp.</p>"
+          }
+        },
+        "f2": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you read online, in person, or both?",
+            "answer": "<p>Both. Most clients read with me online over video or WhatsApp; in-person sessions are available in Delhi by appointment.</p>"
+          }
+        },
+        "f3": {
+          "type": "faq",
+          "settings": {
+            "question": "How much does a reading cost?",
+            "answer": "<p>Readings start at ₹4,500. The exact format and price depend on what you're asking about — I'll confirm before we book anything.</p>"
+          }
+        },
+        "f4": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I book from outside India?",
+            "answer": "<p>Yes — I've read for clients in 75+ countries, entirely online. Time zones are never a real obstacle.</p>"
+          }
+        },
+        "f5": {
+          "type": "faq",
+          "settings": {
+            "question": "What if I need to reschedule?",
+            "answer": "<p>Just message me on WhatsApp as early as you can — I keep this flexible for genuine conflicts.</p>"
+          }
+        },
+        "f6": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you only do tarot, or other readings too?",
+            "answer": "<p>Tarot and oracle are the core of my work, alongside face reading, crystal healing, and Reiki — I'll recommend what actually fits your question rather than upselling you.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6"
+      ],
+      "settings": {
+        "eyebrow": "Common Questions",
+        "heading": "Before You Reach Out",
+        "subheading": "Quick answers — if yours isn't here, just ask in the form above.",
+        "bg_class": "tht-bg-parchment"
+      }
+    },
+    "free_claim_popup": {
+      "type": "tht-free-claim-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "",
+        "heading": "Claim Your One Free Question",
+        "subheading": "Get honest, instant guidance from Dr. Sneha Jain. Ask your free tarot question now!",
+        "button_label": "Claim Free Question",
+        "redirect_url": "https://thehopetarot.in/pages/chat"
+      }
+    }
+  },
+  "order": [
+    "contact-form",
+    "contact_free_cta",
+    "contact-hero",
+    "contact-faq",
+    "free_claim_popup"
+  ]
+}

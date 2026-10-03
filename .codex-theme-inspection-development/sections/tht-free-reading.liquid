@@ -1,0 +1,396 @@
+<section
+  id="tht-free-reading-{{ section.id }}"
+  class="tht-arcana-section tht-bg-velvet"
+>
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-section-head tht-center tht-reveal" data-tht-reveal="{{ section.id }}">
+      <p class="tht-eyebrow" style="justify-content:center;">
+        <span class="tht-ornament">✿</span>
+        <span class="tht-divider"></span>
+        {{ section.settings.eyebrow }}
+      </p>
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.description != blank -%}
+        <p class="tht-dek">{{ section.settings.description }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Draw cards row {%- endcomment -%}
+    <div class="tht-draw-row tht-stagger" id="tht-draw-row-{{ section.id }}" data-tht-reveal="{{ section.id }}">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'tarot_card' -%}
+          <div class="tht-draw-card" {{ block.shopify_attributes }}>
+            <div class="tht-draw-inner">
+              <div class="tht-draw-face tht-draw-front">
+                <div class="tht-draw-glyph">
+                  {%- render 'tht-icons', icon: block.settings.icon -%}
+                </div>
+                <span>{{ block.settings.label }}</span>
+              </div>
+              <div class="tht-draw-face tht-draw-back">
+                <p>{{ block.settings.message }}</p>
+                {%- if block.settings.link != blank -%}
+                  <a href="{{ block.settings.link }}" target="_blank" rel="noopener">{{ block.settings.link_text }} →</a>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <p class="tht-draw-hint">{{ section.settings.hint_text }}</p>
+
+    {%- comment -%} Mini steps {%- endcomment -%}
+    <div class="tht-mini-steps">
+      <div class="tht-mini-step"><span class="tht-mini-n">1</span>Ask</div>
+      <div class="tht-mini-step"><span class="tht-mini-n">2</span>Draw</div>
+      <div class="tht-mini-step"><span class="tht-mini-n">3</span>Receive</div>
+    </div>
+
+    {%- if section.settings.cta_link != blank -%}
+      <div style="text-align:center; margin-top:2.2rem;">
+        <a class="tht-btn tht-btn-primary" href="{{ section.settings.cta_link }}">{{ section.settings.cta_text }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  /* --- Draw row ---------------------------------------------------------- */
+  #tht-free-reading-{{ section.id }} .tht-draw-row {
+    display: flex;
+    gap: 1.3rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 2.6rem 0 .5rem;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-card {
+    width: 128px;
+    height: 186px;
+    perspective: 1100px;
+    cursor: pointer;
+    position: relative;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform .8s var(--tht-ease);
+    transform-style: preserve-3d;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-card.tht-flipped .tht-draw-inner {
+    transform: rotateY(180deg);
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 8px;
+    border: 1px solid rgba(158,66,89,.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.1rem;
+    text-align: center;
+    gap: .5rem;
+    box-shadow: 0 8px 20px -8px rgba(158,66,89,.15);
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-front {
+    background: linear-gradient(155deg, #fff, var(--tht-parchment-dim));
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-glyph {
+    width: 30px;
+    height: 30px;
+    color: var(--tht-wine);
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-glyph svg {
+    width: 100%;
+    height: 100%;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-front span {
+    font-family: var(--tht-font-label);
+    font-size: .6rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--tht-ink-on-light-soft);
+    font-weight: 600;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-back {
+    background: linear-gradient(155deg, var(--tht-wine), #6b2738);
+    transform: rotateY(180deg);
+    border-color: transparent;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-back p {
+    font-size: .76rem;
+    line-height: 1.45;
+    color: var(--tht-parchment);
+    margin: 0;
+  }
+  #tht-free-reading-{{ section.id }} .tht-draw-back a {
+    font-family: var(--tht-font-label);
+    font-size: .58rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--tht-gilt-bright);
+    border-bottom: 1px solid rgba(232,203,130,.5);
+    padding-bottom: 2px;
+  }
+
+  /* Hint text */
+  #tht-free-reading-{{ section.id }} .tht-draw-hint {
+    font-family: var(--tht-font-label);
+    font-size: .64rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--tht-wine);
+    text-align: center;
+    margin-top: 1.4rem;
+    font-weight: 600;
+  }
+
+  /* Mini steps */
+  #tht-free-reading-{{ section.id }} .tht-mini-steps {
+    display: flex;
+    justify-content: center;
+    gap: 2.6rem;
+    margin-top: 2.6rem;
+    flex-wrap: wrap;
+  }
+  #tht-free-reading-{{ section.id }} .tht-mini-step {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    font-family: var(--tht-font-label);
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--tht-ink-on-light-soft);
+    font-weight: 600;
+  }
+  #tht-free-reading-{{ section.id }} .tht-mini-n {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--tht-wine);
+    color: var(--tht-wine);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--tht-font-display);
+    font-size: .9rem;
+    flex-shrink: 0;
+    background: rgba(255,255,255,.5);
+  }
+
+  /* Sparkle particles */
+  #tht-free-reading-{{ section.id }} .tht-sparkle-particle {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--tht-wine-bright);
+    pointer-events: none;
+    z-index: 20;
+    left: 50%;
+    top: 50%;
+  }
+
+  @media (max-width: 560px) {
+    #tht-free-reading-{{ section.id }} .tht-draw-card { width: 100px; height: 150px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tht-free-reading-{{ section.id }} .tht-draw-inner { transition: none; }
+  }
+</style>
+
+<script>
+  (function() {
+    var sectionId = {{ section.id | json }};
+    var root = document.getElementById('tht-free-reading-' + sectionId);
+    if (!root) return;
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Reveal observers */
+    root.querySelectorAll('.tht-reveal, .tht-stagger').forEach(function(el) {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) { entry.target.classList.add('tht-visible'); obs.unobserve(entry.target); }
+        });
+      }, { threshold: 0.15 });
+      obs.observe(el);
+    });
+
+    /* Frame corners */
+    var frame = root.querySelector('[data-tht-frame="' + sectionId + '"]');
+    if (frame) {
+      var frameObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) { entry.target.classList.add('tht-in-view'); frameObs.unobserve(entry.target); }
+        });
+      }, { threshold: 0.2 });
+      frameObs.observe(frame);
+    }
+
+    /* Petal particles */
+    var starsEl = root.querySelector('[data-tht-stars="' + sectionId + '"]');
+    if (starsEl && !reduceMotion) {
+      for (var i = 0; i < 24; i++) {
+        var s = document.createElement('span');
+        s.style.left = (Math.random() * 100) + '%';
+        s.style.top = (Math.random() * 100) + '%';
+        s.style.animationDelay = (Math.random() * 8) + 's';
+        starsEl.appendChild(s);
+      }
+    }
+
+    /* Card flip */
+    root.querySelectorAll('.tht-draw-card').forEach(function(card) {
+      card.addEventListener('click', function(e) {
+        if (e.target.closest('a')) return;
+        var justFlipped = !card.classList.contains('tht-flipped');
+        card.classList.toggle('tht-flipped');
+        if (justFlipped && !reduceMotion) burstSparkles(card);
+      });
+    });
+
+    function burstSparkles(card) {
+      for (var i = 0; i < 10; i++) {
+        var p = document.createElement('span');
+        p.className = 'tht-sparkle-particle';
+        card.appendChild(p);
+        var angle = Math.random() * Math.PI * 2;
+        var dist = 40 + Math.random() * 40;
+        var dx = Math.cos(angle) * dist;
+        var dy = Math.sin(angle) * dist;
+        if (p.animate) {
+          p.animate([
+            { transform: 'translate(-50%,-50%) translate(0,0)', opacity: 1 },
+            { transform: 'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }
+          ], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.22,.61,.36,1)' });
+        }
+        (function(el) { setTimeout(function() { el.remove(); }, 1100); })(p);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Free Reading",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Free Reading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Draw a card, feel the clarity"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "In the last five years, Dr. Sneha has personally answered more than 5,00,000 questions at no cost. Draw a card below for a small taste of what a reading feels like, then send her your real question on WhatsApp."
+    },
+    {
+      "type": "text",
+      "id": "hint_text",
+      "label": "Hint text",
+      "default": "Tap a card to reveal your message"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA button text",
+      "default": "Ask Your Free Question"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tarot_card",
+      "name": "Tarot Card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Card icon",
+          "options": [
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "star", "label": "Star" },
+            { "value": "wheel", "label": "Wheel" },
+            { "value": "moon", "label": "Moon" },
+            { "value": "cup", "label": "Cup" },
+            { "value": "pentacle", "label": "Pentacle" }
+          ],
+          "default": "sparkle"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Card name",
+          "default": "The Fool"
+        },
+        {
+          "type": "textarea",
+          "id": "message",
+          "label": "Card message",
+          "default": "A new beginning is closer than you think. Trust the next step."
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Back link text",
+          "default": "Ask Dr. Sneha"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Back link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Free Reading",
+      "blocks": [
+        { "type": "tarot_card", "settings": { "icon": "sparkle", "label": "The Fool", "message": "A new beginning is closer than you think. Trust the next step.", "link_text": "Ask Dr. Sneha", "link": "https://wa.me/917428474800" } },
+        { "type": "tarot_card", "settings": { "icon": "star", "label": "The Star", "message": "Hope is already working in your favour — stay open to it.", "link_text": "Ask Dr. Sneha", "link": "https://wa.me/917428474800" } },
+        { "type": "tarot_card", "settings": { "icon": "wheel", "label": "Wheel of Fortune", "message": "What feels uncertain now is about to turn in your favour.", "link_text": "Ask Dr. Sneha", "link": "https://wa.me/917428474800" } },
+        { "type": "tarot_card", "settings": { "icon": "moon", "label": "The Moon", "message": "Clarity is coming. The answer you need is closer than it seems.", "link_text": "Ask Dr. Sneha", "link": "https://wa.me/917428474800" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

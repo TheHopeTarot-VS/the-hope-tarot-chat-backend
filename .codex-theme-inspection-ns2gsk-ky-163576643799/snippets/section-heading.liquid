@@ -1,0 +1,37 @@
+{%- comment -%}
+  section-heading.liquid — shared section intro (eyebrow + heading + lede).
+  Keeps heading style identical across every section so a single edit here
+  restyles them all.
+  Params:
+    eyebrow    (string)  small uppercase kicker            — optional
+    heading    (string)  main H2                            — required-ish
+    lede       (string)  supporting paragraph               — optional
+    align      (string)  'left' (default) | 'center'
+    divider    (bool)    show celestial divider under intro — optional
+    heading_tag(string)  'h2' (default) | 'h1' etc.
+{%- endcomment -%}
+
+{%- liquid
+  assign tag = heading_tag | default: 'h2'
+  assign align_class = ''
+  if align == 'center'
+    assign align_class = ' section-head--center'
+  endif
+-%}
+
+<div class="section-head{{ align_class }} reveal">
+  {%- if eyebrow != blank -%}
+    <span class="eyebrow">{{ eyebrow }}</span>
+  {%- endif -%}
+  {%- if heading != blank -%}
+    <{{ tag }} class="section-head__title u-headline">{{ heading }}</{{ tag }}>
+  {%- endif -%}
+  {%- if lede != blank -%}
+    <p class="section-head__lede">{{ lede }}</p>
+  {%- endif -%}
+  {%- if divider -%}
+    <div class="celestial-divider" style="margin-top:1.5rem" aria-hidden="true">
+      {%- render 'icon', name: 'sparkle', size: 16 -%}
+    </div>
+  {%- endif -%}
+</div>

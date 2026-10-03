@@ -1,0 +1,644 @@
+{%- comment -%}
+  The Hope Tarot — Contact : Form
+  ─────────────────────────────────────────────────────────────
+  Uses Shopify's native contact form ({% form 'contact' %}).
+  Submissions are emailed to the store's customer contact
+  address set in Admin → Settings → Notifications — no external
+  form service, no API keys, works out of the box.
+
+  contact[email] and contact[phone] are Shopify's special field
+  names (validated + surfaced in the notification email).
+  contact[body] becomes the "Message". The "Reason" field is a
+  plain custom field — Shopify includes any extra contact[X]
+  field as its own row in the notification email automatically.
+
+  The reason dropdown's options are blocks, so they can be
+  added/removed/reordered from the Theme Editor without touching
+  code.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-cnt-form-{{ section.id }}"
+  class="tht-cnt-form tht-arcana-section {{ section.settings.bg_class }}"
+>
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-cnt-form__grid">
+
+      {%- comment -%} ══════════ FORM ══════════ {%- endcomment -%}
+      <div class="tht-cnt-form__main tht-reveal" data-tht-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-cnt-form__eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-cnt-form__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="tht-cnt-form__sub">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+
+        {% form 'contact' %}
+          {%- if form.posted_successfully? -%}
+            <div class="tht-cnt-form__success" role="status">
+              <span class="tht-cnt-form__success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+              </span>
+              <div>
+                <p class="tht-cnt-form__success-title">{{ section.settings.success_title | default: "Got it — thank you." }}</p>
+                <p class="tht-cnt-form__success-body">{{ section.settings.success_body | default: "I'll reply within a day. If it's time-sensitive, message me on WhatsApp in the meantime." }}</p>
+              </div>
+            </div>
+          {%- endif -%}
+
+          {%- if form.errors -%}
+            <div class="tht-cnt-form__errors" role="alert">
+              <p class="tht-cnt-form__errors-title">Please check the following:</p>
+              <ul>
+                {%- for field in form.errors -%}
+                  <li>
+                    {%- if field == 'form' -%}
+                      {{ form.errors.messages[field] }}
+                    {%- else -%}
+                      {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+
+          <div class="tht-cnt-form__row">
+            <div class="tht-cnt-form__field">
+              <label for="ContactName-{{ section.id }}">{{ section.settings.name_label | default: 'Your name' }}</label>
+              <input
+                type="text"
+                id="ContactName-{{ section.id }}"
+                name="contact[name]"
+                value="{{ form.name }}"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="tht-cnt-form__field">
+              <label for="ContactEmail-{{ section.id }}">{{ section.settings.email_label | default: 'Email' }}</label>
+              <input
+                type="email"
+                id="ContactEmail-{{ section.id }}"
+                name="contact[email]"
+                value="{{ form.email }}"
+                autocomplete="email"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="tht-cnt-form__row">
+            <div class="tht-cnt-form__field">
+              <label for="ContactPhone-{{ section.id }}">{{ section.settings.phone_label | default: 'Phone / WhatsApp (optional)' }}</label>
+              <input
+                type="tel"
+                id="ContactPhone-{{ section.id }}"
+                name="contact[phone]"
+                value="{{ form.phone }}"
+                autocomplete="tel"
+              >
+            </div>
+
+            {%- assign topic_count = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'topic' -%}{%- assign topic_count = topic_count | plus: 1 -%}{%- endif -%}
+            {%- endfor -%}
+
+            {%- if topic_count > 0 -%}
+              <div class="tht-cnt-form__field">
+                <label for="ContactReason-{{ section.id }}">{{ section.settings.reason_label | default: "What's this about?" }}</label>
+                <select id="ContactReason-{{ section.id }}" name="contact[Reason]">
+                  {%- for block in section.blocks -%}
+                    {%- if block.type == 'topic' -%}
+                      <option value="{{ block.settings.label }}" {{ block.shopify_attributes }}>{{ block.settings.label }}</option>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </select>
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="tht-cnt-form__field">
+            <label for="ContactBody-{{ section.id }}">{{ section.settings.message_label | default: 'Your message' }}</label>
+            <textarea
+              id="ContactBody-{{ section.id }}"
+              name="contact[body]"
+              rows="5"
+              required
+            >{{ form.body }}</textarea>
+          </div>
+
+          <button type="submit" class="tht-cnt-form__submit">
+            <span>{{ section.settings.submit_label | default: 'Send Message' }}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        {% endform %}
+      </div>
+
+      {%- comment -%} ══════════ SIDEBAR ══════════ {%- endcomment -%}
+      <aside class="tht-cnt-form__side tht-reveal" data-tht-reveal>
+        <div class="tht-cnt-form__side-card">
+          {%- if section.settings.side_heading != blank -%}
+            <h3 class="tht-cnt-form__side-title">{{ section.settings.side_heading }}</h3>
+          {%- endif -%}
+
+          {%- assign expect_count = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'expect_point' -%}{%- assign expect_count = expect_count | plus: 1 -%}{%- endif -%}
+          {%- endfor -%}
+
+          {%- if expect_count > 0 -%}
+            <ul class="tht-cnt-form__side-list">
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'expect_point' -%}
+                  <li {{ block.shopify_attributes }}>
+                    <span class="tht-cnt-form__side-dot" aria-hidden="true"></span>
+                    <div>
+                      {%- if block.settings.title != blank -%}
+                        <p class="tht-cnt-form__side-item-title">{{ block.settings.title }}</p>
+                      {%- endif -%}
+                      {%- if block.settings.description != blank -%}
+                        <p class="tht-cnt-form__side-item-desc">{{ block.settings.description }}</p>
+                      {%- endif -%}
+                    </div>
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if section.settings.whatsapp_link != blank -%}
+            <a class="tht-cnt-form__side-whatsapp" href="{{ section.settings.whatsapp_link }}" target="_blank" rel="noopener noreferrer">
+              <span class="tht-cnt-form__side-whatsapp-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.5 2.3.8 3.6.9.6 0 1 .5 1 1v3.4c0 .6-.5 1-1 1C10.6 21.3 2.7 13.4 2.7 4.1c0-.6.4-1 1-1H7c.6 0 1 .4 1 1 .1 1.3.4 2.5.9 3.6.2.3.1.7-.2 1L6.6 10.8z"/></svg>
+              </span>
+              <span>{{ section.settings.whatsapp_label | default: 'Message me directly' }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-cnt-form-{{ section.id }} {
+    position: relative;
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+    overflow: hidden;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  /* ───────── Main column ───────── */
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__title {
+    margin: 0 0 0.75rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__sub {
+    margin: 0 0 2rem;
+    max-width: 32rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  /* ───────── Success / error ───────── */
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__success {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    margin-bottom: 1.75rem;
+    padding: 1.1rem 1.25rem;
+    background: rgba(158, 66, 89, 0.06);
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 12px;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__success-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: 0.1rem;
+    background: var(--tht-wine);
+    color: #fff;
+    border-radius: 999px;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__success-icon svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__success-title {
+    margin: 0 0 0.25rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__success-body {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__errors {
+    margin-bottom: 1.75rem;
+    padding: 1rem 1.25rem;
+    background: rgba(178, 58, 58, 0.06);
+    border: 1px solid rgba(178, 58, 58, 0.25);
+    border-radius: 12px;
+    color: #7a2b2b;
+    font-family: var(--tht-font-body);
+    font-size: 0.9rem;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__errors-title {
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__errors ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  /* ───────── Fields ───────── */
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.1rem;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field label {
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field input,
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field select,
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background: #fff;
+    color: var(--tht-ink-on-light);
+    border: 1px solid rgba(43, 24, 29, 0.14);
+    border-radius: 10px;
+    font-family: var(--tht-font-body);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field textarea {
+    resize: vertical;
+    min-height: 7rem;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field input:focus,
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field select:focus,
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field textarea:focus {
+    outline: none;
+    border-color: var(--tht-wine);
+    box-shadow: 0 0 0 3px rgba(158, 66, 89, 0.14);
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%239E4259'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.25a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    padding-right: 2.25rem;
+  }
+
+  /* ───────── Submit ───────── */
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    padding: 0.9rem 1.6rem;
+    background: var(--tht-wine);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+    transition: background 0.3s ease, transform 0.3s cubic-bezier(0.22,0.61,0.36,1), box-shadow 0.3s ease;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__submit:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -12px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__submit span:last-child {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__submit:hover span:last-child {
+    transform: translateX(3px);
+  }
+
+  /* ───────── Sidebar ───────── */
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-card {
+    padding: 1.75rem 1.6rem;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(158, 66, 89, 0.14);
+    border-radius: 16px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-title {
+    margin: 0 0 1.25rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.2rem;
+    font-weight: 500;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-list li {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-top: 0.5rem;
+    border-radius: 999px;
+    background: var(--tht-wine);
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-item-title {
+    margin: 0 0 0.2rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-item-desc {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.87rem;
+    line-height: 1.5;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-whatsapp {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    background: #fff;
+    border: 1px solid rgba(158, 66, 89, 0.28);
+    border-radius: 999px;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-whatsapp:hover {
+    background: var(--tht-wine);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  #tht-cnt-form-{{ section.id }} .tht-cnt-form__side-whatsapp-icon svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  /* ───────── Reveal ───────── */
+  #tht-cnt-form-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--tht-ease, ease), transform 0.8s var(--tht-ease, ease);
+  }
+  #tht-cnt-form-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ───────── Mobile ───────── */
+  @media (max-width: 900px) {
+    #tht-cnt-form-{{ section.id }} .tht-cnt-form__grid {
+      grid-template-columns: 1fr;
+      max-width: 34rem;
+      margin: 0 auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    #tht-cnt-form-{{ section.id }} .tht-cnt-form__row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-cnt-form-{{ section.id }} .tht-reveal {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-cnt-form-{{ section.id }}');
+    if (!root) return;
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.1 }).observe(el);
+    });
+
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame) {
+      if (!('IntersectionObserver' in window)) {
+        frame.classList.add('tht-in-view');
+      } else {
+        new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-in-view');
+            obs.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 }).observe(frame);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Contact: Form",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "header", "content": "Form column" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Write It Out" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Send a Message" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "If it's easier to write it all out, use the form below — I'll follow up by email or WhatsApp, whichever you gave me." },
+
+    { "type": "header", "content": "Field labels" },
+    { "type": "text", "id": "name_label", "label": "Name field label", "default": "Your name" },
+    { "type": "text", "id": "email_label", "label": "Email field label", "default": "Email" },
+    { "type": "text", "id": "phone_label", "label": "Phone field label", "default": "Phone / WhatsApp (optional)" },
+    { "type": "text", "id": "reason_label", "label": "Reason field label", "default": "What's this about?" },
+    { "type": "text", "id": "message_label", "label": "Message field label", "default": "Your message" },
+    { "type": "text", "id": "submit_label", "label": "Submit button text", "default": "Send Message" },
+
+    { "type": "header", "content": "Success message" },
+    { "type": "text", "id": "success_title", "label": "Title", "default": "Got it — thank you." },
+    { "type": "textarea", "id": "success_body", "label": "Body", "default": "I'll reply within a day. If it's time-sensitive, message me on WhatsApp in the meantime." },
+
+    { "type": "header", "content": "Sidebar" },
+    { "type": "text", "id": "side_heading", "label": "Sidebar heading", "default": "What Happens Next" },
+    { "type": "text",  "id": "whatsapp_link",  "label": "WhatsApp link", "default": "https://wa.me/918377947737" },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp button text", "default": "Message me directly" },
+
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "topic",
+      "name": "Reason option",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Option text", "default": "Book a Reading" }
+      ]
+    },
+    {
+      "type": "expect_point",
+      "name": "Sidebar point",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Response time" },
+        { "type": "textarea", "id": "description", "label": "Description", "default": "Within 24 hours, usually sooner." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact: Form",
+      "blocks": [
+        { "type": "topic", "settings": { "label": "Book a Reading" } },
+        { "type": "topic", "settings": { "label": "Media & Press" } },
+        { "type": "topic", "settings": { "label": "Collaboration" } },
+        { "type": "topic", "settings": { "label": "General Question" } },
+        { "type": "topic", "settings": { "label": "Something Else" } },
+        {
+          "type": "expect_point",
+          "settings": { "title": "Response time", "description": "Within 24 hours, usually sooner." }
+        },
+        {
+          "type": "expect_point",
+          "settings": { "title": "Time zone", "description": "Based in Delhi (IST) — but I read clients across every time zone, so don't let the hour stop you from writing." }
+        },
+        {
+          "type": "expect_point",
+          "settings": { "title": "In a hurry?", "description": "WhatsApp is checked more often than email — use the button below for anything time-sensitive." }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

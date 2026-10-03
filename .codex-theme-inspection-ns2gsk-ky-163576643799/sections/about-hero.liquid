@@ -1,0 +1,137 @@
+{%- comment -%}
+  Section: About Hero — brand story opener with an image collage, a floating
+  glass intro panel, and a credibility stat strip (stat blocks). Rebuilt in the
+  theme design system from the reference "About" layout, with real content.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+  }
+{%- endstyle -%}
+
+{%- liquid
+  assign has_media = false
+  if section.settings.bg_image != blank or section.settings.bg_video != blank
+    assign has_media = true
+  endif
+-%}
+<section class="about-hero section{% if has_media %} about-hero--media{% endif %}" id="{{ section.settings.anchor | default: 'about' }}">
+  {%- if has_media -%}
+    <div class="about-hero__bg" aria-hidden="true">
+      {%- if section.settings.bg_video != blank -%}
+        {{ section.settings.bg_video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, image_size: '1600x' }}
+      {%- elsif section.settings.bg_image != blank -%}
+        <img src="{{ section.settings.bg_image | image_url: width: 1920 }}" alt="" loading="eager" width="1920" height="900">
+      {%- endif -%}
+      <span class="about-hero__overlay" style="opacity: {{ section.settings.overlay_opacity | default: 55 | divided_by: 100.0 }}"></span>
+    </div>
+  {%- else -%}
+    <div class="celestial-bg" aria-hidden="true"><div class="celestial-bg__aurora" style="opacity:.35"></div></div>
+  {%- endif -%}
+  <div class="container--wide about-hero__inner">
+    <div class="about-hero__content reveal">
+      {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+      <h1 class="u-display about-hero__heading">{{ section.settings.heading }}</h1>
+      {%- if section.settings.lede != blank -%}
+        <div class="about-hero__panel glass">
+          <p class="u-body-lg">{{ section.settings.lede }}</p>
+          {%- if section.settings.signature != blank -%}
+            <div class="about-hero__sig"><span class="about-hero__sig-line"></span><span class="eyebrow">{{ section.settings.signature }}</span></div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="about-hero__visual reveal" style="--reveal-delay:140ms">
+      <span class="about-hero__ring orbit-ring" aria-hidden="true">{%- render 'report-chart', size: 340, labels: false, glyphs: false -%}</span>
+      {%- if section.settings.image -%}
+        <img class="about-hero__img" src="{{ section.settings.image | image_url: width: 900 }}"
+             alt="{{ section.settings.image.alt | default: section.settings.heading | escape }}"
+             width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}" loading="eager">
+      {%- else -%}
+        <div class="about-hero__img about-hero__img--ph media-placeholder">{%- render 'icon', name: 'lotus', size: 72 -%}</div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="container--wide">
+      <div class="about-hero__stats glass reveal">
+        {%- for block in section.blocks -%}
+          <div class="stat-item" {{ block.shopify_attributes }}>
+            <span class="stat-item__value">{{ block.settings.value }}</span>
+            <span class="stat-item__label">{{ block.settings.label }}</span>
+          </div>
+          {%- unless forloop.last -%}<span class="about-hero__stat-sep"></span>{%- endunless -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
+
+{%- stylesheet -%}
+.about-hero { position: relative; overflow: hidden; }
+.about-hero .celestial-bg { z-index: 0; }
+.about-hero__bg { position: absolute; inset: 0; z-index: 0; }
+.about-hero__bg img, .about-hero__bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.about-hero__overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,18,16,0.4), rgba(28,18,16,0.6)); }
+.about-hero--media .about-hero__heading { color: #fff; }
+.about-hero--media .about-hero__panel p { color: rgba(255,255,255,0.92); }
+.about-hero--media .about-hero__content .eyebrow { color: var(--color-primary-fixed-dim); }
+.about-hero__inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.about-hero__content { display: flex; flex-direction: column; gap: 1.25rem; }
+.about-hero__heading { color: var(--color-on-surface); max-width: 14ch; }
+.about-hero__panel { padding: clamp(1.5rem, 3vw, 2rem); border-radius: var(--radius-xl); color: var(--color-on-surface-variant); max-width: 46ch; }
+.about-hero__sig { display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+.about-hero__sig-line { width: 40px; height: 1px; background: var(--color-primary); }
+.about-hero__visual { position: relative; display: flex; align-items: center; justify-content: center; }
+.about-hero__ring { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 118%; color: var(--color-primary-container); opacity: 0.15; }
+.about-hero__img { position: relative; z-index: 1; width: 100%; max-width: 460px; aspect-ratio: 4/5; object-fit: cover; border-radius: var(--radius-2xl); box-shadow: var(--shadow-lg); }
+.about-hero__img--ph { display: flex; align-items: center; justify-content: center; color: var(--color-primary-container); }
+.about-hero__stats { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(0.5rem, 2vw, 1.5rem); margin-top: clamp(2.5rem, 5vw, 4rem); padding: clamp(1.25rem, 2.5vw, 1.75rem); border-radius: var(--radius-xl); }
+.about-hero__stat-sep { width: 1px; height: 40px; background: var(--color-outline-variant); opacity: 0.5; }
+@media (max-width: 900px) {
+  .about-hero__inner { grid-template-columns: 1fr; }
+  .about-hero__heading { max-width: none; }
+  .about-hero__visual { order: -1; }
+  .about-hero__img { max-width: 320px; }
+  .about-hero__stat-sep { display: none; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "About Hero",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "about" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our Story" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Ancient Wisdom, Made Personal" },
+    { "type": "textarea", "id": "lede", "label": "Intro paragraph", "default": "TheHopeTarot brings authentic Vedic astrology, tarot and numerology into a warm, modern experience — every reading personally guided by our astrologers, never auto-generated. We're here to turn cosmic complexity into clarity you can actually use." },
+    { "type": "text", "id": "signature", "label": "Signature line", "default": "Guided by Dr. Sneha Jain" },
+    { "type": "image_picker", "id": "image", "label": "Hero portrait image (foreground)" },
+    { "type": "header", "content": "Background (optional)", "info": "Leave empty for the default design." },
+    { "type": "image_picker", "id": "bg_image", "label": "Background image" },
+    { "type": "video", "id": "bg_video", "label": "Background video (upload)", "info": "Upload a short, silent MP4. Plays muted on loop behind the hero." },
+    { "type": "range", "id": "overlay_opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Overlay darkness", "default": 55 },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 180, "step": 4, "unit": "px", "label": "Padding top", "default": 120 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 180, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "blocks": [
+    { "type": "stat", "name": "Stat", "settings": [
+      { "type": "text", "id": "value", "label": "Value", "default": "10,000+" },
+      { "type": "text", "id": "label", "label": "Label", "default": "Readings delivered" }
+    ] }
+  ],
+  "presets": [
+    { "name": "About Hero", "blocks": [
+      { "type": "stat", "settings": { "value": "10,000+", "label": "Readings delivered" } },
+      { "type": "stat", "settings": { "value": "4.9★", "label": "Average rating" } },
+      { "type": "stat", "settings": { "value": "15+", "label": "Years of practice" } },
+      { "type": "stat", "settings": { "value": "100%", "label": "Private & human-reviewed" } }
+    ] }
+  ]
+}
+{% endschema %}

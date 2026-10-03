@@ -1,0 +1,5 @@
+# Never upload local secrets — runtime env comes from Vercel project settings.
+.env
+.env.local
+.env.development.local
+.env.production.local

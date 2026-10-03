@@ -1,0 +1,154 @@
+{%- comment -%}
+  Section: Report FAQ (§8) — Handling Objections
+  Per-report accordion with smooth open/close animation and FAQPage JSON-LD for
+  SEO/AEO. Sticky intro column on desktop, single column on mobile.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="rpt-faq section" id="{{ section.settings.anchor | default: 'faq' }}" data-rpt-faq>
+  <div class="container--wide">
+    <div class="rpt-faq__layout">
+      <div class="rpt-faq__intro reveal">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="u-headline rpt-faq__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.body != blank -%}<p class="text-muted u-body-lg">{{ section.settings.body }}</p>{%- endif -%}
+        {%- if section.settings.support_label != blank -%}
+          <a class="btn btn--glass rpt-faq__support" href="{{ section.settings.support_link | default: '#consultation' }}">{%- render 'icon', name: 'phone', size: 18 -%}{{ section.settings.support_label }}</a>
+        {%- endif -%}
+      </div>
+
+      <div class="rpt-faq__list">
+        {%- for block in section.blocks -%}
+          <div class="rpt-faq__item glass reveal" style="--reveal-delay:{{ forloop.index0 | times: 55 }}ms" {{ block.shopify_attributes }}>
+            <h3 class="rpt-faq__q-wrap">
+              <button class="rpt-faq__q" type="button" aria-expanded="false" aria-controls="rpt-faq-{{ section.id }}-{{ forloop.index }}">
+                <span>{{ block.settings.question }}</span>
+                <span class="rpt-faq__icon" aria-hidden="true">{%- render 'icon', name: 'plus', size: 20 -%}</span>
+              </button>
+            </h3>
+            <div class="rpt-faq__a" id="rpt-faq-{{ section.id }}-{{ forloop.index }}" role="region">
+              <div class="rpt-faq__a-inner">{{ block.settings.answer }}</div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- if section.blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+    { "@type": "Question", "name": {{ block.settings.question | strip_html | json }},
+      "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_newlines | strip_html | json }} } }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{%- stylesheet -%}
+.rpt-faq__layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.rpt-faq__intro { position: sticky; top: 110px; }
+.rpt-faq__title { margin: 0.75rem 0 1rem; color: var(--color-on-surface); }
+.rpt-faq__support { margin-top: 1.5rem; }
+.rpt-faq__list { display: flex; flex-direction: column; gap: 0.85rem; }
+.rpt-faq__item { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid transparent; transition: border-color 0.3s var(--ease); }
+.rpt-faq__item.is-open { border-color: var(--color-primary-fixed-dim); }
+.rpt-faq__q-wrap { margin: 0; }
+.rpt-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%;
+  padding: 1.25rem 1.4rem; border: none; background: transparent; text-align: left;
+  font-family: var(--font-display); font-size: 1.12rem; font-weight: 500; color: var(--color-on-surface);
+  cursor: pointer; transition: background 0.3s var(--ease); }
+.rpt-faq__q:hover { background: rgba(134,34,15,0.04); }
+.rpt-faq__icon { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border-radius: 50%; background: rgba(134,34,15,0.08); color: var(--color-primary); transition: transform var(--transition), background var(--transition); }
+.rpt-faq__q[aria-expanded="true"] .rpt-faq__icon { transform: rotate(135deg); background: var(--color-primary); color: #fff; }
+.rpt-faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease); }
+.rpt-faq__a > .rpt-faq__a-inner { overflow: hidden; }
+.rpt-faq__item.is-open .rpt-faq__a { grid-template-rows: 1fr; }
+.rpt-faq__a-inner { color: var(--color-on-surface-variant); line-height: 1.65; }
+.rpt-faq__a-inner > * { padding: 0 1.4rem; }
+.rpt-faq__a-inner > *:first-child { padding-top: 0.25rem; }
+.rpt-faq__a-inner > *:last-child { padding-bottom: 1.4rem; }
+.rpt-faq__a-inner p { margin: 0 0 0.75rem; }
+.rpt-faq__a-inner a { color: var(--color-primary); text-decoration: underline; }
+@media (max-width: 900px) {
+  .rpt-faq__layout { grid-template-columns: 1fr; }
+  .rpt-faq__intro { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { .rpt-faq__a { transition: none; } }
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initRptFaq(scope) {
+    (scope || document).querySelectorAll('[data-rpt-faq]').forEach(function (root) {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+      root.querySelectorAll('.rpt-faq__q').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.rpt-faq__item');
+          var open = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!open));
+          if (item) item.classList.toggle('is-open', !open);
+        });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initRptFaq(document); });
+  else initRptFaq(document);
+  document.addEventListener('shopify:section:load', function (e) { initRptFaq(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Report FAQ",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "faq" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Common Questions" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "Everything you need to know about this report before ordering." },
+    { "type": "text", "id": "support_label", "label": "Support button label", "default": "Still have questions?" },
+    { "type": "url", "id": "support_link", "label": "Support button link" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour", "default": "#fff0ee" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Q&A",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "How accurate is this report?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Every report is grounded in authentic Vedic methods and personally reviewed by Dr. Sneha Jain's team. We use your exact birth details for precise, personalised analysis — never generic or auto-generated content.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Report FAQ",
+      "blocks": [
+        { "type": "faq", "settings": { "question": "How accurate is this report?", "answer": "<p>Every report is grounded in authentic Vedic methods and personally reviewed by Dr. Sneha Jain's team. We use your exact birth details for precise, personalised analysis — never generic or auto-generated content.</p>" } },
+        { "type": "faq", "settings": { "question": "How long does it take to receive my report?", "answer": "<p>Most reports are delivered by email and WhatsApp within 24–48 hours.</p>" } },
+        { "type": "faq", "settings": { "question": "What details do I need to provide?", "answer": "<p>Your name, date of birth, exact time of birth (if known) and place of birth. If you don't know your exact time, we use a noon chart with a visible accuracy note.</p>" } },
+        { "type": "faq", "settings": { "question": "How personalised is it really?", "answer": "<p>Completely. Your report is calculated from your unique birth chart — no two reports are alike.</p>" } },
+        { "type": "faq", "settings": { "question": "What format will I receive?", "answer": "<p>A beautifully designed PDF report via email and WhatsApp, readable on both desktop and mobile.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

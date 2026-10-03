@@ -1,0 +1,2840 @@
+{% comment %}
+  The Hope Tarot — "One Free Question" Tarot Reading Section
+  6-screen flow: intake → shuffle → pick 3 → reveal → preparing → confirmation
+  
+  Content layer (editable in theme editor): suggested questions, page copy, final message, services button
+  Logic layer (in JS, never exposed as settings): card deck, API endpoints, reveal logic
+{% endcomment %}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_id = 'tht-reading-' | append: section.id
+
+  assign eyebrow       = section.settings.eyebrow | default: 'One Free Question'
+  assign heading        = section.settings.heading | default: 'Find the Clarity You Need Today'
+  assign description    = section.settings.description | default: 'Ask any question and receive a personalized tarot reading from Dr. Sneha Jain, delivered directly to your WhatsApp.'
+  assign thank_you_msg  = section.settings.thank_you_message | default: 'Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp'
+  assign svc_btn_text   = section.settings.services_button_text | default: 'Explore Our Services'
+  assign svc_btn_link   = section.settings.services_button_link | default: '/pages/services'
+  assign disclaimer     = section.settings.disclaimer | default: 'AI assistant — not Dr. Sneha herself. For guidance only.'
+  assign business_wa    = section.settings.business_whatsapp | default: ''
+-%}
+
+{%- comment -%} Config JSON — JS reads from here, never from hardcoded strings {%- endcomment -%}
+<script type="application/json" id="tarot-reading-config-{{ section.id }}">
+{
+  "sectionId": {{ section.id | json }},
+  "eyebrow": {{ eyebrow | json }},
+  "heading": {{ heading | json }},
+  "description": {{ description | json }},
+  "thankYouMessage": {{ thank_you_msg | json }},
+  "servicesButton": {
+    "text": {{ svc_btn_text | json }},
+    "link": {{ svc_btn_link | json }}
+  },
+  "disclaimer": {{ disclaimer | json }},
+  "suggestedQuestions": [
+    {%- assign q_blocks = section.blocks | where: 'type', 'suggested_question' -%}
+    {%- for block in q_blocks -%}
+      {{ block.settings.question_text | json }}{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+
+{%- liquid
+  assign bg_cls = section.settings.bg_class | default: 'tht-bg-velvet'
+  assign no_frame_cls = ''
+  if section.settings.remove_card_frame
+    assign no_frame_cls = 'tht-reading-section--no-frame'
+  endif
+  assign compact_cls = ''
+  if section.settings.reduce_padding
+    assign compact_cls = 'tht-reading-section--compact'
+  endif
+-%}
+
+<section id="{{ section_id }}" class="tht-arcana-section tht-reading-section {{ bg_cls }} {{ no_frame_cls }} {{ compact_cls }}">
+  {%- comment -%} Decorative particles {%- endcomment -%}
+  <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+
+  <div class="tht-card-frame tht-in-view" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} ══════════ SCREEN 1: INTAKE ══════════ {%- endcomment -%}
+    <div class="tr-screen tr-screen--active" data-screen="intake" id="tr-intake-{{ section.id }}">
+      <div class="tr-intake-split">
+        {%- comment -%} Left Column: Minor Section (Headings & Subheadings) {%- endcomment -%}
+        <div class="tr-intake-left">
+          {%- if eyebrow != blank -%}
+            <p class="tht-eyebrow">
+              <span class="tht-ornament">✿</span>
+              <span class="tht-divider"></span>
+              {{ eyebrow }}
+            </p>
+          {%- endif -%}
+          <h1 class="tr-heading">{{ heading }}</h1>
+          {%- if description != blank -%}
+            <p class="tht-dek">{{ description }}</p>
+          {%- endif -%}
+
+          <ul class="tr-intake-trust-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Personalized Rider–Waite–Smith Tarot Draw</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>100% Free & Confidential Guidance</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Direct Answer Delivered to Your WhatsApp</span>
+            </li>
+          </ul>
+        </div>
+
+        {%- comment -%} Right Column: Major Section (The Intake Form) {%- endcomment -%}
+        <div class="tr-intake-right">
+          <form class="tr-form" id="tr-form-{{ section.id }}" autocomplete="off" novalidate>
+            {%- comment -%} Progress indicator {%- endcomment -%}
+            <div class="tr-steps" id="tr-steps-{{ section.id }}" aria-hidden="true">
+              <span class="tr-step is-active" data-step="1"><b>1</b></span>
+              <span class="tr-step-line"></span>
+              <span class="tr-step" data-step="2"><b>2</b></span>
+              <span class="tr-step-line"></span>
+              <span class="tr-step" data-step="3"><b>3</b></span>
+            </div>
+            <p class="tr-form-status" id="tr-form-status-{{ section.id }}" role="alert" aria-live="polite"></p>
+
+            {%- comment -%} ── PHASE 1 — Name · Concern · Question ── {%- endcomment -%}
+            <div class="tr-phase is-active" data-phase="1">
+              {%- if section.settings.phase1_heading != blank -%}
+                <p class="tr-phase-title">{{ section.settings.phase1_heading }}</p>
+              {%- endif -%}
+              <div class="tr-form-grid">
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-name-{{ section.id }}">Full Name</label>
+                  <input class="tr-input" type="text" id="tr-name-{{ section.id }}" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" id="tr-concern-label-{{ section.id }}">Concern</label>
+                  <div class="tr-select" id="tr-concern-wrap-{{ section.id }}">
+                    <button type="button" class="tr-input tr-select-trigger" id="tr-concern-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="tr-concern-label-{{ section.id }} tr-concern-trigger-{{ section.id }}">
+                      <span class="tr-select-text tr-select-placeholder">Select your concern</span>
+                      <svg class="tr-select-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <input type="hidden" id="tr-concern-{{ section.id }}" name="concern" value="">
+                    <ul class="tr-select-menu" id="tr-concern-menu-{{ section.id }}" role="listbox" aria-labelledby="tr-concern-label-{{ section.id }}" tabindex="-1" hidden>
+                      <li class="tr-select-option" role="option" data-value="Love/Relationships and Marriage" tabindex="-1">Love/Relationships and Marriage</li>
+                      <li class="tr-select-option" role="option" data-value="Career and Finance" tabindex="-1">Career and Finance</li>
+                      <li class="tr-select-option" role="option" data-value="Divorce" tabindex="-1">Divorce</li>
+                      <li class="tr-select-option" role="option" data-value="Visa" tabindex="-1">Visa</li>
+                      <li class="tr-select-option" role="option" data-value="Pregnancy" tabindex="-1">Pregnancy</li>
+                      <li class="tr-select-option" role="option" data-value="Health" tabindex="-1">Health</li>
+                      <li class="tr-select-option" role="option" data-value="Family" tabindex="-1">Family</li>
+                      <li class="tr-select-option" role="option" data-value="Others" tabindex="-1">Others</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-question-{{ section.id }}">Your Question</label>
+                  <textarea class="tr-input tr-textarea" id="tr-question-{{ section.id }}" name="question" required placeholder="What guidance do you seek?" rows="3"></textarea>
+                  {%- if q_blocks.size > 0 -%}
+                    <div class="tr-select tr-suggest" id="tr-suggest-wrap-{{ section.id }}">
+                      <button type="button" class="tr-input tr-select-trigger tr-suggest-trigger" id="tr-suggest-trigger-{{ section.id }}" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="tr-select-text tr-select-placeholder">Need ideas? Pick a suggested question</span>
+                        <svg class="tr-select-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                      <ul class="tr-select-menu tr-suggest-menu" id="tr-suggest-menu-{{ section.id }}" role="listbox" tabindex="-1" hidden>
+                        {%- for block in q_blocks -%}
+                          <li class="tr-select-option tr-suggest-option" role="option" data-question="{{ block.settings.question_text | escape }}" tabindex="-1" {{ block.shopify_attributes }}>{{ block.settings.question_text }}</li>
+                        {%- endfor -%}
+                      </ul>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+              <div class="tr-phase-nav">
+                <button type="button" class="tht-btn tht-btn-primary tr-phase-next" data-next>
+                  Continue
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            {%- comment -%} ── PHASE 2 — Date of Birth · Time of Birth · City ── {%- endcomment -%}
+            <div class="tr-phase" data-phase="2" hidden>
+              {%- if section.settings.phase2_heading != blank -%}
+                <p class="tr-phase-title">{{ section.settings.phase2_heading }}</p>
+              {%- endif -%}
+              <div class="tr-form-grid">
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label">Date of Birth</label>
+                  <div class="tr-wheels" id="tr-dobwheels-{{ section.id }}" data-dobwheels>
+                    <div class="tr-wheels-caps"><span>Day</span><span>Month</span><span>Year</span></div>
+                    <div class="tr-wheels-row">
+                      <div class="tr-wheel" data-wheel="day" role="listbox" aria-label="Day" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="month" role="listbox" aria-label="Month" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="year" role="listbox" aria-label="Year" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheels-band" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="tr-dob-{{ section.id }}" name="dob" value="">
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label">Time of Birth <span class="tr-optional">(optional)</span></label>
+                  <div class="tr-wheels" id="tr-tobwheels-{{ section.id }}" data-tobwheels>
+                    <div class="tr-wheels-caps"><span>Hour</span><span>Min</span><span>AM/PM</span></div>
+                    <div class="tr-wheels-row">
+                      <div class="tr-wheel" data-wheel="hour" role="listbox" aria-label="Hour" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="minute" role="listbox" aria-label="Minute" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheel" data-wheel="ampm" role="listbox" aria-label="AM or PM" tabindex="0"><ul class="tr-wheel-track"></ul></div>
+                      <div class="tr-wheels-band" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="tr-tob-{{ section.id }}" name="time_of_birth" value="">
+                </div>
+
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-pob-{{ section.id }}">CITY</label>
+                  <input class="tr-input" type="text" id="tr-pob-{{ section.id }}" name="place_of_birth" required placeholder="City, Country" autocomplete="off">
+                </div>
+              </div>
+              <div class="tr-phase-nav">
+                <button type="button" class="tht-btn tht-btn-ghost tr-phase-back" data-back>Back</button>
+                <button type="button" class="tht-btn tht-btn-primary tr-phase-next" data-next>
+                  Continue
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            {%- comment -%} ── PHASE 3 — Phone (+ country code) ── {%- endcomment -%}
+            <div class="tr-phase" data-phase="3" hidden>
+              {%- if section.settings.phase3_heading != blank -%}
+                <p class="tr-phase-title">{{ section.settings.phase3_heading }}</p>
+              {%- endif -%}
+              <div class="tr-form-grid">
+                <div class="tr-field tr-field--full">
+                  <label class="tr-label" for="tr-phone-{{ section.id }}">WhatsApp / Phone Number</label>
+                  <input class="tr-input" type="tel" id="tr-phone-{{ section.id }}" name="phone" required placeholder="+91 98765 43210">
+                </div>
+              </div>
+              <div class="tr-phase-nav">
+                <button type="button" class="tht-btn tht-btn-ghost tr-phase-back" data-back>Back</button>
+                <button type="submit" class="tht-btn tht-btn-primary tr-submit">
+                  Draw My Cards
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREEN 1.5: CONFIRM ══════════ {%- endcomment -%}
+    <div class="tr-screen" data-screen="confirm" id="tr-confirm-{{ section.id }}">
+      <div class="tht-section-head tht-center">
+        <p class="tht-eyebrow" style="justify-content:center;">
+          <span class="tht-ornament">✿</span>
+          <span class="tht-divider"></span>
+          Confirm Details
+        </p>
+        <h2 class="tr-heading">Here's what I've got…</h2>
+      </div>
+
+      <div class="tr-confirm-card">
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Name</span><span class="tr-confirm-value" id="tr-c-name-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Date of Birth</span><span class="tr-confirm-value" id="tr-c-dob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">CITY</span><span class="tr-confirm-value" id="tr-c-pob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Time of Birth</span><span class="tr-confirm-value" id="tr-c-tob-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Phone</span><span class="tr-confirm-value" id="tr-c-phone-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row"><span class="tr-confirm-label">Concern</span><span class="tr-confirm-value" id="tr-c-concern-{{ section.id }}"></span></div>
+        <div class="tr-confirm-row tr-confirm-row--q"><span class="tr-confirm-label">Question</span><span class="tr-confirm-value" id="tr-c-question-{{ section.id }}"></span></div>
+      </div>
+
+      <div class="tr-confirm-actions">
+        <button type="button" class="tht-btn tht-btn-ghost" id="tr-edit-{{ section.id }}">← Edit</button>
+        <button type="button" class="tht-btn tht-btn-primary" id="tr-confirmed-{{ section.id }}">
+          Correct — Draw My Cards
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREENS 2-5: 2-COLUMN SPLIT LAYOUT (LEFT: TEXT PANEL, RIGHT: CARDS & PREPARING) ══════════ {%- endcomment -%}
+    <div class="tr-cards-layout" id="tr-cards-layout-{{ section.id }}">
+      
+      {%- comment -%} Left Column: Modular Text Block {%- endcomment -%}
+      <div class="tr-cards-left-panel" id="tr-cards-left-panel-{{ section.id }}">
+        <div class="tr-cards-left-card">
+          {%- if section.settings.left_panel_eyebrow != blank -%}
+            <p class="tr-cards-left-eyebrow">
+              <span class="tr-cards-left-line"></span>
+              {{ section.settings.left_panel_eyebrow }}
+            </p>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_heading != blank -%}
+            <h3 class="tr-cards-left-heading">{{ section.settings.left_panel_heading }}</h3>
+          {%- endif -%}
+
+          {%- if section.settings.left_panel_description != blank -%}
+            <p class="tr-cards-left-desc">{{ section.settings.left_panel_description }}</p>
+          {%- endif -%}
+
+          {%- comment -%} Rotating Spiritual Status Card {%- endcomment -%}
+          <div class="tr-cards-rotator-card" id="tr-rotator-left-{{ section.id }}">
+            <div class="tr-rotator-header">
+              <span class="tr-rotator-sparkle">✦</span>
+              <span class="tr-rotator-step-indicator" id="tr-rotator-step-{{ section.id }}">Step 1 of 5</span>
+            </div>
+            <div class="tr-rotator-msg-wrap">
+              <p class="tr-rotator-msg" id="tr-rotator-text-{{ section.id }}">
+                Drawing your tarot cards...
+              </p>
+            </div>
+            <div class="tr-rotator-progress-bar">
+              <div class="tr-rotator-progress-fill" id="tr-rotator-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {%- comment -%} Right Column: Cards Selection, Deck Animation, Reveal & Preparing {%- endcomment -%}
+      <div class="tr-cards-right-panel" id="tr-cards-right-panel-{{ section.id }}">
+        
+        {%- comment -%} SCREENS 2-4: SHUFFLE / PICK / REVEAL {%- endcomment -%}
+        <div class="tr-screen" data-screen="cards" id="tr-cards-{{ section.id }}">
+          <div class="tr-cards-header" id="tr-cards-header-{{ section.id }}">
+            <h2 class="tr-heading" id="tr-cards-heading-{{ section.id }}">Shuffle & Draw</h2>
+            <p class="tr-cards-status" id="tr-cards-status-{{ section.id }}"></p>
+            <div class="tr-selection-dots" id="tr-dots-{{ section.id }}">
+              <span class="tr-dot"></span><span class="tr-dot"></span><span class="tr-dot"></span>
+            </div>
+
+            {%- comment -%} Mode toggle {%- endcomment -%}
+            <div class="tr-mode-toggle" id="tr-mode-toggle-{{ section.id }}">
+              <button type="button" class="tr-mode-btn tr-mode-btn--active" data-mode="visual">✦ Pick from Deck</button>
+              <button type="button" class="tr-mode-btn" data-mode="number">⌗ Choose by Number</button>
+            </div>
+
+            {%- comment -%} Number input panel {%- endcomment -%}
+            <div class="tr-number-panel" id="tr-number-panel-{{ section.id }}">
+              <div class="tr-num-row">
+                <span class="tr-num-label">First card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="0">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Second card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="1">
+                <span class="tr-num-name">—</span>
+              </div>
+              <div class="tr-num-row">
+                <span class="tr-num-label">Third card</span>
+                <input class="tr-num-input" type="number" min="1" max="77" placeholder="1–77" data-slot="2">
+                <span class="tr-num-name">—</span>
+              </div>
+              <p class="tr-num-hint">Each number draws from the full 77-card tarot deck</p>
+              <button type="button" class="tht-btn tht-btn-primary tr-num-submit" disabled>Reveal My Cards</button>
+            </div>
+          </div>
+
+          {%- comment -%} Card deck container — JS builds 22 visual cards here {%- endcomment -%}
+          <div class="tr-deck" id="tr-deck-{{ section.id }}"></div>
+
+          {%- comment -%} Position-label row kept (empty) so the reveal JS refs stay valid {%- endcomment -%}
+          <div class="tr-pos-labels" id="tr-pos-labels-{{ section.id }}"></div>
+
+          {%- comment -%}
+            Appears after the cards are revealed. The cards stay on screen until
+            the visitor taps this — which captures the lead and opens WhatsApp
+            with their pre-filled question for our business number.
+          {%- endcomment -%}
+          <p class="tr-submit-hint" id="tr-submit-hint-{{ section.id }}" hidden>Submit your question to Dr. Sneha Jain WhatsApp</p>
+          <button type="button" class="tht-btn tht-btn-primary tr-submit-btn" id="tr-submit-btn-{{ section.id }}" hidden>
+            Submit &amp; Send on WhatsApp
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        {%- comment -%} SCREEN 5: PREPARING {%- endcomment -%}
+        <div class="tr-screen" data-screen="preparing" id="tr-preparing-{{ section.id }}">
+          <div class="tr-preparing-content">
+            <div class="tr-preparing-orb"></div>
+            <p class="tr-prep-step" id="tr-prep-step-{{ section.id }}">Step 1 of 5</p>
+            <h2 class="tr-prep-heading" id="tr-prep-msg-{{ section.id }}">Drawing your tarot cards…</h2>
+            <div class="tr-prep-progress-bar">
+              <div class="tr-prep-progress-fill" id="tr-prep-progress-{{ section.id }}" style="width: 20%;"></div>
+            </div>
+            <div class="tr-preparing-dots-anim">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    {%- comment -%} ══════════ SCREEN 6: FINAL CONFIRMATION ══════════ {%- endcomment -%}
+    <div class="tr-screen" data-screen="final" id="tr-final-{{ section.id }}">
+      <div class="tr-final-content">
+        {%- comment -%}
+          The three cards the visitor drew, kept in view above the thank-you
+          message. Filled by renderFinalCards() from selectedDeck; stays hidden
+          if no cards were drawn (and on the safety-blocked path).
+        {%- endcomment -%}
+        <div class="tr-final-cards" id="tr-final-cards-{{ section.id }}" hidden></div>
+
+        <div class="tr-final-check" id="tr-final-check-{{ section.id }}">✓</div>
+        <h2 class="tr-heading" id="tr-final-heading-{{ section.id }}">{{ thank_you_msg }}</h2>
+
+        {%- comment -%} Queue position + ETA. Populated + unhidden by renderQueue() on submit. {%- endcomment -%}
+        <div class="tr-queue-info" id="tr-queue-info-{{ section.id }}" hidden>
+          <p class="tr-queue-message" id="tr-queue-message-{{ section.id }}"></p>
+          <span class="tr-queue-eta" id="tr-queue-eta-{{ section.id }}"></span>
+        </div>
+
+        {%- comment -%}
+          Primary post-submit action. handleSubmit() sets the href to the wa.me
+          link and unhides this; it is also the reliable fallback if the auto
+          window.open was blocked by the browser.
+        {%- endcomment -%}
+        <a href="#" class="tht-btn tht-btn-primary tr-wa-btn" id="tr-wa-btn-{{ section.id }}" target="_blank" rel="noopener" hidden>
+          Send my question on WhatsApp
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+
+        {%- comment -%} Shown only for a safety-blocked question (see JS data.blocked). {%- endcomment -%}
+        <div class="tr-claimed-info" id="tr-claimed-info-{{ section.id }}" hidden>
+          <div class="tr-claimed-badge">Already Claimed</div>
+          <p class="tr-claimed-message" id="tr-claimed-message-{{ section.id }}">
+            I can see this WhatsApp number has already received its One Free Question. Your reading from Dr. Sneha Jain was sent there earlier.
+          </p>
+          <p class="tr-claimed-sub">
+            For a deeper reading — including remedies and timing — I would love to help you personally.
+          </p>
+        </div>
+        <a href="{{ svc_btn_link }}" class="tht-btn tht-btn-primary tr-final-btn">
+          {{ svc_btn_text }}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
+  </div>{%- comment -%} /.tht-card-frame {%- endcomment -%}
+
+</section>
+
+{%- comment -%} ══════════ DECORATIVE PARTICLES ══════════ {%- endcomment -%}
+<script>
+(function(){
+  var c = document.querySelector('[data-tht-stars="{{ section.id }}"]');
+  if (!c) return;
+  for (var i = 0; i < 20; i++) {
+    var s = document.createElement('span');
+    s.style.cssText = [
+      'left:' + (Math.random()*100) + '%',
+      'top:' + (Math.random()*100) + '%',
+      'animation-delay:' + (Math.random()*6) + 's',
+      'animation-duration:' + (5 + Math.random()*4) + 's'
+    ].join(';');
+    c.appendChild(s);
+  }
+})();
+</script>
+
+{%- comment -%} ══════════ MAIN JS ENGINE ══════════ {%- endcomment -%}
+<script>
+(function(){
+  /* ── FULL 77-CARD DECK (Death removed) ─────────────────────── */
+  var DECK = [
+    {n:"The Fool",i:"m00.jpg"},{n:"The Magician",i:"m01.jpg"},{n:"The High Priestess",i:"m02.jpg"},
+    {n:"The Empress",i:"m03.jpg"},{n:"The Emperor",i:"m04.jpg"},{n:"The Hierophant",i:"m05.jpg"},
+    {n:"The Lovers",i:"m06.jpg"},{n:"The Chariot",i:"m07.jpg"},{n:"Strength",i:"m08.jpg"},
+    {n:"The Hermit",i:"m09.jpg"},{n:"Wheel of Fortune",i:"m10.jpg"},{n:"Justice",i:"m11.jpg"},
+    {n:"The Hanged Man",i:"m12.jpg"},{n:"Temperance",i:"m14.jpg"},
+    {n:"The Devil",i:"m15.jpg"},{n:"The Tower",i:"m16.jpg"},{n:"The Star",i:"m17.jpg"},
+    {n:"The Moon",i:"m18.jpg"},{n:"The Sun",i:"m19.jpg"},{n:"Judgement",i:"m20.jpg"},
+    {n:"The World",i:"m21.jpg"},
+    {n:"Ace of Cups",i:"c01.jpg"},{n:"Two of Cups",i:"c02.jpg"},{n:"Three of Cups",i:"c03.jpg"},
+    {n:"Four of Cups",i:"c04.jpg"},{n:"Five of Cups",i:"c05.jpg"},{n:"Six of Cups",i:"c06.jpg"},
+    {n:"Seven of Cups",i:"c07.jpg"},{n:"Eight of Cups",i:"c08.jpg"},{n:"Nine of Cups",i:"c09.jpg"},
+    {n:"Ten of Cups",i:"c10.jpg"},{n:"Page of Cups",i:"c11.jpg"},{n:"Knight of Cups",i:"c12.jpg"},
+    {n:"Queen of Cups",i:"c13.jpg"},{n:"King of Cups",i:"c14.jpg"},
+    {n:"Ace of Swords",i:"s01.jpg"},{n:"Two of Swords",i:"s02.jpg"},{n:"Three of Swords",i:"s03.jpg"},
+    {n:"Four of Swords",i:"s04.jpg"},{n:"Five of Swords",i:"s05.jpg"},{n:"Six of Swords",i:"s06.jpg"},
+    {n:"Seven of Swords",i:"s07.jpg"},{n:"Eight of Swords",i:"s08.jpg"},{n:"Nine of Swords",i:"s09.jpg"},
+    {n:"Ten of Swords",i:"s10.jpg"},{n:"Page of Swords",i:"s11.jpg"},{n:"Knight of Swords",i:"s12.jpg"},
+    {n:"Queen of Swords",i:"s13.jpg"},{n:"King of Swords",i:"s14.jpg"},
+    {n:"Ace of Wands",i:"w01.jpg"},{n:"Two of Wands",i:"w02.jpg"},{n:"Three of Wands",i:"w03.jpg"},
+    {n:"Four of Wands",i:"w04.jpg"},{n:"Five of Wands",i:"w05.jpg"},{n:"Six of Wands",i:"w06.jpg"},
+    {n:"Seven of Wands",i:"w07.jpg"},{n:"Eight of Wands",i:"w08.jpg"},{n:"Nine of Wands",i:"w09.jpg"},
+    {n:"Ten of Wands",i:"w10.jpg"},{n:"Page of Wands",i:"w11.jpg"},{n:"Knight of Wands",i:"w12.jpg"},
+    {n:"Queen of Wands",i:"w13.jpg"},{n:"King of Wands",i:"w14.jpg"},
+    {n:"Ace of Pentacles",i:"p01.jpg"},{n:"Two of Pentacles",i:"p02.jpg"},{n:"Three of Pentacles",i:"p03.jpg"},
+    {n:"Four of Pentacles",i:"p04.jpg"},{n:"Five of Pentacles",i:"p05.jpg"},{n:"Six of Pentacles",i:"p06.jpg"},
+    {n:"Seven of Pentacles",i:"p07.jpg"},{n:"Eight of Pentacles",i:"p08.jpg"},{n:"Nine of Pentacles",i:"p09.jpg"},
+    {n:"Ten of Pentacles",i:"p10.jpg"},{n:"Page of Pentacles",i:"p11.jpg"},{n:"Knight of Pentacles",i:"p12.jpg"},
+    {n:"Queen of Pentacles",i:"p13.jpg"},{n:"King of Pentacles",i:"p14.jpg"}
+  ];
+
+  /* Card images are Shopify assets named tarot-{img} */
+  var CARD_IMG_PREFIX = 'tarot-';
+  function cardImgUrl(filename) {
+    return {{ 'tarot-m00.jpg' | asset_url | split: 'tarot-m00.jpg' | first | json }} + CARD_IMG_PREFIX + filename;
+  }
+
+  var VISUAL = 21;
+  var POSITIONS = ['Past','Present','Future'];
+  var sid = {{ section.id | json }};
+  /* Business WhatsApp number the pre-filled form is sent to (digits only). Set
+     in the theme editor; if blank, wa.me opens with no recipient pre-selected. */
+  var BUSINESS_WA = {{ business_wa | json }};
+
+  /* ── DOM refs ──────────────────────────────────────────────── */
+  var screens = document.querySelectorAll('#tht-reading-' + sid + ' .tr-screen');
+  var form    = document.getElementById('tr-form-' + sid);
+  var deckEl  = document.getElementById('tr-deck-' + sid);
+  var dotsEl  = document.getElementById('tr-dots-' + sid);
+  var heading = document.getElementById('tr-cards-heading-' + sid);
+  var status  = document.getElementById('tr-cards-status-' + sid);
+  var modeTog = document.getElementById('tr-mode-toggle-' + sid);
+  var numPanel = document.getElementById('tr-number-panel-' + sid);
+  var posLabels = document.getElementById('tr-pos-labels-' + sid);
+
+  /* ── STATE ─────────────────────────────────────────────────── */
+  var formData = {};
+  var selectedCards = [];
+  var selectedDeck = [];
+  var isSpread = false;
+  var isRevealed = false;
+  var mode = 'visual';
+  var queueNo = null;
+
+  /* ── SCREEN NAVIGATION ─────────────────────────────────────── */
+  function goTo(name) {
+    screens.forEach(function(s) {
+      s.classList.toggle('tr-screen--active', s.dataset.screen === name);
+    });
+    var splitLayout = document.getElementById('tr-cards-layout-' + sid);
+    if (splitLayout) {
+      splitLayout.classList.toggle('tr-split--active', name === 'cards' || name === 'preparing');
+    }
+    if (name === 'cards' && !isSpread) {
+      setTimeout(spreadDeck, 300);
+    }
+    /* Carry the drawn cards onto the thank-you screen. Hooked here rather than
+       at each goTo('final') call site so every path shows them. */
+    if (name === 'final') renderFinalCards();
+  }
+
+  /* ── FINAL SCREEN: the cards the visitor drew ─────────────── */
+  /* Names come from the hardcoded DECK, never from user input. */
+  function renderFinalCards() {
+    var wrap = document.getElementById('tr-final-cards-' + sid);
+    if (!wrap || !selectedDeck.length) return;
+    wrap.innerHTML = selectedDeck.map(function(d, i) {
+      return '<figure class="tr-fc-item">'
+        +      '<img class="tr-fc-img" src="' + cardImgUrl(d.img) + '" alt="' + d.name + '" loading="lazy">'
+        +      '<figcaption class="tr-fc-cap">'
+        +        '<span class="tr-fc-name">' + d.name + '</span>'
+        +      '</figcaption>'
+        +    '</figure>';
+    }).join('');
+    wrap.hidden = false;
+  }
+
+  /* ── AUTO-PREFILL FROM HOME INTAKE ────────────────────────── */
+  try {
+    var rawHomeData = sessionStorage.getItem('tht_home_intake_data');
+    if (rawHomeData) {
+      var homeData = JSON.parse(rawHomeData);
+      sessionStorage.removeItem('tht_home_intake_data');
+      if (homeData && homeData.name) {
+        if (document.getElementById('tr-name-' + sid)) document.getElementById('tr-name-' + sid).value = homeData.name || '';
+        if (document.getElementById('tr-dob-' + sid)) document.getElementById('tr-dob-' + sid).value = homeData.dob || '';
+        if (document.getElementById('tr-pob-' + sid)) document.getElementById('tr-pob-' + sid).value = homeData.place_of_birth || '';
+        if (document.getElementById('tr-phone-' + sid)) document.getElementById('tr-phone-' + sid).value = homeData.phone || '';
+        if (document.getElementById('tr-question-' + sid)) document.getElementById('tr-question-' + sid).value = homeData.question || '';
+        if (document.getElementById('tr-concern-' + sid) && homeData.concern) {
+          document.getElementById('tr-concern-' + sid).value = homeData.concern;
+          var chTxt = document.querySelector('#tr-concern-trigger-' + sid + ' .tr-select-text');
+          if (chTxt) { chTxt.textContent = homeData.concern; chTxt.classList.remove('tr-select-placeholder'); }
+        }
+
+        formData = homeData;
+
+        document.getElementById('tr-c-name-' + sid).textContent = homeData.name || '—';
+        document.getElementById('tr-c-dob-' + sid).textContent = homeData.dob || '—';
+        document.getElementById('tr-c-pob-' + sid).textContent = homeData.place_of_birth || '—';
+        document.getElementById('tr-c-tob-' + sid).textContent = homeData.time_of_birth || 'Not provided';
+        document.getElementById('tr-c-phone-' + sid).textContent = homeData.phone || '—';
+        document.getElementById('tr-c-concern-' + sid).textContent = homeData.concern || '—';
+        document.getElementById('tr-c-question-' + sid).textContent = homeData.question || '—';
+
+        setTimeout(function() { goTo('confirm'); }, 100);
+      }
+    }
+  } catch(e){}
+
+  /* ── SCREEN 1: INTAKE FORM ─────────────────────────────────── */
+  // Suggested questions dropdown → fills the Question field on select.
+  (function initSuggest() {
+    var wrap = document.getElementById('tr-suggest-wrap-' + sid);
+    if (!wrap) return;
+    var trigger = document.getElementById('tr-suggest-trigger-' + sid);
+    var menu = document.getElementById('tr-suggest-menu-' + sid);
+    var textEl = trigger.querySelector('.tr-select-text');
+    var qInput = document.getElementById('tr-question-' + sid);
+    var options = Array.prototype.slice.call(menu.querySelectorAll('.tr-suggest-option'));
+    function isOpen() { return !menu.hidden; }
+    function onDoc(e) { if (!wrap.contains(e.target)) close(); }
+    function open() { menu.hidden = false; wrap.classList.add('tr-select--open'); trigger.setAttribute('aria-expanded', 'true'); document.addEventListener('click', onDoc, true); }
+    function close() { menu.hidden = true; wrap.classList.remove('tr-select--open'); trigger.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', onDoc, true); }
+    trigger.addEventListener('click', function () { isOpen() ? close() : open(); });
+    trigger.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { close(); }
+      else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); open(); }
+    });
+    options.forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        qInput.value = opt.getAttribute('data-question');
+        textEl.textContent = opt.textContent;
+        textEl.classList.remove('tr-select-placeholder');
+        close();
+        qInput.focus();
+      });
+      opt.addEventListener('mousemove', function () {
+        options.forEach(function (o) { o.classList.remove('tr-select-option--active'); });
+        opt.classList.add('tr-select-option--active');
+      });
+    });
+  })();
+
+  /* ── Three-phase navigation + per-phase validation ───────────── */
+  var trPhases = form.querySelectorAll('.tr-phase');
+  var trSteps = form.querySelectorAll('#tr-steps-' + sid + ' .tr-step');
+  var formStatus = document.getElementById('tr-form-status-' + sid);
+  var currentPhase = 1;
+
+  var FIELD_DEFS = [
+    { id: 'tr-name',     label: 'Full Name',     phase: 1 },
+    { id: 'tr-concern',  label: 'Concern',       phase: 1, trigger: 'tr-concern-trigger' },
+    { id: 'tr-question', label: 'Your Question', phase: 1 },
+    { id: 'tr-dob',      label: 'Date of Birth', phase: 2 },
+    { id: 'tr-tob',      label: 'Time of Birth', phase: 2, optional: true },
+    { id: 'tr-pob',      label: 'City',          phase: 2 },
+    { id: 'tr-phone',    label: 'Phone Number',  phase: 3 }
+  ];
+
+  function setFormStatus(msg) { if (formStatus) formStatus.textContent = msg || ''; }
+
+  function showPhase(n) {
+    n = Math.max(1, Math.min(3, n));
+    currentPhase = n;
+    trPhases.forEach(function (p) {
+      var on = String(p.getAttribute('data-phase')) === String(n);
+      p.hidden = !on;
+      p.classList.toggle('is-active', on);
+    });
+    trSteps.forEach(function (s) {
+      var step = Number(s.getAttribute('data-step'));
+      s.classList.toggle('is-active', step === n);
+      s.classList.toggle('is-done', step < n);
+    });
+    setFormStatus('');
+    try { form.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { form.dispatchEvent(new CustomEvent('tr:phaseshow', { detail: n })); } catch (e) {}
+  }
+
+  function flagError(def) {
+    var el = document.getElementById(def.id + '-' + sid);
+    var target = def.trigger ? document.getElementById(def.trigger + '-' + sid) : el;
+    if (!target) return;
+    target.classList.add('tr-input--error');
+    var watch = el || target;
+    watch.addEventListener('input', function h() { target.classList.remove('tr-input--error'); watch.removeEventListener('input', h); });
+  }
+
+  function validatePhase(n) {
+    var missing = [];
+    FIELD_DEFS.forEach(function (def) {
+      if (def.phase !== n || def.optional) return;
+      var el = document.getElementById(def.id + '-' + sid);
+      var val = el ? String(el.value || '').trim() : '';
+      if (!val) { missing.push(def.label); flagError(def); }
+    });
+    if (n === 2 && missing.indexOf('Date of Birth') === -1) {
+      /* A type=date field still accepts a mistyped 5-digit year, so guard it. */
+      var dobEl = document.getElementById('tr-dob-' + sid);
+      var dv = dobEl ? dobEl.value : '';
+      var parts = String(dv).split('-');
+      var d = new Date(dv);
+      if (parts[0].length !== 4 || isNaN(d.getTime()) || d.getFullYear() < 1920 || d > new Date()) {
+        dobEl.classList.add('tr-input--error');
+        dobEl.addEventListener('input', function h() { dobEl.classList.remove('tr-input--error'); dobEl.removeEventListener('input', h); });
+        setFormStatus('Please enter a valid date of birth.');
+        return false;
+      }
+    }
+    if (missing.length) { setFormStatus('Please fill in: ' + missing.join(', ')); return false; }
+    return true;
+  }
+
+  form.querySelectorAll('[data-next]').forEach(function (btn) {
+    btn.addEventListener('click', function () { if (validatePhase(currentPhase)) showPhase(currentPhase + 1); });
+  });
+  form.querySelectorAll('[data-back]').forEach(function (btn) {
+    btn.addEventListener('click', function () { showPhase(currentPhase - 1); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    /* Re-check every phase; jump to the first with a gap. */
+    for (var p = 1; p <= 3; p++) {
+      if (!validatePhase(p)) { showPhase(p); return; }
+    }
+
+    var fd = new FormData(form);
+    formData = {};
+    fd.forEach(function (v, k) { formData[k] = v; });
+
+    // Populate confirm screen
+    document.getElementById('tr-c-name-' + sid).textContent = formData.name || '—';
+    document.getElementById('tr-c-dob-' + sid).textContent = formData.dob || '—';
+    document.getElementById('tr-c-pob-' + sid).textContent = formData.place_of_birth || '—';
+    document.getElementById('tr-c-tob-' + sid).textContent = formData.time_of_birth || 'Not provided';
+    document.getElementById('tr-c-phone-' + sid).textContent = formData.phone || '—';
+    document.getElementById('tr-c-concern-' + sid).textContent = formData.concern || '—';
+    document.getElementById('tr-c-question-' + sid).textContent = formData.question || '—';
+
+    goTo('confirm');
+  });
+
+  /* ── SCREEN 1.5: CONFIRM ───────────────────────────────────── */
+  document.getElementById('tr-edit-' + sid).addEventListener('click', function() {
+    goTo('intake');
+  });
+
+  document.getElementById('tr-confirmed-' + sid).addEventListener('click', function() {
+    goTo('cards');
+  });
+
+  /* ── SCREEN 2-4: CARD DECK ────────────────────────────────── */
+  // Build 22 visual cards
+  for (var i = 0; i < VISUAL; i++) {
+    var card = document.createElement('div');
+    card.className = 'tr-card';
+    card.style.setProperty('--i', i);
+    card.dataset.deckIndex = i;
+
+    var arcana = DECK[i];
+    card.innerHTML =
+      '<div class="tr-card-inner">' +
+        '<div class="tr-card-back"></div>' +
+        '<div class="tr-card-front">' +
+          '<span class="tr-card-name">' + arcana.n + '</span>' +
+        '</div>' +
+      '</div>';
+
+    (function(c) {
+      c.addEventListener('click', function() { handleVisualClick(c); });
+    })(card);
+    deckEl.appendChild(card);
+  }
+
+  function spreadDeck() {
+    isSpread = true;
+
+    /* ── Fisher-Yates shuffle the visual card order ── */
+    var cards = Array.from(deckEl.querySelectorAll('.tr-card'));
+    for (var j = cards.length - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      if (k !== j) deckEl.appendChild(cards[k]);
+      cards = Array.from(deckEl.querySelectorAll('.tr-card'));
+    }
+    /* Re-assign --i for fan positions after shuffle */
+    Array.from(deckEl.querySelectorAll('.tr-card')).forEach(function(c, idx) {
+      c.style.setProperty('--i', idx);
+    });
+
+    deckEl.classList.add('tr-spread');
+    heading.textContent = 'Select 3 Cards';
+    status.textContent = 'Tap a card or choose by number';
+    dotsEl.style.display = 'flex';
+    modeTog.style.display = 'flex';
+  }
+
+  /* ── MODE TOGGLE ───────────────────────────────────────────── */
+  modeTog.querySelectorAll('.tr-mode-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (isRevealed) return;
+      mode = this.dataset.mode;
+      modeTog.querySelectorAll('.tr-mode-btn').forEach(function(b) {
+        b.classList.toggle('tr-mode-btn--active', b.dataset.mode === mode);
+      });
+      if (mode === 'number') {
+        numPanel.style.display = 'flex';
+        deckEl.classList.add('tr-dimmed');
+        status.textContent = 'Enter card numbers 1–77';
+      } else {
+        numPanel.style.display = 'none';
+        deckEl.classList.remove('tr-dimmed');
+        status.textContent = 'Selected: ' + selectedCards.length + ' / 3';
+      }
+    });
+  });
+
+  /* ── VISUAL SELECTION ──────────────────────────────────────── */
+  function handleVisualClick(card) {
+    if (!isSpread || isRevealed || mode !== 'visual') return;
+
+    if (card.classList.contains('tr-selected')) {
+      card.classList.remove('tr-selected');
+      selectedCards = selectedCards.filter(function(c) { return c !== card; });
+      updateVisual();
+    } else if (selectedCards.length < 3) {
+      card.classList.add('tr-selected');
+      selectedCards.push(card);
+      updateVisual();
+      if (selectedCards.length === 3) {
+        selectedDeck = selectedCards.map(function(c) {
+          var idx = parseInt(c.dataset.deckIndex, 10);
+          return { deckIndex: idx, name: DECK[idx].n, img: DECK[idx].i };
+        });
+        setTimeout(triggerReveal, 400);
+      }
+    }
+  }
+
+  function updateVisual() {
+    status.textContent = selectedCards.length < 3
+      ? 'Selected: ' + selectedCards.length + ' / 3'
+      : 'Revealing…';
+    updateDots(selectedCards.length);
+  }
+
+  function updateDots(n) {
+    dotsEl.querySelectorAll('.tr-dot').forEach(function(d, i) {
+      d.classList.toggle('tr-dot--filled', i < n);
+    });
+  }
+
+  /* ── SUBMIT BUTTON (shown after the cards are revealed) ─────── */
+  var submitBtn = document.getElementById('tr-submit-btn-' + sid);
+  if (submitBtn) submitBtn.addEventListener('click', handleSubmit);
+
+  /* ── NUMBER SELECTION ──────────────────────────────────────── */
+  var numInputs = numPanel.querySelectorAll('.tr-num-input');
+  var nameSpans = numPanel.querySelectorAll('.tr-num-name');
+  var numSubmit = numPanel.querySelector('.tr-num-submit');
+
+  numInputs.forEach(function(inp, i) {
+    inp.addEventListener('input', function() {
+      var v = parseInt(inp.value, 10);
+      inp.classList.remove('tr-num-error');
+      /* Don't show card names — keep it a surprise */
+      if (v >= 1 && v <= 77) {
+        nameSpans[i].textContent = '✓';
+        nameSpans[i].classList.add('tr-num-name--active');
+      } else {
+        nameSpans[i].textContent = '—';
+        nameSpans[i].classList.remove('tr-num-name--active');
+      }
+      validateNums();
+    });
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (i < 2) numInputs[i + 1].focus();
+        else if (!numSubmit.disabled) numSubmit.click();
+      }
+    });
+  });
+
+  function validateNums() {
+    var vals = []; var allOk = true;
+    numInputs.forEach(function(inp) {
+      var v = parseInt(inp.value, 10);
+      vals.push(v);
+      if (isNaN(v) || v < 1 || v > 77) allOk = false;
+    });
+    var unique = new Set(vals.filter(function(v) { return !isNaN(v); }));
+    var noDupes = unique.size === vals.filter(function(v) { return !isNaN(v); }).length;
+    numSubmit.disabled = !(allOk && noDupes);
+    if (allOk && !noDupes) status.textContent = 'Each card must be different';
+  }
+
+  numSubmit.addEventListener('click', function() {
+    var vals = [];
+    numInputs.forEach(function(inp) { vals.push(parseInt(inp.value, 10)); });
+    if (new Set(vals).size !== 3) return;
+
+    selectedDeck = vals.map(function(v) {
+      return { deckIndex: v - 1, name: DECK[v - 1].n, img: DECK[v - 1].i };
+    });
+
+    numPanel.style.display = 'none';
+    modeTog.style.display = 'none';
+    deckEl.classList.remove('tr-dimmed');
+
+    var allCards = Array.from(deckEl.querySelectorAll('.tr-card'));
+    var shuffled = allCards.sort(function() { return Math.random() - 0.5; }).slice(0, 3);
+    selectedCards = shuffled;
+    shuffled.forEach(function(c) { c.classList.add('tr-selected'); });
+    updateDots(3);
+    setTimeout(triggerReveal, 300);
+  });
+
+  /* ── ROTATING LOADING MESSAGES ────────────────────────────── */
+  var ROTATING_MESSAGES = [
+    "Drawing your tarot cards...",
+    "Using the Rider–Waite–Smith Tarot—the world's most widely recognized tarot deck.",
+    "Interpreting the symbolism unique to your reading...",
+    "Looking for the messages most relevant to your question...",
+    "Almost ready. Your personalized tarot guidance is being prepared."
+  ];
+
+  var rotationTimer = null;
+  var currentRotationIndex = 0;
+
+  function startMessageRotation() {
+    currentRotationIndex = 0;
+    updateRotationUI(0);
+
+    if (rotationTimer) clearInterval(rotationTimer);
+
+    rotationTimer = setInterval(function() {
+      currentRotationIndex++;
+      if (currentRotationIndex < ROTATING_MESSAGES.length) {
+        updateRotationUI(currentRotationIndex);
+      } else {
+        clearInterval(rotationTimer);
+        setTimeout(function() {
+          goTo('final');
+        }, 600);
+      }
+    }, 2800);
+  }
+
+  function updateRotationUI(idx) {
+    var msg = ROTATING_MESSAGES[idx];
+    var stepText = 'Step ' + (idx + 1) + ' of ' + ROTATING_MESSAGES.length;
+    var progressPct = Math.round(((idx + 1) / ROTATING_MESSAGES.length) * 100) + '%';
+
+    // Left Rotator Box
+    var leftText = document.getElementById('tr-rotator-text-' + sid);
+    var leftStep = document.getElementById('tr-rotator-step-' + sid);
+    var leftProg = document.getElementById('tr-rotator-progress-' + sid);
+
+    if (leftText) {
+      leftText.style.opacity = '0';
+      leftText.style.transform = 'translateY(6px)';
+      setTimeout(function() {
+        leftText.textContent = msg;
+        leftText.style.opacity = '1';
+        leftText.style.transform = 'translateY(0)';
+      }, 200);
+    }
+    if (leftStep) leftStep.textContent = stepText;
+    if (leftProg) leftProg.style.width = progressPct;
+
+    // Right Preparing Screen
+    var rightText = document.getElementById('tr-prep-msg-' + sid);
+    var rightStep = document.getElementById('tr-prep-step-' + sid);
+    var rightProg = document.getElementById('tr-prep-progress-' + sid);
+
+    if (rightText) {
+      rightText.style.opacity = '0';
+      rightText.style.transform = 'translateY(6px)';
+      setTimeout(function() {
+        rightText.textContent = msg;
+        rightText.style.opacity = '1';
+        rightText.style.transform = 'translateY(0)';
+      }, 200);
+    }
+    if (rightStep) rightStep.textContent = stepText;
+    if (rightProg) rightProg.style.width = progressPct;
+  }
+
+  /* ── REVEAL ────────────────────────────────────────────────── */
+  function triggerReveal() {
+    isRevealed = true;
+    heading.textContent = 'Your Reading';
+    status.textContent = 'The cards are revealing…';
+    modeTog.style.display = 'none';
+    numPanel.style.display = 'none';
+    dotsEl.style.display = 'none';
+
+    deckEl.classList.add('tr-reveal-phase');
+
+    selectedCards.forEach(function(card, index) {
+      card.style.setProperty('--slot', index - 1);
+    });
+
+    setTimeout(function() {
+      selectedCards.forEach(function(card, index) {
+        var data = selectedDeck[index];
+        var front = card.querySelector('.tr-card-front');
+        /* Show real card image from Shopify CDN */
+        front.innerHTML = '<img class="tr-card-img" src="' + cardImgUrl(data.img) + '" alt="' + data.name + '">';
+        card.classList.add('tr-flipped');
+      });
+
+      status.textContent = '';
+      posLabels.classList.add('tr-pos-visible');
+      setTimeout(function() {
+        posLabels.querySelectorAll('.tr-pos-lbl').forEach(function(l) { l.classList.add('tr-pos-show'); });
+      }, 200);
+
+      setTimeout(function() {
+        heading.textContent = 'Your Reading Is Ready';
+        var names = selectedDeck.map(function(d) { return d.name; });
+        status.innerHTML = names.join(' &nbsp;·&nbsp; ');
+
+        /* Move heading + status BELOW the cards */
+        var hdr = document.getElementById('tr-cards-header-' + sid);
+        hdr.style.order = '2';
+
+        /* Cards stay revealed on screen. Nothing is submitted yet — the visitor
+           reviews their cards, then taps Submit (handleSubmit), which captures
+           the lead and opens WhatsApp with their pre-filled question. */
+        var shint = document.getElementById('tr-submit-hint-' + sid);
+        if (shint) shint.hidden = false;
+        var sbtn = document.getElementById('tr-submit-btn-' + sid);
+        if (sbtn) sbtn.hidden = false;
+      }, 900);
+    }, 800);
+  }
+
+  /* ── FORM FIELDS ───────────────────────────────────────────── */
+  /* One reader used by both the backend POST and the WhatsApp message, so the
+     two can never drift apart. Falls back to the live inputs when formData
+     (set by the home-intake handoff) is absent. */
+  function readForm() {
+    function v(id, key) {
+      if (formData && formData[key]) return String(formData[key]).trim();
+      var el = document.getElementById(id + '-' + sid);
+      return el ? el.value.trim() : '';
+    }
+    return {
+      name: v('tr-name', 'name'),
+      dob: v('tr-dob', 'dob'),
+      pob: v('tr-pob', 'place_of_birth'),
+      tob: v('tr-tob', 'time_of_birth'),
+      phone: v('tr-phone', 'phone'),
+      question: v('tr-question', 'question'),
+      concern: v('tr-concern', 'concern')
+    };
+  }
+
+  /* ── CONCERN custom dropdown (themed, keyboard + touch friendly) ─── */
+  function initConcern() {
+    var wrap = document.getElementById('tr-concern-wrap-' + sid);
+    if (!wrap) return;
+    var trigger = document.getElementById('tr-concern-trigger-' + sid);
+    var menu = document.getElementById('tr-concern-menu-' + sid);
+    var hidden = document.getElementById('tr-concern-' + sid);
+    var textEl = trigger.querySelector('.tr-select-text');
+    var options = Array.prototype.slice.call(menu.querySelectorAll('.tr-select-option'));
+    var activeIdx = -1;
+
+    function isOpen() { return !menu.hidden; }
+    function onDocClick(e) { if (!wrap.contains(e.target)) close(); }
+    function open() {
+      if (isOpen()) return;
+      menu.hidden = false;
+      wrap.classList.add('tr-select--open');
+      trigger.setAttribute('aria-expanded', 'true');
+      var sel = -1;
+      options.forEach(function(o, i) { if (o.getAttribute('aria-selected') === 'true') sel = i; });
+      setActive(sel >= 0 ? sel : 0);
+      document.addEventListener('click', onDocClick, true);
+    }
+    function close() {
+      if (!isOpen()) return;
+      menu.hidden = true;
+      wrap.classList.remove('tr-select--open');
+      trigger.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', onDocClick, true);
+    }
+    function setActive(i) {
+      if (i < 0 || i >= options.length) return;
+      options.forEach(function(o) { o.classList.remove('tr-select-option--active'); });
+      activeIdx = i;
+      options[i].classList.add('tr-select-option--active');
+      options[i].scrollIntoView({ block: 'nearest' });
+    }
+    function choose(opt) {
+      hidden.value = opt.getAttribute('data-value');
+      textEl.textContent = opt.textContent;
+      textEl.classList.remove('tr-select-placeholder');
+      options.forEach(function(o) {
+        var on = o === opt;
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+        o.classList.toggle('tr-select-option--selected', on);
+      });
+      trigger.classList.remove('tr-input--error');
+      close();
+      trigger.focus();
+    }
+
+    trigger.addEventListener('click', function() { isOpen() ? close() : open(); });
+    trigger.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!isOpen()) open(); else setActive(Math.min(activeIdx + 1, options.length - 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (isOpen()) setActive(Math.max(activeIdx - 1, 0)); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (isOpen() && activeIdx >= 0) choose(options[activeIdx]); else open(); }
+    });
+    options.forEach(function(opt, i) {
+      opt.addEventListener('click', function() { choose(opt); });
+      opt.addEventListener('mousemove', function() { setActive(i); });
+    });
+  }
+  initConcern();
+
+  /* ── Wheel pickers: Date of Birth & Time of Birth ─────────────────── */
+  (function initWheels() {
+    var ROW = 36;
+    var wheels = [];
+
+    function makeWheel(wheelEl, onChange) {
+      var track = wheelEl.querySelector('.tr-wheel-track');
+      var values = [], lastIdx = 0;
+      function selIdx() { return Math.max(0, Math.min(values.length - 1, Math.round(wheelEl.scrollTop / ROW))); }
+      function highlight(idx) { var cs = track.children; for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('is-selected', i === idx); }
+      var cur = -1, t;
+      function settle(fire) { var idx = selIdx(); highlight(idx); if (idx !== cur) { cur = idx; if (fire && values[idx]) onChange(values[idx].value, idx); } }
+      wheelEl.addEventListener('scroll', function () { highlight(selIdx()); clearTimeout(t); t = setTimeout(function () { settle(true); }, 90); }, { passive: true });
+      wheelEl.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setIndex(selIdx() + 1, true); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setIndex(selIdx() - 1, true); }
+      });
+      track.addEventListener('click', function (e) {
+        var li = e.target && e.target.closest ? e.target.closest('.tr-wheel-cell') : null;
+        if (li) setIndex(Array.prototype.indexOf.call(track.children, li), true);
+      });
+      function setIndex(idx, fire) { idx = Math.max(0, Math.min(values.length - 1, idx)); lastIdx = idx; wheelEl.scrollTop = idx * ROW; cur = -1; settle(fire); }
+      function setValues(vals, idx) {
+        values = vals; lastIdx = idx || 0;
+        var h = '';
+        for (var i = 0; i < vals.length; i++) h += '<li class="tr-wheel-cell">' + vals[i].label + '</li>';
+        track.innerHTML = h;
+        setIndex(lastIdx, false);
+      }
+      var api = { setValues: setValues, setIndex: setIndex, reapply: function () { wheelEl.scrollTop = lastIdx * ROW; highlight(lastIdx); } };
+      wheels.push(api);
+      return api;
+    }
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    // ── Date of Birth ──
+    var dobRoot = document.getElementById('tr-dobwheels-' + sid);
+    if (dobRoot) {
+      var dobHidden = document.getElementById('tr-dob-' + sid);
+      var touchedDob = false;
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        dobRoot.addEventListener(ev, function () { touchedDob = true; writeDob(); }, { passive: true });
+      });
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      var nowY = new Date().getFullYear();
+      var yearVals = []; for (var yy = nowY; yy >= 1920; yy--) yearVals.push({ value: yy, label: String(yy) });
+      var st = { d: 1, m: 0, y: 2000 };
+      function dim(m, y) { return new Date(y, m + 1, 0).getDate(); }
+      function writeDob() { if (!touchedDob) return; dobHidden.value = st.y + '-' + pad(st.m + 1) + '-' + pad(st.d); }
+      var dayW = makeWheel(dobRoot.querySelector('[data-wheel="day"]'), function (v) { st.d = v; writeDob(); });
+      var monW = makeWheel(dobRoot.querySelector('[data-wheel="month"]'), function (v) { st.m = v; refreshDays(); writeDob(); });
+      var yrW = makeWheel(dobRoot.querySelector('[data-wheel="year"]'), function (v) { st.y = v; refreshDays(); writeDob(); });
+      function refreshDays() {
+        var n = dim(st.m, st.y);
+        if (st.d > n) st.d = n;
+        var dv = []; for (var i = 1; i <= n; i++) dv.push({ value: i, label: String(i) });
+        dayW.setValues(dv, st.d - 1);
+      }
+      monW.setValues(MONTHS.map(function (mn, i) { return { value: i, label: mn }; }), st.m);
+      var yIdx = 0; for (var k = 0; k < yearVals.length; k++) { if (yearVals[k].value === st.y) { yIdx = k; break; } }
+      yrW.setValues(yearVals, yIdx);
+      refreshDays();
+    }
+
+    // ── Time of Birth (optional) ──
+    var tobRoot = document.getElementById('tr-tobwheels-' + sid);
+    if (tobRoot) {
+      var tobHidden = document.getElementById('tr-tob-' + sid);
+      var touchedTob = false;
+      ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+        tobRoot.addEventListener(ev, function () { touchedTob = true; writeTob(); }, { passive: true });
+      });
+      var ts = { h: 12, mi: 0, ap: 'PM' };
+      function writeTob() {
+        if (!touchedTob) return;
+        var H = ts.h; if (ts.ap === 'PM' && H < 12) H += 12; if (ts.ap === 'AM' && H === 12) H = 0;
+        tobHidden.value = pad(H) + ':' + pad(ts.mi);
+      }
+      var hW = makeWheel(tobRoot.querySelector('[data-wheel="hour"]'), function (v) { ts.h = v; writeTob(); });
+      var miW = makeWheel(tobRoot.querySelector('[data-wheel="minute"]'), function (v) { ts.mi = v; writeTob(); });
+      var apW = makeWheel(tobRoot.querySelector('[data-wheel="ampm"]'), function (v) { ts.ap = v; writeTob(); });
+      var hVals = []; for (var hh = 1; hh <= 12; hh++) hVals.push({ value: hh, label: String(hh) });
+      var miVals = []; for (var mm = 0; mm < 60; mm++) miVals.push({ value: mm, label: pad(mm) });
+      hW.setValues(hVals, 11);
+      miW.setValues(miVals, 0);
+      apW.setValues([{ value: 'AM', label: 'AM' }, { value: 'PM', label: 'PM' }], 1);
+    }
+
+    // The wheels live in Phase 2, which is display:none until reached — scrollTop
+    // can't be applied while hidden, so re-apply once when Phase 2 first shows.
+    var synced = false;
+    form.addEventListener('tr:phaseshow', function (e) {
+      if (e.detail === 2 && !synced) { synced = true; wheels.forEach(function (w) { w.reapply(); }); }
+    });
+  })();
+
+  /* wa.me deep link carrying the visitor's details as the message THEY send to
+     our business number. Sending it themselves opens the 24h WhatsApp window,
+     which is what makes the reading reply (15–30 min later) deliver reliably. */
+  function buildWhatsAppLink() {
+    var f = readForm();
+    var cn = selectedDeck.map(function(d) { return d.name; });
+    var msg = [
+      "Here's my information for the one free question.",
+      'Name: ' + (f.name || 'Not provided'),
+      'Date of Birth: ' + (f.dob || 'Not provided'),
+      'CITY: ' + (f.pob || 'Not provided'),
+      'Time of Birth: ' + (f.tob || 'Not provided'),
+      'Ph. No: ' + (f.phone || 'Not provided'),
+      'Concern: ' + (f.concern || 'Not provided'),
+      'Question: ' + (f.question || 'Not provided'),
+      'Cards Drew: ',
+      'Card 1- ' + (cn[0] || 'Not provided'),
+      'Card 2- ' + (cn[1] || 'Not provided'),
+      'Card 3- ' + (cn[2] || 'Not provided')
+    ].join('\n');
+    var num = String(BUSINESS_WA || '').replace(/\D/g, '');
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+  }
+
+  /* Cosmetic queue position, 90–150, shown on the thank-you screen. */
+  function renderQueue() {
+    var qn = queueNo || (90 + Math.floor(Math.random() * 61));
+    var box = document.getElementById('tr-queue-info-' + sid);
+    var msg = document.getElementById('tr-queue-message-' + sid);
+    var eta = document.getElementById('tr-queue-eta-' + sid);
+    if (msg) msg.textContent = 'You are number ' + qn + " in today's reading queue.";
+    if (eta) eta.textContent = 'Send the WhatsApp message now — your personalised reading from Dr. Sneha Jain arrives within 15–30 minutes.';
+    if (box) box.hidden = false;
+  }
+
+  /* ── SUBMIT → capture lead + open WhatsApp ─────────────────── */
+  var submitted = false;
+  function handleSubmit() {
+    if (submitted) return;
+    submitted = true;
+
+    /* Queue number generated ONCE here so the web thank-you screen and the
+       WhatsApp thank-you (thank_you_reply_v1, sent by the backend) show the
+       SAME number. Passed to the backend in sendLeadToBackend(). */
+    queueNo = 90 + Math.floor(Math.random() * 61);
+
+    var btn = document.getElementById('tr-submit-btn-' + sid);
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening WhatsApp…'; }
+
+    var waLink = buildWhatsAppLink();
+
+    /* Capture the lead + kick off reading generation on the backend. NOT the
+       first WhatsApp message any more — the visitor sends that themselves. */
+    sendLeadToBackend();
+
+    /* Thank-you screen: queue, the drawn cards, and the WhatsApp button. */
+    renderQueue();
+    var wa = document.getElementById('tr-wa-btn-' + sid);
+    if (wa) { wa.href = waLink; wa.hidden = false; }
+    goTo('final');
+
+    /* Best-effort auto-open (still inside the click gesture). The visible
+       button above is the guaranteed path if a browser blocks this. */
+    window.open(waLink, '_blank');
+  }
+
+  function sendLeadToBackend() {
+    try {
+      // Always generate a fresh session ID per submission — each lead gets its own row
+      var sessId = 'reading-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+      var f = readForm();
+      var nameVal = f.name, dobVal = f.dob, pobVal = f.pob,
+          tobVal = f.tob, phoneVal = f.phone, questionVal = f.question,
+          concernVal = f.concern;
+
+      var cardSummary = selectedDeck.map(function(d, i) {
+        return (i + 1) + '. ' + d.name;
+      }).join(', ');
+
+      var fullMessage = [
+        'Free Question Lead Submission:',
+        '\u2022 Name: ' + (nameVal || 'Not provided'),
+        '\u2022 Date of Birth: ' + (dobVal || 'Not provided'),
+        '\u2022 CITY: ' + (pobVal || 'Not provided'),
+        '\u2022 Time of Birth: ' + (tobVal || 'Not provided'),
+        '\u2022 Phone / WhatsApp: ' + (phoneVal || 'Not provided'),
+        '\u2022 Concern: ' + (concernVal || 'Not provided'),
+        '\u2022 Question: ' + (questionVal || 'General reading'),
+        '\u2022 Drawn Cards: ' + cardSummary
+      ].join('\n');
+
+      var apiEndpoint = (window.THT_BACKEND_ENDPOINT || 'https://the-hope-tarot-chatbot.vercel.app').replace(/\/$/, '');
+
+      // keepalive: the request must survive the tab losing focus when WhatsApp
+      // opens right after this call.
+      fetch(apiEndpoint + '/api/chat', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessId,
+          message: fullMessage,
+          phone: phoneVal || null,
+          name: nameVal || null,
+          dob: dobVal || null,
+          pob: pobVal || null,
+          tob: tobVal || null,
+          question: questionVal || null,
+          concern: concernVal || null,
+          queueNumber: queueNo,
+          cards: selectedDeck.map(function(d) { return { n: d.name, i: d.img }; }),
+          cardSummary: cardSummary,
+          consent: true,
+          visitCount: 1,
+          context: {
+            sourcePage: window.location.pathname,
+            pageType: 'tarot-reading',
+            referrer: document.referrer ? (function(){ try { return new URL(document.referrer).hostname; } catch(e) { return ''; } })() : ''
+          }
+        })
+      }).then(function(res) {
+        return res.json();
+      }).then(function(data) {
+        console.log('[THT Reading] Lead saved:', data);
+
+        // The question was stopped by the safety gate (self-harm, harm to
+        // others, child safety, death prediction, sex selection). No reading and
+        // no WhatsApp are coming, so the screen must NOT promise one — show the
+        // written response instead. Deliberately not marked as "claimed": they
+        // did not use up their free question.
+        if (data && data.blocked) {
+          var bq = document.getElementById('tr-queue-info-' + sid);
+          var bc = document.getElementById('tr-claimed-info-' + sid);
+          var bh = document.getElementById('tr-final-heading-' + sid);
+          var bk = document.getElementById('tr-final-check-' + sid);
+          var bwa = document.getElementById('tr-wa-btn-' + sid);
+          if (bq) bq.hidden = true;
+          if (bwa) bwa.hidden = true;
+          // No reading is coming on this path, so the drawn cards would imply
+          // something that will not arrive.
+          var bfc = document.getElementById('tr-final-cards-' + sid);
+          if (bfc) bfc.hidden = true;
+          if (bc) {
+            bc.hidden = false;
+            var bBadge = bc.querySelector('.tr-claimed-badge');
+            if (bBadge) bBadge.textContent = 'Important';
+            var bSub = bc.querySelector('.tr-claimed-sub');
+            if (bSub) bSub.textContent = '';
+          }
+          if (bk) bk.textContent = '♡';
+          if (bh) bh.textContent = 'About your question';
+          var bm = document.getElementById('tr-claimed-message-' + sid);
+          if (bm) bm.textContent = data.reply || '';
+          return;
+        }
+
+        // Normal submission (or a repeat number, which the server handles by
+        // sending a WhatsApp notice). The thank-you screen is already showing
+        // via the card flow — nothing more to do here.
+      }).catch(function(err) {
+        console.error('[THT Reading] API call failed:', err);
+      });
+    } catch (e) {
+      console.error('[THT Reading] Send lead error:', e);
+    }
+  }
+
+})();
+</script>
+
+<style>
+  /* Card back — SVG pattern (no external image dependency) */
+  .tr-card-back {
+    background-color: #5B89C6 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22.5' height='32' viewBox='0 0 45 64'%3E%3Cpath fill='%23ffffff' d='M3,3 L42,3 L42,61 L3,61 Z M6,6 L39,6 L39,58 L6,58 Z' fill-rule='evenodd'/%3E%3Cpath fill='%23ffffff' d='M22.5,12 C30,12 34,20 34,28 C34,34 26,36 22.5,44 C19,36 11,34 11,28 C11,20 15,12 22.5,12 Z M14,47 L31,47 L31,53 L14,53 Z'/%3E%3Ccircle cx='22.5' cy='26' r='5' fill='%235B89C6'/%3E%3Ccircle cx='22.5' cy='18' r='2' fill='%235B89C6'/%3E%3C/svg%3E") !important;
+    background-size: 35px 50px !important;
+    border: 2px solid #ffffff !important;
+  }
+  .tr-card-back::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 40px !important;
+    height: 40px !important;
+    background-color: #5B89C6 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpolygon points='30,4 56,23 46,55 14,55 4,23' fill='%235B89C6' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M30,14 C38,14 43,21 43,29 C43,38 38,45 30,45 C22,45 17,38 17,29 C17,21 22,14 30,14 Z' fill='%23ffffff'/%3E%3Cpath d='M30,22 C34,22 36,25 36,29 C36,33 34,36 30,36 C26,36 24,33 24,29 C24,25 26,22 30,22 Z' fill='%235B89C6'/%3E%3Ccircle cx='30' cy='29' r='3' fill='%23ffffff'/%3E%3C/svg%3E") !important;
+    background-size: contain !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    border-radius: 2px !important;
+    font-size: 0 !important;
+  }
+
+  /* Validation error highlight */
+  .tr-input--error {
+    border-color: #c0392b !important;
+    box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12) !important;
+    animation: tr-shake 0.35s ease !important;
+  }
+
+  /* Cards screen uses flex column so heading can reorder below cards on reveal */
+  [data-screen="cards"] {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+  }
+  [data-screen="cards"].tr-screen--active {
+    display: flex !important;
+  }
+</style>
+
+{% stylesheet %}
+/* =================================================================
+   tht-tarot-reading — "One Free Question" multi-screen flow
+   Uses site design tokens from tht-base.css
+   All selectors prefixed tr- to avoid collisions
+   ================================================================= */
+
+/* ── SECTION WRAPPER ─────────────────────────────────────────── */
+.tht-reading-section {
+  min-height: calc(100dvh - 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.tht-reading-section--compact {
+  min-height: auto !important;
+  padding-top: clamp(1.5rem, 3.5vw, 2.75rem) !important;
+  padding-bottom: clamp(1.5rem, 3.5vw, 2.75rem) !important;
+}
+.tht-reading-section--no-frame .tht-card-frame {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.tht-reading-section--no-frame .tht-corner {
+  display: none !important;
+}
+.tht-reading-section .tht-card-frame {
+  width: 100%;
+}
+.tr-heading {
+  font-family: var(--tht-font-display) !important;
+  font-weight: 600 !important;
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem) !important;
+  line-height: 1.15 !important;
+  color: var(--tht-ink-on-light) !important;
+  margin: 0.6rem 0 0 !important;
+}
+.tr-disclaimer {
+  font-family: var(--tht-font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(31,26,28,.4);
+  margin: 1.5rem 0 0;
+}
+
+/* ── SCREEN MANAGEMENT ───────────────────────────────────────── */
+.tr-screen {
+  display: none;
+  animation: tr-fadeIn 0.5s ease;
+}
+.tr-screen--active { display: block; }
+@keyframes tr-fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SCREEN 1: INTAKE FORM ───────────────────────────────────── */
+.tr-intake-split {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+.tr-intake-left {
+  text-align: left;
+}
+.tr-intake-left .tht-eyebrow {
+  justify-content: flex-start !important;
+}
+.tr-intake-left .tr-heading {
+  margin-top: 0.5rem !important;
+  text-align: left !important;
+  font-size: clamp(2rem, 3.6vw, 2.75rem) !important;
+}
+.tr-intake-left .tht-dek {
+  text-align: left !important;
+  margin-top: 0.85rem !important;
+  font-size: 1.05rem !important;
+  line-height: 1.65 !important;
+  color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
+}
+.tr-intake-trust-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.tr-intake-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #2b181d;
+  font-family: var(--tht-font-body, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.tr-intake-trust-list li svg {
+  color: #782a3d;
+  flex-shrink: 0;
+}
+.tr-intake-right {
+  width: 100%;
+}
+.tr-form {
+  max-width: 100%;
+  margin: 0 auto;
+}
+.tr-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.tr-field--full { grid-column: 1 / -1; }
+
+/* ── Three-phase intake: progress · panels · nav ───────────────────── */
+.tr-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-width: 300px;
+  margin: 0 auto 1.4rem;
+}
+.tr-step {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(158, 66, 89, 0.28);
+  background: #ffffff;
+  color: rgba(43, 24, 29, 0.5);
+  font-family: var(--tht-font-label) !important;
+  font-weight: 800 !important;
+  font-size: 0.9rem;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.tr-step b { line-height: 1; }
+.tr-step.is-active {
+  border-color: var(--tht-wine);
+  background: var(--tht-wine);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(158, 66, 89, 0.14);
+}
+.tr-step.is-done {
+  border-color: var(--tht-wine);
+  background: rgba(158, 66, 89, 0.12);
+  color: var(--tht-wine);
+}
+.tr-step-line {
+  flex: 1 1 auto;
+  max-width: 56px;
+  height: 2px;
+  background: rgba(158, 66, 89, 0.2);
+}
+
+.tr-form-status {
+  margin: 0 0 0.9rem;
+  min-height: 1.1em;
+  text-align: center;
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tht-wine);
+}
+.tr-form-status:empty { margin: 0; min-height: 0; }
+
+.tr-phase { display: none; }
+.tr-phase.is-active { display: block; animation: tr-phase-in 0.4s ease; }
+@keyframes tr-phase-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.tr-phase-title {
+  margin: 0 0 1.25rem;
+  text-align: center;
+  font-family: var(--tht-font-display) !important;
+  font-size: clamp(1.4rem, 3vw, 1.95rem);
+  font-weight: 600 !important;
+  line-height: 1.15;
+  color: #2b181d;
+}
+.tr-phase-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+.tr-phase[data-phase="1"] .tr-phase-nav { justify-content: flex-end; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-phase.is-active { animation: none; }
+}
+
+.tr-label {
+  font-family: var(--tht-font-label) !important;
+  font-weight: 800 !important;
+  font-size: 0.76rem !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: #2b181d !important;
+  display: block !important;
+  margin-bottom: 0.45rem !important;
+}
+.tr-optional {
+  font-family: var(--tht-font-body) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  opacity: 0.85 !important;
+  font-weight: 700 !important;
+  font-size: 0.78rem !important;
+  color: var(--tht-wine) !important;
+}
+.tr-input {
+  width: 100%;
+  padding: 0.85rem 1.1rem !important;
+  font-family: var(--tht-font-body) !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: #2b181d !important;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(158,66,89,0.35) !important;
+  border-radius: 6px !important;
+  outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.tr-input:focus {
+  border-color: var(--tht-wine) !important;
+  box-shadow: 0 0 0 3px rgba(158,66,89,0.15) !important;
+}
+.tr-input::placeholder {
+  color: rgba(43,24,29,0.45) !important;
+  font-weight: 600 !important;
+}
+.tr-textarea { resize: vertical; min-height: 85px; }
+
+/* ── Concern custom dropdown (themed, not a native <select>) ─────────── */
+.tr-select { position: relative; }
+.tr-select-trigger {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.tr-select-text {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-select-placeholder { color: rgba(43,24,29,0.45) !important; font-weight: 600 !important; }
+.tr-select-caret {
+  flex: 0 0 auto;
+  color: var(--tht-wine, #9e4259);
+  transition: transform 0.2s ease;
+}
+.tr-select--open .tr-select-caret { transform: rotate(180deg); }
+.tr-select--open .tr-select-trigger {
+  border-color: var(--tht-wine) !important;
+  box-shadow: 0 0 0 3px rgba(158,66,89,0.15) !important;
+}
+.tr-select-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  max-height: 264px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1.5px solid rgba(158,66,89,0.35);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(43,24,29,0.20);
+  -webkit-overflow-scrolling: touch;
+}
+.tr-select-option {
+  padding: 0.7rem 0.85rem;
+  border-radius: 7px;
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2b181d;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.tr-select-option--active { background: rgba(158,66,89,0.10); }
+.tr-select-option--selected,
+.tr-select-option--selected.tr-select-option--active {
+  background: var(--tht-wine, #9e4259);
+  color: #ffffff;
+}
+@media (max-width: 600px) {
+  .tr-select-menu { max-height: 232px; }
+  .tr-select-option { padding: 0.8rem 0.85rem; font-size: 1rem; }
+}
+.tr-suggest { margin-top: 0.65rem; }
+
+/* ── Wheel pickers (Date & Time of Birth) ──────────────────────────── */
+.tr-wheels { margin-top: 0.35rem; }
+.tr-wheels-caps { display: flex; gap: 0.4rem; margin-bottom: 0.35rem; }
+.tr-wheels-caps span {
+  flex: 1;
+  text-align: center;
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(43, 24, 29, 0.55);
+}
+.tr-wheels-row {
+  position: relative;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0 0.4rem;
+  border: 1.5px solid rgba(158, 66, 89, 0.3);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.tr-wheel {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 180px;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 68%, transparent 100%);
+}
+.tr-wheel::-webkit-scrollbar { display: none; }
+.tr-wheel:focus { outline: none; }
+.tr-wheel:focus-visible { outline: none; box-shadow: none; }
+.tr-wheel-track { list-style: none !important; margin: 0 !important; padding: 72px 0 !important; }
+.tr-wheel-cell {
+  height: 36px;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  font-family: var(--tht-font-body) !important;
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(43, 24, 29, 0.34);
+  cursor: pointer;
+  transition: color 0.12s ease, font-size 0.12s ease, font-weight 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tr-wheel-cell.is-selected {
+  color: #2b181d;
+  font-weight: 800;
+  font-size: 1.18rem;
+}
+.tr-wheels-band {
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  top: 50%;
+  height: 36px;
+  transform: translateY(-50%);
+  border-top: 1px solid rgba(158, 66, 89, 0.35);
+  border-bottom: 1px solid rgba(158, 66, 89, 0.35);
+  background: rgba(158, 66, 89, 0.06);
+  pointer-events: none;
+  z-index: 0;
+}
+@media (max-width: 600px) {
+  .tr-wheel-cell { font-size: 1.05rem; }
+  .tr-wheel-cell.is-selected { font-size: 1.22rem; }
+}
+
+.tr-submit {
+  margin-top: 1.5rem;
+  display: flex !important;
+  margin-left: auto;
+  margin-right: auto;
+  font-weight: 800 !important;
+  font-size: 0.88rem !important;
+  letter-spacing: 0.14em !important;
+}
+
+/* Suggested question chips */
+.tr-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+.tr-chip {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 0.65em 1.1em !important;
+  border: 1.5px solid rgba(158,66,89,0.4) !important;
+  border-radius: 20px !important;
+  color: #782a3d !important;
+  background: #ffffff !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(158,66,89,0.06);
+}
+.tr-chip:hover {
+  background: var(--tht-wine) !important;
+  color: #ffffff !important;
+  border-color: var(--tht-wine) !important;
+}
+
+/* ── SCREEN 1.5: CONFIRM ────────────────────────────────────── */
+.tr-confirm-card {
+  max-width: 560px !important;
+  margin: 0 auto 1.5rem !important;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(158,66,89,0.25) !important;
+  border-radius: 12px !important;
+  padding: 1.75rem 2.25rem !important;
+  box-shadow: 0 10px 30px -10px rgba(43,24,29,0.1) !important;
+}
+.tr-confirm-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(158,66,89,0.12);
+}
+.tr-confirm-row:last-child { border-bottom: none; }
+.tr-confirm-row--q { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.tr-confirm-label {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: #782a3d !important;
+  opacity: 1 !important;
+}
+.tr-confirm-value {
+  font-family: var(--tht-font-body) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: #2b181d !important;
+}
+.tr-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ── SCREENS 2-5: 2-COLUMN SPLIT LAYOUT ────────────────────── */
+.tr-cards-layout {
+  display: none;
+  grid-template-columns: minmax(300px, 360px) 1fr;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: center;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  animation: tr-fadeIn 0.5s ease;
+}
+.tr-cards-layout.tr-split--active {
+  display: grid !important;
+}
+
+.tr-cards-left-panel {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* ── ULTRA-PREMIUM LEFT TEXT PANEL ──────────────────────────── */
+.tr-cards-left-card {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(165deg, #ffffff 0%, rgba(255, 252, 253, 0.98) 100%) !important;
+  border: 1.5px solid rgba(197, 160, 89, 0.42) !important;
+  border-radius: 18px !important;
+  padding: clamp(1.85rem, 3vw, 2.35rem) clamp(1.5rem, 2.5vw, 2rem) !important;
+  box-shadow: 0 18px 48px -14px rgba(43, 24, 29, 0.16), 0 0 20px rgba(197, 160, 89, 0.08) !important;
+  text-align: left;
+  overflow: hidden;
+}
+
+.tr-cards-left-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #9e4259, #c5a059, #9e4259);
+}
+
+.tr-cards-left-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: #9e4259 !important;
+  margin: 0 0 0.75rem 0;
+}
+
+.tr-cards-left-line {
+  width: 24px;
+  height: 1.5px;
+  background: #9e4259;
+  opacity: 0.6;
+}
+
+.tr-cards-left-heading {
+  font-family: var(--tht-font-display) !important;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.22 !important;
+  color: #2b181d !important;
+  margin: 0 0 0.85rem 0;
+}
+
+.tr-cards-left-desc {
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.6 !important;
+  color: #5a4b4e !important;
+  margin: 0 0 1.5rem 0;
+}
+
+/* ── ROTATING STATUS BOX (LEFT PANEL) ───────────────────────── */
+.tr-cards-rotator-card {
+  background: rgba(255, 248, 249, 0.85);
+  border: 1px solid rgba(158, 66, 89, 0.2);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.tr-rotator-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6rem;
+}
+
+.tr-rotator-sparkle {
+  color: #c5a059;
+  font-size: 0.9rem;
+}
+
+.tr-rotator-step-indicator {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase !important;
+  color: #782a3d !important;
+}
+
+.tr-rotator-msg-wrap {
+  min-height: 3.2rem;
+  display: flex;
+  align-items: center;
+}
+
+.tr-rotator-msg {
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.93rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  color: #2b181d !important;
+  margin: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.tr-rotator-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(158, 66, 89, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.6rem;
+}
+
+.tr-rotator-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9e4259, #c5a059);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* ── PREPARING SCREEN (RIGHT COLUMN) ────────────────────────── */
+.tr-prep-step {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: #782a3d !important;
+  margin: 1.25rem 0 0.5rem 0;
+}
+
+.tr-prep-heading {
+  font-family: var(--tht-font-display) !important;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: #2b181d !important;
+  margin: 0 0 1.25rem 0;
+  min-height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.tr-prep-progress-bar {
+  width: 220px;
+  height: 5px;
+  background: rgba(158, 66, 89, 0.15);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 auto 1.5rem auto;
+}
+
+.tr-prep-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9e4259, #c5a059);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.tr-cards-left-bullets li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  line-height: 1.45 !important;
+  color: #2b181d !important;
+}
+
+.tr-cards-bullet-icon {
+  color: #9e4259 !important;
+  font-size: 0.85rem !important;
+  margin-top: 1px;
+}
+
+.tr-cards-right-panel {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .tr-cards-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* ── SCREENS 2-4: CARDS ──────────────────────────────────────── */
+.tr-cards-header {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+.tr-cards-status {
+  font-family: var(--tht-font-body) !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  color: #2b181d !important;
+  margin: 0.6rem 0 !important;
+  min-height: 1.4em !important;
+}
+
+/* Selection dots */
+.tr-selection-dots {
+  display: none;
+  justify-content: center;
+  gap: 8px;
+  margin: 0.6rem 0;
+}
+.tr-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--tht-wine);
+  transition: background 0.3s;
+}
+.tr-dot--filled { background: var(--tht-wine); }
+
+/* Mode toggle */
+.tr-mode-toggle {
+  display: none;
+  justify-content: center;
+  gap: 0;
+  margin-top: 1rem;
+}
+.tr-mode-btn {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  padding: 0.7em 1.6em !important;
+  border: 1.5px solid rgba(158,66,89,0.35) !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #782a3d !important;
+  opacity: 0.8 !important;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.tr-mode-btn:first-child { border-radius: 6px 0 0 6px !important; }
+.tr-mode-btn:last-child  { border-radius: 0 6px 6px 0 !important; }
+.tr-mode-btn--active {
+  opacity: 1 !important;
+  font-weight: 800 !important;
+  background: var(--tht-wine) !important;
+  color: #ffffff !important;
+  border-color: var(--tht-wine) !important;
+}
+.tr-mode-btn:hover:not(.tr-mode-btn--active) { opacity: 1 !important; background: rgba(158,66,89,0.08) !important; }
+
+/* Number panel */
+.tr-number-panel {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 1.2rem;
+  animation: tr-fadeIn 0.4s ease;
+}
+.tr-num-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tr-num-label {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  min-width: 110px !important;
+  text-align: right !important;
+  color: #2b181d !important;
+}
+.tr-num-pos {
+  display: block !important;
+  font-size: 0.62rem !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  color: #782a3d !important;
+  margin-top: 2px !important;
+}
+.tr-num-input {
+  width: 80px !important;
+  padding: 10px 14px !important;
+  background: #ffffff !important;
+  border: 1.5px solid rgba(158,66,89,0.35) !important;
+  border-radius: 6px !important;
+  color: #2b181d !important;
+  font-family: var(--tht-font-body) !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+  outline: none;
+  transition: border-color 0.25s;
+}
+.tr-num-input::placeholder { color: rgba(158,66,89,0.5) !important; font-weight: 600 !important; font-size: 0.85rem !important; }
+.tr-num-input:focus {
+  border-color: var(--tht-wine) !important;
+  box-shadow: 0 0 0 3px rgba(158,66,89,0.12) !important;
+}
+.tr-num-input.tr-num-error {
+  border-color: #c0392b !important;
+  animation: tr-shake 0.3s;
+}
+@keyframes tr-shake {
+  0%,100% { transform: translateX(0); }
+  25%     { transform: translateX(-4px); }
+  75%     { transform: translateX(4px); }
+}
+.tr-num-name {
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  font-style: italic !important;
+  min-width: 140px !important;
+  opacity: 0.6 !important;
+  color: #2b181d !important;
+  transition: opacity 0.3s;
+}
+.tr-num-name--active { opacity: 1 !important; color: #782a3d !important; font-weight: 800 !important; }
+.tr-num-hint {
+  font-family: var(--tht-font-body) !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  color: #2b181d !important;
+  opacity: 0.85 !important;
+  margin: 0 !important;
+}
+
+/* ── CARD DECK ───────────────────────────────────────────────── */
+.tr-deck {
+  position: relative;
+  width: 90px;
+  height: 160px;
+  margin: 12rem auto 4rem;
+  perspective: 1200px;
+  transition: opacity 0.5s, transform 0.5s;
+}
+.tr-deck.tr-dimmed {
+  opacity: 0.15;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+
+.tr-card {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  transform-origin: bottom center;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
+  cursor: pointer;
+  --offset: calc(var(--i) - 10.5);
+  --rot: calc(var(--offset) * 3.5deg);
+}
+
+.tr-card-inner {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease-in-out;
+}
+
+.tr-card-front, .tr-card-back {
+  position: absolute;
+  width: 100%; height: 100%;
+  backface-visibility: hidden;
+  border-radius: 6px;
+  border: 1.5px solid var(--tht-gilt);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.tr-card-back {
+  background: linear-gradient(135deg, var(--tht-forest-950), var(--tht-forest-800));
+}
+.tr-card-back::after {
+  content: none;
+}
+
+.tr-card-front {
+  background: var(--tht-parchment);
+  transform: rotateY(180deg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+  overflow: hidden;
+}
+.tr-card-front::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--tht-gilt-dim);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 2;
+}
+.tr-card-name {
+  font-family: var(--tht-font-label);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--tht-ink-on-light);
+  line-height: 1.3;
+}
+.tr-card-name--revealed {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--tht-forest-950);
+}
+.tr-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* ── CARD STATES ─────────────────────────────────────────────── */
+.tr-spread .tr-card {
+  transform: rotate(var(--rot)) translateY(-120px);
+}
+.tr-spread:not(.tr-reveal-phase) .tr-card:hover {
+  transform: rotate(var(--rot)) translateY(-155px) scale(1.05);
+  z-index: 100;
+}
+.tr-spread .tr-card.tr-selected {
+  transform: rotate(var(--rot)) translateY(-170px) scale(1.1);
+  z-index: 150;
+}
+.tr-spread .tr-card.tr-selected::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--tht-gilt);
+  border-radius: 8px;
+  box-shadow: 0 0 16px rgba(198,154,69,0.35);
+  pointer-events: none;
+}
+
+.tr-reveal-phase .tr-card:not(.tr-selected) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0) scale(0.5);
+}
+.tr-reveal-phase .tr-card.tr-selected {
+  transform: translate(calc(var(--slot) * 140px), -80px) rotate(0deg) scale(1.6);
+  z-index: 200;
+}
+.tr-reveal-phase .tr-card.tr-flipped .tr-card-inner {
+  transform: rotateY(180deg);
+}
+
+/* Position labels */
+.tr-pos-labels {
+  display: none;
+  justify-content: center;
+  gap: 50px;
+  margin-top: 2rem;
+  pointer-events: none;
+}
+.tr-pos-labels.tr-pos-visible { display: flex; }
+.tr-pos-lbl {
+  font-family: var(--tht-font-label) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.18em !important;
+  text-transform: uppercase !important;
+  color: #782a3d !important;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s 0.3s, transform 0.5s 0.3s;
+  min-width: 90px !important;
+  text-align: center !important;
+}
+.tr-pos-lbl.tr-pos-show {
+  opacity: 1 !important;
+  transform: translateY(0);
+}
+
+/* ── SCREEN 5: PREPARING ─────────────────────────────────────── */
+.tr-preparing-content {
+  text-align: center;
+  padding: 4rem 0;
+}
+.tr-preparing-orb {
+  width: 80px; height: 80px;
+  margin: 0 auto 2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198,154,69,0.3), rgba(158,66,89,0.15));
+  box-shadow: 0 0 40px rgba(198,154,69,0.2), 0 0 80px rgba(158,66,89,0.1);
+  animation: tr-pulse 2s ease-in-out infinite;
+}
+@keyframes tr-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+.tr-preparing-dots-anim {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 1.5rem;
+}
+.tr-preparing-dots-anim span {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--tht-wine);
+  opacity: 0.3;
+  animation: tr-bounce 1.4s ease-in-out infinite;
+}
+.tr-preparing-dots-anim span:nth-child(2) { animation-delay: 0.2s; }
+.tr-preparing-dots-anim span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tr-bounce {
+  0%, 80%, 100% { transform: scale(0.7); opacity: 0.3; }
+  40% { transform: scale(1.2); opacity: 0.9; }
+}
+
+/* ── SCREEN 6: FINAL ─────────────────────────────────────────── */
+.tr-final-content {
+  text-align: center;
+  padding: 4rem 0;
+}
+.tr-final-check {
+  width: 64px; height: 64px;
+  margin: 0 auto 1.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--tht-forest-950), var(--tht-forest-700));
+  color: var(--tht-gilt-bright);
+  font-size: 1.8rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(48,23,34,0.3);
+}
+.tr-final-btn {
+  margin-top: 2rem !important;
+}
+
+/* ── Submit button (after card reveal) + WhatsApp CTA ────────── */
+/* The .tht-btn base sets display, so the `hidden` attribute needs an override
+   or these would show before their JS reveals them. */
+.tr-submit-btn[hidden],
+.tr-wa-btn[hidden] { display: none !important; }
+.tr-submit-hint[hidden] { display: none !important; }
+.tr-submit-hint {
+  text-align: center;
+  margin: 1.75rem 0 0.6rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tht-forest-800, #2f4028);
+}
+.tr-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 auto;
+}
+.tr-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem !important;
+}
+.tr-queue-eta {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* ── Drawn cards on the final screen ─────────────────────────── */
+.tr-final-cards {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: clamp(0.6rem, 2vw, 1.25rem);
+  margin: 0 auto 2rem;
+}
+.tr-final-cards[hidden] { display: none; }
+.tr-fc-item {
+  margin: 0;
+  width: clamp(84px, 22vw, 124px);
+  text-align: center;
+  animation: trFcIn 0.5s ease both;
+}
+.tr-fc-item:nth-child(2) { animation-delay: 0.09s; }
+.tr-fc-item:nth-child(3) { animation-delay: 0.18s; }
+.tr-fc-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 45 / 78;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--tht-gilt-bright, #c9a227);
+  box-shadow: 0 8px 22px rgba(48, 23, 34, 0.28);
+}
+.tr-fc-cap {
+  display: block;
+  margin-top: 0.5rem;
+}
+.tr-fc-pos {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.tr-fc-name {
+  display: block;
+  font-size: 0.74rem;
+  line-height: 1.25;
+  margin-top: 0.15rem;
+}
+@keyframes trFcIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-fc-item { animation: none; }
+}
+
+/* ── Queue Info (Final Screen) ───────────────────────────────── */
+.tr-queue-info {
+  margin: 1.75rem auto 0;
+  max-width: 400px;
+  padding: 1.25rem 1.5rem;
+  background: rgba(48, 23, 34, 0.08);
+  border: 1px solid rgba(48, 23, 34, 0.12);
+  border-radius: 12px;
+  text-align: center;
+}
+.tr-queue-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.tr-queue-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tht-forest-700, #4a5d3a);
+  opacity: 0.7;
+}
+.tr-queue-number {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--tht-forest-950, #1a2e1a), var(--tht-forest-700, #4a5d3a));
+  color: var(--tht-gilt-bright, #d4a853);
+  font-size: 1.1rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+.tr-queue-message {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--tht-forest-700, #4a5d3a);
+  margin: 0;
+  opacity: 0.85;
+}
+.tr-queue-message strong {
+  color: var(--tht-forest-950, #1a2e1a);
+  font-weight: 700;
+}
+
+/* ── ALREADY-CLAIMED STATE (one free question per number) ────── */
+.tr-claimed-info {
+  margin: 1.75rem auto 0;
+  max-width: 430px;
+  padding: 1.25rem 1.5rem;
+  background: rgba(139, 90, 43, 0.07);
+  border: 1px solid rgba(139, 90, 43, 0.22);
+  border-radius: 12px;
+  text-align: center;
+}
+.tr-claimed-info[hidden] { display: none; }
+.tr-claimed-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--tht-wine, #5b1e2f), var(--tht-forest-700, #4a5d3a));
+  color: var(--tht-gilt-bright, #d4a853);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  padding: 0.3rem 0.85rem;
+  border-radius: 20px;
+  margin-bottom: 0.85rem;
+}
+.tr-claimed-message {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--tht-forest-800, #2f4028);
+  margin: 0 0 0.6rem;
+}
+.tr-claimed-sub {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--tht-forest-700, #4a5d3a);
+  opacity: 0.8;
+  margin: 0;
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .tr-intake-split {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  /* On mobile show the FORM first, the intro text below it, so the visitor
+     lands straight on what they act on. Desktop order is unchanged. */
+  .tr-intake-right { order: 1; }
+  .tr-intake-left {
+    order: 2;
+    text-align: center;
+  }
+  .tr-intake-left .tht-eyebrow {
+    justify-content: center !important;
+  }
+  .tr-intake-left .tr-heading,
+  .tr-intake-left .tht-dek {
+    text-align: center !important;
+  }
+  .tr-intake-trust-list {
+    align-items: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .tr-form-grid { grid-template-columns: 1fr; }
+  .tr-confirm-card { padding: 1rem 1.25rem; }
+  .tr-num-row { flex-wrap: wrap; gap: 6px; }
+  .tr-num-label { min-width: auto; text-align: left; }
+  .tr-num-name { min-width: auto; }
+  .tr-deck { margin: 8rem auto 2rem; }
+  .tr-reveal-phase .tr-card.tr-selected {
+    transform: translate(calc(var(--slot) * 100px), -120px) rotate(0deg) scale(1.2);
+  }
+  .tr-pos-labels { gap: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-preparing-orb { animation: none; }
+  .tr-preparing-dots-anim span { animation: none; opacity: 0.5; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Tarot — Free Question",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Class",
+      "options": [
+        { "value": "tht-bg-velvet", "label": "Dark Velvet" },
+        { "value": "tht-bg-parchment", "label": "Parchment Light" }
+      ],
+      "default": "tht-bg-velvet"
+    },
+    {
+      "type": "checkbox",
+      "id": "remove_card_frame",
+      "label": "Remove outer card frame (Borderless layout)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "reduce_padding",
+      "label": "Reduce section vertical padding",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Page Copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "One Free Question"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find the Clarity You Need Today"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Ask any question and receive a personalized tarot reading from Dr. Sneha Jain, delivered directly to your WhatsApp."
+    },
+    {
+      "type": "header",
+      "content": "Intake — Phase Headings"
+    },
+    {
+      "type": "text",
+      "id": "phase1_heading",
+      "label": "Phase 1 heading (Name · Concern · Question)",
+      "default": "You Name It, We Solve It!"
+    },
+    {
+      "type": "text",
+      "id": "phase2_heading",
+      "label": "Phase 2 heading (Date · Time · City)"
+    },
+    {
+      "type": "text",
+      "id": "phase3_heading",
+      "label": "Phase 3 heading (Contact)"
+    },
+    {
+      "type": "header",
+      "content": "Card Draw Left Text Panel"
+    },
+    {
+      "type": "text",
+      "id": "left_panel_eyebrow",
+      "label": "Left Panel Eyebrow",
+      "default": "Sacred Tarot Guidance"
+    },
+    {
+      "type": "text",
+      "id": "left_panel_heading",
+      "label": "Left Panel Heading",
+      "default": "Trust the Cards, Embrace Your Journey"
+    },
+    {
+      "type": "textarea",
+      "id": "left_panel_description",
+      "label": "Left Panel Description",
+      "default": "Each card drawn holds a mirror to your current energy. Focus on your intention as you pick 3 cards — the ancient Major Arcana will illuminate your path."
+    },
+    {
+      "type": "textarea",
+      "id": "left_panel_bullets",
+      "label": "Left Panel Bullets (one per line)",
+      "default": "Past: Root influences & foundational energy\nPresent: Current opportunities & inner state\nFuture: Upcoming alignment & direction"
+    },
+    {
+      "type": "header",
+      "content": "WhatsApp"
+    },
+    {
+      "type": "text",
+      "id": "business_whatsapp",
+      "label": "Business WhatsApp number",
+      "info": "International format, digits only (e.g. 919812345678). The visitor's pre-filled question is sent here when they tap Submit.",
+      "default": "917428474800"
+    },
+    {
+      "type": "header",
+      "content": "Final Screen"
+    },
+    {
+      "type": "textarea",
+      "id": "thank_you_message",
+      "label": "Thank you message",
+      "default": "Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp"
+    },
+    {
+      "type": "text",
+      "id": "services_button_text",
+      "label": "Services button label",
+      "default": "Explore Our Services"
+    },
+    {
+      "type": "url",
+      "id": "services_button_link",
+      "label": "Services button link"
+    },
+    {
+      "type": "header",
+      "content": "Disclaimer"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Disclaimer text",
+      "default": "AI assistant — not Dr. Sneha herself. For guidance only."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "suggested_question",
+      "name": "Suggested question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question_text",
+          "label": "Question text"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Tarot — Free Question",
+      "blocks": [
+        { "type": "suggested_question", "settings": { "question_text": "Will my relationship work out? 💕" } },
+        { "type": "suggested_question", "settings": { "question_text": "What does my career hold this year?" } },
+        { "type": "suggested_question", "settings": { "question_text": "When will my luck change?" } },
+        { "type": "suggested_question", "settings": { "question_text": "How can I attract abundance?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

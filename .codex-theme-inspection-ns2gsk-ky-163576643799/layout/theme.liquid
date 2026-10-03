@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" class="no-js">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="theme-color" content="{{ settings.color_primary | default: '#86220f' }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- comment -%} Flip the no-js flag as early as possible for progressive enhancement {%- endcomment -%}
+    <script>document.documentElement.className = document.documentElement.className.replace('no-js','js');</script>
+
+    {%- comment -%} ---------- SEO / GEO / AEO meta ---------- {%- endcomment -%}
+    {%- render 'meta-tags' -%}
+
+    {%- comment -%} ---------- Fonts: Playfair Display + Source Sans 3 ---------- {%- endcomment -%}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@300;400;600;700&display=swap">
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@300;400;600;700&display=swap"
+      media="print" onload="this.media='all'">
+    <noscript>
+      <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Source+Sans+3:wght@300;400;600;700&display=swap">
+    </noscript>
+
+    {%- comment -%} ---------- Global stylesheet ---------- {%- endcomment -%}
+    <link rel="stylesheet" href="{{ 'base.css' | asset_url }}">
+
+    {%- comment -%}
+      Brand tokens chosen in the Theme Customizer override the CSS fallbacks.
+      Change colours/fonts in Theme settings — no code edit required.
+    {%- endcomment -%}
+    {%- if settings.color_primary != blank or settings.color_accent != blank -%}
+      <style>
+        :root {
+          {%- if settings.color_primary != blank %}--color-primary: {{ settings.color_primary }};{% endif -%}
+          {%- if settings.color_accent != blank %}--color-primary-container: {{ settings.color_accent }};{% endif -%}
+          {%- if settings.color_background != blank %}--color-surface: {{ settings.color_background }};{% endif -%}
+        }
+      </style>
+    {%- endif -%}
+
+    {%- comment -%} Required by Shopify — injects app + platform assets {%- endcomment -%}
+    {{ content_for_header }}
+
+    <script src="{{ 'global.js' | asset_url }}" defer></script>
+  </head>
+
+  <body class="template-{{ request.page_type | handle }}">
+    <a class="skip-link visually-hidden" href="#MainContent">{{ 'general.skip_to_content' | t | default: 'Skip to content' }}</a>
+
+    {%- comment -%} ---------- Structured data for SEO / GEO / AEO ---------- {%- endcomment -%}
+    {%- render 'structured-data' -%}
+
+    {%- section 'header' -%}
+
+    <main id="MainContent" role="main">
+      {{ content_for_layout }}
+    </main>
+
+    {%- section 'footer' -%}
+
+    <style>
+      .skip-link:focus {
+        position: fixed; top: 12px; left: 12px; z-index: 1000;
+        width: auto; height: auto; clip: auto; margin: 0;
+        padding: 0.75rem 1.25rem; background: var(--color-primary);
+        color: var(--color-on-primary); border-radius: var(--radius);
+      }
+      body.nav-open { overflow: hidden; }
+    </style>
+  </body>
+</html>

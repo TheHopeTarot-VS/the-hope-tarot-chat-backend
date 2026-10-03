@@ -1,0 +1,26 @@
+{%- comment -%} 404 not-found body. {%- endcomment -%}
+<section class="hth-404 section">
+  <div class="container text-center">
+    <span class="eyebrow">Lost among the stars</span>
+    <h1 class="u-display hth-404__code">404</h1>
+    <p class="u-body-lg text-muted hth-404__msg">{{ section.settings.message | default: 'The page you seek has drifted beyond the horizon. Let’s guide you back.' }}</p>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="hth-404__search glass">
+      <input class="field__input" type="search" name="q" placeholder="Search…" aria-label="Search">
+      <button class="btn btn--primary btn--sm" type="submit">{% render 'icon', name: 'search', size: 18 %}</button>
+    </form>
+    <a class="btn btn--glass hth-404__home" href="{{ routes.root_url }}">Back to home</a>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-404 { padding-block: clamp(72px, 12vw, 140px); }
+.hth-404__code { font-size: clamp(4rem, 14vw, 8rem); color: var(--color-primary); line-height: 1; }
+.hth-404__msg { max-width: 46ch; margin: 1rem auto 2rem; }
+.hth-404__search { display: flex; gap: 0.4rem; max-width: 420px; margin: 0 auto 1.5rem; padding: 0.4rem; border-radius: var(--radius-full); }
+.hth-404__search .field__input { border: none; background: transparent; border-radius: var(--radius-full); }
+.hth-404__search .field__input:focus { box-shadow: none; }
+{%- endstylesheet -%}
+
+{% schema %}
+{ "name": "404", "settings": [ { "type": "textarea", "id": "message", "label": "Message", "default": "The page you seek has drifted beyond the horizon. Let’s guide you back." } ] }
+{% endschema %}

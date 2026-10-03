@@ -1,0 +1,34 @@
+{%- comment -%} Customer login + password recovery (classic customer accounts). {%- endcomment -%}
+{%- render 'auth-styles' -%}
+<section class="hth-auth">
+  <div class="hth-auth__card glass">
+    <div class="text-center"><span class="eyebrow">Welcome back</span></div>
+    <h1 class="u-headline hth-auth__title">Log in</h1>
+
+    {%- form 'customer_login', novalidate: 'novalidate' -%}
+      {%- if form.errors -%}<div class="hth-auth__error">{{ form.errors | default_errors }}</div>{%- endif -%}
+      <div class="hth-auth__form">
+        <div class="field"><label class="field__label" for="l-email">Email</label><input class="field__input" id="l-email" type="email" name="customer[email]" autocomplete="email" required></div>
+        <div class="field"><label class="field__label" for="l-pass">Password</label><input class="field__input" id="l-pass" type="password" name="customer[password]" autocomplete="current-password" required></div>
+        <button type="submit" class="btn btn--primary btn--full">Log in</button>
+      </div>
+    {%- endform -%}
+
+    <details class="hth-auth__recover">
+      <summary>Forgot your password?</summary>
+      {%- form 'recover_customer_password' -%}
+        {%- if form.posted_successfully? -%}<p class="hth-auth__success">We’ve sent you a reset link by email.</p>{%- endif -%}
+        <div class="hth-auth__form">
+          <div class="field"><label class="field__label" for="r-email">Email</label><input class="field__input" id="r-email" type="email" name="email" autocomplete="email" required></div>
+          <button type="submit" class="btn btn--glass btn--full">Send reset link</button>
+        </div>
+      {%- endform -%}
+    </details>
+
+    <p class="hth-auth__foot">New here? <a href="{{ routes.account_register_url }}">Create an account</a></p>
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Login", "settings": [] }
+{% endschema %}

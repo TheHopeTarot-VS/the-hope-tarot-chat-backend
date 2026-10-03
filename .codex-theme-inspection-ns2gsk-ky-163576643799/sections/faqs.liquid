@@ -1,0 +1,336 @@
+{%- comment -%}
+  Section: FAQs (#15)
+  Accessible accordion with optional category filter chips (Reports, Calculators,
+  Brand, Dr. Sneha Jain…). Emits FAQPage JSON-LD built from the blocks so answer
+  engines (Google, ChatGPT, Perplexity…) can surface the answers directly — this
+  is the core AEO/GEO section. Every Q&A is a block; add/edit freely.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-faq section" id="{{ section.settings.anchor | default: 'faqs' }}" data-faq>
+  <div class="container--wide">
+    <div class="hth-faq__layout">
+
+      {%- comment -%} Intro column {%- endcomment -%}
+      <div class="hth-faq__intro reveal">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="u-headline hth-faq__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.body != blank -%}<p class="text-muted u-body-lg">{{ section.settings.body }}</p>{%- endif -%}
+        {%- if section.settings.support_label != blank -%}
+          <a class="btn btn--glass hth-faq__support" href="{{ section.settings.support_link | default: '#contact' }}">{{ section.settings.support_label }}</a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Accordion column {%- endcomment -%}
+      <div class="hth-faq__main">
+        {%- if section.settings.show_filters -%}
+          {%- assign cats = section.blocks | map: 'settings' | map: 'category' | uniq -%}
+          <div class="hth-faq__filters reveal" role="tablist" aria-label="FAQ categories">
+            <button class="hth-faq__chip is-active" type="button" data-faq-filter="all" aria-selected="true">All</button>
+            {%- for cat in cats -%}
+              {%- if cat != blank -%}
+                <button class="hth-faq__chip" type="button" data-faq-filter="{{ cat | handle }}" aria-selected="false">{{ cat }}</button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="hth-faq__list">
+          {%- for block in section.blocks -%}
+            <div class="hth-faq__item glass reveal" data-faq-item data-category="{{ block.settings.category | handle }}" {{ block.shopify_attributes }}>
+              <h3 class="hth-faq__q-wrap">
+                <button class="hth-faq__q" type="button" aria-expanded="false" aria-controls="faq-{{ section.id }}-{{ forloop.index }}">
+                  <span>{{ block.settings.question }}</span>
+                  <span class="hth-faq__icon" aria-hidden="true">{% render 'icon', name: 'plus', size: 22 %}</span>
+                </button>
+              </h3>
+              <div class="hth-faq__a" id="faq-{{ section.id }}-{{ forloop.index }}" role="region" hidden>
+                <div class="hth-faq__a-inner">{{ block.settings.answer }}</div>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- comment -%} ---------- FAQPage structured data (AEO / GEO) ---------- {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+    {
+      "@type": "Question",
+      "name": {{ block.settings.question | strip_html | json }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ block.settings.answer | strip_newlines | strip_html | json }}
+      }
+    }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{%- stylesheet -%}
+.hth-faq__layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.hth-faq__intro { position: sticky; top: 110px; }
+.hth-faq__title { margin: 0.75rem 0 1rem; color: var(--color-on-surface); }
+.hth-faq__support { margin-top: 1.5rem; }
+.hth-faq__filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+.hth-faq__chip { padding: 0.5rem 1.1rem; border: 1px solid var(--color-outline-variant); border-radius: var(--radius-full); background: rgba(255,255,255,0.4); color: var(--color-on-surface-variant); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; transition: all var(--transition); }
+.hth-faq__chip:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.hth-faq__chip.is-active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.hth-faq__list { display: flex; flex-direction: column; gap: 0.85rem; }
+.hth-faq__item { border-radius: var(--radius-lg); overflow: hidden; }
+.hth-faq__item[hidden] { display: none; }
+.hth-faq__q-wrap { margin: 0; }
+.hth-faq__q { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: 1.25rem 1.4rem; border: none; background: transparent; text-align: left; font-family: var(--font-display); font-size: 1.12rem; font-weight: 500; color: var(--color-on-surface); }
+.hth-faq__icon { display: inline-flex; flex-shrink: 0; color: var(--color-primary); transition: transform var(--transition); }
+.hth-faq__q[aria-expanded="true"] .hth-faq__icon { transform: rotate(45deg); }
+.hth-faq__a { overflow: hidden; }
+.hth-faq__a[hidden] { display: none; }
+.hth-faq__a-inner { padding: 0 1.4rem 1.4rem; color: var(--color-on-surface-variant); line-height: 1.65; }
+.hth-faq__a-inner p { margin: 0 0 0.75rem; }
+.hth-faq__a-inner p:last-child { margin-bottom: 0; }
+.hth-faq__a-inner a { color: var(--color-primary); text-decoration: underline; }
+@media (max-width: 900px) {
+  .hth-faq__layout { grid-template-columns: 1fr; }
+  .hth-faq__intro { position: static; }
+}
+{%- endstylesheet -%}
+
+<script>
+(function () {
+  function initFaq(scope) {
+    (scope || document).querySelectorAll('[data-faq]').forEach(function (root) {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      /* Accordion */
+      root.querySelectorAll('.hth-faq__q').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          var panel = document.getElementById(btn.getAttribute('aria-controls'));
+          btn.setAttribute('aria-expanded', String(!expanded));
+          if (panel) panel.hidden = expanded;
+        });
+      });
+
+      /* Category filter */
+      var chips = root.querySelectorAll('[data-faq-filter]');
+      var items = root.querySelectorAll('[data-faq-item]');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var filter = chip.getAttribute('data-faq-filter');
+          chips.forEach(function (c) { c.classList.toggle('is-active', c === chip); c.setAttribute('aria-selected', String(c === chip)); });
+          items.forEach(function (item) {
+            var show = filter === 'all' || item.getAttribute('data-category') === filter;
+            item.hidden = !show;
+          });
+        });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initFaq(document); });
+  else initFaq(document);
+  document.addEventListener('shopify:section:load', function (e) { initFaq(e.target); });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "FAQs",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "faqs"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Questions & answers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "Everything you need to know about our reports, calculators, the brand and Dr. Sneha Jain."
+    },
+    {
+      "type": "text",
+      "id": "support_label",
+      "label": "Support button label",
+      "default": "Still have questions? Contact us"
+    },
+    {
+      "type": "url",
+      "id": "support_link",
+      "label": "Support button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filters",
+      "label": "Show category filter chips",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour",
+      "default": "#fff0ee"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Q&A",
+      "settings": [
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category",
+          "default": "Reports",
+          "info": "Used for the filter chips and grouping."
+        },
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Why choose our reports?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Every report is grounded in authentic Vedic methods and personally reviewed by Dr. Sneha Jain’s team — never auto-generated. You get clear, practical guidance written specifically for your birth chart.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQs",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Reports",
+            "question": "Why choose our reports?",
+            "answer": "<p>Every report is grounded in authentic Vedic methods and personally reviewed by Dr. Sneha Jain’s team — never auto-generated. You receive clear, practical, deeply personalised guidance based on your exact birth details.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Reports",
+            "question": "How long does it take to receive my report?",
+            "answer": "<p>Most reports are delivered by email within 24–48 hours. Premium and consultation-linked reports may take a little longer as they involve deeper analysis.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Reports",
+            "question": "What details do I need to provide?",
+            "answer": "<p>Your name, date of birth, exact time of birth (if known) and place of birth. The more accurate your birth time, the more precise your reading.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Calculators",
+            "question": "Are the calculators free to use?",
+            "answer": "<p>Yes — all calculators and tools on TheHopeTarot are free. Some tools invite you to leave your details so we can email a fuller, personalised result.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Calculators",
+            "question": "How accurate is the free Kundli calculator?",
+            "answer": "<p>It uses standard Vedic calculations to generate your birth chart. For nuanced interpretation and remedies, we recommend a full report or consultation.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Brand",
+            "question": "What is TheHopeTarot?",
+            "answer": "<p>TheHopeTarot is a modern spiritual-guidance brand blending authentic Vedic astrology, tarot and numerology with a warm, editorial experience — offering reports, free calculators and 1:1 consultations.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Brand",
+            "question": "Is my personal information kept private?",
+            "answer": "<p>Absolutely. Your birth details and contact information are used only to prepare your readings and are never sold or shared.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Dr. Sneha Jain",
+            "question": "Who is Dr. Sneha Jain?",
+            "answer": "<p>Dr. Sneha Jain is the founder and lead astrologer of TheHopeTarot, guiding thousands of seekers with an approach that pairs traditional Vedic wisdom with compassionate, practical counsel.</p>"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "Dr. Sneha Jain",
+            "question": "Can I book a personal session with Dr. Sneha Jain?",
+            "answer": "<p>Yes. Visit the Consultancy section to choose your area of focus and book a one-to-one session.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

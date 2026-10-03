@@ -1,0 +1,259 @@
+/* ==========================================================================
+   The Hope Tarot — Modular About Page Styles
+   Scoped to .tht-about-section to avoid leaking.
+   ========================================================================== */
+
+/* --- Base Layout --- */
+.tht-about-section {
+  position: relative;
+  padding: clamp(2rem, 5vw, 4rem) var(--tht-edge);
+  background: var(--tht-parchment);
+  color: var(--tht-ink-on-light);
+  overflow-x: hidden;
+  z-index: 10;
+}
+
+.tht-about-section.tht-bg-dark {
+  background: var(--tht-parchment-dim);
+  border-top: 1px solid rgba(158, 66, 89, .05);
+  border-bottom: 1px solid rgba(158, 66, 89, .05);
+}
+
+.tht-about-section img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* --- Hero Section --- */
+.tht-about-hero {
+  position: relative;
+  padding: clamp(4rem, 8vw, 5.5rem) var(--tht-edge) clamp(2rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.tht-about-hero h1 {
+  font-family: var(--tht-font-display);
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  margin: 1rem 0;
+  color: var(--tht-ink-on-light);
+}
+
+.tht-about-hero h1 em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.tht-about-hero p.tht-hero-desc {
+  font-family: var(--tht-font-body);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--tht-ink-on-light-soft);
+  max-width: 44ch;
+  margin: 0 auto 2.5rem;
+}
+
+.tht-hero-img-container {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.tht-hero-img-container img {
+  width: 100%;
+  border: 1px solid rgba(31, 26, 28, .1);
+  padding: 0.5rem;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(124, 43, 58, 0.05);
+}
+.tht-hero-img-container.tht-img-effect img {
+  filter: grayscale(100%) contrast(120%) sepia(10%);
+}
+
+/* --- Story & Bio Grid --- */
+.tht-bio-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 2rem;
+}
+
+.tht-bio-box {
+  background: #fff;
+  border: 1px solid rgba(31, 26, 28, .1);
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(124, 43, 58, 0.02);
+  height: 100%;
+}
+
+.tht-bio-box h3 {
+  font-family: var(--tht-font-display);
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.tht-bio-box p {
+  color: var(--tht-ink-on-light-soft);
+  margin-bottom: 1.5rem;
+}
+
+.tht-bio-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--tht-wine);
+  margin-bottom: 1rem;
+}
+.tht-bio-icon svg { width: 100%; height: 100%; }
+
+/* --- Stats Row --- */
+.tht-stats-row {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  border-top: 1px solid rgba(31, 26, 28, .1);
+  padding-top: 1.5rem;
+  margin-top: auto;
+}
+
+.tht-stat-item {
+  text-align: center;
+}
+
+.tht-stat-item span.tht-num {
+  display: block;
+  font-family: var(--tht-font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--tht-ink-on-light);
+  line-height: 1;
+}
+
+.tht-stat-item span.tht-lbl {
+  font-family: var(--tht-font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--tht-ink-on-light-soft);
+  text-transform: uppercase;
+  margin-top: 0.3rem;
+  display: block;
+}
+
+.tht-stat-div {
+  width: 1px;
+  height: 40px;
+  background: rgba(31, 26, 28, .1);
+}
+
+/* --- Accolades & Recognition --- */
+.tht-accolades-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tht-accolade-item {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+
+.tht-accolade-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--tht-wine);
+  flex-shrink: 0;
+}
+.tht-accolade-icon svg { width: 100%; height: 100%; }
+
+.tht-accolade-content h4 {
+  font-family: var(--tht-font-display);
+  font-size: 1.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.tht-accolade-content p {
+  font-size: 0.95rem;
+  color: var(--tht-ink-on-light-soft);
+  margin: 0;
+}
+
+.tht-accolade-badge {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgba(158, 66, 89, 0.4);
+  border-radius: 99px;
+  font-family: var(--tht-font-label);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tht-wine);
+}
+
+/* --- Timeline Section --- */
+.tht-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  border-left: 2px solid rgba(158, 66, 89, 0.15);
+  padding-left: 2rem;
+  margin-left: 1rem;
+}
+
+.tht-timeline-item {
+  position: relative;
+}
+
+.tht-timeline-dot {
+  position: absolute;
+  left: -2.45rem;
+  top: 0.3rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tht-wine);
+  border: 3px solid var(--tht-parchment);
+}
+
+.tht-timeline-year {
+  font-family: var(--tht-font-label);
+  font-size: 0.8rem;
+  color: var(--tht-wine);
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.tht-timeline-title {
+  font-family: var(--tht-font-display);
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tht-timeline-desc {
+  color: var(--tht-ink-on-light-soft);
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 900px) {
+  .tht-bio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .tht-stats-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tht-stat-div {
+    display: none;
+  }
+  .tht-about-hero {
+    padding: clamp(3rem, 6vw, 4rem) var(--tht-edge) clamp(1.5rem, 4vw, 3rem);
+  }
+}

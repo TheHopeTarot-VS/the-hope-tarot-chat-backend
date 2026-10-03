@@ -1,0 +1,47 @@
+{%- comment -%}
+  The Hope Tarot — Service Support Section
+{%- endcomment -%}
+
+<section id="tht-svc-support-{{ section.id }}" class="tht-svc-support {{ section.settings.bg_class }}">
+  <div class="tht-card-frame" style="max-width: 50rem; margin: 0 auto; text-align: center; padding: 2.5rem 1.5rem; border: 1px solid rgba(43,24,29,0.12); border-radius: 16px; background: #fff;">
+    {%- if section.settings.heading != blank -%}
+      <h2 style="font-family: var(--tht-font-display, serif); font-size: 1.8rem; font-weight: 700; margin: 0 0 0.75rem; color: #2b181d;">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <p style="font-family: var(--tht-font-body, sans-serif); font-size: 1rem; line-height: 1.6; color: #5a4b4e; margin: 0 auto 1.5rem; max-width: 36rem;">{{ section.settings.text }}</p>
+    {%- endif -%}
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;">
+      {%- if section.settings.primary_label != blank and section.settings.primary_link != blank -%}
+        <a href="{{ section.settings.primary_link }}" class="tht-btn tht-btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; background: var(--tht-wine, #9e4259); color: #fff; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;">
+          {{ section.settings.primary_label }}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.secondary_label != blank and section.settings.secondary_link != blank -%}
+        <a href="{{ section.settings.secondary_link }}" class="tht-btn tht-btn-ghost" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; border: 1px solid rgba(43,24,29,0.2); color: #2b181d; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;">
+          {{ section.settings.secondary_label }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Service Support",
+  "tag": "section",
+  "class": "section-tht-svc-support",
+  "settings": [
+    { "type": "text", "id": "bg_class", "label": "Background Class", "default": "tht-bg-parchment" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Need help deciding?" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "If you're not sure which session fits, message the team and we'll point you to the right one." },
+    { "type": "text", "id": "primary_label", "label": "Primary Button Label", "default": "Chat on WhatsApp" },
+    { "type": "url", "id": "primary_link", "label": "Primary Button Link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary Button Label", "default": "Call the team" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary Button Link" }
+  ],
+  "presets": [
+    { "name": "Service Support" }
+  ]
+}
+{% endschema %}

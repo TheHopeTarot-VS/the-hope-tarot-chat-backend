@@ -1,0 +1,632 @@
+{%- comment -%}
+  The Hope Tarot — About : Hero
+  ─────────────────────────────────────────────────────────────
+  Full-bleed 16:9 image with a left copy panel. The panel is a
+  solid parchment tone that fades smoothly into the image on
+  its right edge, so the copy stays fully readable without
+  covering the subject on the right of the photo.
+
+  Structured data: Person + Organization JSON-LD (this is the
+  page's anchor block, so the structured data lives here so it
+  survives even if other sections are re-arranged).
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-abt-hero-{{ section.id }}"
+  class="tht-abt-hero {{ section.settings.bg_class }}"
+  aria-label="{{ section.settings.eyebrow | default: 'About' | escape }}"
+>
+  <div class="tht-abt-hero__grid">
+
+    {%- comment -%} ── Copy panel ── {%- endcomment -%}
+    <div class="tht-abt-hero__panel">
+      <div class="tht-abt-hero__panel-inner tht-reveal" data-tht-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-abt-hero__eyebrow">
+            <span class="tht-abt-hero__eyebrow-dot" aria-hidden="true"></span>
+            {{ section.settings.eyebrow }}
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h1 class="tht-abt-hero__title">{{ section.settings.heading }}</h1>
+        {%- endif -%}
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="tht-abt-hero__sub">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.body != blank -%}
+          <div class="tht-abt-hero__body">{{ section.settings.body }}</div>
+        {%- endif -%}
+
+        {%- if section.settings.primary_cta_label != blank and section.settings.primary_cta_link != blank -%}
+          <div class="tht-abt-hero__ctas">
+            <a
+              class="tht-abt-hero__cta tht-abt-hero__cta--primary"
+              href="{{ section.settings.primary_cta_link }}"
+              {% if section.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+            >
+              <span>{{ section.settings.primary_cta_label }}</span>
+              <span class="tht-abt-hero__cta-arrow" aria-hidden="true">→</span>
+            </a>
+
+            {%- if section.settings.secondary_cta_label != blank and section.settings.secondary_cta_link != blank -%}
+              <a
+                class="tht-abt-hero__cta tht-abt-hero__cta--ghost"
+                href="{{ section.settings.secondary_cta_link }}"
+              >
+                {{ section.settings.secondary_cta_label }}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} ── Credential strip: three at-a-glance proof points ── {%- endcomment -%}
+        {%- assign has_stats = false -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'stat' -%}{%- assign has_stats = true -%}{%- endif -%}
+        {%- endfor -%}
+
+        {%- if has_stats -%}
+          <ul class="tht-abt-hero__stats">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'stat' -%}
+                <li class="tht-abt-hero__stat" {{ block.shopify_attributes }}>
+                  <span class="tht-abt-hero__stat-num">{{ block.settings.value }}</span>
+                  <span class="tht-abt-hero__stat-label">{{ block.settings.label }}</span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} ── Image ── {%- endcomment -%}
+    <div class="tht-abt-hero__media">
+      {%- if section.settings.image != blank -%}
+        {%- assign hero_alt = section.settings.image.alt -%}
+        {%- if hero_alt == blank -%}
+          {%- assign hero_alt = section.settings.image_alt -%}
+        {%- endif -%}
+        {%- if hero_alt == blank -%}
+          {%- assign hero_alt = section.settings.heading | strip_html -%}
+        {%- endif -%}
+
+        {{
+          section.settings.image
+          | image_url: width: 1920
+          | image_tag:
+            class: 'tht-abt-hero__img',
+            widths: '640, 960, 1280, 1600, 1920',
+            sizes: '(min-width: 900px) 62vw, 100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: hero_alt
+        }}
+      {%- else -%}
+        <div class="tht-abt-hero__placeholder" aria-hidden="true">
+          {% render 'tht-icons', icon: 'star' %}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} Soft blend gradient — panel colour → transparent on the panel-facing edge {%- endcomment -%}
+      <div class="tht-abt-hero__blend" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  {%- comment -%} ── Decorative dust particles (optional) ── {%- endcomment -%}
+  {%- if section.settings.show_particles -%}
+    <div class="tht-abt-hero__particles" data-tht-particles aria-hidden="true"></div>
+  {%- endif -%}
+</section>
+
+
+{%- comment -%} ────────── STRUCTURED DATA (Person + Organization) ────────── {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "{{ shop.url }}#dr-sneha-jain",
+      "name": {{ section.settings.person_name | default: 'Dr. Sneha Jain' | json }},
+      "jobTitle": {{ section.settings.person_job_title | default: 'Tarot Reader & Spiritual Healer' | json }},
+      "worksFor": { "@id": "{{ shop.url }}#organization" },
+      "description": {{ section.settings.subheading | strip_html | json }},
+      {% if section.settings.image != blank %}"image": "https:{{ section.settings.image | image_url: width: 1200 }}",{% endif %}
+      "url": "{{ shop.url }}{{ page.url }}",
+      "hasCredential": [
+        { "@type": "EducationalOccupationalCredential", "credentialCategory": "PhD", "name": "PhD in Spiritual Healing" },
+        { "@type": "EducationalOccupationalCredential", "credentialCategory": "MSc",  "name": "M.Sc. in Biotechnology" },
+        { "@type": "EducationalOccupationalCredential", "credentialCategory": "Certification", "name": "Reiki Grand Master" }
+      ],
+      "sameAs": [
+        {% for block in section.blocks %}{% if block.type == 'social_link' and block.settings.url != blank %}{{ block.settings.url | json }}{% unless forloop.last %},{% endunless %}{% endif %}{% endfor %}
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "{{ shop.url }}#organization",
+      "name": {{ shop.name | json }},
+      "url": "{{ shop.url }}",
+      {% if section.settings.image != blank %}"logo": "https:{{ section.settings.image | image_url: width: 600 }}",{% endif %}
+      "founder": { "@id": "{{ shop.url }}#dr-sneha-jain" }
+    }
+  ]
+}
+</script>
+
+<style>
+  /* ───────── Section shell ───────── */
+  #tht-abt-hero-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(360px, 42%) 1fr;
+    min-height: clamp(560px, 78vh, 780px);
+    align-items: stretch;
+  }
+
+  /* ───────── Copy panel ───────── */
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__panel {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 4rem);
+    background: var(--tht-abt-hero-panel-bg, #f8ecec);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__panel-inner {
+    max-width: 32rem;
+    width: 100%;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.25rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--tht-wine);
+    box-shadow: 0 0 0 4px rgba(158, 66, 89, 0.12);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__title {
+    margin: 0 0 1rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.4rem, 5vw, 3.9rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__sub {
+    margin: 0 0 1.15rem;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+    font-weight: 700;
+    -webkit-text-stroke: 0.4px currentColor;
+    line-height: 1.45;
+    font-style: italic;
+    opacity: 1;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__body {
+    margin: 0 0 1.75rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__body p { margin: 0 0 0.75rem; }
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__body p:last-child { margin-bottom: 0; }
+
+  /* ───────── CTAs ───────── */
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.4rem;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.3s cubic-bezier(0.22,0.61,0.36,1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta--primary {
+    background: var(--tht-wine);
+    color: #fff;
+    box-shadow: 0 10px 24px -10px rgba(158, 66, 89, 0.5);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta--primary:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px -12px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta--ghost {
+    background: transparent;
+    color: var(--tht-ink-on-light);
+    border: 1px solid rgba(43, 24, 29, 0.2);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta--ghost:hover {
+    border-color: var(--tht-wine);
+    color: var(--tht-wine);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__cta:hover .tht-abt-hero__cta-arrow {
+    transform: translateX(3px);
+  }
+
+  /* ───────── Credential strip ───────── */
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 1.25rem 0 0;
+    border-top: 1px solid rgba(43, 24, 29, 0.1);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-num {
+    color: var(--tht-wine);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.7rem, 2.8vw, 2.2rem); /* Increased size */
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-label {
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem; /* Increased size */
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* ───────── Image ───────── */
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__media {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(255,245,247,0.6), rgba(252,232,236,0.4));
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: {{ section.settings.image_position }};
+    transition: transform 8s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  /* Slow Ken-Burns on load — subtle, once */
+  #tht-abt-hero-{{ section.id }}.tht-abt-hero--loaded .tht-abt-hero__img {
+    transform: scale(1.04);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(158, 66, 89, 0.24);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__placeholder svg {
+    width: 30%;
+    height: 30%;
+    stroke: currentColor;
+    fill: none;
+  }
+
+  /* Blend — panel colour fades into image so the seam disappears */
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__blend {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 30%;
+    pointer-events: none;
+    background: linear-gradient(
+      to right,
+      var(--tht-abt-hero-panel-bg, #f8ecec) 0%,
+      rgba(248, 236, 236, 0.7) 40%,
+      transparent 100%
+    );
+    z-index: 1;
+  }
+
+  /* ───────── Particles ───────── */
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__particles {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-abt-hero__particles span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(158, 66, 89, 0.35);
+    animation: tht-abt-hero-drift-{{ section.id }} 12s linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes tht-abt-hero-drift-{{ section.id }} {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    15%  { opacity: 0.7; }
+    100% { transform: translateY(-120px) translateX(20px); opacity: 0; }
+  }
+
+  /* ───────── Reveal ───────── */
+  #tht-abt-hero-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.9s var(--tht-ease, ease), transform 0.9s var(--tht-ease, ease);
+  }
+
+  #tht-abt-hero-{{ section.id }} .tht-reveal.tht-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ───────── Tablet ───────── */
+  @media (max-width: 1024px) {
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__grid {
+      grid-template-columns: minmax(320px, 46%) 1fr;
+      min-height: clamp(520px, 72vh, 700px);
+    }
+  }
+
+  /* ───────── Mobile — image on top, panel below ───────── */
+  @media (max-width: 767px) {
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      min-height: auto;
+    }
+
+    /* Show image first, then copy */
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__media { order: 1; }
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__panel { order: 2; }
+
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__media {
+      aspect-ratio: 4 / 3;
+      min-height: 320px;
+      max-height: 60vh;
+    }
+
+    /* Fade blend now points bottom → top so image blends into copy panel */
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__blend {
+      inset: auto 0 0 0;
+      width: 100%;
+      height: 30%;
+      background: linear-gradient(
+        to top,
+        var(--tht-abt-hero-panel-bg, #f8ecec) 0%,
+        rgba(248, 236, 236, 0.6) 50%,
+        transparent 100%
+      );
+    }
+
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__panel {
+      padding: 1.75rem 1.25rem 2.25rem;
+    }
+
+    /* Heading reads punchier on small screens: heavier weight and
+       tighter letter-spacing/line-height, same font-family/size logic */
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__title {
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.03;
+    }
+
+    /* Subheading gets a touch more size on mobile since it no longer
+       has vw-based scaling working in its favour at narrow widths */
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__sub {
+      font-size: 1.32rem;
+      line-height: 1.45;
+    }
+
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__stats {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-num {
+      font-size: 1.55rem; /* Increased size for mobile */
+    }
+
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__stat-label {
+      font-size: 0.65rem; /* Increased size for mobile */
+      letter-spacing: 0.12em;
+    }
+
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__ctas .tht-abt-hero__cta {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__img,
+    #tht-abt-hero-{{ section.id }} .tht-abt-hero__particles span,
+    #tht-abt-hero-{{ section.id }} .tht-reveal {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-abt-hero-{{ section.id }}');
+    if (!root) return;
+
+    /* Ken-Burns trigger on load */
+    requestAnimationFrame(function () {
+      root.classList.add('tht-abt-hero--loaded');
+    });
+
+    /* Reveal on view */
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) { el.classList.add('tht-visible'); return; }
+      new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('tht-visible'); obs.unobserve(e.target); }
+        });
+      }, { threshold: 0.12 }).observe(el);
+    });
+
+    /* Particles */
+    var particles = root.querySelector('[data-tht-particles]');
+    if (particles && !rm) {
+      for (var i = 0; i < 12; i++) {
+        var p = document.createElement('span');
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top  = 80 + Math.random() * 20 + '%';
+        p.style.animationDelay    = Math.random() * 10 + 's';
+        p.style.animationDuration = 8 + Math.random() * 8 + 's';
+        particles.appendChild(p);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About: Hero",
+  "tag": "section",
+  "class": "tht-section-wrapper",
+  "settings": [
+    { "type": "header", "content": "Copy" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow label", "default": "About — Dr. Sneha Jain" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Clarity, kindly delivered." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "PhD Spiritual Healing · Reiki Grand Master · 19+ years reading tarot for people who value being told the truth." },
+    { "type": "richtext", "id": "body", "label": "Body copy", "default": "<p>I'm Dr. Sneha Jain — the founder of The Hope Tarot. For nearly two decades, I've sat across from people carrying quiet questions about love, career, marriage and everything in between. My work is to help you see what's actually in front of you, and to hand you something practical to do about it.</p>" },
+
+    { "type": "header", "content": "CTAs" },
+    { "type": "text", "id": "primary_cta_label", "label": "Primary button", "default": "Book a Reading" },
+    { "type": "url",  "id": "primary_cta_link",  "label": "Primary link" },
+    { "type": "text", "id": "secondary_cta_label", "label": "Secondary button", "default": "Watch on YouTube" },
+    { "type": "url",  "id": "secondary_cta_link",  "label": "Secondary link" },
+    { "type": "checkbox", "id": "cta_new_tab", "label": "Open primary CTA in new tab", "default": false },
+
+    { "type": "header", "content": "Image" },
+    { "type": "image_picker", "id": "image", "label": "Hero image", "info": "16:9 landscape works best. Subject on the right side so the left panel can breathe." },
+    { "type": "text", "id": "image_alt", "label": "Image alt text" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image focal point",
+      "default": "center right",
+      "options": [
+        { "value": "center right", "label": "Right (recommended)" },
+        { "value": "center center", "label": "Centre" },
+        { "value": "center left", "label": "Left" }
+      ]
+    },
+
+    { "type": "header", "content": "Structured data" },
+    { "type": "text", "id": "person_name", "label": "Person name", "default": "Dr. Sneha Jain" },
+    { "type": "text", "id": "person_job_title", "label": "Person job title", "default": "Tarot Reader & Spiritual Healer" },
+
+    { "type": "header", "content": "Style" },
+    {
+      "type": "select", "id": "bg_class", "label": "Background",
+      "default": "tht-bg-parchment",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ]
+    },
+    { "type": "checkbox", "id": "show_particles", "label": "Show floating dust particles", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Credential stat",
+      "limit": 3,
+      "settings": [
+        { "type": "text", "id": "value", "label": "Number", "default": "19+" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Years reading" }
+      ]
+    },
+    {
+      "type": "social_link",
+      "name": "Social profile URL (SEO)",
+      "limit": 6,
+      "settings": [
+        { "type": "url", "id": "url", "label": "Profile URL", "info": "Used in Person structured data (sameAs). Not visible on page." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About: Hero",
+      "blocks": [
+        { "type": "stat", "settings": { "value": "19+",      "label": "Years reading" } },
+        { "type": "stat", "settings": { "value": "40,000+", "label": "Clients guided" } },
+        { "type": "stat", "settings": { "value": "75+",     "label": "Countries reached" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

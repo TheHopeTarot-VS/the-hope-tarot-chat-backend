@@ -1,0 +1,419 @@
+{%- comment -%}
+  The Hope Tarot — Home Page First-Person Story CTA Section (with 16:9 Image Card)
+  ─────────────────────────────────────────────────────────────
+  Placed after Real Reviews section on Home Page.
+  Features a captivating 16:9 image card container + first-person narrative copy.
+  Redirects to https://thehopetarot.in/pages/chat.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign section_id = 'tht-home-story-' | append: section.id -%}
+{%- assign img_pos = section.settings.image_position | default: 'left' -%}
+{%- assign image_link = section.settings.image_link -%}
+{%- assign image_alt = section.settings.image_alt | default: 'The Hope Tarot Free Question Guidance' -%}
+{%- assign image_badge_text = section.settings.image_badge_text -%}
+{%- assign button_url = section.settings.redirect_url | default: 'https://thehopetarot.in/pages/chat' -%}
+
+<section id="{{ section_id }}" class="tht-arcana-section tht-home-story-section {{ section.settings.bg_class | default: 'tht-bg-parchment' }}">
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-home-story__split tht-home-story__split--img-{{ img_pos }}">
+      
+      {%- comment -%} 16:9 Captivating Image Card {%- endcomment -%}
+      <div class="tht-home-story__media-col">
+        <div class="tht-home-story__media-card">
+          {%- if image_link != blank -%}
+            <a
+              href="{{ image_link }}"
+              class="tht-home-story__media-link"
+              aria-label="{{ image_alt | escape }}"
+              {%- if section.settings.image_link_new_tab %}
+                target="_blank"
+                rel="noopener noreferrer"
+              {%- endif -%}
+            >
+          {%- endif -%}
+
+            <div class="tht-home-story__aspect-16-9">
+              {%- if section.settings.image != blank -%}
+                {{ section.settings.image | image_url: width: 1200 | image_tag:
+                  loading: 'lazy',
+                  class: 'tht-home-story__img',
+                  alt: image_alt
+                }}
+              {%- else -%}
+                <img
+                  src="https://cdn.shopify.com/s/files/1/0742/8474/8000/files/ChatGPT_Image_Jul_24_2026_01_27_10_AM.png?v=1721784430"
+                  alt="{{ image_alt | escape }}"
+                  class="tht-home-story__img"
+                  loading="lazy"
+                  width="1200"
+                  height="675"
+                >
+              {%- endif -%}
+              <div class="tht-home-story__img-overlay"></div>
+              {%- if image_badge_text != blank -%}
+                <div class="tht-home-story__img-badge">
+                  <span>{{ image_badge_text }}</span>
+                </div>
+              {%- endif -%}
+            </div>
+
+          {%- if image_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Narrative Content Column {%- endcomment -%}
+      <div class="tht-home-story__content-col">
+        <div class="tht-home-story__content-card">
+          {%- if section.settings.eyebrow != blank -%}
+            <div class="tht-home-story__badge">
+              <span class="tht-home-story__line"></span>
+              <span class="tht-home-story__badge-text">{{ section.settings.eyebrow }}</span>
+              <span class="tht-home-story__line"></span>
+            </div>
+          {%- endif -%}
+
+          <h2 class="tht-home-story__heading">
+            {{ section.settings.heading | default: "Over 50,000 people have claimed their One Free Question. What are you waiting for?" }}
+          </h2>
+
+          <div class="tht-home-story__body">
+            <p>
+              {{ section.settings.body_text | default: "Every journey begins with a single question. When I started this practice over twenty years ago, my intention was simple: to give people a quiet, safe space to find genuine clarity without judgement. If something has been weighing on your mind today, let me help you look closer." }}
+            </p>
+          </div>
+
+          <div class="tht-home-story__action">
+            <a href="{{ button_url }}" class="tht-btn tht-btn-primary tht-home-story__btn">
+              <span>{{ section.settings.button_label | default: "Ask Your Free Question" }}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ section_id }} {
+    position: relative;
+    padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem);
+  }
+
+  #{{ section_id }} .tht-home-story__split {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  #{{ section_id }} .tht-home-story__split--img-right .tht-home-story__media-col {
+    order: 2;
+  }
+
+  #{{ section_id }} .tht-home-story__media-card {
+    position: relative;
+    border-radius: 16px;
+    border: 1.5px solid rgba(197, 160, 89, 0.45);
+    background: #ffffff;
+    padding: 6px;
+    box-shadow:
+      0 20px 48px -16px rgba(43, 24, 29, 0.2),
+      0 0 0 1px rgba(158, 66, 89, 0.1);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  #{{ section_id }} .tht-home-story__media-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 28px 56px -16px rgba(43, 24, 29, 0.28),
+      0 0 0 1px rgba(197, 160, 89, 0.6);
+  }
+
+  #{{ section_id }} .tht-home-story__aspect-16-9 {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #2b181d;
+  }
+
+  #{{ section_id }} .tht-home-story__media-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 12px;
+  }
+
+  #{{ section_id }} .tht-home-story__media-link:focus-visible {
+    outline: 3px solid #9e4259;
+    outline-offset: 4px;
+  }
+
+  #{{ section_id }} .tht-home-story__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #{{ section_id }} .tht-home-story__media-card:hover .tht-home-story__img {
+    transform: scale(1.04);
+  }
+
+  #{{ section_id }} .tht-home-story__img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(43, 24, 29, 0) 40%,
+      rgba(43, 24, 29, 0.65) 100%
+    );
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .tht-home-story__img-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: rgba(43, 24, 29, 0.85);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(197, 160, 89, 0.5);
+    color: #fff6f8;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  #{{ section_id }} .tht-home-story__content-col {
+    text-align: left;
+  }
+
+  #{{ section_id }} .tht-home-story__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  #{{ section_id }} .tht-home-story__badge-text {
+    color: #782a3d !important;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  #{{ section_id }} .tht-home-story__line {
+    width: 28px;
+    height: 1px;
+    background: #782a3d !important;
+    opacity: 0.45;
+  }
+
+  #{{ section_id }} .tht-home-story__heading {
+    margin: 0 0 1rem;
+    color: #2b181d !important;
+    font-family: var(--tht-font-display, serif);
+    font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+
+  #{{ section_id }} .tht-home-story__body p {
+    margin: 0 0 1.65rem;
+    color: #5a4b4e !important;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+
+  #{{ section_id }} .tht-home-story__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.95rem 2rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #782a3d 0%, #9e4259 100%);
+    color: #ffffff !important;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 10px 26px -8px rgba(120, 42, 61, 0.45);
+    transition: all 0.3s ease;
+  }
+
+  #{{ section_id }} .tht-home-story__btn:hover {
+    background: linear-gradient(135deg, #5b1d2d 0%, #782a3d 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -8px rgba(120, 42, 61, 0.6);
+  }
+
+  @media (max-width: 900px) {
+    #{{ section_id }} .tht-home-story__split {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    #{{ section_id }} .tht-home-story__split--img-right .tht-home-story__media-col {
+      order: unset;
+    }
+    #{{ section_id }} .tht-home-story__content-col {
+      text-align: center;
+    }
+    #{{ section_id }} .tht-home-story__badge {
+      justify-content: center;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Home First Person CTA",
+  "tag": "div",
+  "class": "section-tht-home-story-cta",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image Card"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Card Image (16:9 Ratio recommended)"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image Alt Text",
+      "default": "The Hope Tarot Free Question Guidance by Dr. Sneha Jain"
+    },
+    {
+      "type": "url",
+      "id": "image_link",
+      "label": "Image Link",
+      "info": "Leave blank if the image should not be clickable."
+    },
+    {
+      "type": "checkbox",
+      "id": "image_link_new_tab",
+      "label": "Open Image Link in New Tab",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "image_badge_text",
+      "label": "Image Badge Text",
+      "default": "50,000+ Free Answers Claimed"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image Card Position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Class",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment Light" },
+        { "value": "tht-bg-velvet", "label": "Dark Velvet" }
+      ],
+      "default": "tht-bg-parchment"
+    },
+    {
+      "type": "header",
+      "content": "Text Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "Personal Invitation"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Over 50,000 people have claimed their One Free Question. What are you waiting for?"
+    },
+    {
+      "type": "textarea",
+      "id": "body_text",
+      "label": "First Person Narrative Body",
+      "default": "Every journey begins with a single question. When I started this practice over twenty years ago, my intention was simple: to give people a quiet, safe space to find genuine clarity without judgement. If something has been weighing on your mind today, let me help you look closer."
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Ask Your Free Question"
+    },
+    {
+      "type": "url",
+      "id": "redirect_url",
+      "label": "Button Link"
+    },
+    {
+      "type": "header",
+      "content": "Effects"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show Background Particles",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Home First Person CTA"
+    }
+  ]
+}
+{% endschema %}

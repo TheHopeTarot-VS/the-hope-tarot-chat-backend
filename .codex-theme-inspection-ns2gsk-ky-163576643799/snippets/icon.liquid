@@ -1,0 +1,68 @@
+{%- comment -%}
+  icon.liquid — inline SVG icon set (thin 1.5px linear strokes, per design system).
+  Usage:   {% render 'icon', name: 'calculator' %}
+           {% render 'icon', name: 'star', size: 20, class: 'my-class' %}
+  Colour follows `currentColor`, so set colour on the parent element.
+  To add an icon: add a new {% when 'name' %} branch with a 24×24 path.
+  Every block/section that offers an "icon" picker references these names.
+{%- endcomment -%}
+
+{%- liquid
+  assign icon_size = size | default: 24
+  assign icon_class = class | default: ''
+-%}
+
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ icon_size }}" height="{{ icon_size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="hth-icon {{ icon_class }}" aria-hidden="true" focusable="false">
+{%- case name -%}
+  {%- when 'arrow-right' -%}<path d="M5 12h14M13 6l6 6-6 6"/>
+  {%- when 'arrow-up-right' -%}<path d="M7 17 17 7M8 7h9v9"/>
+  {%- when 'chevron-down' -%}<path d="m6 9 6 6 6-6"/>
+  {%- when 'chevron-right' -%}<path d="m9 6 6 6-6 6"/>
+  {%- when 'plus' -%}<path d="M12 5v14M5 12h14"/>
+  {%- when 'minus' -%}<path d="M5 12h14"/>
+  {%- when 'menu' -%}<path d="M4 6h16M4 12h16M4 18h16"/>
+  {%- when 'close' -%}<path d="M6 6l12 12M18 6 6 18"/>
+  {%- when 'search' -%}<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+  {%- when 'check' -%}<path d="M20 6 9 17l-5-5"/>
+  {%- when 'phone' -%}<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>
+  {%- when 'mail' -%}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+  {%- when 'map-pin' -%}<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>
+  {%- when 'calendar' -%}<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+  {%- when 'clock' -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+  {%- when 'user' -%}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+  {%- when 'users' -%}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0"/><path d="M16 5a3.5 3.5 0 0 1 0 7M18 21a6.5 6.5 0 0 0-3-5.5"/>
+  {%- when 'heart' -%}<path d="M12 20s-7-4.6-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 5C19 15.4 12 20 12 20Z"/>
+  {%- when 'star' -%}<path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8L6.6 19.6l1-6L3.3 9.4l6-.9L12 3Z"/>
+  {%- when 'sparkle' -%}<path d="M12 3c.4 3.8 2.2 5.6 6 6-3.8.4-5.6 2.2-6 6-.4-3.8-2.2-5.6-6-6 3.8-.4 5.6-2.2 6-6Z"/>
+  {%- when 'sparkles' -%}<path d="M11 3c.3 3 1.7 4.4 4.7 4.7C12.7 8 11.3 9.4 11 12.4 10.7 9.4 9.3 8 6.3 7.7 9.3 7.4 10.7 6 11 3Z"/><path d="M18 12c.2 1.7 1 2.5 2.7 2.7-1.7.2-2.5 1-2.7 2.7-.2-1.7-1-2.5-2.7-2.7 1.7-.2 2.5-1 2.7-2.7Z"/>
+  {%- when 'sun' -%}<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>
+  {%- when 'moon' -%}<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"/>
+  {%- when 'gem' -%}<path d="M6 3h12l3 6-9 12L3 9l3-6Z"/><path d="M3 9h18M9 3 7.5 9 12 21M15 3l1.5 6L12 21"/>
+  {%- when 'planet' -%}<circle cx="12" cy="12" r="6.5"/><path d="M4.5 16.5c-2 1.4-3.2 1.7-3.6 1-.6-1 1.7-3.6 6-6.6s8.4-4.6 9.2-3.6c.5.6-.2 1.9-1.7 3.4"/>
+  {%- when 'compass' -%}<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+  {%- when 'document' -%}<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h7"/>
+  {%- when 'book' -%}<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>
+  {%- when 'calculator' -%}<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14v4M8 18h4"/>
+  {%- when 'chart-pie' -%}<path d="M12 3a9 9 0 1 0 9 9h-9V3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5Z"/>
+  {%- when 'briefcase' -%}<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>
+  {%- when 'pulse' -%}<path d="M3 12h4l2-6 4 12 2-6h6"/>
+  {%- when 'scale' -%}<path d="M12 3v18M7 21h10M6 7l-3 6a3 3 0 0 0 6 0L6 7Zm12 0-3 6a3 3 0 0 0 6 0l-3-6ZM4 7h16"/>
+  {%- when 'shield' -%}<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/>
+  {%- when 'award' -%}<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>
+  {%- when 'trophy' -%}<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a2 2 0 0 0 0 4h1M16 6h3a2 2 0 0 1 0 4h-1M10 15h4M9 21h6M12 17v4"/>
+  {%- when 'lotus' -%}<path d="M12 21c-4 0-8-2.5-8-6 2 0 3.5.8 4.5 2M12 21c4 0 8-2.5 8-6-2 0-3.5.8-4.5 2M12 21c-2.5 0-4.5-2.5-4.5-6 0-3 2-5.5 4.5-8 2.5 2.5 4.5 5 4.5 8 0 3.5-2 6-4.5 6Z"/>
+  {%- when 'hand' -%}<path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-.5V4.5a1.5 1.5 0 0 1 3 0V11m0-.5v-2a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5.2-3l-2-3.6a1.5 1.5 0 0 1 2.5-1.6L8 13"/>
+  {%- when 'om' -%}<path d="M7 14a3 3 0 1 0 3-3c-1.4 0-2.3.8-2.8 1.6M13 12c0-2 1.5-3.5 3.5-3.5S20 10 20 12s-2 3.5-4 3.5"/><path d="M14 6.5c1-1.2 2.5-1.2 3.2-.2M17 4.2a1 1 0 1 0 .01-.01"/>
+  {%- when 'quote' -%}<path d="M9 7c-2.2.9-3.5 2.7-3.5 5.2V17H10v-4.5H7.6c0-1.6.7-2.7 2-3.2L9 7Zm8 0c-2.2.9-3.5 2.7-3.5 5.2V17H18v-4.5h-2.4c0-1.6.7-2.7 2-3.2L17 7Z"/>
+  {%- when 'play' -%}<path d="M8 5.5v13l11-6.5-11-6.5Z"/>
+  {%- when 'gift' -%}<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M12 8S10.5 3 8 3a2 2 0 0 0 0 5m4 0s1.5-5 4-5a2 2 0 0 1 0 5"/>
+  {%- when 'home' -%}<path d="M4 11 12 4l8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/>
+  {%- when 'globe' -%}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.7 3.5 9S14.5 18.5 12 21c-2.5-2.5-3.5-5.7-3.5-9S9.5 5.5 12 3Z"/>
+  {%- when 'instagram' -%}<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>
+  {%- when 'facebook' -%}<path d="M14 8.5V6.8c0-.8.5-1.3 1.3-1.3H17V2.5h-2.6c-2.4 0-3.9 1.5-3.9 4v2H8v3h2.5v9h3.5v-9h2.6l.4-3H14Z"/>
+  {%- when 'youtube' -%}<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="m10 9 5 3-5 3V9Z"/>
+  {%- when 'twitter' -%}<path d="M4 4l7 9m9-9-7.5 8.5M4 20l6.5-7.5M20 20l-7-9"/>
+  {%- when 'external' -%}<path d="M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>
+  {%- else -%}<circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 12v4"/>
+{%- endcase -%}
+</svg>

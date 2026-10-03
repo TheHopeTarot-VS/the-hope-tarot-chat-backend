@@ -1,0 +1,98 @@
+{%- comment -%}
+  Section: Banner (#9)
+  A single, easily-replaceable image banner with a configurable link and optional
+  overlay text/button. Separate desktop + mobile images keep it crisp on phones.
+  Swap the image and link from the theme editor whenever the promo changes.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-banner section" id="{{ section.settings.anchor | default: 'banner' }}">
+  <div class="container--wide">
+    {%- capture banner_inner -%}
+      <div class="hth-banner__media">
+        {%- if section.settings.image_mobile != blank and section.settings.image != blank -%}
+          <picture>
+            <source media="(max-width: 700px)" srcset="{{ section.settings.image_mobile | image_url: width: 900 }}, {{ section.settings.image_mobile | image_url: width: 1200 }} 1.5x">
+            <img class="hth-banner__img"
+                 src="{{ section.settings.image | image_url: width: 2000 }}"
+                 srcset="{{ section.settings.image | image_url: width: 1200 }} 1200w, {{ section.settings.image | image_url: width: 2000 }} 2000w"
+                 sizes="100vw"
+                 width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}"
+                 alt="{{ section.settings.alt | escape }}" loading="lazy" decoding="async">
+          </picture>
+        {%- else -%}
+          {%- render 'responsive-image', image: section.settings.image, alt: section.settings.alt, sizes: '100vw', class: 'hth-banner__img' -%}
+        {%- endif -%}
+      </div>
+      {%- if section.settings.overlay_text != blank or section.settings.button_label != blank -%}
+        <div class="hth-banner__overlay hth-banner__overlay--{{ section.settings.text_position }}">
+          <div class="hth-banner__content">
+            {%- if section.settings.overlay_eyebrow != blank -%}<span class="eyebrow" style="color:#fff">{{ section.settings.overlay_eyebrow }}</span>{%- endif -%}
+            {%- if section.settings.overlay_text != blank -%}<p class="hth-banner__text u-headline">{{ section.settings.overlay_text }}</p>{%- endif -%}
+            {%- if section.settings.button_label != blank -%}<span class="btn btn--primary">{{ section.settings.button_label }}</span>{%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {%- if section.settings.link != blank -%}
+      <a class="hth-banner__wrap reveal" href="{{ section.settings.link }}"
+         {% if section.settings.external %}target="_blank" rel="noopener"{% endif %}
+         aria-label="{{ section.settings.alt | default: 'Promotional banner' | escape }}">
+        {{ banner_inner }}
+      </a>
+    {%- else -%}
+      <div class="hth-banner__wrap reveal">{{ banner_inner }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-banner__wrap { position: relative; display: block; border-radius: var(--radius-2xl); overflow: hidden; box-shadow: var(--shadow-md); }
+.hth-banner__media { position: relative; }
+.hth-banner__img { width: 100%; height: auto; display: block; }
+.hth-banner__img--mobile { display: none; }
+.hth-banner__overlay { position: absolute; inset: 0; display: flex; padding: clamp(1.5rem, 5vw, 4rem); background: linear-gradient(90deg, rgba(36,25,22,0.55), transparent 65%); }
+.hth-banner__overlay--left { align-items: center; justify-content: flex-start; text-align: left; }
+.hth-banner__overlay--center { align-items: center; justify-content: center; text-align: center; background: linear-gradient(0deg, rgba(36,25,22,0.5), rgba(36,25,22,0.15)); }
+.hth-banner__overlay--right { align-items: center; justify-content: flex-end; text-align: right; background: linear-gradient(270deg, rgba(36,25,22,0.55), transparent 65%); }
+.hth-banner__content { display: flex; flex-direction: column; gap: 1rem; align-items: inherit; max-width: 560px; }
+.hth-banner__text { color: #fff; margin: 0; }
+.hth-banner__wrap:hover .hth-banner__img { transform: scale(1.02); }
+.hth-banner__img { transition: transform 0.6s var(--ease); }
+@media (max-width: 700px) {
+  .hth-banner__img--desktop { display: none; }
+  .hth-banner__img--mobile { display: block; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Banner",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor id", "default": "banner" },
+    { "type": "image_picker", "id": "image", "label": "Banner image (desktop)" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Banner image (mobile, optional)" },
+    { "type": "text", "id": "alt", "label": "Image alt text", "default": "Special offer" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "checkbox", "id": "external", "label": "Open in new tab", "default": false },
+    { "type": "header", "content": "Optional overlay text" },
+    { "type": "text", "id": "overlay_eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "overlay_text", "label": "Headline" },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "select", "id": "text_position", "label": "Text position", "options": [ { "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" } ], "default": "left" },
+    { "type": "header", "content": "Layout" },
+    { "type": "color", "id": "background", "label": "Background colour" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 140, "step": 4, "unit": "px", "label": "Padding bottom", "default": 24 }
+  ],
+  "presets": [ { "name": "Banner" } ]
+}
+{% endschema %}

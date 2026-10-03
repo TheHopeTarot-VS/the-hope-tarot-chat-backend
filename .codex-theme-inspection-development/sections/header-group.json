@@ -1,0 +1,97 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "header_announcements_9jGBFp": {
+      "type": "header-announcements",
+      "blocks": {
+        "announcement_BxgCk9": {
+          "type": "_announcement",
+          "settings": {
+            "text": "",
+            "link": "",
+            "font": "var(--font-subheading--family)",
+            "font_size": "0.75rem",
+            "weight": "",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": ""
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "announcement_BxgCk9"
+      ],
+      "name": "t:names.announcement_bar",
+      "settings": {
+        "speed": 5,
+        "section_width": "page-width",
+        "background_color": "{{ settings.color_palette.background }}",
+        "divider_width": 0,
+        "divider_color": "{{ settings.color_palette.color2 }}",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "header_section": {
+      "type": "header",
+      "settings": {
+        "logo": "shopify://shop_images/Screenshot_2026-07-21_102052.png",
+        "brand_text": "The Hope Tarot ®",
+        "show_brand_text": true,
+        "logo_width": 140,
+        "menu": "main-menu",
+        "show_parent_link": true,
+        "open_dropdown_on_hover": true,
+        "mobile_menu_heading": "Menu",
+        "show_search": false,
+        "show_account": false,
+        "show_cart": false,
+        "show_cart_count": false,
+        "show_country": false,
+        "show_language": true,
+        "sticky_behavior": "always",
+        "enable_shadow": true,
+        "show_social_icons": true,
+        "instagram_url": "https://www.instagram.com/thehopetarot",
+        "youtube_url": "https://www.youtube.com/@thehopetarot",
+        "facebook_url": "https://www.facebook.com/sneha.psychic",
+        "show_booking_button": true,
+        "booking_button_text": "Book a Reading",
+        "booking_button_url": "https://wa.me/917428474800",
+        "show_announcement": false,
+        "announcement_text": "Book your personal consultation with Dr. Sneha Jain",
+        "announcement_link": "",
+        "announcement_background": "#713044",
+        "announcement_text_color": "#ffffff",
+        "search_eyebrow": "Find Your Guidance",
+        "search_heading": "What are you looking for?",
+        "search_placeholder": "Search services, crystals and guidance",
+        "container_width": 1400,
+        "desktop_height": 72,
+        "mobile_height": 68,
+        "background_color": "#ffffff",
+        "text_color": "#20171a",
+        "soft_text_color": "#6f5b61",
+        "accent_color": "#9e4259",
+        "accent_dark_color": "#713044",
+        "border_color": "#ead7dc",
+        "dropdown_background": "#fffafa"
+      }
+    }
+  },
+  "order": [
+    "header_announcements_9jGBFp",
+    "header_section"
+  ]
+}

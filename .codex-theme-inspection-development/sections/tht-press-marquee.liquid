@@ -1,0 +1,988 @@
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign uploaded_icon_count = 0
+
+  if section.settings.icon_1 != blank
+    assign uploaded_icon_count = uploaded_icon_count | plus: 1
+  endif
+
+  if section.settings.icon_2 != blank
+    assign uploaded_icon_count = uploaded_icon_count | plus: 1
+  endif
+
+  if section.settings.icon_3 != blank
+    assign uploaded_icon_count = uploaded_icon_count | plus: 1
+  endif
+
+  if section.settings.icon_4 != blank
+    assign uploaded_icon_count = uploaded_icon_count | plus: 1
+  endif
+
+  if section.settings.icon_5 != blank
+    assign uploaded_icon_count = uploaded_icon_count | plus: 1
+  endif
+
+  if section.settings.icon_6 != blank
+    assign uploaded_icon_count = uploaded_icon_count | plus: 1
+  endif
+-%}
+
+<section
+  id="tht-press-{{ section.id }}"
+  class="tht-press-section"
+  style="
+    --tht-press-background: {{ section.settings.background_color }};
+    --tht-press-icon-height: {{ section.settings.icon_height }}px;
+    --tht-press-icon-width: {{ section.settings.icon_width }}px;
+    --tht-press-gap: {{ section.settings.icon_gap }}px;
+    --tht-press-speed: {{ section.settings.animation_speed }}s;
+    --tht-press-padding-top: {{ section.settings.padding_top }}px;
+    --tht-press-padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="tht-press-section__inner">
+
+    <header
+      class="tht-press-section__header"
+      data-tht-press-reveal
+    >
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-press-section__eyebrow">
+          <span aria-hidden="true">✦</span>
+
+          {{ section.settings.eyebrow }}
+
+          <span aria-hidden="true">✦</span>
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-press-section__heading">
+          {{ section.settings.heading }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <p class="tht-press-section__description">
+          {{ section.settings.description }}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- capture press_icons_group -%}
+
+      {%- if section.settings.icon_1 != blank -%}
+        <div class="tht-press-icon">
+          {%- if section.settings.icon_1_link != blank -%}
+            <a
+              class="tht-press-icon__link"
+              href="{{ section.settings.icon_1_link }}"
+              aria-label="{{ section.settings.icon_1_alt | default: 'Featured publication' | escape }}"
+            >
+          {%- endif -%}
+
+          {{
+            section.settings.icon_1
+            | image_url: width: 800
+            | image_tag:
+              class: 'tht-press-icon__image',
+              widths: '120, 180, 240, 320, 480, 640, 800',
+              sizes: '220px',
+              loading: 'lazy',
+              alt: section.settings.icon_1_alt
+          }}
+
+          {%- if section.settings.icon_1_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.icon_2 != blank -%}
+        <div class="tht-press-icon">
+          {%- if section.settings.icon_2_link != blank -%}
+            <a
+              class="tht-press-icon__link"
+              href="{{ section.settings.icon_2_link }}"
+              aria-label="{{ section.settings.icon_2_alt | default: 'Featured publication' | escape }}"
+            >
+          {%- endif -%}
+
+          {{
+            section.settings.icon_2
+            | image_url: width: 800
+            | image_tag:
+              class: 'tht-press-icon__image',
+              widths: '120, 180, 240, 320, 480, 640, 800',
+              sizes: '220px',
+              loading: 'lazy',
+              alt: section.settings.icon_2_alt
+          }}
+
+          {%- if section.settings.icon_2_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.icon_3 != blank -%}
+        <div class="tht-press-icon">
+          {%- if section.settings.icon_3_link != blank -%}
+            <a
+              class="tht-press-icon__link"
+              href="{{ section.settings.icon_3_link }}"
+              aria-label="{{ section.settings.icon_3_alt | default: 'Featured publication' | escape }}"
+            >
+          {%- endif -%}
+
+          {{
+            section.settings.icon_3
+            | image_url: width: 800
+            | image_tag:
+              class: 'tht-press-icon__image',
+              widths: '120, 180, 240, 320, 480, 640, 800',
+              sizes: '220px',
+              loading: 'lazy',
+              alt: section.settings.icon_3_alt
+          }}
+
+          {%- if section.settings.icon_3_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.icon_4 != blank -%}
+        <div class="tht-press-icon">
+          {%- if section.settings.icon_4_link != blank -%}
+            <a
+              class="tht-press-icon__link"
+              href="{{ section.settings.icon_4_link }}"
+              aria-label="{{ section.settings.icon_4_alt | default: 'Featured publication' | escape }}"
+            >
+          {%- endif -%}
+
+          {{
+            section.settings.icon_4
+            | image_url: width: 800
+            | image_tag:
+              class: 'tht-press-icon__image',
+              widths: '120, 180, 240, 320, 480, 640, 800',
+              sizes: '220px',
+              loading: 'lazy',
+              alt: section.settings.icon_4_alt
+          }}
+
+          {%- if section.settings.icon_4_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.icon_5 != blank -%}
+        <div class="tht-press-icon">
+          {%- if section.settings.icon_5_link != blank -%}
+            <a
+              class="tht-press-icon__link"
+              href="{{ section.settings.icon_5_link }}"
+              aria-label="{{ section.settings.icon_5_alt | default: 'Featured publication' | escape }}"
+            >
+          {%- endif -%}
+
+          {{
+            section.settings.icon_5
+            | image_url: width: 800
+            | image_tag:
+              class: 'tht-press-icon__image',
+              widths: '120, 180, 240, 320, 480, 640, 800',
+              sizes: '220px',
+              loading: 'lazy',
+              alt: section.settings.icon_5_alt
+          }}
+
+          {%- if section.settings.icon_5_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.icon_6 != blank -%}
+        <div class="tht-press-icon">
+          {%- if section.settings.icon_6_link != blank -%}
+            <a
+              class="tht-press-icon__link"
+              href="{{ section.settings.icon_6_link }}"
+              aria-label="{{ section.settings.icon_6_alt | default: 'Featured publication' | escape }}"
+            >
+          {%- endif -%}
+
+          {{
+            section.settings.icon_6
+            | image_url: width: 800
+            | image_tag:
+              class: 'tht-press-icon__image',
+              widths: '120, 180, 240, 320, 480, 640, 800',
+              sizes: '220px',
+              loading: 'lazy',
+              alt: section.settings.icon_6_alt
+          }}
+
+          {%- if section.settings.icon_6_link != blank -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+    {%- endcapture -%}
+
+    {%- if uploaded_icon_count > 0 -%}
+      <div
+        class="tht-press-marquee"
+        data-tht-press-reveal
+        role="region"
+        aria-label="{{ section.settings.heading | default: 'Featured publications' | escape }}"
+      >
+        <div
+          class="tht-press-marquee__fade tht-press-marquee__fade--left"
+          aria-hidden="true"
+        ></div>
+
+        <div
+          class="tht-press-marquee__fade tht-press-marquee__fade--right"
+          aria-hidden="true"
+        ></div>
+
+        <div class="tht-press-marquee__track">
+
+          <div class="tht-press-marquee__group">
+            {{ press_icons_group }}
+          </div>
+
+          <div
+            class="tht-press-marquee__group"
+            aria-hidden="true"
+            inert
+          >
+            {{ press_icons_group }}
+          </div>
+
+        </div>
+      </div>
+    {%- elsif request.design_mode -%}
+      <div class="tht-press-empty" data-tht-press-reveal>
+        <div class="tht-press-empty__icon">
+          <svg
+            viewBox="0 0 180 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect
+              x="1"
+              y="1"
+              width="178"
+              height="118"
+              rx="10"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-dasharray="7 7"
+            />
+
+            <path
+              d="M48 75 70 53l17 17 14-14 25 25"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <circle
+              cx="121"
+              cy="39"
+              r="7"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </div>
+
+        <p>
+          Upload your custom publication icons in this section’s settings.
+        </p>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<style>
+  #tht-press-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    padding:
+      var(--tht-press-padding-top)
+      0
+      var(--tht-press-padding-bottom);
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 50% 0%,
+        rgba(255, 255, 255, 0.82),
+        transparent 48%
+      ),
+      var(--tht-press-background);
+  }
+
+  #tht-press-{{ section.id }} *,
+  #tht-press-{{ section.id }} *::before,
+  #tht-press-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-press-{{ section.id }}::before {
+    content: "";
+    position: absolute;
+    top: -270px;
+    left: 50%;
+    width: 580px;
+    height: 580px;
+    border: 1px solid rgba(158, 66, 89, 0.08);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-section__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Header */
+
+  #tht-press-{{ section.id }} .tht-press-section__header {
+    width: min(calc(100% - 2rem), 920px);
+    margin: 0 auto;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 700ms ease,
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-section__header.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #tht-press-{{ section.id }} .tht-press-section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0 0 1.2rem;
+    color: var(--tht-wine);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-section__eyebrow span {
+    font-size: 0.68rem;
+    animation:
+      tht-press-sparkle-{{ section.id }}
+      2.8s ease-in-out infinite;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-section__heading {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.25rem, 4.2vw, 3.8rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-section__description {
+    max-width: 62ch;
+    margin: 1.1rem auto 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* Marquee */
+
+  #tht-press-{{ section.id }} .tht-press-marquee {
+    position: relative;
+    width: 100%;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: 1.75rem 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(25px);
+    transition:
+      opacity 700ms 140ms ease,
+      transform 800ms 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-marquee.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #tht-press-{{ section.id }} .tht-press-marquee__track {
+    display: flex;
+    align-items: center;
+    gap: var(--tht-press-gap);
+    width: max-content;
+    will-change: transform;
+    animation:
+      tht-press-scroll-{{ section.id }}
+      var(--tht-press-speed)
+      linear
+      infinite;
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-marquee:hover
+  .tht-press-marquee__track {
+    animation-play-state: paused;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-marquee__group {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--tht-press-gap);
+  }
+
+  /* Side fades */
+
+  #tht-press-{{ section.id }} .tht-press-marquee__fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: clamp(35px, 9vw, 160px);
+    pointer-events: none;
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-marquee__fade--left {
+    left: 0;
+    background:
+      linear-gradient(
+        90deg,
+        var(--tht-press-background),
+        transparent
+      );
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-marquee__fade--right {
+    right: 0;
+    background:
+      linear-gradient(
+        270deg,
+        var(--tht-press-background),
+        transparent
+      );
+  }
+
+  /* Uploaded custom icons */
+
+  #tht-press-{{ section.id }} .tht-press-icon {
+    display: flex;
+    flex: 0 0 var(--tht-press-icon-width);
+    align-items: center;
+    justify-content: center;
+    width: var(--tht-press-icon-width);
+    min-width: var(--tht-press-icon-width);
+    min-height: calc(var(--tht-press-icon-height) + 36px);
+    padding: 0.8rem;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-icon__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-icon__image {
+    display: block;
+    width: 100%;
+    max-width: var(--tht-press-icon-width);
+    height: var(--tht-press-icon-height);
+    max-height: var(--tht-press-icon-height);
+    object-fit: contain;
+    object-position: center;
+    opacity: 0.76;
+    filter:
+      grayscale(
+        {% if section.settings.icon_style == 'original' %}
+          0
+        {% else %}
+          1
+        {% endif %}
+      )
+      {% if section.settings.icon_style == 'dark' %}
+        brightness(0.45)
+      {% endif %};
+    transition:
+      opacity 300ms ease,
+      filter 300ms ease,
+      transform 300ms ease;
+  }
+
+  #tht-press-{{ section.id }}
+  .tht-press-icon:hover
+  .tht-press-icon__image {
+    opacity: 1;
+    filter: grayscale(0) brightness(1);
+    transform: translateY(-6px) scale(1.08);
+  }
+
+  /* Empty editor message */
+
+  #tht-press-{{ section.id }} .tht-press-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    width: min(calc(100% - 2rem), 640px);
+    margin: 3rem auto 0;
+    padding: 2rem;
+    border: 1px dashed rgba(158, 66, 89, 0.32);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.34);
+    color: var(--tht-wine);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 600ms ease,
+      transform 700ms ease;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-empty.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #tht-press-{{ section.id }} .tht-press-empty__icon {
+    width: 90px;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-empty__icon svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  #tht-press-{{ section.id }} .tht-press-empty p {
+    max-width: 38ch;
+    margin: 0;
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  /* Animation */
+
+  @keyframes tht-press-scroll-{{ section.id }} {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform:
+        translateX(
+          calc(-50% - (var(--tht-press-gap) / 2))
+        );
+    }
+  }
+
+  @keyframes tht-press-sparkle-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: scale(0.85) rotate(0deg);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.15) rotate(90deg);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #tht-press-{{ section.id }} {
+      --tht-press-gap: 18px !important;
+      --tht-press-icon-height: 46px !important;
+      --tht-press-icon-width: 160px !important;
+    }
+
+    #tht-press-{{ section.id }}
+    .tht-press-section__heading {
+      font-size: clamp(2rem, 9vw, 2.9rem);
+    }
+
+    #tht-press-{{ section.id }}
+    .tht-press-marquee__fade {
+      width: 36px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-press-{{ section.id }}
+    .tht-press-section__header,
+    #tht-press-{{ section.id }}
+    .tht-press-marquee,
+    #tht-press-{{ section.id }}
+    .tht-press-empty {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    #tht-press-{{ section.id }}
+    .tht-press-marquee__track,
+    #tht-press-{{ section.id }}
+    .tht-press-section__eyebrow span {
+      animation: none;
+    }
+
+    #tht-press-{{ section.id }}
+    .tht-press-icon__image {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const section = document.getElementById(
+      'tht-press-{{ section.id }}'
+    );
+
+    if (
+      !section ||
+      section.dataset.pressInitialized === 'true'
+    ) {
+      return;
+    }
+
+    section.dataset.pressInitialized = 'true';
+
+    const revealElements = section.querySelectorAll(
+      '[data-tht-press-reveal]'
+    );
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (
+      reducedMotion ||
+      !('IntersectionObserver' in window)
+    ) {
+      revealElements.forEach((element) => {
+        element.classList.add('is-visible');
+      });
+
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, activeObserver) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) {
+            return;
+          }
+
+          entry.target.classList.add('is-visible');
+          activeObserver.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.15
+      }
+    );
+
+    revealElements.forEach((element) => {
+      observer.observe(element);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Press Icon Uploads",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "As Seen On"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured Mentions & Publications"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "header",
+      "content": "Custom icon 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_1",
+      "label": "Upload custom icon 1"
+    },
+    {
+      "type": "text",
+      "id": "icon_1_alt",
+      "label": "Icon 1 alt text",
+      "default": "Hindustan Times"
+    },
+    {
+      "type": "url",
+      "id": "icon_1_link",
+      "label": "Icon 1 optional link"
+    },
+    {
+      "type": "header",
+      "content": "Custom icon 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_2",
+      "label": "Upload custom icon 2"
+    },
+    {
+      "type": "text",
+      "id": "icon_2_alt",
+      "label": "Icon 2 alt text",
+      "default": "ABP News"
+    },
+    {
+      "type": "url",
+      "id": "icon_2_link",
+      "label": "Icon 2 optional link"
+    },
+    {
+      "type": "header",
+      "content": "Custom icon 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_3",
+      "label": "Upload custom icon 3"
+    },
+    {
+      "type": "text",
+      "id": "icon_3_alt",
+      "label": "Icon 3 alt text",
+      "default": "News18"
+    },
+    {
+      "type": "url",
+      "id": "icon_3_link",
+      "label": "Icon 3 optional link"
+    },
+    {
+      "type": "header",
+      "content": "Custom icon 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_4",
+      "label": "Upload custom icon 4"
+    },
+    {
+      "type": "text",
+      "id": "icon_4_alt",
+      "label": "Icon 4 alt text",
+      "default": "Zee News"
+    },
+    {
+      "type": "url",
+      "id": "icon_4_link",
+      "label": "Icon 4 optional link"
+    },
+    {
+      "type": "header",
+      "content": "Custom icon 5"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_5",
+      "label": "Upload custom icon 5"
+    },
+    {
+      "type": "text",
+      "id": "icon_5_alt",
+      "label": "Icon 5 alt text",
+      "default": "Radio City"
+    },
+    {
+      "type": "url",
+      "id": "icon_5_link",
+      "label": "Icon 5 optional link"
+    },
+    {
+      "type": "header",
+      "content": "Custom icon 6"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon_6",
+      "label": "Upload custom icon 6"
+    },
+    {
+      "type": "text",
+      "id": "icon_6_alt",
+      "label": "Icon 6 alt text",
+      "default": "Brides Today"
+    },
+    {
+      "type": "url",
+      "id": "icon_6_link",
+      "label": "Icon 6 optional link"
+    },
+    {
+      "type": "header",
+      "content": "Icon appearance"
+    },
+    {
+      "type": "range",
+      "id": "icon_height",
+      "label": "Icon height",
+      "min": 28,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "icon_width",
+      "label": "Icon area width",
+      "min": 100,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "icon_gap",
+      "label": "Space between icons",
+      "min": 12,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Icon colour style",
+      "options": [
+        {
+          "value": "original",
+          "label": "Original uploaded colours"
+        },
+        {
+          "value": "soft",
+          "label": "Soft monochrome"
+        },
+        {
+          "value": "dark",
+          "label": "Dark monochrome"
+        }
+      ],
+      "default": "original"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "animation_speed",
+      "label": "Scrolling duration",
+      "min": 15,
+      "max": 80,
+      "step": 5,
+      "unit": "s",
+      "default": 35
+    },
+    {
+      "type": "header",
+      "content": "Section appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background colour",
+      "default": "#fdf0f3"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 32,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 32,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Press Icon Uploads"
+    }
+  ]
+}
+{% endschema %}

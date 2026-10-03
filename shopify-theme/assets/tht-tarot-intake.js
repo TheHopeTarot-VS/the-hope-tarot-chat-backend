@@ -2,9 +2,11 @@
    The Hope Tarot - single-screen One Free Question intake
 
    The visitor submits Name, Concern, Question, DOB and WhatsApp number once.
-   Three distinct Major Arcana cards are then selected automatically using the
-   same card pool as the direct-WhatsApp workflow. The backend payload contract
-   remains unchanged: cards[] and cardSummary are still supplied to /api/chat.
+   Three distinct cards are selected automatically behind the scenes using the
+   full 77-card, Death-free deck shared conceptually with the direct-WhatsApp
+   workflow. They are not displayed in the UI or included in the customer's
+   pre-filled WhatsApp message. The backend payload contract remains unchanged:
+   cards[] and cardSummary are still supplied to /api/chat.
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,7 +16,7 @@
     return;
   }
 
-  var MAJOR_ARCANA = [
+  var TAROT_DECK = [
     { n: 'The Fool', i: 'm00.jpg' },
     { n: 'The Magician', i: 'm01.jpg' },
     { n: 'The High Priestess', i: 'm02.jpg' },
@@ -28,7 +30,6 @@
     { n: 'Wheel of Fortune', i: 'm10.jpg' },
     { n: 'Justice', i: 'm11.jpg' },
     { n: 'The Hanged Man', i: 'm12.jpg' },
-    { n: 'Death', i: 'm13.jpg' },
     { n: 'Temperance', i: 'm14.jpg' },
     { n: 'The Devil', i: 'm15.jpg' },
     { n: 'The Tower', i: 'm16.jpg' },
@@ -36,7 +37,63 @@
     { n: 'The Moon', i: 'm18.jpg' },
     { n: 'The Sun', i: 'm19.jpg' },
     { n: 'Judgement', i: 'm20.jpg' },
-    { n: 'The World', i: 'm21.jpg' }
+    { n: 'The World', i: 'm21.jpg' },
+    { n: 'Ace of Cups', i: 'c01.jpg' },
+    { n: 'Two of Cups', i: 'c02.jpg' },
+    { n: 'Three of Cups', i: 'c03.jpg' },
+    { n: 'Four of Cups', i: 'c04.jpg' },
+    { n: 'Five of Cups', i: 'c05.jpg' },
+    { n: 'Six of Cups', i: 'c06.jpg' },
+    { n: 'Seven of Cups', i: 'c07.jpg' },
+    { n: 'Eight of Cups', i: 'c08.jpg' },
+    { n: 'Nine of Cups', i: 'c09.jpg' },
+    { n: 'Ten of Cups', i: 'c10.jpg' },
+    { n: 'Page of Cups', i: 'c11.jpg' },
+    { n: 'Knight of Cups', i: 'c12.jpg' },
+    { n: 'Queen of Cups', i: 'c13.jpg' },
+    { n: 'King of Cups', i: 'c14.jpg' },
+    { n: 'Ace of Swords', i: 's01.jpg' },
+    { n: 'Two of Swords', i: 's02.jpg' },
+    { n: 'Three of Swords', i: 's03.jpg' },
+    { n: 'Four of Swords', i: 's04.jpg' },
+    { n: 'Five of Swords', i: 's05.jpg' },
+    { n: 'Six of Swords', i: 's06.jpg' },
+    { n: 'Seven of Swords', i: 's07.jpg' },
+    { n: 'Eight of Swords', i: 's08.jpg' },
+    { n: 'Nine of Swords', i: 's09.jpg' },
+    { n: 'Ten of Swords', i: 's10.jpg' },
+    { n: 'Page of Swords', i: 's11.jpg' },
+    { n: 'Knight of Swords', i: 's12.jpg' },
+    { n: 'Queen of Swords', i: 's13.jpg' },
+    { n: 'King of Swords', i: 's14.jpg' },
+    { n: 'Ace of Wands', i: 'w01.jpg' },
+    { n: 'Two of Wands', i: 'w02.jpg' },
+    { n: 'Three of Wands', i: 'w03.jpg' },
+    { n: 'Four of Wands', i: 'w04.jpg' },
+    { n: 'Five of Wands', i: 'w05.jpg' },
+    { n: 'Six of Wands', i: 'w06.jpg' },
+    { n: 'Seven of Wands', i: 'w07.jpg' },
+    { n: 'Eight of Wands', i: 'w08.jpg' },
+    { n: 'Nine of Wands', i: 'w09.jpg' },
+    { n: 'Ten of Wands', i: 'w10.jpg' },
+    { n: 'Page of Wands', i: 'w11.jpg' },
+    { n: 'Knight of Wands', i: 'w12.jpg' },
+    { n: 'Queen of Wands', i: 'w13.jpg' },
+    { n: 'King of Wands', i: 'w14.jpg' },
+    { n: 'Ace of Pentacles', i: 'p01.jpg' },
+    { n: 'Two of Pentacles', i: 'p02.jpg' },
+    { n: 'Three of Pentacles', i: 'p03.jpg' },
+    { n: 'Four of Pentacles', i: 'p04.jpg' },
+    { n: 'Five of Pentacles', i: 'p05.jpg' },
+    { n: 'Six of Pentacles', i: 'p06.jpg' },
+    { n: 'Seven of Pentacles', i: 'p07.jpg' },
+    { n: 'Eight of Pentacles', i: 'p08.jpg' },
+    { n: 'Nine of Pentacles', i: 'p09.jpg' },
+    { n: 'Ten of Pentacles', i: 'p10.jpg' },
+    { n: 'Page of Pentacles', i: 'p11.jpg' },
+    { n: 'Knight of Pentacles', i: 'p12.jpg' },
+    { n: 'Queen of Pentacles', i: 'p13.jpg' },
+    { n: 'King of Pentacles', i: 'p14.jpg' }
   ];
 
   function readConfig(sectionId) {
@@ -71,7 +128,7 @@
   }
 
   function drawThreeCards() {
-    var pool = MAJOR_ARCANA.slice();
+    var pool = TAROT_DECK.slice();
     var selected = [];
     for (var i = 0; i < 3; i++) {
       selected.push(pool.splice(randomIndex(pool.length), 1)[0]);
@@ -189,36 +246,15 @@
       };
     }
 
-    function cardImageUrl(filename) {
-      return config.cardAssetBase + 'tarot-' + filename;
-    }
-
-    function renderFinalCards() {
-      var wrapper = document.getElementById('tr-final-cards-' + sid);
-      if (!wrapper || selectedDeck.length !== 3) return;
-      wrapper.innerHTML = selectedDeck.map(function (card) {
-        return '<figure class="tr-fc-item">'
-          + '<img class="tr-fc-img" src="' + cardImageUrl(card.i) + '" alt="' + card.n + '" loading="eager">'
-          + '<figcaption class="tr-fc-cap"><span class="tr-fc-name">' + card.n + '</span></figcaption>'
-          + '</figure>';
-      }).join('');
-      wrapper.hidden = false;
-    }
-
     function buildWhatsAppLink() {
       var details = readForm();
-      var names = selectedDeck.map(function (card) { return card.n; });
       var message = [
         "Here's my information for the one free question.",
         'Name: ' + (details.name || 'Not provided'),
         'Date of Birth: ' + (details.dob || 'Not provided'),
         'Ph. No: ' + (details.phone || 'Not provided'),
         'Concern: ' + (details.concern || 'Not provided'),
-        'Question: ' + (details.question || 'Not provided'),
-        'Cards selected for the reading:',
-        'Card 1 - ' + (names[0] || 'Not provided'),
-        'Card 2 - ' + (names[1] || 'Not provided'),
-        'Card 3 - ' + (names[2] || 'Not provided')
+        'Question: ' + (details.question || 'Not provided')
       ].join('\n');
       return 'https://wa.me/' + businessWhatsApp + '?text=' + encodeURIComponent(message);
     }
@@ -286,12 +322,8 @@
           var heading = document.getElementById('tr-final-heading-' + sid);
           var check = document.getElementById('tr-final-check-' + sid);
           var whatsApp = document.getElementById('tr-wa-btn-' + sid);
-          var cards = document.getElementById('tr-final-cards-' + sid);
-          var cardsHeading = document.getElementById('tr-final-cards-heading-' + sid);
           if (queue) queue.hidden = true;
           if (whatsApp) whatsApp.hidden = true;
-          if (cards) cards.hidden = true;
-          if (cardsHeading) cardsHeading.hidden = true;
           if (claimed) {
             claimed.hidden = false;
             var badge = claimed.querySelector('.tr-claimed-badge');
@@ -323,7 +355,6 @@
 
       var whatsAppLink = buildWhatsAppLink();
       sendLeadToBackend();
-      renderFinalCards();
       renderQueue();
 
       var whatsAppButton = document.getElementById('tr-wa-btn-' + sid);

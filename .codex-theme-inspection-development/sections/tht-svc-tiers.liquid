@@ -1,0 +1,450 @@
+{%- comment -%}
+  The Hope Tarot — Service Details / Pricing Tiers
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- assign tier_count = 0 -%}
+{%- for block in section.blocks -%}
+  {%- if block.type == 'tier_card' -%}{%- assign tier_count = tier_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+
+{%- assign desktop_cols = tier_count | at_most: 4 | at_least: 1 -%}
+
+<section
+  id="tht-svc-tiers-{{ section.id }}"
+  class="tht-svc-tiers {{ section.settings.bg_class }}"
+  style="--tht-svc-tiers-cols: {{ desktop_cols }};"
+>
+  <div class="tht-card-frame" data-tht-frame>
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="tht-svc-tiers__head tht-reveal" data-tht-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-svc-tiers__eyebrow">
+            <span class="tht-svc-tiers__eyebrow-line" aria-hidden="true"></span>
+            {{ section.settings.eyebrow }}
+          </p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-svc-tiers__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="tht-svc-tiers__sub">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="tht-svc-tiers__grid tht-reveal" data-tht-reveal>
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'tier_card' -%}
+          {%- if block.settings.name != blank or block.settings.price != blank -%}
+            {%- assign hl_label = block.settings.highlight_label -%}
+            {%- if hl_label == blank -%}{%- assign hl_label = 'Popular' -%}{%- endif -%}
+
+            <article
+              class="tht-svc-tier{% if block.settings.highlight %} tht-svc-tier--highlight{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.highlight -%}
+                <span class="tht-svc-tier__badge" aria-label="{{ hl_label | escape }}">{{ hl_label }}</span>
+              {%- endif -%}
+
+              {%- if block.settings.name != blank -%}
+                <h3 class="tht-svc-tier__name">{{ block.settings.name }}</h3>
+              {%- endif -%}
+
+              {%- if block.settings.price != blank or block.settings.duration != blank -%}
+                <div class="tht-svc-tier__price-row">
+                  {%- if block.settings.price != blank -%}
+                    <span class="tht-svc-tier__price">{{ block.settings.price }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.duration != blank -%}
+                    <span class="tht-svc-tier__duration">{{ block.settings.duration }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+              {%- if block.settings.features != blank -%}
+                <ul class="tht-svc-tier__features">
+                  {%- assign feat_lines = block.settings.features | strip | newline_to_br | split: '<br />' -%}
+                  {%- for line in feat_lines -%}
+                    {%- assign line_trimmed = line | strip -%}
+                    {%- if line_trimmed != blank -%}
+                      <li>
+                        <span class="tht-svc-tier__check" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 8"></polyline></svg>
+                        </span>
+                        <span>{{ line_trimmed }}</span>
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+
+              {%- if block.settings.cta_label != blank and block.settings.cta_link != blank -%}
+                <a
+                  class="tht-svc-tier__cta"
+                  href="{{ block.settings.cta_link }}"
+                  {% if block.settings.cta_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                >
+                  <span>{{ block.settings.cta_label }}</span>
+                  <span class="tht-svc-tier__cta-arrow" aria-hidden="true">→</span>
+                </a>
+              {%- endif -%}
+            </article>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.footnote != blank -%}
+      <p class="tht-svc-tiers__footnote tht-reveal" data-tht-reveal>{{ section.settings.footnote }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #tht-svc-tiers-{{ section.id }} {
+    position: relative;
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+    overflow: hidden;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__head {
+    text-align: center;
+    max-width: 44rem;
+    margin: 0 auto clamp(2rem, 4.5vw, 3.5rem);
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 0.9rem;
+    color: var(--tht-wine, #9e4259) !important;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__eyebrow-line {
+    width: 28px; height: 1px; background: var(--tht-wine, #9e4259); opacity: 0.55;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__title {
+    margin: 0 0 0.85rem;
+    color: var(--tht-ink-on-light, #2b181d) !important;
+    font-family: var(--tht-font-display, serif);
+    font-size: clamp(2rem, 4.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__sub {
+    margin: 0 auto; max-width: 34rem;
+    color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 1.02rem; line-height: 1.65;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--tht-svc-tiers-cols), minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    align-items: stretch;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.25rem, 2vw, 1.75rem);
+    border: 1.5px solid rgba(158, 66, 89, 0.22) !important;
+    border-radius: 16px;
+    background: #ffffff !important;
+    box-shadow: 0 14px 36px -16px rgba(43, 24, 29, 0.15), 0 2px 6px -2px rgba(43, 24, 29, 0.05) !important;
+    transition: transform 0.4s cubic-bezier(0.22,0.61,0.36,1), box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 28px 56px -22px rgba(43, 24, 29, 0.25), 0 4px 10px -4px rgba(43, 24, 29, 0.08) !important;
+    border-color: rgba(158, 66, 89, 0.45) !important;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier--highlight {
+    border-color: var(--tht-wine, #9e4259) !important;
+    box-shadow: 0 24px 58px -22px rgba(158, 66, 89, 0.32), 0 3px 10px -4px rgba(43, 24, 29, 0.08) !important;
+  }
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier--highlight::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 12px;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(158, 66, 89, 0.25);
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__badge {
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.4rem 0.85rem;
+    background: var(--tht-wine, #9e4259) !important;
+    color: #ffffff !important;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    box-shadow: 0 8px 18px -8px rgba(158, 66, 89, 0.55);
+    white-space: nowrap;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__name {
+    margin: 0 0 1rem;
+    color: var(--tht-ink-on-light, #2b181d) !important;
+    font-family: var(--tht-font-display, serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+    padding: 0 0 1.25rem;
+    border-bottom: 1px solid rgba(43, 24, 29, 0.12);
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__price {
+    color: var(--tht-ink-on-light, #2b181d) !important;
+    font-family: var(--tht-font-display, serif);
+    font-size: clamp(1.6rem, 2.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__duration {
+    color: var(--tht-wine, #782a3d) !important;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__features {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex-grow: 1;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    color: var(--tht-ink-on-light, #2b181d) !important;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: rgba(158, 66, 89, 0.15) !important;
+    color: var(--tht-wine, #9e4259) !important;
+    flex-shrink: 0;
+  }
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__check svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.9rem 1.25rem;
+    border-radius: 999px;
+    background: var(--tht-wine, #9e4259) !important;
+    color: #ffffff !important;
+    font-family: var(--tht-font-label, sans-serif);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 22px -10px rgba(158, 66, 89, 0.5);
+  }
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tier__cta:hover {
+    background: var(--tht-wine-dark, #782a3d) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -10px rgba(158, 66, 89, 0.6);
+  }
+
+  #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__footnote {
+    margin: 2.5rem auto 0;
+    max-width: 36rem;
+    text-align: center;
+    color: var(--tht-ink-on-light-soft, #5a4b4e) !important;
+    font-family: var(--tht-font-body, sans-serif);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 990px) {
+    #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    #tht-svc-tiers-{{ section.id }} .tht-svc-tiers__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Service Pricing Tiers",
+  "tag": "section",
+  "class": "section-tht-svc-tiers",
+  "settings": [
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background Color",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment (Light)" },
+        { "value": "tht-bg-dark", "label": "Dark Velvet" }
+      ],
+      "default": "tht-bg-parchment"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Sessions & Pricing"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pick the session that fits."
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Every session ends with a clear next step."
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "Footnote"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier_card",
+      "name": "Pricing Tier Card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Tier Name",
+          "default": "Regular Session"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Display Price",
+          "default": "₹ 6,500"
+        },
+        {
+          "type": "text",
+          "id": "duration",
+          "label": "Duration / Slot Info",
+          "default": "for 40 minutes"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Features (one per line)",
+          "default": "Room for follow-up questions\nDeeper spread + interpretation\nPractical guidance you can use"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Button Text",
+          "default": "Book Now"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "Button Link (Cart Permalink or URL)"
+        },
+        {
+          "type": "checkbox",
+          "id": "cta_new_tab",
+          "label": "Open link in new tab",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "Highlight this tier",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "highlight_label",
+          "label": "Highlight Badge Text",
+          "default": "Most Booked"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service Pricing Tiers",
+      "blocks": [
+        { "type": "tier_card", "settings": { "name": "Quick Reading", "price": "₹ 4,500", "duration": "for 20 minutes" } },
+        { "type": "tier_card", "settings": { "name": "Regular Session", "price": "₹ 6,500", "duration": "for 40 minutes", "highlight": true } },
+        { "type": "tier_card", "settings": { "name": "Deep Dive", "price": "₹ 9,500", "duration": "for 60 minutes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

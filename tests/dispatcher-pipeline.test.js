@@ -231,6 +231,78 @@ test('Meta ad placeholder is blocked before thank-you, reading, or LLM delivery'
   assert.ok(state.events.some((event) => event.name === 'reading_blocked_invalid_question'));
 });
 
+test('punctuated greeting already in the queue is failed before thank-you, reading, or LLM', { concurrency: false }, async () => {
+  reset();
+  state.lead.question = '?Hii';
+
+  const result = await dispatchDueReadings({ reason: 'test-punctuated-greeting', budgetMs: 52_000 });
+
+  assert.equal(result.failed, 1);
+  assert.equal(state.lead.reading_status, 'failed');
+  assert.equal(state.thankYous.length, 0);
+  assert.equal(state.readings.length, 0);
+  assert.ok(state.events.some((event) => event.name === 'reading_blocked_invalid_question'));
+});
+
+test('service requests and social URLs already in the queue are blocked before delivery', { concurrency: false }, async () => {
+  const invalid = [
+    'Mera bhi kar dijiye taro card reading paise nai mere paas abi dene ko',
+    'Do you offer online consultations?',
+    'Kya aap meri help krengi?',
+    'Facebook handle :-https://www.facebook.com/example?mibextid=abc',
+  ];
+
+  for (const question of invalid) {
+    reset();
+    state.lead.question = question;
+    const result = await dispatchDueReadings({ reason: 'test-service-invalid', budgetMs: 52_000 });
+    assert.equal(result.failed, 1, question);
+    assert.equal(state.lead.reading_status, 'failed', question);
+    assert.equal(state.thankYous.length, 0, question);
+    assert.equal(state.readings.length, 0, question);
+    assert.ok(state.events.some((event) => event.name === 'reading_blocked_invalid_question'), question);
+  }
+});
+
+test('an authoritative Haiku concern bypasses only the weak language heuristic', { concurrency: false }, async () => {
+  reset();
+  state.lead.question = 'mere partner mujhe shadi karega ya nhi mujhe unblock karega ya nhi';
+  state.lead.star_matches = {
+    queue_number: 120,
+    intake_validated: true,
+    resolver_decision: 'one_concern',
+    selected_concern: 'relationship',
+    thank_you_sent: true,
+  };
+
+  const result = await dispatchDueReadings({ reason: 'test-classifier-authority', budgetMs: 52_000 });
+
+  assert.equal(result.sent, 1);
+  assert.equal(state.lead.reading_status, 'sent');
+  assert.equal(state.readings.length, 1);
+});
+
+test('Haiku validation can never override an objective ad-default or URL veto', { concurrency: false }, async () => {
+  for (const question of [
+    'Can I get more info on this?',
+    'Facebook handle :-https://www.facebook.com/sneha.psychic?mibextid=JRoKG',
+  ]) {
+    reset();
+    state.lead.question = question;
+    state.lead.star_matches = {
+      queue_number: 120,
+      intake_validated: true,
+      resolver_decision: 'one_concern',
+      selected_concern: 'relationship',
+    };
+
+    const result = await dispatchDueReadings({ reason: 'test-objective-veto', budgetMs: 52_000 });
+    assert.equal(result.failed, 1, question);
+    assert.equal(state.readings.length, 0, question);
+    assert.equal(state.thankYous.length, 0, question);
+  }
+});
+
 test('an intervened chat cancels a due reading before any template or LLM work', { concurrency: false }, async () => {
   reset();
   state.chatState = 'intervened';

@@ -1,0 +1,114 @@
+{%- comment -%}
+  The Hope Tarot — About Timeline / Journey Section
+{%- endcomment -%}
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-about-page.css' | asset_url | stylesheet_tag }}
+
+<section id="tht-about-timeline-{{ section.id }}" class="tht-about-section tht-bg-{{ section.settings.background_style }}">
+  <div class="tht-card-frame tht-reveal" data-tht-frame>
+    <div class="tht-corner tht-c-tl">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-tr">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-bl">{% render 'tht-icons', icon: 'corner' %}</div>
+    <div class="tht-corner tht-c-br">{% render 'tht-icons', icon: 'corner' %}</div>
+    
+    {%- if section.settings.heading != blank -%}
+      <div class="tht-section-head tht-center">
+        <h2>{{ section.settings.heading }}</h2>
+        {%- if section.settings.description != blank -%}
+          <p class="tht-dek">{{ section.settings.description }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="tht-timeline tht-stagger" style="max-width: 800px; margin: 0 auto;">
+      {%- for block in section.blocks -%}
+        <div class="tht-timeline-item" {{ block.shopify_attributes }}>
+          <div class="tht-timeline-dot"></div>
+          <div class="tht-timeline-year">{{ block.settings.year }}</div>
+          <h4 class="tht-timeline-title">{{ block.settings.title }}</h4>
+          <p class="tht-timeline-desc">{{ block.settings.description }}</p>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "About Timeline",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "parchment", "label": "Parchment" },
+        { "value": "dim", "label": "Dim" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "dim"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Journey"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "Milestone",
+      "settings": [
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year or Date",
+          "default": "2004"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "The Beginning"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Started the journey into spiritual healing and tarot."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Timeline",
+      "blocks": [
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2004",
+            "title": "Academic Foundation",
+            "description": "Completed M.Sc. in Biotechnology, laying the groundwork for a deeply analytical approach to problem-solving."
+          }
+        },
+        {
+          "type": "milestone",
+          "settings": {
+            "year": "2010",
+            "title": "Spiritual Awakening",
+            "description": "Began integrating ancient esoteric wisdom with modern counseling techniques, shifting focus entirely to spiritual healing."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

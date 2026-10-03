@@ -1,0 +1,303 @@
+{%- comment -%}
+  Section: Header
+  Sticky glass navigation with hover/focus dropdowns (desktop) and a slide-in
+  drawer (mobile). The menu comes from a Navigation menu (Online Store →
+  Navigation) so an admin can add items + one level of dropdown links with no
+  code. Logo, CTA button, search and sticky behaviour are all set in the editor.
+{%- endcomment -%}
+
+{%- liquid
+  assign menu = section.settings.menu
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} { --header-h: {{ section.settings.height | default: 80 }}px; }
+{%- endstyle -%}
+{{ 'header.css' | asset_url | stylesheet_tag }}
+
+<header
+  class="hth-header{% if section.settings.enable_sticky %} hth-header--sticky{% endif %}"
+  data-sticky-header
+  role="banner">
+  <div class="hth-header__bar container--wide">
+
+    {%- comment -%} Logo {%- endcomment -%}
+    <a class="hth-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }} — home">
+      {%- if section.settings.logo != blank -%}
+        <img src="{{ section.settings.logo | image_url: width: 320 }}"
+             alt="{{ shop.name | escape }}"
+             width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}"
+             style="height:{{ section.settings.logo_height | default: 36 }}px;width:auto"
+             loading="eager">
+      {%- else -%}
+        <span class="hth-header__wordmark">{{ section.settings.logo_text | default: shop.name }}</span>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} Desktop navigation {%- endcomment -%}
+    <nav class="hth-header__nav" aria-label="Primary">
+      <ul class="hth-menu">
+        {%- for link in menu.links -%}
+          {%- assign menu_key = link.title | handleize -%}
+          {%- assign has_children = false -%}
+          {%- if link.links != blank -%}{%- assign has_children = true -%}{%- endif -%}
+          {%- assign has_builtin_mega = false -%}
+          {%- if has_children == false and menu_key contains 'report' -%}{%- assign has_builtin_mega = true -%}{%- endif -%}
+          {%- if has_children == false and menu_key contains 'calculator' -%}{%- assign has_builtin_mega = true -%}{%- endif -%}
+          {%- assign has_mega = false -%}
+          {%- if has_children or has_builtin_mega -%}{%- assign has_mega = true -%}{%- endif -%}
+          {%- assign has_grandchildren = false -%}
+          {%- for child in link.links -%}
+            {%- if child.links != blank -%}{%- assign has_grandchildren = true -%}{%- endif -%}
+          {%- endfor -%}
+          <li class="hth-menu__item{% if has_mega %} has-children{% endif %}">
+            <a class="hth-menu__link{% if link.active or link.child_active %} is-active{% endif %}"
+               href="{{ link.url }}"
+               {% if has_mega %}aria-haspopup="true"{% endif %}>
+              {{ link.title }}
+              {%- if has_mega -%}<span class="hth-menu__caret">{% render 'icon', name: 'chevron-down', size: 16 %}</span>{%- endif -%}
+            </a>
+            {%- if has_mega -%}
+              <div class="hth-mega" aria-label="{{ link.title | escape }} menu">
+                <div class="hth-mega__inner">
+                  <div class="hth-mega__topline">
+                    <strong class="hth-mega__title">Explore {{ link.title }}</strong>
+                    <a class="hth-mega__all" href="{{ link.url }}">
+                      View all {{ link.title | downcase }}
+                      {%- render 'icon', name: 'arrow-right', size: 15 -%}
+                    </a>
+                  </div>
+                  {%- if has_grandchildren -%}
+                    <ul class="hth-mega__columns hth-mega__columns--grouped">
+                      {%- for child in link.links -%}
+                        <li class="hth-mega__column">
+                          <a class="hth-mega__heading{% if child.active %} is-active{% endif %}" href="{{ child.url }}">{{ child.title }}</a>
+                          {%- if child.links != blank -%}
+                            <ul class="hth-mega__sublist">
+                              {%- for grandchild in child.links -%}
+                                <li><a href="{{ grandchild.url }}"{% if grandchild.active %} class="is-active"{% endif %}>{{ grandchild.title }}</a></li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- elsif has_children -%}
+                    <ul class="hth-mega__columns hth-mega__columns--links">
+                      {%- for child in link.links -%}
+                        <li>
+                          <a href="{{ child.url }}"{% if child.active %} class="is-active"{% endif %}>
+                            <span>{{ child.title }}</span>
+                            {%- render 'icon', name: 'arrow-right', size: 14 -%}
+                          </a>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- elsif menu_key contains 'report' -%}
+                    <ul class="hth-mega__columns hth-mega__columns--grouped hth-mega__columns--reports">
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/premium-personalized-kundli">Kundli & Life Path</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/premium-personalized-kundli">Premium Personalized Kundli</a></li>
+                          <li><a href="/pages/soul-purpose-report">Soul Purpose Report</a></li>
+                          <li><a href="/pages/lal-kitab-report">Lal Kitab Report</a></li>
+                          <li><a href="/pages/career-report">Career Report</a></li>
+                          <li><a href="/pages/dhanyog-report">Dhanyog Report</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/varshphal-report">Transits & Timing</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/varshphal-report">Varshphal Report</a></li>
+                          <li><a href="/pages/2027-yearly-horoscope-report">2027 Yearly Horoscope</a></li>
+                          <li><a href="/pages/saturn-transit-report">Saturn Transit Report</a></li>
+                          <li><a href="/pages/rahu-ketu-report">Rahu Ketu Report</a></li>
+                          <li><a href="/pages/jupiter-transit-report">Jupiter Transit Report</a></li>
+                          <li><a href="/pages/sade-sati-report">Sade Sati Report</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/love-report">Love & Compatibility</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/personalized-couple-kundli">Personalized Couple Kundli</a></li>
+                          <li><a href="/pages/kaal-sarp-manglik-dosh">Kaal Sarp & Manglik Dosh</a></li>
+                          <li><a href="/pages/love-report">Love Report</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/fortune-report">Numerology & Names</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/fortune-report">Fortune Report</a></li>
+                          <li><a href="/pages/baby-name-report">Baby Name Report</a></li>
+                          <li><a href="/pages/fortune-report-plus">Fortune Report Plus</a></li>
+                          <li><a href="/pages/name-correction-report">Name Correction Report</a></li>
+                        </ul>
+                      </li>
+                    </ul>
+                  {%- else -%}
+                    <ul class="hth-mega__columns hth-mega__columns--grouped hth-mega__columns--calculators">
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="{{ link.url }}">Love & Fun</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/flames-calculator">FLAMES Calculator</a></li>
+                          <li><a href="/pages/love-calculator">Love Calculator</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/numerology-calculator">Numerology</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/numerology-calculator">Numerology Calculator</a></li>
+                          <li><a href="/pages/destiny-number-calculator">Destiny Number Calculator</a></li>
+                          <li><a href="/pages/personal-year-number-calculator">Personal Year Number</a></li>
+                          <li><a href="/pages/lo-shu-grid-calculator">Lo Shu Grid Calculator</a></li>
+                          <li><a href="/pages/name-numerology-calculator">Name Numerology</a></li>
+                          <li><a href="/pages/favorable-alphabet-number-calculator">Favorable Alphabet & Number</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/lucky-color-calculator">Lucky Picks</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/lucky-color-calculator">Lucky Color Calculator</a></li>
+                          <li><a href="/pages/unlucky-color-calculator">Unlucky Color Calculator</a></li>
+                          <li><a href="/pages/lucky-dates-calculator">Lucky Dates Calculator</a></li>
+                          <li><a href="/pages/unlucky-dates-calculator">Unlucky Dates Calculator</a></li>
+                          <li><a href="/pages/lucky-vehicle-number-calculator">Lucky Vehicle Number</a></li>
+                          <li><a href="/pages/lucky-rudraksha-calculator">Lucky Rudraksha Calculator</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/kundli-calculator">Birth Chart</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/kundli-calculator">Kundli Calculator</a></li>
+                          <li><a href="/pages/nakshatra-calculator">Nakshatra Calculator</a></li>
+                          <li><a href="/pages/moonsign-calculator">MoonSign Calculator</a></li>
+                          <li><a href="/pages/lagna-navamsa-calculator">Lagna Navamsa Calculator</a></li>
+                          <li><a href="/pages/predictive-personality-calculator">Predictive Personality</a></li>
+                          <li><a href="/pages/baby-name-generator">Baby Name Generator</a></li>
+                        </ul>
+                      </li>
+                      <li class="hth-mega__column">
+                        <a class="hth-mega__heading" href="/pages/rahu-ketu-calculator">Doshas & Timing</a>
+                        <ul class="hth-mega__sublist">
+                          <li><a href="/pages/rahu-ketu-calculator">Rahu Ketu Calculator</a></li>
+                          <li><a href="/pages/sade-sati-calculator">Sade Sati Calculator</a></li>
+                          <li><a href="/pages/lal-kitab-calculator">Lal Kitab Calculator</a></li>
+                          <li><a href="/pages/memorable-period-of-life-calculator">Memorable Period of Life</a></li>
+                          <li><a href="/pages/match-making-calculator">Match Making Calculator</a></li>
+                        </ul>
+                      </li>
+                    </ul>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endif -%}
+          </li>
+        {%- else -%}
+          {%- comment -%} Fallback if no menu is assigned yet {%- endcomment -%}
+          <li class="hth-menu__item"><a class="hth-menu__link" href="{{ routes.root_url }}">Home</a></li>
+          <li class="hth-menu__item"><a class="hth-menu__link" href="#reports">Reports</a></li>
+          <li class="hth-menu__item"><a class="hth-menu__link" href="#calculators">Calculators</a></li>
+          <li class="hth-menu__item"><a class="hth-menu__link" href="#consultancy">Consultancy</a></li>
+          <li class="hth-menu__item"><a class="hth-menu__link" href="#about">About Us</a></li>
+          <li class="hth-menu__item"><a class="hth-menu__link" href="#contact">Contact Us</a></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    {%- comment -%} Actions {%- endcomment -%}
+    <div class="hth-header__actions">
+      {%- if section.settings.show_search -%}
+        <a class="hth-header__icon-btn" href="{{ routes.search_url }}" aria-label="Search">
+          {% render 'icon', name: 'search', size: 22 %}
+        </a>
+      {%- endif -%}
+
+      {%- if section.settings.show_cta and section.settings.cta_label != blank -%}
+        <a class="btn btn--primary btn--sm hth-header__cta" href="{{ section.settings.cta_link | default: '#consultancy' }}">
+          {{ section.settings.cta_label }}
+        </a>
+      {%- endif -%}
+
+      <button class="hth-header__icon-btn hth-header__burger" type="button"
+              data-nav-toggle aria-controls="MobileNav" aria-expanded="false" aria-label="Open menu">
+        {% render 'icon', name: 'menu', size: 24 %}
+      </button>
+    </div>
+  </div>
+</header>
+
+{%- comment -%} Mobile drawer {%- endcomment -%}
+<div class="hth-drawer" id="MobileNav">
+  <div class="hth-drawer__backdrop" data-nav-close></div>
+  <div class="hth-drawer__panel glass" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="hth-drawer__head">
+      <span class="hth-header__wordmark">{{ section.settings.logo_text | default: shop.name }}</span>
+      <button class="hth-header__icon-btn" type="button" data-nav-close aria-label="Close menu">
+        {% render 'icon', name: 'close', size: 24 %}
+      </button>
+    </div>
+    <nav aria-label="Mobile">
+      <ul class="hth-drawer__menu">
+        {%- for link in menu.links -%}
+          <li>
+            {%- if link.links != blank -%}
+              <div class="hth-drawer__row">
+                <a href="{{ link.url }}">{{ link.title }}</a>
+                <button type="button" data-submenu-toggle aria-expanded="false" aria-label="Toggle {{ link.title | escape }} submenu">
+                  {% render 'icon', name: 'chevron-down', size: 18 %}
+                </button>
+              </div>
+              <ul class="hth-drawer__submenu" hidden>
+                {%- for child in link.links -%}
+                  <li>
+                    <a href="{{ child.url }}">{{ child.title }}</a>
+                    {%- if child.links != blank -%}
+                      <ul class="hth-drawer__nested">
+                        {%- for grandchild in child.links -%}
+                          <li><a href="{{ grandchild.url }}">{{ grandchild.title }}</a></li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- else -%}
+              <div class="hth-drawer__row"><a href="{{ link.url }}">{{ link.title }}</a></div>
+            {%- endif -%}
+          </li>
+        {%- else -%}
+          <li><div class="hth-drawer__row"><a href="{{ routes.root_url }}">Home</a></div></li>
+          <li><div class="hth-drawer__row"><a href="#reports">Reports</a></div></li>
+          <li><div class="hth-drawer__row"><a href="#calculators">Calculators</a></div></li>
+          <li><div class="hth-drawer__row"><a href="#consultancy">Consultancy</a></div></li>
+          <li><div class="hth-drawer__row"><a href="#about">About Us</a></div></li>
+          <li><div class="hth-drawer__row"><a href="#contact">Contact Us</a></div></li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+    {%- if section.settings.show_cta and section.settings.cta_label != blank -%}
+      <a class="btn btn--primary btn--full" href="{{ section.settings.cta_link | default: '#consultancy' }}">{{ section.settings.cta_label }}</a>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    { "type": "header", "content": "Logo" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image" },
+    { "type": "range", "id": "logo_height", "min": 20, "max": 80, "step": 2, "unit": "px", "label": "Logo height", "default": 36 },
+    { "type": "text", "id": "logo_text", "label": "Logo text (if no image)", "default": "TheHopeTarot" },
+    { "type": "header", "content": "Navigation" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu", "info": "Build the menu (with dropdowns) under Online Store → Navigation." },
+    { "type": "checkbox", "id": "enable_sticky", "label": "Stick header to top on scroll", "default": true },
+    { "type": "range", "id": "height", "min": 64, "max": 100, "step": 2, "unit": "px", "label": "Header height", "default": 80 },
+    { "type": "header", "content": "Actions" },
+    { "type": "checkbox", "id": "show_search", "label": "Show search icon", "default": true },
+    { "type": "checkbox", "id": "show_cta", "label": "Show call-to-action button", "default": true },
+    { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Book a Session" },
+    { "type": "url", "id": "cta_link", "label": "CTA link" }
+  ]
+}
+{% endschema %}

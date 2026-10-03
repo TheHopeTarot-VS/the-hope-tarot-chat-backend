@@ -13,6 +13,22 @@ const state = {
   thankYouResult: { ok: true, msgId: 'thank-1', dest: '919876543210' },
 };
 
+function completeResolverOutput(value) {
+  if (!value) return value;
+  const hasQuestion = Boolean(String(value.question || '').trim());
+  return {
+    name: '',
+    dob: '',
+    decision: hasQuestion ? 'one_concern' : 'no_question',
+    question: '',
+    concern: hasQuestion ? 'general life concern' : '',
+    subject: hasQuestion ? 'user' : '',
+    direction: hasQuestion ? 'requested guidance' : '',
+    excluded_concerns: [],
+    ...value,
+  };
+}
+
 function reset() {
   state.sessions.clear();
   state.extracted = { name: 'Direct User', dob: '1992-03-04', question: 'What should I do next?' };
@@ -64,7 +80,7 @@ mock.module('../lib/supabase.js', {
 });
 mock.module('../lib/claude.js', {
   exports: {
-    askLLM: async () => JSON.stringify(state.extracted),
+    askLLM: async () => JSON.stringify(completeResolverOutput(state.extracted)),
   },
 });
 mock.module('../lib/aisensy.js', {
@@ -100,11 +116,27 @@ test('bare direct-WhatsApp greeting waits for AiSensy welcome prompt and sends n
   assert.deepEqual(state.insertedLeads, []);
 });
 
+test('leading punctuation cannot turn a greeting into a direct-WhatsApp question', { concurrency: false }, async () => {
+  reset();
+  state.extracted = { name: '', dob: '', question: '?Hii' };
+  const result = await handleDirectContact({
+    phone: '919876543210',
+    text: '?Hii',
+    messageId: 'msg-punctuated-greeting',
+  });
+
+  assert.equal(result.action, 'awaiting_info');
+  assert.deepEqual(state.thankYous, []);
+  assert.deepEqual(state.insertedLeads, []);
+});
+
 test('Meta ad default and one-word acknowledgements never become questions', { concurrency: false }, async () => {
   reset();
 
   for (const [index, text] of [
     'Hello! Can I get more info on this?',
+    'Hello! Can I get more inhaifo on this?P',
+    'Hello! Can I get more info on this? please',
     'sent',
     'DONE',
   ].entries()) {
@@ -173,7 +205,7 @@ test('a complete question typed directly from an ad works without name or DOB', 
   assert.equal(state.thankYous.length, 1);
 });
 
-test('raw Hinglish question is accepted when structured extraction returns empty fields', { concurrency: false }, async () => {
+test('an authoritative no_question result is not replaced by a raw Hinglish fallback', { concurrency: false }, async () => {
   reset();
   state.extracted = { name: '', dob: '', question: '' };
 
@@ -183,8 +215,9 @@ test('raw Hinglish question is accepted when structured extraction returns empty
     messageId: 'msg-raw-question',
   });
 
-  assert.equal(result.action, 'direct_processed_sent');
-  assert.equal(state.insertedLeads[0].fields.question, 'meri shaadi kab hogi?');
+  assert.equal(result.action, 'insufficient_info');
+  assert.equal(state.insertedLeads.length, 0);
+  assert.equal(state.thankYous.length, 0);
 });
 
 test('an old stored Meta placeholder is discarded when the real question arrives', { concurrency: false }, async () => {
@@ -359,9 +392,9 @@ test('legacy lead without a verified question cannot trigger the thank-you templ
     whatsapp_sent: false,
   });
 
-  assert.equal(result.action, 'no_verified_question');
+  assert.equal(result.action, 'entry_message_ignored');
   assert.deepEqual(state.thankYous, []);
-  assert.ok(state.events.some((event) => event.name === 'thank_you_blocked_no_verified_question'));
+  assert.deepEqual(state.events, []);
 });
 
 test('unrelated greeting or acknowledgement cannot release a pending website thank-you', { concurrency: false }, async () => {
@@ -382,13 +415,16 @@ test('unrelated greeting or acknowledgement cannot release a pending website tha
       text,
       messageId: `msg-unrelated-${index}`,
     }, lead);
-    assert.equal(result.action, 'awaiting_question_message');
+    assert.equal(
+      result.action,
+      text === 'sent' ? 'entry_message_ignored' : 'awaiting_question_message',
+    );
   }
 
   assert.deepEqual(state.thankYous, []);
   assert.equal(
     state.events.filter((event) => event.name === 'thank_you_blocked_inbound_without_question').length,
-    3,
+    2,
   );
 });
 
@@ -416,6 +452,42 @@ test('completed old lead receives already_asked_question for a direct message, b
   }, lead);
   assert.equal(direct.action, 'repeat_notice_sent');
   assert.equal(state.alreadyAsked.length, 1);
+});
+
+test('completed old lead receives no template for an ad-default variation', { concurrency: false }, async () => {
+  reset();
+  const result = await handleExistingLead({
+    phone: '919876543210',
+    text: 'Hello! Can I get more inhaifo on this?P',
+    messageId: 'msg-repeat-default',
+  }, {
+    session_id: 'old-lead-default',
+    full_name: 'Old User',
+    star_matches: { thank_you_sent: true },
+    whatsapp_sent: true,
+  });
+
+  assert.equal(result.action, 'entry_message_ignored');
+  assert.equal(state.alreadyAsked.length, 0);
+  assert.equal(state.thankYous.length, 0);
+});
+
+test('completed old lead receives no template for a punctuated greeting', { concurrency: false }, async () => {
+  reset();
+  const result = await handleExistingLead({
+    phone: '919876543210',
+    text: '?Hii',
+    messageId: 'msg-repeat-punctuated-greeting',
+  }, {
+    session_id: 'old-lead-punctuated-greeting',
+    full_name: 'Old User',
+    star_matches: { thank_you_sent: true },
+    whatsapp_sent: true,
+  });
+
+  assert.equal(result.action, 'repeat_non_question_ignored');
+  assert.equal(state.alreadyAsked.length, 0);
+  assert.equal(state.thankYous.length, 0);
 });
 
 test('agent intervention pauses every automatic reply', { concurrency: false }, async () => {

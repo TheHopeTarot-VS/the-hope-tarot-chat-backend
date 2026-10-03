@@ -1,0 +1,3179 @@
+{%- comment -%}
+  The Hope Tarot — Awards and Recognition
+
+  Modular recognition cards:
+  - Add up to eight Award or Press / News cards
+  - Every card controls its image, icon, text, overlay and colours
+  - One synchronized slider on desktop, tablet and mobile
+  - Desktop: text left and image right
+  - Mobile: compact image-first card with swipe navigation
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="tht-awards-{{ section.id }}"
+  class="tht-awards"
+  data-tht-awards-root
+  style="
+    --tht-awards-bg: {{ section.settings.background_color }};
+    --tht-awards-heading: {{ section.settings.heading_color }};
+    --tht-awards-body: {{ section.settings.body_color }};
+    --tht-awards-accent: {{ section.settings.accent_color }};
+    --tht-awards-gold: {{ section.settings.gold_color }};
+    --tht-awards-card-bg: {{ section.settings.card_background }};
+    --tht-awards-radius: {{ section.settings.card_radius }}px;
+    --tht-awards-image-height: {{ section.settings.image_height }}px;
+    --tht-awards-mobile-image-height: {{ section.settings.mobile_image_height_v3 | default: 360 }}px;
+    --tht-awards-top: {{ section.settings.padding_top }}px;
+    --tht-awards-bottom: {{ section.settings.padding_bottom }}px;
+    --tht-awards-mobile-top: {{ section.settings.mobile_padding_top_v2 | default: 24 }}px;
+    --tht-awards-mobile-bottom: {{ section.settings.mobile_padding_bottom_v2 | default: 24 }}px;
+    --tht-awards-eyebrow-size: {{ section.settings.eyebrow_size }}px;
+    --tht-awards-eyebrow-mobile-size: {{ section.settings.eyebrow_mobile_size }}px;
+  "
+>
+  {%- if section.settings.show_particles -%}
+    <div
+      class="tht-awards__particles"
+      data-tht-awards-particles
+      aria-hidden="true"
+    ></div>
+  {%- endif -%}
+
+  <span
+    class="tht-awards__orb tht-awards__orb--one"
+    aria-hidden="true"
+  ></span>
+
+  <span
+    class="tht-awards__orb tht-awards__orb--two"
+    aria-hidden="true"
+  ></span>
+
+  <div class="tht-awards__container">
+    <div class="tht-awards__frame">
+
+      {%- if section.settings.show_corners -%}
+        <span
+          class="tht-awards__corner tht-awards__corner--tl"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-awards__corner tht-awards__corner--tr"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-awards__corner tht-awards__corner--bl"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="tht-awards__corner tht-awards__corner--br"
+          aria-hidden="true"
+        ></span>
+      {%- endif -%}
+
+      <header
+        class="tht-awards__header"
+        data-tht-awards-reveal
+      >
+        {%- if section.settings.eyebrow != blank -%}
+          <div class="tht-awards__eyebrow">
+            <span
+              class="tht-awards__eyebrow-line"
+              aria-hidden="true"
+            ></span>
+
+            <p class="tht-awards__eyebrow-badge">
+              <span
+                class="tht-awards__flower"
+                aria-hidden="true"
+              >
+                ✦
+              </span>
+
+              <span class="tht-awards__eyebrow-text">
+                {{ section.settings.eyebrow }}
+              </span>
+
+              <span
+                class="tht-awards__flower tht-awards__flower--right"
+                aria-hidden="true"
+              >
+                ✦
+              </span>
+            </p>
+
+            <span
+              class="tht-awards__eyebrow-line"
+              aria-hidden="true"
+            ></span>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-awards__heading">
+            {{ section.settings.heading }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <p class="tht-awards__description">
+            {{ section.settings.description }}
+          </p>
+        {%- endif -%}
+      </header>
+
+      <div
+        class="tht-awards__viewport"
+        data-tht-awards-slider
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Awards and recognition"
+      >
+      <div
+        class="tht-awards__grid"
+        data-tht-awards-track
+        aria-live="polite"
+      >
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+
+            {%- when 'award' -%}
+              {%- liquid
+                assign award_alt = block.settings.image.alt
+                assign award_icon_alt = block.settings.card_icon.alt
+                assign award_icon_width = block.settings.card_icon_width | default: 42
+                assign award_overlay_opacity = block.settings.image_overlay_opacity | divided_by: 100.0
+                assign award_loading = 'lazy'
+                assign award_direction = 'left'
+                assign award_remainder = forloop.index | modulo: 2
+
+                if award_remainder == 0
+                  assign award_direction = 'right'
+                endif
+
+                if forloop.first
+                  assign award_loading = 'eager'
+                endif
+
+                if award_alt == blank
+                  assign award_alt = block.settings.image_alt
+                endif
+
+                if award_alt == blank
+                  assign award_alt = block.settings.title
+                endif
+
+                if award_icon_alt == blank
+                  assign award_icon_alt = block.settings.card_icon_alt
+                endif
+              -%}
+
+              <article
+                class="tht-awards-card tht-awards-card--award"
+                data-tht-awards-card
+                data-card-direction="{{ award_direction }}"
+                style="
+                  --tht-awards-image-position: {{ block.settings.image_position }};
+                  --tht-awards-mobile-image-position: {{ block.settings.mobile_image_position | default: 'center top' }};
+                  --tht-awards-card-order: {{ forloop.index0 }};
+                  --tht-awards-publication-icon-width: {{ award_icon_width }}px;
+                  --tht-awards-card-accent: {{ block.settings.card_accent_color }};
+                  --tht-awards-card-surface: {{ block.settings.card_background }};
+                  --tht-awards-card-heading: {{ block.settings.card_heading_color }};
+                  --tht-awards-card-body: {{ block.settings.card_body_color }};
+                  --tht-awards-overlay-text-color: {{ block.settings.overlay_text_color }};
+                  --tht-awards-image-overlay-color: {{ block.settings.image_overlay_color }};
+                  --tht-awards-image-overlay-opacity: {{ award_overlay_opacity }};
+                "
+                {{ block.shopify_attributes }}
+              >
+                <div class="tht-awards-card__media">
+                  {%- if block.settings.image != blank -%}
+                    {{
+                      block.settings.image
+                      | image_url: width: 1600
+                      | image_tag:
+                        class: 'tht-awards-card__image',
+                        widths: '400, 600, 800, 1000, 1200, 1400, 1600',
+                        sizes: '(min-width: 1051px) 52vw, (min-width: 701px) 48vw, calc(100vw - 32px)',
+                        loading: award_loading,
+                        alt: award_alt
+                    }}
+                  {%- else -%}
+                    <div
+                      class="tht-awards-card__placeholder tht-awards-card__placeholder--award"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        viewBox="0 0 520 360"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          x="25"
+                          y="25"
+                          width="470"
+                          height="280"
+                          rx="16"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-dasharray="9 9"
+                        />
+
+                        <circle
+                          cx="260"
+                          cy="138"
+                          r="63"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+
+                        <path
+                          d="m260 94 13 27 30 4-22 21 5 30-26-14-26 14 5-30-22-21 30-4 13-27Z"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linejoin="round"
+                        />
+
+                        <path
+                          d="m216 190-20 95 64-37 64 37-20-95"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+
+                        <text
+                          x="260"
+                          y="340"
+                          text-anchor="middle"
+                          font-family="serif"
+                          font-size="14"
+                          letter-spacing="5"
+                          fill="currentColor"
+                        >
+                          UPLOAD AWARD IMAGE
+                        </text>
+                      </svg>
+                    </div>
+                  {%- endif -%}
+
+                  <div
+                    class="tht-awards-card__overlay"
+                    aria-hidden="true"
+                  ></div>
+
+                  <div
+                    class="tht-awards-card__shine"
+                    aria-hidden="true"
+                  ></div>
+
+                  {%- if block.settings.media_badge != blank -%}
+                    <span class="tht-awards-card__media-badge">
+                      {{ block.settings.media_badge }}
+                    </span>
+                  {%- endif -%}
+
+                  {%- if block.settings.overlay_text != blank -%}
+                    <span
+                      class="tht-awards-card__type"
+                      aria-hidden="true"
+                    >
+                      {{ block.settings.overlay_text }}
+                    </span>
+                  {%- endif -%}
+                </div>
+
+                <div class="tht-awards-card__content">
+                  <div class="tht-awards-card__topline">
+                    {%- if block.settings.card_icon != blank -%}
+                      <span class="tht-awards-card__icon tht-awards-card__icon--custom">
+                        {{
+                          block.settings.card_icon
+                          | image_url: width: 240
+                          | image_tag:
+                            class: 'tht-awards-card__publication-icon',
+                            widths: '40, 60, 80, 120, 160, 240',
+                            sizes: '(max-width: 749px) 42px, 48px',
+                            loading: 'lazy',
+                            alt: award_icon_alt
+                        }}
+                      </span>
+                    {%- else -%}
+                      <span
+                        class="tht-awards-card__icon"
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 48 48" fill="none">
+                          <circle cx="24" cy="27" r="16" stroke="currentColor" stroke-width="1.5"/>
+                          <path d="m24 14 4 8 9 1-6.5 6.3 1.5 9-8-4.3-8 4.3 1.5-9L11 23l9-1 4-8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                          <path d="m18 12 6-8 6 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </span>
+                    {%- endif -%}
+
+                    {%- if block.settings.badge != blank -%}
+                      <span class="tht-awards-card__badge-top">
+                        {{ block.settings.badge }}
+                      </span>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if block.settings.title != blank -%}
+                    <h3 class="tht-awards-card__title">
+                      {{ block.settings.title }}
+                    </h3>
+                  {%- endif -%}
+
+                  {%- if block.settings.body != blank -%}
+                    <div class="tht-awards-card__body">
+                      {{ block.settings.body | escape | newline_to_br }}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if block.settings.year != blank -%}
+                    <span class="tht-awards-card__badge">
+                      {{ block.settings.year }}
+                    </span>
+                  {%- endif -%}
+
+                  {%- if block.settings.link != blank
+                    and block.settings.link_text != blank
+                  -%}
+                    <a
+                      class="tht-awards-card__link"
+                      href="{{ block.settings.link }}"
+                      {% if block.settings.open_new_tab %}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {% endif %}
+                    >
+                      {{ block.settings.link_text }}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  {%- endif -%}
+                </div>
+              </article>
+
+            {%- when 'press' -%}
+              {%- liquid
+                assign press_alt = block.settings.image.alt
+                assign publication_icon_alt = block.settings.publication_icon.alt
+                assign publication_icon_width = block.settings.publication_icon_width | default: 38
+                assign press_overlay_opacity = block.settings.image_overlay_opacity | divided_by: 100.0
+                assign press_loading = 'lazy'
+                assign press_direction = 'left'
+                assign press_remainder = forloop.index | modulo: 2
+
+                if press_remainder == 0
+                  assign press_direction = 'right'
+                endif
+
+                if forloop.first
+                  assign press_loading = 'eager'
+                endif
+
+                if press_alt == blank
+                  assign press_alt = block.settings.image_alt
+                endif
+
+                if press_alt == blank
+                  assign press_alt = block.settings.headline
+                endif
+
+                if publication_icon_alt == blank
+                  assign publication_icon_alt = block.settings.publication_icon_alt
+                endif
+
+                if publication_icon_alt == blank
+                  assign publication_icon_alt = block.settings.publication
+                endif
+              -%}
+
+              <article
+                class="tht-awards-card tht-awards-card--press"
+                data-tht-awards-card
+                data-card-direction="{{ press_direction }}"
+                style="
+                  --tht-awards-image-position: {{ block.settings.image_position }};
+                  --tht-awards-mobile-image-position: {{ block.settings.mobile_image_position | default: 'center top' }};
+                  --tht-awards-card-order: {{ forloop.index0 }};
+                  --tht-awards-publication-icon-width: {{ publication_icon_width }}px;
+                  --tht-awards-card-accent: {{ block.settings.card_accent_color }};
+                  --tht-awards-card-surface: {{ block.settings.card_background }};
+                  --tht-awards-card-heading: {{ block.settings.card_heading_color }};
+                  --tht-awards-card-body: {{ block.settings.card_body_color }};
+                  --tht-awards-overlay-text-color: {{ block.settings.overlay_text_color }};
+                  --tht-awards-image-overlay-color: {{ block.settings.image_overlay_color }};
+                  --tht-awards-image-overlay-opacity: {{ press_overlay_opacity }};
+                "
+                {{ block.shopify_attributes }}
+              >
+                <div class="tht-awards-card__media">
+                  {%- if block.settings.image != blank -%}
+                    {{
+                      block.settings.image
+                      | image_url: width: 1600
+                      | image_tag:
+                        class: 'tht-awards-card__image',
+                        widths: '400, 600, 800, 1000, 1200, 1400, 1600',
+                        sizes: '(min-width: 1051px) 52vw, (min-width: 701px) 48vw, calc(100vw - 32px)',
+                        loading: press_loading,
+                        alt: press_alt
+                    }}
+                  {%- else -%}
+                    <div
+                      class="tht-awards-card__placeholder tht-awards-card__placeholder--press"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        viewBox="0 0 520 360"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <rect
+                          x="25"
+                          y="25"
+                          width="470"
+                          height="280"
+                          rx="16"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-dasharray="9 9"
+                        />
+
+                        <rect
+                          x="135"
+                          y="82"
+                          width="250"
+                          height="170"
+                          rx="8"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+
+                        <path
+                          d="M165 118h190M165 148h115M165 178h150M165 208h90"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+
+                        <rect
+                          x="300"
+                          y="143"
+                          width="55"
+                          height="60"
+                          rx="4"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+
+                        <text
+                          x="260"
+                          y="340"
+                          text-anchor="middle"
+                          font-family="serif"
+                          font-size="14"
+                          letter-spacing="5"
+                          fill="currentColor"
+                        >
+                          UPLOAD NEWS IMAGE
+                        </text>
+                      </svg>
+                    </div>
+                  {%- endif -%}
+
+                  <div
+                    class="tht-awards-card__overlay"
+                    aria-hidden="true"
+                  ></div>
+
+                  <div
+                    class="tht-awards-card__shine"
+                    aria-hidden="true"
+                  ></div>
+
+                  {%- if block.settings.media_badge != blank -%}
+                    <span class="tht-awards-card__media-badge">
+                      {{ block.settings.media_badge }}
+                    </span>
+                  {%- endif -%}
+
+                  {%- if block.settings.overlay_text != blank -%}
+                    <span
+                      class="tht-awards-card__type"
+                      aria-hidden="true"
+                    >
+                      {{ block.settings.overlay_text }}
+                    </span>
+                  {%- endif -%}
+                </div>
+
+                <div class="tht-awards-card__content">
+                  <div class="tht-awards-card__topline">
+                    {%- if block.settings.publication_icon != blank -%}
+                      <span class="tht-awards-card__icon tht-awards-card__icon--custom">
+                        {{
+                          block.settings.publication_icon
+                          | image_url: width: 240
+                          | image_tag:
+                            class: 'tht-awards-card__publication-icon',
+                            widths: '40, 60, 80, 120, 160, 240',
+                            sizes: '(max-width: 749px) 34px, 38px',
+                            loading: 'lazy',
+                            alt: publication_icon_alt
+                        }}
+                      </span>
+                    {%- else -%}
+                      <span
+                        class="tht-awards-card__icon"
+                        aria-hidden="true"
+                      >
+                        <svg viewBox="0 0 48 48" fill="none">
+                          <rect
+                            x="6"
+                            y="10"
+                            width="36"
+                            height="28"
+                            rx="3"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                          />
+
+                          <path
+                            d="M13 18h22M13 24h16M13 30h10"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                          />
+
+                          <rect
+                            x="31"
+                            y="22"
+                            width="8"
+                            height="10"
+                            rx="1"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                          />
+                        </svg>
+                      </span>
+                    {%- endif -%}
+
+                    {%- if block.settings.publication != blank -%}
+                      <span class="tht-awards-card__publication">
+                        {{ block.settings.publication }}
+                      </span>
+                    {%- endif -%}
+                  </div>
+
+                  {%- if block.settings.headline != blank -%}
+                    <h3 class="tht-awards-card__title">
+                      {{ block.settings.headline }}
+                    </h3>
+                  {%- endif -%}
+
+                  {%- if block.settings.excerpt != blank -%}
+                    <div class="tht-awards-card__body">
+                      {{ block.settings.excerpt | escape | newline_to_br }}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if block.settings.link != blank -%}
+                    <a
+                      class="tht-awards-card__link"
+                      href="{{ block.settings.link }}"
+                      {% if block.settings.open_new_tab %}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {% endif %}
+                    >
+                      {{ block.settings.link_text | default: 'Read feature' }}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  {%- endif -%}
+                </div>
+              </article>
+
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        <div
+          class="tht-awards__navigation"
+          data-tht-awards-navigation
+          aria-label="Awards carousel controls"
+        >
+          <button
+            class="tht-awards__slider-arrow"
+            type="button"
+            data-tht-awards-previous
+            aria-label="Previous recognition"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div
+            class="tht-awards__slider-dots"
+            data-tht-awards-dots
+            aria-label="Choose recognition"
+          ></div>
+
+          <button
+            class="tht-awards__slider-arrow"
+            type="button"
+            data-tht-awards-next
+            aria-label="Next recognition"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      {%- endif -%}
+
+      {%- if section.blocks.size == 0 -%}
+        <div class="tht-awards__empty">
+          <h3>Add the two recognition cards</h3>
+          <p>
+            Add one Award block and one Press / News block.
+          </p>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.cta_text != blank
+        and section.settings.cta_link != blank
+      -%}
+        <div
+          class="tht-awards__cta"
+          data-tht-awards-reveal
+        >
+          <a
+            class="tht-awards__button"
+            href="{{ section.settings.cta_link }}"
+          >
+            {{ section.settings.cta_text }}
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+<style>
+  #tht-awards-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    padding:
+      var(--tht-awards-top)
+      0
+      var(--tht-awards-bottom);
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 15% 0%,
+        rgba(255, 255, 255, 0.82),
+        transparent 43%
+      ),
+      radial-gradient(
+        circle at 88% 20%,
+        rgba(158, 66, 89, 0.055),
+        transparent 30%
+      ),
+      var(--tht-awards-bg);
+    color: var(--tht-awards-heading);
+  }
+
+  #tht-awards-{{ section.id }} *,
+  #tht-awards-{{ section.id }} *::before,
+  #tht-awards-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__container {
+    position: relative;
+    z-index: 3;
+    width: min(
+      calc(100% - clamp(2rem, 6vw, 6rem)),
+      var(--tht-container, 1220px)
+    );
+    margin: 0 auto;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__frame {
+    position: relative;
+    padding: clamp(1.5rem, 3.4vw, 3rem);
+  }
+
+  /* ============================================================
+     SECTION HEADER
+     ============================================================ */
+
+  #tht-awards-{{ section.id }} .tht-awards__header {
+    max-width: 960px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  /* Premium eyebrow */
+
+  #tht-awards-{{ section.id }} .tht-awards__eyebrow {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0 0 1.5rem;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__eyebrow-line {
+    display: block;
+    width: clamp(35px, 6vw, 72px);
+    height: 1px;
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        var(--tht-awards-accent)
+      );
+    opacity: 0.48;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__eyebrow-line:last-child {
+    background:
+      linear-gradient(
+        90deg,
+        var(--tht-awards-accent),
+        transparent
+      );
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__eyebrow-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.72rem 1.15rem;
+    overflow: hidden;
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--tht-awards-accent) 26%,
+        transparent
+      );
+    border-radius: 999px;
+    background:
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.78),
+        color-mix(
+          in srgb,
+          var(--tht-awards-accent) 7%,
+          rgba(255, 255, 255, 0.7)
+        )
+      );
+    box-shadow:
+      0 14px 35px -25px
+      rgba(95, 34, 52, 0.55),
+      inset 0 1px rgba(255, 255, 255, 0.82);
+    color: var(--tht-awards-accent);
+    backdrop-filter: blur(8px);
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__eyebrow-badge::before {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.7) 48%,
+        transparent 72%
+      );
+    content: "";
+    transform: translateX(-135%);
+    animation:
+      tht-awards-eyebrow-shine-{{ section.id }}
+      5.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__eyebrow-text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--tht-font-label);
+    font-size: var(--tht-awards-eyebrow-size);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__flower {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    color: var(--tht-awards-gold);
+    font-size: 0.9em;
+    line-height: 1;
+    animation:
+      tht-awards-flower-{{ section.id }}
+      3.2s ease-in-out infinite;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__flower--right {
+    animation-delay: -1.6s;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__heading {
+    margin: 0;
+    color: var(--tht-awards-heading);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+    font-weight: 500;
+    line-height: 1.09;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__description {
+    max-width: 62ch;
+    margin: 1.1rem auto 0;
+    color: var(--tht-awards-body);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.72;
+  }
+
+  /* ============================================================
+     RESPONSIVE SINGLE-CARD SLIDER
+     Desktop: text left / image right
+     Mobile: image first / text second
+     ============================================================ */
+
+  #tht-awards-{{ section.id }} .tht-awards__viewport {
+    width: 100%;
+    margin-top: clamp(2.25rem, 4vw, 3.5rem);
+    overflow: hidden;
+    border-radius: var(--tht-awards-radius);
+    touch-action: pan-y;
+    transition: height 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__grid {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 0;
+    margin: 0;
+    will-change: transform;
+    transition:
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.05rem;
+    margin-top: 1.25rem;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card {
+    position: relative;
+    display: flex;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    min-height: var(--tht-awards-image-height);
+    overflow: hidden;
+    border-radius: var(--tht-awards-radius);
+    background:
+      var(
+        --tht-awards-card-surface,
+        var(--tht-awards-card-bg)
+      );
+    box-shadow:
+      0 28px 65px -38px rgba(43, 24, 29, 0.42);
+    transition:
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms ease,
+      border-color 450ms ease;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card--award {
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(
+          --tht-awards-card-accent,
+          var(--tht-awards-gold)
+        ) 55%,
+        transparent
+      );
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card--press {
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(
+          --tht-awards-card-accent,
+          var(--tht-awards-accent)
+        ) 28%,
+        transparent
+      );
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__media {
+    order: 2;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__content {
+    order: 1;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card:hover {
+    transform: translateY(-8px);
+    box-shadow:
+      0 38px 80px -38px rgba(43, 24, 29, 0.48);
+  }
+
+  /* Card media */
+
+  #tht-awards-{{ section.id }} .tht-awards-card__media {
+    position: relative;
+    flex: 0 0 54%;
+    min-width: 0;
+    min-height: var(--tht-awards-image-height);
+    overflow: hidden;
+    background:
+      linear-gradient(
+        145deg,
+        #fff9fa,
+        #f9e9ed
+      );
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: var(--tht-awards-image-height);
+    object-fit: cover;
+    object-position: var(--tht-awards-image-position);
+    transform: scale(1.07);
+    filter: saturate(0.94);
+    transition:
+      transform 5s ease,
+      filter 500ms ease;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card:hover
+  .tht-awards-card__image {
+    transform: scale(1.015);
+    filter: saturate(1.03);
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: var(--tht-awards-image-height);
+    padding: 1.5rem;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card__placeholder--award {
+    color:
+      color-mix(
+        in srgb,
+        var(--tht-awards-gold) 68%,
+        #9e4259
+      );
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card__placeholder--press {
+    color: rgba(158, 66, 89, 0.43);
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card__placeholder svg {
+    display: block;
+    width: min(92%, 470px);
+    height: auto;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      transparent 45%,
+      var(--tht-awards-image-overlay-color, #2b181d)
+    );
+    opacity: var(--tht-awards-image-overlay-opacity, 0.24);
+    pointer-events: none;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__shine {
+    position: absolute;
+    top: -45%;
+    bottom: -45%;
+    left: -45%;
+    z-index: 3;
+    width: 28%;
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.78),
+        transparent
+      );
+    transform: skewX(-18deg);
+    pointer-events: none;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card.is-visible
+  .tht-awards-card__shine {
+    animation:
+      tht-awards-shine-{{ section.id }}
+      1.5s ease 550ms forwards;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__media-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 4;
+    max-width: calc(100% - 2rem);
+    padding: 0.6rem 0.9rem;
+    border: 1px solid rgba(158, 66, 89, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.91);
+    color: var(--tht-awards-card-heading, var(--tht-awards-heading)); /* Updated: Darker, clearer color */
+    font-family: var(--tht-font-label);
+    font-size: 0.75rem; /* Updated: Increased size */
+    font-weight: 800; /* Updated: Made bolder for clarity */
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__type {
+    position: absolute;
+    right: 0.8rem;
+    bottom: 0.55rem;
+    z-index: 4;
+    color:
+      var(
+        --tht-awards-overlay-text-color,
+        rgba(255, 255, 255, 0.72)
+      );
+    font-family: var(--tht-font-display);
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1;
+    text-transform: lowercase;
+    pointer-events: none;
+  }
+
+  /* Card content */
+
+  #tht-awards-{{ section.id }} .tht-awards-card__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 0 0 46%;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card__content > * {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card.is-visible
+  .tht-awards-card__topline {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      600ms ease 220ms forwards;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card.is-visible
+  .tht-awards-card__title {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      700ms cubic-bezier(0.22, 1, 0.36, 1)
+      320ms forwards;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card.is-visible
+  .tht-awards-card__body {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      650ms ease 430ms forwards;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card.is-visible
+  .tht-awards-card__badge,
+  #tht-awards-{{ section.id }}
+  .tht-awards-card.is-visible
+  .tht-awards-card__link {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      650ms ease 530ms forwards;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__topline {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__icon {
+    display: flex;
+    flex: 0 0 38px;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color:
+      var(
+        --tht-awards-card-accent,
+        var(--tht-awards-accent)
+      );
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card--award
+  .tht-awards-card__icon {
+    color:
+      var(
+        --tht-awards-card-accent,
+        var(--tht-awards-gold)
+      );
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__icon--custom {
+    flex-basis: var(--tht-awards-publication-icon-width, 38px);
+    width: var(--tht-awards-publication-icon-width, 38px);
+    max-width: 90px;
+    overflow: visible;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__publication-icon {
+    display: block;
+    width: 100%;
+    height: 38px;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  /* Updated: New Top Badge styling specifically for Awards */
+  #tht-awards-{{ section.id }} .tht-awards-card__badge-top {
+    color: var(--tht-awards-card-heading, var(--tht-awards-heading));
+    font-family: var(--tht-font-label);
+    font-size: 1rem; /* Larger font size */
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__publication {
+    color:
+      var(
+        --tht-awards-card-accent,
+        var(--tht-awards-accent)
+      );
+    font-family: var(--tht-font-label);
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__title {
+    margin: 0;
+    color:
+      var(
+        --tht-awards-card-heading,
+        var(--tht-awards-heading)
+      );
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__body {
+    margin-top: 1rem;
+    color:
+      var(
+        --tht-awards-card-body,
+        var(--tht-awards-body)
+      );
+    font-family: var(--tht-font-body);
+    font-size: 0.96rem;
+    line-height: 1.7;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__badge {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 1.25rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(
+          --tht-awards-card-accent,
+          var(--tht-awards-gold)
+        ) 60%,
+        transparent
+      );
+    border-radius: 999px;
+    background:
+      color-mix(
+        in srgb,
+        var(
+          --tht-awards-card-accent,
+          var(--tht-awards-gold)
+        ) 10%,
+        transparent
+      );
+    color:
+      color-mix(
+        in srgb,
+        var(
+          --tht-awards-card-accent,
+          var(--tht-awards-gold)
+        ) 72%,
+        #745319
+      );
+    font-family: var(--tht-font-label);
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards-card__link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(158, 66, 89, 0.42);
+    color:
+      var(
+        --tht-awards-card-accent,
+        var(--tht-awards-accent)
+      );
+    font-family: var(--tht-font-label);
+    font-size: 0.61rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card__link span {
+    transition: transform 250ms ease;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards-card__link:hover span {
+    transform: translateX(5px);
+  }
+
+  /* Slider navigation */
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-arrow {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid
+      color-mix(
+        in srgb,
+        var(--tht-awards-accent) 30%,
+        transparent
+      );
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 28px -20px rgba(70, 30, 42, 0.55);
+    color: var(--tht-awards-accent);
+    cursor: pointer;
+    transition:
+      color 250ms ease,
+      background 250ms ease,
+      border-color 250ms ease,
+      transform 250ms ease;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-arrow:hover {
+    border-color: var(--tht-awards-accent);
+    background: var(--tht-awards-accent);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-arrow:active {
+    transform: scale(0.95);
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-arrow:focus-visible,
+  #tht-awards-{{ section.id }} .tht-awards__slider-dot:focus-visible {
+    outline: 2px solid var(--tht-awards-accent);
+    outline-offset: 3px;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-arrow svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-dots {
+    display: flex;
+    min-width: 58px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(158, 66, 89, 0.23);
+    cursor: pointer;
+    transition:
+      width 280ms ease,
+      background 280ms ease,
+      transform 280ms ease;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__slider-dot.is-active {
+    width: 24px;
+    background: var(--tht-awards-accent);
+  }
+
+  /* A restrained transition is replayed whenever the active slide changes. */
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card:not(.is-active)
+  .tht-awards-card__content > * {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: none !important;
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-active
+  .tht-awards-card__topline {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      520ms ease 100ms both;
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-active
+  .tht-awards-card__title {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      620ms cubic-bezier(0.22, 1, 0.36, 1)
+      170ms both;
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-active
+  .tht-awards-card__body {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      580ms ease 250ms both;
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-active
+  .tht-awards-card__badge,
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-active
+  .tht-awards-card__link {
+    animation:
+      tht-awards-content-in-{{ section.id }}
+      560ms ease 320ms both;
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card:not(.is-active)
+  .tht-awards-card__image {
+    transform: scale(1.045);
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-active
+  .tht-awards-card__image {
+    transform: scale(1.01);
+  }
+
+  /* CTA */
+
+  #tht-awards-{{ section.id }} .tht-awards__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 2.5rem;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__button {
+    display: inline-flex;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.9rem 1.45rem;
+    border: 1px solid var(--tht-awards-accent);
+    border-radius: 3px;
+    background: var(--tht-awards-accent);
+    box-shadow:
+      0 18px 40px -22px
+      rgba(80, 27, 42, 0.62);
+    color: #ffffff;
+    font-family: var(--tht-font-label);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      transform 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  #tht-awards-{{ section.id }} .tht-awards__button:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 24px 45px -21px
+      rgba(80, 27, 42, 0.72);
+  }
+
+  /* Reveal animation */
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  [data-tht-awards-reveal] {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  [data-tht-awards-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  #tht-awards-{{ section.id }}
+  [data-tht-awards-reveal] {
+    transition:
+      opacity 700ms ease,
+      transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card {
+    opacity: 0;
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card[data-card-direction="left"] {
+    transform:
+      translate3d(-55px, 26px, 0)
+      scale(0.98);
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card[data-card-direction="right"] {
+    transform:
+      translate3d(55px, 26px, 0)
+      scale(0.98);
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card.is-visible {
+    opacity: 1;
+    transform:
+      translate3d(0, 0, 0)
+      scale(1);
+  }
+
+  #tht-awards-{{ section.id }}.tht-awards--motion
+  .tht-awards-card {
+    transition:
+      opacity 700ms ease,
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms ease,
+      border-color 450ms ease;
+    transition-delay:
+      calc(var(--tht-awards-card-order) * 110ms);
+  }
+
+  /* Decorative corners */
+
+  #tht-awards-{{ section.id }} .tht-awards__corner {
+    position: absolute;
+    z-index: 6;
+    width: 54px;
+    height: 54px;
+    pointer-events: none;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner::before,
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner::after {
+    position: absolute;
+    background: var(--tht-awards-accent);
+    content: "";
+    opacity: 0.42;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner::before {
+    width: 54px;
+    height: 1px;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner::after {
+    width: 1px;
+    height: 54px;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner--tl {
+    top: 0;
+    left: 0;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner--tr {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner--bl {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__corner--br {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1);
+  }
+
+  /* Background orbs */
+
+  #tht-awards-{{ section.id }} .tht-awards__orb {
+    position: absolute;
+    z-index: 1;
+    border: 1px solid rgba(158, 66, 89, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__orb--one {
+    top: -240px;
+    right: -160px;
+    width: 520px;
+    height: 520px;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__orb--two {
+    bottom: -290px;
+    left: -220px;
+    width: 600px;
+    height: 600px;
+  }
+
+  /* Floating particles */
+
+  #tht-awards-{{ section.id }} .tht-awards__particles {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__particles span {
+    position: absolute;
+    width: 5px;
+    height: 9px;
+    border-radius: 65% 25% 65% 40%;
+    background: var(--tht-awards-accent);
+    opacity: 0;
+    animation:
+      tht-awards-petal-{{ section.id }}
+      11s linear infinite;
+  }
+
+  /* Empty state */
+
+  #tht-awards-{{ section.id }} .tht-awards__empty {
+    max-width: 560px;
+    margin: 3rem auto 0;
+    padding: 2.5rem;
+    border: 1px dashed rgba(158, 66, 89, 0.28);
+    border-radius: var(--tht-awards-radius);
+    background: rgba(255, 255, 255, 0.45);
+    text-align: center;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__empty h3 {
+    margin: 0;
+    color: var(--tht-awards-heading);
+    font-family: var(--tht-font-display);
+    font-size: 1.8rem;
+  }
+
+  #tht-awards-{{ section.id }}
+  .tht-awards__empty p {
+    margin: 0.6rem 0 0;
+    color: var(--tht-awards-body);
+    font-family: var(--tht-font-body);
+  }
+
+  /* Animations */
+
+  @keyframes tht-awards-content-in-{{ section.id }} {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tht-awards-shine-{{ section.id }} {
+    from {
+      left: -45%;
+    }
+
+    to {
+      left: 145%;
+    }
+  }
+
+  @keyframes tht-awards-eyebrow-shine-{{ section.id }} {
+    0%,
+    55% {
+      transform: translateX(-135%);
+    }
+
+    78%,
+    100% {
+      transform: translateX(135%);
+    }
+  }
+
+  @keyframes tht-awards-flower-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: rotate(0deg) scale(0.9);
+    }
+
+    50% {
+      opacity: 1;
+      transform: rotate(45deg) scale(1.08);
+    }
+  }
+
+  @keyframes tht-awards-petal-{{ section.id }} {
+    0% {
+      opacity: 0;
+      transform:
+        translate3d(0, -30px, 0)
+        rotate(0deg);
+    }
+
+    18% {
+      opacity: 0.22;
+    }
+
+    82% {
+      opacity: 0.14;
+    }
+
+    100% {
+      opacity: 0;
+      transform:
+        translate3d(55px, 190px, 0)
+        rotate(250deg);
+    }
+  }
+
+  /* Tablet */
+
+  @media screen and (max-width: 1050px) {
+    #tht-awards-{{ section.id }} .tht-awards-card__content {
+      flex-basis: 48%;
+      padding: clamp(1.4rem, 3vw, 2rem);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__media {
+      flex-basis: 52%;
+    }
+
+    #tht-awards-{{ section.id }} .tht-awards-card__title {
+      font-size: clamp(1.6rem, 3.4vw, 2.15rem);
+    }
+  }
+
+  /* Mobile */
+
+  @media screen and (max-width: 700px) {
+    #tht-awards-{{ section.id }} {
+      padding:
+        min(var(--tht-awards-mobile-top), 28px)
+        0
+        min(var(--tht-awards-mobile-bottom), 28px);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__container {
+      width: min(
+        calc(100% - 1.25rem),
+        var(--tht-container, 1220px)
+      );
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__frame {
+      padding: 0.6rem 0;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__corner {
+      display: none;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow {
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow-line {
+      width: clamp(18px, 7vw, 34px);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow-badge {
+      gap: 0.5rem;
+      padding: 0.62rem 0.85rem;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow-text {
+      font-size:
+        var(--tht-awards-eyebrow-mobile-size);
+      letter-spacing: 0.1em;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__flower {
+      font-size: 0.72em;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__heading {
+      font-size: clamp(2.1rem, 10vw, 3rem);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__description {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__viewport {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0;
+      overflow: hidden;
+      border-radius: var(--tht-awards-radius);
+      touch-action: pan-y;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__grid {
+      display: flex;
+      width: 100%;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 0;
+      will-change: transform;
+      transition:
+        transform 600ms
+        cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card:hover {
+      transform: none;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__media {
+      order: 0;
+      flex-basis: auto;
+      width: 100%;
+      height: var(--tht-awards-mobile-image-height) !important;
+      min-height: var(--tht-awards-mobile-image-height) !important;
+      max-height: none !important;
+      margin: 0;
+      border-radius:
+        calc(var(--tht-awards-radius) - 1px)
+        calc(var(--tht-awards-radius) - 1px)
+        0
+        0;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__image,
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__placeholder {
+      height: var(--tht-awards-mobile-image-height) !important;
+      min-height: var(--tht-awards-mobile-image-height) !important;
+      max-height: none !important;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__image {
+      object-position:
+        var(
+          --tht-awards-mobile-image-position,
+          center top
+        );
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__content {
+      order: 1;
+      flex-basis: auto;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.2rem 1.15rem 1.35rem;
+      text-align: left;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__topline {
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__icon {
+      flex-basis: 32px;
+      width: 32px;
+      height: 32px;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__title {
+      font-size: clamp(1.55rem, 7vw, 2rem);
+      line-height: 1.15;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__body {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.62;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__badge,
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__link {
+      margin-top: 1rem;
+    }
+
+    /* Updated mobile font size for Small image badge */
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__media-badge {
+      top: 0.75rem;
+      left: 0.75rem;
+      max-width: calc(100% - 1.5rem);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.65rem;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__type {
+      right: 0.65rem;
+      bottom: 0.45rem;
+      font-size: clamp(2.35rem, 13vw, 3.5rem);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__navigation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.9rem;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__slider-arrow {
+      display: inline-flex;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid
+        color-mix(
+          in srgb,
+          var(--tht-awards-accent) 28%,
+          transparent
+        );
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--tht-awards-accent);
+      cursor: pointer;
+      transition:
+        color 250ms ease,
+        background 250ms ease,
+        transform 250ms ease;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__slider-arrow:active {
+      transform: scale(0.94);
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__slider-arrow svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__slider-dots {
+      display: flex;
+      min-width: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 0.48rem;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__slider-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(158, 66, 89, 0.23);
+      cursor: pointer;
+      transition:
+        width 280ms ease,
+        background 280ms ease;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__slider-dot.is-active {
+      width: 22px;
+      background: var(--tht-awards-accent);
+    }
+  }
+
+  @media screen and (max-width: 380px) {
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow-line {
+      display: none;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow-badge {
+      max-width: 100%;
+    }
+
+    #tht-awards-{{ section.id }}
+    .tht-awards__eyebrow-text {
+      white-space: normal;
+      text-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tht-awards-{{ section.id }} *,
+    #tht-awards-{{ section.id }} *::before,
+    #tht-awards-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-awards-{{ section.id }}
+    [data-tht-awards-reveal],
+    #tht-awards-{{ section.id }}
+    .tht-awards-card,
+    #tht-awards-{{ section.id }}
+    .tht-awards-card__content > * {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById(
+      'tht-awards-{{ section.id }}'
+    );
+
+    if (
+      !root ||
+      root.dataset.awardsInitialised === 'true'
+    ) {
+      return;
+    }
+
+    root.dataset.awardsInitialised = 'true';
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const revealElements = Array.from(
+      root.querySelectorAll(
+        '[data-tht-awards-reveal]'
+      )
+    );
+
+    const cards = Array.from(
+      root.querySelectorAll(
+        '[data-tht-awards-card]'
+      )
+    );
+
+    if (
+      reduceMotion ||
+      !('IntersectionObserver' in window)
+    ) {
+      revealElements.forEach((element) => {
+        element.classList.add('is-visible');
+      });
+
+      cards.forEach((card) => {
+        card.classList.add('is-visible');
+      });
+    } else {
+      root.classList.add('tht-awards--motion');
+
+      const observer = new IntersectionObserver(
+        (entries, activeObserver) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+
+            entry.target.classList.add('is-visible');
+            activeObserver.unobserve(entry.target);
+          });
+        },
+        {
+          threshold: 0.14
+        }
+      );
+
+      revealElements.forEach((element) => {
+        observer.observe(element);
+      });
+
+      cards.forEach((card) => {
+        observer.observe(card);
+      });
+    }
+
+    /* One synchronized carousel for desktop, tablet and mobile. */
+
+    const slider = root.querySelector(
+      '[data-tht-awards-slider]'
+    );
+
+    const track = root.querySelector(
+      '[data-tht-awards-track]'
+    );
+
+    const previousButton = root.querySelector(
+      '[data-tht-awards-previous]'
+    );
+
+    const nextButton = root.querySelector(
+      '[data-tht-awards-next]'
+    );
+
+    const dotsContainer = root.querySelector(
+      '[data-tht-awards-dots]'
+    );
+
+    const autoplayEnabled =
+      {{ section.settings.mobile_autoplay | json }};
+
+    const autoplaySpeed =
+      {{ section.settings.mobile_autoplay_speed | default: 5 }} *
+      1000;
+
+    let currentSlide = 0;
+    let autoplayTimer = null;
+    let touchStartX = null;
+    let resizeFrame = null;
+
+    function updateSliderHeight() {
+      if (!slider || cards.length === 0) {
+        return;
+      }
+
+      const activeCard = cards[currentSlide];
+
+      if (!activeCard) {
+        return;
+      }
+
+      if (resizeFrame) {
+        window.cancelAnimationFrame(resizeFrame);
+      }
+
+      resizeFrame = window.requestAnimationFrame(() => {
+        slider.style.height = `${activeCard.offsetHeight}px`;
+      });
+    }
+
+    function stopAutoplay() {
+      if (!autoplayTimer) {
+        return;
+      }
+
+      window.clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+
+      if (
+        reduceMotion ||
+        !autoplayEnabled ||
+        cards.length < 2 ||
+        document.hidden
+      ) {
+        return;
+      }
+
+      autoplayTimer = window.setInterval(
+        () => {
+          updateSlider(currentSlide + 1);
+        },
+        autoplaySpeed
+      );
+    }
+
+    function updateSlider(index) {
+      if (!track || cards.length === 0) {
+        return;
+      }
+
+      currentSlide =
+        (index + cards.length) % cards.length;
+
+      slider?.setAttribute('tabindex', '0');
+
+      track.style.transform =
+        `translate3d(-${currentSlide * 100}%, 0, 0)`;
+
+      cards.forEach((card, cardIndex) => {
+        const active = cardIndex === currentSlide;
+
+        card.classList.toggle('is-active', active);
+
+        card.setAttribute(
+          'aria-hidden',
+          active ? 'false' : 'true'
+        );
+
+        if (active) {
+          card.classList.add('is-visible');
+        }
+
+        card
+          .querySelectorAll('a, button')
+          .forEach((control) => {
+            if (active) {
+              control.removeAttribute('tabindex');
+            } else {
+              control.setAttribute('tabindex', '-1');
+            }
+          });
+      });
+
+      if (dotsContainer) {
+        dotsContainer
+          .querySelectorAll('.tht-awards__slider-dot')
+          .forEach((dot, dotIndex) => {
+            const active = dotIndex === currentSlide;
+
+            dot.classList.toggle('is-active', active);
+            dot.setAttribute(
+              'aria-current',
+              active ? 'true' : 'false'
+            );
+          });
+      }
+
+      updateSliderHeight();
+    }
+
+    function resetAutoplay() {
+      stopAutoplay();
+      startAutoplay();
+    }
+
+    if (
+      slider &&
+      track &&
+      cards.length > 1
+    ) {
+      if (dotsContainer) {
+        dotsContainer.innerHTML = '';
+
+        cards.forEach((card, index) => {
+          const dot = document.createElement('button');
+
+          dot.type = 'button';
+          dot.className =
+            'tht-awards__slider-dot' +
+            (index === 0 ? ' is-active' : '');
+
+          dot.setAttribute(
+            'aria-label',
+            `Show recognition ${index + 1}`
+          );
+
+          dot.setAttribute(
+            'aria-current',
+            index === 0 ? 'true' : 'false'
+          );
+
+          dot.addEventListener('click', () => {
+            updateSlider(index);
+            resetAutoplay();
+          });
+
+          dotsContainer.appendChild(dot);
+        });
+      }
+
+      previousButton?.addEventListener(
+        'click',
+        () => {
+          updateSlider(currentSlide - 1);
+          resetAutoplay();
+        }
+      );
+
+      nextButton?.addEventListener(
+        'click',
+        () => {
+          updateSlider(currentSlide + 1);
+          resetAutoplay();
+        }
+      );
+
+      slider.addEventListener(
+        'touchstart',
+        (event) => {
+          touchStartX =
+            event.touches[0]?.clientX ?? null;
+
+          stopAutoplay();
+        },
+        {
+          passive: true
+        }
+      );
+
+      slider.addEventListener(
+        'touchend',
+        (event) => {
+          if (touchStartX === null) {
+            return;
+          }
+
+          const touchEndX =
+            event.changedTouches[0]?.clientX ??
+            touchStartX;
+
+          const distance = touchEndX - touchStartX;
+
+          if (Math.abs(distance) > 42) {
+            updateSlider(
+              currentSlide + (distance < 0 ? 1 : -1)
+            );
+          }
+
+          touchStartX = null;
+          startAutoplay();
+        },
+        {
+          passive: true
+        }
+      );
+
+      slider.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          updateSlider(currentSlide - 1);
+          resetAutoplay();
+        }
+
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          updateSlider(currentSlide + 1);
+          resetAutoplay();
+        }
+      });
+
+      slider.addEventListener('mouseenter', stopAutoplay);
+      slider.addEventListener('mouseleave', startAutoplay);
+      slider.addEventListener('focusin', stopAutoplay);
+      slider.addEventListener('focusout', (event) => {
+        if (!slider.contains(event.relatedTarget)) {
+          startAutoplay();
+        }
+      });
+
+      document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (document.hidden) {
+            stopAutoplay();
+          } else {
+            startAutoplay();
+          }
+        }
+      );
+
+      updateSlider(0);
+      startAutoplay();
+    } else if (cards.length === 1) {
+      cards[0].classList.add('is-active', 'is-visible');
+      cards[0].setAttribute('aria-hidden', 'false');
+      updateSliderHeight();
+    }
+
+    if (slider && cards.length > 0) {
+      cards.forEach((card) => {
+        const image = card.querySelector(
+          '.tht-awards-card__image'
+        );
+
+        if (image && !image.complete) {
+          image.addEventListener(
+            'load',
+            updateSliderHeight,
+            { once: true }
+          );
+        }
+      });
+
+      if ('ResizeObserver' in window) {
+        const sliderResizeObserver =
+          new ResizeObserver(updateSliderHeight);
+
+        cards.forEach((card) => {
+          sliderResizeObserver.observe(card);
+        });
+      } else {
+        window.addEventListener(
+          'resize',
+          updateSliderHeight,
+          { passive: true }
+        );
+      }
+    }
+
+    const particles = root.querySelector(
+      '[data-tht-awards-particles]'
+    );
+
+    if (
+      particles &&
+      !reduceMotion &&
+      particles.children.length === 0
+    ) {
+      const fragment =
+        document.createDocumentFragment();
+
+      for (
+        let index = 0;
+        index < 20;
+        index += 1
+      ) {
+        const particle =
+          document.createElement('span');
+
+        particle.style.left =
+          `${Math.random() * 100}%`;
+
+        particle.style.top =
+          `${Math.random() * 100}%`;
+
+        particle.style.animationDelay =
+          `${Math.random() * 11}s`;
+
+        particle.style.animationDuration =
+          `${9 + Math.random() * 6}s`;
+
+        fragment.appendChild(particle);
+      }
+
+      particles.appendChild(fragment);
+    }
+
+    document.addEventListener(
+      'shopify:block:select',
+      (event) => {
+        const selectedCard =
+          event.target.closest?.(
+            '[data-tht-awards-card]'
+          );
+
+        if (
+          !selectedCard ||
+          !root.contains(selectedCard)
+        ) {
+          return;
+        }
+
+        selectedCard.classList.add('is-visible');
+
+        const selectedIndex =
+          cards.indexOf(selectedCard);
+
+        if (selectedIndex >= 0) {
+          updateSlider(selectedIndex);
+          resetAutoplay();
+        }
+      }
+    );
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Awards",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "Awards & Recognition"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow desktop size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_mobile_size",
+      "label": "Eyebrow mobile size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Honoured by peers, trusted by thousands"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Celebrating trusted recognition, meaningful achievements and media features earned through years of dedicated guidance."
+    },
+    {
+      "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "CTA button text",
+      "default": "Book a Reading"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA button link"
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#fff2f5"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading colour",
+      "default": "#2b181d"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text colour",
+      "default": "#665157"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Award gold colour",
+      "default": "#c9a657"
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Card image height",
+      "min": 260,
+      "max": 560,
+      "step": 20,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "header",
+      "content": "Responsive slider"
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height_v3",
+      "label": "Mobile image card height",
+      "info": "Controls the image area only. This value is enforced on mobile so other theme styles cannot reduce it.",
+      "min": 300,
+      "max": 460,
+      "step": 20,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_autoplay",
+      "label": "Automatically change slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "mobile_autoplay_speed",
+      "label": "Slide duration",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "sec",
+      "default": 5
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show floating petals",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners",
+      "label": "Show decorative corners",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 24,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 24,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top_v2",
+      "label": "Mobile top spacing",
+      "min": 12,
+      "max": 28,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom_v2",
+      "label": "Mobile bottom spacing",
+      "min": 12,
+      "max": 28,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "award",
+      "name": "Award",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Award image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Upload award image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "default": "Dr. Sneha Jain receiving the Millennium Award"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image position",
+          "options": [
+            {
+              "value": "center center",
+              "label": "Centre"
+            },
+            {
+              "value": "center top",
+              "label": "Top"
+            },
+            {
+              "value": "center bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "left center",
+              "label": "Left"
+            },
+            {
+              "value": "right center",
+              "label": "Right"
+            }
+          ],
+          "default": "center center"
+        },
+        {
+          "type": "select",
+          "id": "mobile_image_position",
+          "label": "Mobile image position",
+          "info": "Choose which part of the image remains visible in the shorter mobile crop.",
+          "options": [
+            { "value": "center top", "label": "Top" },
+            { "value": "center center", "label": "Centre" },
+            { "value": "center bottom", "label": "Bottom" },
+            { "value": "left top", "label": "Top left" },
+            { "value": "right top", "label": "Top right" }
+          ],
+          "default": "center top"
+        },
+        {
+          "type": "header",
+          "content": "Text placed over the image"
+        },
+        {
+          "type": "text",
+          "id": "media_badge",
+          "label": "Small image badge",
+          "default": "Millennium Business Award 2023"
+        },
+        {
+          "type": "text",
+          "id": "overlay_text",
+          "label": "Large bottom overlay text",
+          "default": "award"
+        },
+        {
+          "type": "color",
+          "id": "overlay_text_color",
+          "label": "Overlay text colour",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "image_overlay_color",
+          "label": "Image gradient colour",
+          "default": "#2b181d"
+        },
+        {
+          "type": "range",
+          "id": "image_overlay_opacity",
+          "label": "Image gradient strength",
+          "min": 0,
+          "max": 70,
+          "step": 5,
+          "unit": "%",
+          "default": 25
+        },
+        {
+          "type": "header",
+          "content": "Uploaded icon or logo"
+        },
+        {
+          "type": "image_picker",
+          "id": "card_icon",
+          "label": "Upload icon or logo",
+          "info": "A transparent PNG or WebP is recommended. The award symbol is used when empty."
+        },
+        {
+          "type": "text",
+          "id": "card_icon_alt",
+          "label": "Icon alt text",
+          "default": "Award icon"
+        },
+        {
+          "type": "range",
+          "id": "card_icon_width",
+          "label": "Icon width",
+          "min": 24,
+          "max": 90,
+          "step": 2,
+          "unit": "px",
+          "default": 42
+        },
+        {
+          "type": "header",
+          "content": "Award content"
+        },
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "default": "2023"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Award title",
+          "default": "Best Tarot Reading in Delhi"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Description",
+          "default": "Presented at the Millennium Awards for outstanding contribution to spiritual guidance — recognising two decades of honest, life-changing readings."
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge label",
+          "default": "Millennium Award"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Optional link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open link in a new tab",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Card colours"
+        },
+        {
+          "type": "color",
+          "id": "card_accent_color",
+          "label": "Accent colour",
+          "default": "#c9a657"
+        },
+        {
+          "type": "color",
+          "id": "card_background",
+          "label": "Card background",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "card_heading_color",
+          "label": "Heading colour",
+          "default": "#2b181d"
+        },
+        {
+          "type": "color",
+          "id": "card_body_color",
+          "label": "Description colour",
+          "default": "#665157"
+        }
+      ]
+    },
+    {
+      "type": "press",
+      "name": "Press / News",
+      "settings": [
+        {
+          "type": "header",
+          "content": "News image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Upload news image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "default": "Dr. Sneha Jain featured in the news"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image position",
+          "options": [
+            {
+              "value": "center center",
+              "label": "Centre"
+            },
+            {
+              "value": "center top",
+              "label": "Top"
+            },
+            {
+              "value": "center bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "left center",
+              "label": "Left"
+            },
+            {
+              "value": "right center",
+              "label": "Right"
+            }
+          ],
+          "default": "center center"
+        },
+        {
+          "type": "select",
+          "id": "mobile_image_position",
+          "label": "Mobile image position",
+          "info": "Choose which part of the image remains visible in the shorter mobile crop.",
+          "options": [
+            { "value": "center top", "label": "Top" },
+            { "value": "center center", "label": "Centre" },
+            { "value": "center bottom", "label": "Bottom" },
+            { "value": "left top", "label": "Top left" },
+            { "value": "right top", "label": "Top right" }
+          ],
+          "default": "center top"
+        },
+        {
+          "type": "header",
+          "content": "Text placed over the image"
+        },
+        {
+          "type": "text",
+          "id": "media_badge",
+          "label": "Small image badge",
+          "default": "News"
+        },
+        {
+          "type": "text",
+          "id": "overlay_text",
+          "label": "Large bottom overlay text",
+          "default": "press"
+        },
+        {
+          "type": "color",
+          "id": "overlay_text_color",
+          "label": "Overlay text colour",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "image_overlay_color",
+          "label": "Image gradient colour",
+          "default": "#2b181d"
+        },
+        {
+          "type": "range",
+          "id": "image_overlay_opacity",
+          "label": "Image gradient strength",
+          "min": 0,
+          "max": 70,
+          "step": 5,
+          "unit": "%",
+          "default": 25
+        },
+        {
+          "type": "header",
+          "content": "News content"
+        },
+        {
+          "type": "image_picker",
+          "id": "publication_icon",
+          "label": "Upload publication icon or logo",
+          "info": "A transparent PNG or WebP is recommended. The news symbol is used when empty."
+        },
+        {
+          "type": "text",
+          "id": "publication_icon_alt",
+          "label": "Icon alt text",
+          "default": "Publication logo"
+        },
+        {
+          "type": "range",
+          "id": "publication_icon_width",
+          "label": "Icon width",
+          "min": 24,
+          "max": 90,
+          "step": 2,
+          "unit": "px",
+          "default": 38
+        },
+        {
+          "type": "text",
+          "id": "publication",
+          "label": "Publication name",
+          "default": "Hindustan Times"
+        },
+        {
+          "type": "text",
+          "id": "headline",
+          "label": "Headline",
+          "default": "Delhi's most-trusted tarot reader on why clarity changes lives"
+        },
+        {
+          "type": "textarea",
+          "id": "excerpt",
+          "label": "Short excerpt",
+          "default": "Dr. Sneha Jain has quietly become one of India's most-sought spiritual counsellors, with clients across 70 countries seeking her guidance on love, career, and life's biggest questions."
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link text",
+          "default": "Read feature"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Article link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open link in a new tab",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Card colours"
+        },
+        {
+          "type": "color",
+          "id": "card_accent_color",
+          "label": "Accent colour",
+          "default": "#9e4259"
+        },
+        {
+          "type": "color",
+          "id": "card_background",
+          "label": "Card background",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "card_heading_color",
+          "label": "Heading colour",
+          "default": "#2b181d"
+        },
+        {
+          "type": "color",
+          "id": "card_body_color",
+          "label": "Description colour",
+          "default": "#665157"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Awards",
+      "blocks": [
+        {
+          "type": "award",
+          "settings": {
+            "year": "2023",
+            "title": "Best Tarot Reading in Delhi",
+            "body": "Presented at the Millennium Awards for outstanding contribution to spiritual guidance — recognising two decades of honest, life-changing readings.",
+            "badge": "Millennium Award"
+          }
+        },
+        {
+          "type": "press",
+          "settings": {
+            "publication": "Hindustan Times",
+            "headline": "Delhi's most-trusted tarot reader on why clarity changes lives",
+            "excerpt": "Dr. Sneha Jain has quietly become one of India's most-sought spiritual counsellors, with clients across 70 countries seeking her guidance on love, career, and life's biggest questions.",
+            "link_text": "Read feature"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

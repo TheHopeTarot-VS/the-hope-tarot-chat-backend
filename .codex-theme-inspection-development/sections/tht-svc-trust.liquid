@@ -1,0 +1,2149 @@
+{%- comment -%}
+  The Hope Tarot — Services Trust / Awards
+  Two-card synchronized award slider. Text card on the left, image card on
+  the right; both change together when navigating between awards.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign award_count = 0
+  assign press_count = 0
+
+  for block in section.blocks
+    if block.type == 'award'
+      assign award_count = award_count | plus: 1
+    elsif block.type == 'press_name'
+      assign press_count = press_count | plus: 1
+    endif
+  endfor
+-%}
+
+<section
+  id="tht-svc-trust-{{ section.id }}"
+  class="tht-arcana-section tht-bg-dim tht-svc-trust"
+  style="
+    --tht-awards-top-padding: {{ section.settings.padding_top }}px;
+    --tht-awards-bottom-padding: {{ section.settings.padding_bottom }}px;
+    --tht-awards-image-height: {{ section.settings.image_height }}px;
+    --tht-awards-duration: {{ section.settings.autoplay_speed }}s;
+    --tht-awards-accent: {{ section.settings.accent_color }};
+    --tht-awards-card: {{ section.settings.card_background }};
+  "
+>
+  <div class="tht-svc-trust__decoration tht-svc-trust__decoration--one" aria-hidden="true"></div>
+  <div class="tht-svc-trust__decoration tht-svc-trust__decoration--two" aria-hidden="true"></div>
+
+  <div class="tht-svc-trust__inner">
+
+    {%- if section.settings.show_corners -%}
+      <span class="tht-svc-trust__corner tht-svc-trust__corner--tl" aria-hidden="true"></span>
+      <span class="tht-svc-trust__corner tht-svc-trust__corner--tr" aria-hidden="true"></span>
+      <span class="tht-svc-trust__corner tht-svc-trust__corner--bl" aria-hidden="true"></span>
+      <span class="tht-svc-trust__corner tht-svc-trust__corner--br" aria-hidden="true"></span>
+    {%- endif -%}
+
+    <header class="tht-svc-trust__header" data-tht-awards-reveal>
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="tht-svc-trust__eyebrow">
+          <span aria-hidden="true">✦</span>
+          {{ section.settings.eyebrow }}
+          <span aria-hidden="true">✦</span>
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="tht-svc-trust__heading">
+          {{ section.settings.heading }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.intro != blank -%}
+        <p class="tht-svc-trust__intro">
+          {{ section.settings.intro }}
+        </p>
+      {%- endif -%}
+    </header>
+
+    {%- if award_count > 0 -%}
+      <div
+        class="tht-award-showcase"
+        data-tht-award-slider
+        data-autoplay="{{ section.settings.autoplay }}"
+        data-autoplay-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+        data-pause-hover="{{ section.settings.pause_on_hover }}"
+        data-direction="next"
+        tabindex="0"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="{{ section.settings.heading | default: 'Awards and recognition' | escape }}"
+      >
+        <div class="tht-award-showcase__stage">
+
+          {%- assign award_index = 0 -%}
+
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'award' -%}
+              {%- liquid
+                assign award_index = award_index | plus: 1
+                assign award_index_zero = award_index | minus: 1
+                assign award_alt = block.settings.image.alt
+                assign image_loading = 'lazy'
+
+                if award_index == 1
+                  assign image_loading = 'eager'
+                endif
+
+                if award_alt == blank
+                  assign award_alt = block.settings.image_alt
+                endif
+
+                if award_alt == blank
+                  assign award_alt = block.settings.label
+                endif
+
+                if award_alt == blank
+                  assign award_alt = 'Award received by Dr. Sneha Jain'
+                endif
+              -%}
+
+              <article
+                id="AwardSlide-{{ section.id }}-{{ block.id }}"
+                class="tht-award-slide{% if award_index == 1 %} is-active{% endif %}"
+                data-award-slide
+                data-award-index="{{ award_index_zero }}"
+                data-block-id="{{ block.id }}"
+                aria-hidden="{% if award_index == 1 %}false{% else %}true{% endif %}"
+                aria-label="Award {{ award_index }} of {{ award_count }}"
+                {{ block.shopify_attributes }}
+              >
+
+                {%- comment -%}
+                  Text card — left on desktop, below the image on mobile.
+                {%- endcomment -%}
+
+                <div class="tht-award-slide__content">
+                  <span class="tht-award-slide__decorative-number" aria-hidden="true">
+                    {{ award_index | prepend: '0' | slice: -2, 2 }}
+                  </span>
+
+                  {%- if section.settings.award_kicker != blank -%}
+                    <p class="tht-award-slide__kicker">
+                      {{ section.settings.award_kicker }}
+                    </p>
+                  {%- endif -%}
+
+                  {%- if block.settings.year != blank -%}
+                    <p class="tht-award-slide__year">
+                      {{ block.settings.year }}
+                    </p>
+                  {%- endif -%}
+
+                  {%- if block.settings.label != blank -%}
+                    <h3 class="tht-award-slide__title">
+                      {{ block.settings.label }}
+                    </h3>
+                  {%- endif -%}
+
+                  {%- if block.settings.subtitle != blank -%}
+                    <p class="tht-award-slide__subtitle">
+                      {{ block.settings.subtitle }}
+                    </p>
+                  {%- endif -%}
+
+                  {%- if block.settings.description != blank -%}
+                    <div class="tht-award-slide__description">
+                      {{ block.settings.description }}
+                    </div>
+                  {%- endif -%}
+
+                  <div class="tht-award-slide__divider" aria-hidden="true">
+                    <span></span>
+                    <span>✦</span>
+                    <span></span>
+                  </div>
+
+                  <p class="tht-award-slide__position">
+                    Award {{ award_index }} of {{ award_count }}
+                  </p>
+
+                  {%- if block.settings.link != blank and block.settings.link_text != blank -%}
+                    <a
+                      class="tht-award-slide__link"
+                      href="{{ block.settings.link }}"
+                      {% if block.settings.open_new_tab %}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      {% endif %}
+                    >
+                      {{ block.settings.link_text }}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  {%- endif -%}
+                </div>
+
+                {%- comment -%}
+                  Image card — right on desktop, on top on mobile.
+                {%- endcomment -%}
+
+                <div class="tht-award-slide__media">
+                  <div class="tht-award-slide__image-frame">
+                    {%- if block.settings.image != blank -%}
+                      {{
+                        block.settings.image
+                        | image_url: width: 1800
+                        | image_tag:
+                          class: 'tht-award-slide__image',
+                          widths: '360, 540, 720, 900, 1200, 1500, 1800',
+                          sizes: '(min-width: 900px) 46vw, calc(100vw - 40px)',
+                          loading: image_loading,
+                          alt: award_alt
+                      }}
+                    {%- else -%}
+                      <div class="tht-award-slide__placeholder" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 500 420"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <rect
+                            x="32"
+                            y="32"
+                            width="436"
+                            height="340"
+                            rx="14"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-dasharray="9 9"
+                          />
+
+                          <circle
+                            cx="250"
+                            cy="166"
+                            r="74"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          />
+
+                          <path
+                            d="m250 118 15 30 33 5-24 23 6 33-30-16-30 16 6-33-24-23 33-5 15-30Z"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linejoin="round"
+                          />
+
+                          <path
+                            d="m204 228-25 110 71-41 71 41-25-110"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linejoin="round"
+                          />
+
+                          <text
+                            x="250"
+                            y="405"
+                            text-anchor="middle"
+                            font-family="serif"
+                            font-size="15"
+                            letter-spacing="5"
+                            fill="currentColor"
+                          >
+                            UPLOAD AWARD IMAGE
+                          </text>
+                        </svg>
+                      </div>
+                    {%- endif -%}
+
+                    <div class="tht-award-slide__image-overlay" aria-hidden="true"></div>
+                    <div class="tht-award-slide__shine" aria-hidden="true"></div>
+
+                    {%- if block.settings.image_badge != blank -%}
+                      <span class="tht-award-slide__image-badge">
+                        {{ block.settings.image_badge }}
+                      </span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              </article>
+            {%- endif -%}
+          {%- endfor -%}
+
+        </div>
+
+        {%- if award_count > 1 -%}
+          <div class="tht-award-showcase__navigation">
+
+            <div class="tht-award-showcase__counter" aria-live="polite">
+              <span data-award-current>01</span>
+              <span class="tht-award-showcase__counter-line" aria-hidden="true"></span>
+              <span>{{ award_count | prepend: '0' | slice: -2, 2 }}</span>
+            </div>
+
+            {%- if section.settings.show_dots -%}
+              <div
+                class="tht-award-showcase__dots"
+                role="tablist"
+                aria-label="Select an award"
+              >
+                {%- assign dot_index = 0 -%}
+
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'award' -%}
+                    <button
+                      class="tht-award-showcase__dot{% if dot_index == 0 %} is-active{% endif %}"
+                      type="button"
+                      data-award-dot
+                      data-award-index="{{ dot_index }}"
+                      role="tab"
+                      aria-selected="{% if dot_index == 0 %}true{% else %}false{% endif %}"
+                      aria-controls="AwardSlide-{{ section.id }}-{{ block.id }}"
+                      aria-label="Show {{ block.settings.label | escape }}"
+                    >
+                      <span></span>
+                    </button>
+
+                    {%- assign dot_index = dot_index | plus: 1 -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            <div class="tht-award-showcase__arrows">
+              <button
+                class="tht-award-showcase__arrow"
+                type="button"
+                data-award-previous
+                aria-label="Show previous award"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M15 5 8 12l7 7"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+
+              <button
+                class="tht-award-showcase__arrow"
+                type="button"
+                data-award-next
+                aria-label="Show next award"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="m9 5 7 7-7 7"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tht-award-showcase__timer" aria-hidden="true">
+            <span data-award-progress></span>
+          </div>
+        {%- endif -%}
+      </div>
+
+    {%- else -%}
+      <div class="tht-svc-trust__empty">
+        <svg viewBox="0 0 180 180" fill="none" aria-hidden="true">
+          <circle cx="90" cy="68" r="42" stroke="currentColor" stroke-width="2"/>
+          <path
+            d="m90 38 10 20 23 3-17 17 4 23-20-11-20 11 4-23-17-17 23-3 10-20Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <path
+            d="m61 107-13 61 42-24 42 24-13-61"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
+
+        <h3>No awards have been added</h3>
+        <p>
+          Open this section and add an Award block, or remove and re-add the section to load the default awards.
+        </p>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_marquee and press_count > 0 -%}
+      <div class="tht-svc-marquee" data-tht-awards-reveal>
+        {%- if section.settings.marquee_label != blank -%}
+          <span class="tht-svc-marquee__label">
+            {{ section.settings.marquee_label }}
+          </span>
+        {%- endif -%}
+
+        <div class="tht-svc-marquee__viewport">
+          <div class="tht-svc-marquee__track">
+
+            <div class="tht-svc-marquee__group">
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'press_name' -%}
+                  <div class="tht-svc-marquee__item" {{ block.shopify_attributes }}>
+                    {%- if block.settings.logo != blank -%}
+                      {{
+                        block.settings.logo
+                        | image_url: width: 360
+                        | image_tag:
+                          class: 'tht-svc-marquee__logo',
+                          widths: '120, 180, 240, 360',
+                          sizes: '180px',
+                          loading: 'lazy',
+                          alt: block.settings.logo_alt
+                      }}
+                    {%- elsif block.settings.name != blank -%}
+                      <span>{{ block.settings.name }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+
+            <div class="tht-svc-marquee__group" aria-hidden="true">
+              {%- for block in section.blocks -%}
+                {%- if block.type == 'press_name' -%}
+                  <div class="tht-svc-marquee__item">
+                    {%- if block.settings.logo != blank -%}
+                      {{
+                        block.settings.logo
+                        | image_url: width: 360
+                        | image_tag:
+                          class: 'tht-svc-marquee__logo',
+                          widths: '120, 180, 240, 360',
+                          sizes: '180px',
+                          loading: 'lazy',
+                          alt: ''
+                      }}
+                    {%- elsif block.settings.name != blank -%}
+                      <span>{{ block.settings.name }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<style>
+  /* --- Section shell ---------------------------------------------------- */
+  #tht-svc-trust-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    padding:
+      var(--tht-awards-top-padding)
+      0
+      var(--tht-awards-bottom-padding);
+    overflow: hidden;
+  }
+
+  #tht-svc-trust-{{ section.id }} *,
+  #tht-svc-trust-{{ section.id }} *::before,
+  #tht-svc-trust-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-svc-trust-{{ section.id }} button {
+    font: inherit;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__inner {
+    position: relative;
+    z-index: 2;
+    width: min(calc(100% - 3rem), var(--tht-container, 1220px));
+    margin: 0 auto;
+    padding: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  /* --- Header ----------------------------------------------------------- */
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__header {
+    max-width: 940px;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 1.25rem;
+    color: var(--tht-awards-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__eyebrow span {
+    font-size: 0.58rem;
+    animation: tht-awards-sparkle-{{ section.id }} 2.8s ease-in-out infinite;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__heading {
+    max-width: 900px;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__intro {
+    max-width: 62ch;
+    margin: 1rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.72;
+  }
+
+  /* --- Showcase stage --------------------------------------------------- */
+  /* The stage is now a transparent backdrop that carries only the ambient
+     glow. The two cards inside each slide provide the visual surface. */
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase {
+    position: relative;
+    display: block;
+    margin-top: 3rem;
+    outline: none;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase:focus-visible {
+    outline: 2px solid var(--tht-awards-accent);
+    outline-offset: 8px;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__stage {
+    position: relative;
+    /* Room for both cards + card shadows to render without clipping. */
+    min-height: max(600px, calc(var(--tht-awards-image-height) + 120px));
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__stage::before {
+    content: "";
+    position: absolute;
+    top: -35%;
+    right: -12%;
+    width: 620px;
+    height: 620px;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle,
+        rgba(158, 66, 89, 0.12),
+        transparent 68%
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__stage::after {
+    content: "";
+    position: absolute;
+    bottom: -45%;
+    left: -15%;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle,
+        rgba(223, 186, 128, 0.14),
+        transparent 68%
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* --- Slide (holds two cards) ----------------------------------------- */
+  /* Text card first (left), image card second (right). Both animate as a
+     single unit — a slide-level fade + drift the pair rides together. */
+  #tht-svc-trust-{{ section.id }} .tht-award-slide {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns:
+      minmax(300px, 0.95fr)
+      minmax(320px, 1.05fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: stretch;
+    padding: 4px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(58px, 0, 0) scale(0.975);
+    transition:
+      opacity 600ms ease,
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 600ms;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-showcase[data-direction="previous"]
+  .tht-award-slide {
+    transform: translate3d(-58px, 0, 0) scale(0.975);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide.is-active {
+    z-index: 2;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* --- Text card (left) ------------------------------------------------ */
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: clamp(2rem, 4.2vw, 4rem);
+    overflow: hidden;
+    background:
+      linear-gradient(
+        135deg,
+        var(--tht-awards-card),
+        rgba(255, 249, 250, 0.94)
+      );
+    border: 1px solid rgba(43, 24, 29, 0.08);
+    border-radius: 14px;
+    box-shadow:
+      0 32px 70px -34px rgba(43, 24, 29, 0.28),
+      0 4px 12px -6px rgba(43, 24, 29, 0.08);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__decorative-number {
+    position: absolute;
+    top: -0.15em;
+    right: 0.06em;
+    z-index: 0;
+    color: rgba(158, 66, 89, 0.06);
+    font-family: var(--tht-font-display);
+    font-size: clamp(8rem, 15vw, 13rem);
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Direct children of the text card fade + drift in when the slide activates,
+     staggered by role. The decorative watermark is excluded so it stays put. */
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide__content
+  > *:not(.tht-award-slide__decorative-number) {
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__kicker {
+    animation: tht-awards-text-in-{{ section.id }} 600ms ease 160ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__year {
+    animation: tht-awards-text-in-{{ section.id }} 600ms ease 210ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__title {
+    animation: tht-awards-text-in-{{ section.id }} 720ms cubic-bezier(0.22, 1, 0.36, 1) 270ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__subtitle {
+    animation: tht-awards-text-in-{{ section.id }} 650ms ease 350ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__description {
+    animation: tht-awards-text-in-{{ section.id }} 650ms ease 420ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__divider {
+    animation: tht-awards-divider-in-{{ section.id }} 650ms ease 490ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__position {
+    animation: tht-awards-text-in-{{ section.id }} 600ms ease 540ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__link {
+    animation: tht-awards-text-in-{{ section.id }} 600ms ease 590ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__kicker {
+    margin: 0 0 0.8rem;
+    color: var(--tht-awards-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__year {
+    margin: 0 0 0.8rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__title {
+    max-width: 14ch;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__subtitle {
+    margin: 1rem 0 0;
+    color: var(--tht-awards-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__description {
+    max-width: 39ch;
+    margin: 1.15rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__description p {
+    margin: 0 0 0.8rem;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__description p:last-child {
+    margin-bottom: 0;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 130px;
+    margin-top: 1.7rem;
+    color: var(--tht-awards-accent);
+    transform: scaleX(0.5);
+    transform-origin: left;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide__divider span:first-child,
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide__divider span:last-child {
+    flex: 1;
+    height: 1px;
+    background: rgba(158, 66, 89, 0.35);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__divider span:nth-child(2) {
+    font-size: 0.7rem;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__position {
+    margin: 0.9rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.45rem;
+    margin-top: 1.2rem;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(158, 66, 89, 0.4);
+    color: var(--tht-awards-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      border-color 250ms ease,
+      color 250ms ease,
+      gap 250ms ease;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__link:hover {
+    color: var(--tht-ink-on-light);
+    border-color: var(--tht-ink-on-light);
+    gap: 0.65rem;
+  }
+
+  /* --- Image card (right) ---------------------------------------------- */
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__media {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: clamp(0.9rem, 2vw, 1.6rem);
+    background:
+      linear-gradient(
+        145deg,
+        var(--tht-awards-card),
+        rgba(255, 245, 247, 0.9)
+      );
+    border: 1px solid rgba(43, 24, 29, 0.08);
+    border-radius: 14px;
+    box-shadow:
+      0 32px 70px -34px rgba(43, 24, 29, 0.28),
+      0 4px 12px -6px rgba(43, 24, 29, 0.08);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__image-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: var(--tht-awards-image-height);
+    overflow: hidden;
+    border-radius: 8px;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.9),
+        rgba(255, 245, 247, 0.6)
+      );
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: clamp(0.35rem, 1.5vw, 1rem);
+    object-fit: contain;
+    object-position: center;
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: scale(0.9);
+    filter: saturate(0.88);
+    transition:
+      opacity 600ms 80ms ease,
+      clip-path 900ms 80ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform var(--tht-awards-duration) ease,
+      filter 700ms ease;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-showcase[data-direction="previous"]
+  .tht-award-slide__image {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__image {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: scale(1);
+    filter: saturate(1);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(158, 66, 89, 0.4);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__placeholder svg {
+    width: min(78%, 500px);
+    height: auto;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__image-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        transparent 58%,
+        rgba(43, 24, 29, 0.1) 100%
+      );
+    pointer-events: none;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__shine {
+    position: absolute;
+    top: -45%;
+    bottom: -45%;
+    left: -42%;
+    z-index: 3;
+    width: 28%;
+    background:
+      linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.78),
+        transparent
+      );
+    transform: skewX(-18deg);
+    pointer-events: none;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-slide.is-active
+  .tht-award-slide__shine {
+    animation: tht-awards-shine-{{ section.id }} 1.5s ease 450ms forwards;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-slide__image-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 4;
+    padding: 0.5rem 0.78rem;
+    border: 1px solid rgba(158, 66, 89, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--tht-awards-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.56rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+
+  /* --- Navigation ------------------------------------------------------- */
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__navigation {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__counter {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-showcase__counter span:first-child {
+    color: var(--tht-awards-accent);
+    font-weight: 700;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__counter-line {
+    width: 38px;
+    height: 1px;
+    background: rgba(43, 24, 29, 0.22);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__dot span {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(43, 24, 29, 0.25);
+    transition:
+      width 300ms ease,
+      background 300ms ease;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-showcase__dot.is-active span {
+    width: 28px;
+    background: var(--tht-awards-accent);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__arrows {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid rgba(43, 24, 29, 0.15);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--tht-ink-on-light);
+    cursor: pointer;
+    transition:
+      transform 250ms ease,
+      border-color 250ms ease,
+      background 250ms ease,
+      color 250ms ease;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__arrow:hover {
+    border-color: var(--tht-awards-accent);
+    background: var(--tht-awards-accent);
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__arrow svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__timer {
+    height: 2px;
+    margin-top: 1rem;
+    overflow: hidden;
+    background: rgba(158, 66, 89, 0.1);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-award-showcase__timer span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--tht-awards-accent);
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-award-showcase.is-timing
+  .tht-award-showcase__timer span {
+    animation:
+      tht-awards-progress-{{ section.id }}
+      var(--tht-awards-duration)
+      linear forwards;
+  }
+
+  /* --- Press marquee ---------------------------------------------------- */
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee {
+    position: relative;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    overflow: hidden;
+    border-top: 1px solid rgba(43, 24, 29, 0.1);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__label {
+    display: block;
+    margin-bottom: 1.1rem;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    animation: tht-svc-marquee-{{ section.id }} 30s linear infinite;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__group {
+    display: flex;
+    align-items: center;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 220px;
+    min-height: 70px;
+    padding: 0 2rem;
+    flex-shrink: 0;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-svc-marquee:hover
+  .tht-svc-marquee__track {
+    animation-play-state: paused;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__item span {
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0.7;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-marquee__logo {
+    display: block;
+    width: auto;
+    max-width: 180px;
+    height: 52px;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.68;
+    transition:
+      opacity 300ms ease,
+      filter 300ms ease,
+      transform 300ms ease;
+  }
+
+  #tht-svc-trust-{{ section.id }}
+  .tht-svc-marquee__item:hover
+  .tht-svc-marquee__logo {
+    filter: grayscale(0);
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  /* --- Empty state ------------------------------------------------------ */
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__empty {
+    max-width: 560px;
+    margin: 3rem auto 0;
+    padding: 2.5rem;
+    border: 1px dashed rgba(158, 66, 89, 0.3);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--tht-ink-on-light-soft);
+    text-align: center;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__empty svg {
+    display: block;
+    width: 90px;
+    margin: 0 auto 1rem;
+    color: var(--tht-awards-accent);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__empty h3 {
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.8rem;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__empty p {
+    margin: 0.7rem 0 0;
+    font-family: var(--tht-font-body);
+    line-height: 1.65;
+  }
+
+  /* --- Corner marks & decorations -------------------------------------- */
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner {
+    position: absolute;
+    z-index: 5;
+    width: 54px;
+    height: 54px;
+    pointer-events: none;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner::before,
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner::after {
+    content: "";
+    position: absolute;
+    background: var(--tht-awards-accent);
+    opacity: 0.42;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner::before {
+    width: 54px;
+    height: 1px;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner::after {
+    width: 1px;
+    height: 54px;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner--tl {
+    top: 0;
+    left: 0;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner--tr {
+    top: 0;
+    right: 0;
+    transform: scaleX(-1);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner--bl {
+    bottom: 0;
+    left: 0;
+    transform: scaleY(-1);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner--br {
+    right: 0;
+    bottom: 0;
+    transform: scale(-1);
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__decoration {
+    position: absolute;
+    border: 1px solid rgba(158, 66, 89, 0.07);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__decoration--one {
+    top: -260px;
+    right: -190px;
+    width: 560px;
+    height: 560px;
+  }
+
+  #tht-svc-trust-{{ section.id }} .tht-svc-trust__decoration--two {
+    bottom: -320px;
+    left: -250px;
+    width: 650px;
+    height: 650px;
+  }
+
+  /* --- Reveal-on-scroll ------------------------------------------------- */
+  #tht-svc-trust-{{ section.id }} [data-tht-awards-reveal] {
+    opacity: 0;
+    transform: translateY(25px);
+    transition:
+      opacity 700ms ease,
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-svc-trust-{{ section.id }} [data-tht-awards-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* --- Keyframes -------------------------------------------------------- */
+  @keyframes tht-awards-text-in-{{ section.id }} {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tht-awards-divider-in-{{ section.id }} {
+    from {
+      opacity: 0;
+      transform: scaleX(0.5);
+    }
+
+    to {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes tht-awards-shine-{{ section.id }} {
+    from {
+      left: -42%;
+    }
+
+    to {
+      left: 145%;
+    }
+  }
+
+  @keyframes tht-awards-progress-{{ section.id }} {
+    from {
+      width: 0;
+    }
+
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes tht-awards-sparkle-{{ section.id }} {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: scale(0.85) rotate(0deg);
+    }
+
+    50% {
+      opacity: 1;
+      transform: scale(1.15) rotate(90deg);
+    }
+  }
+
+  @keyframes tht-svc-marquee-{{ section.id }} {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* --- Tablet ----------------------------------------------------------- */
+  @media screen and (max-width: 899px) {
+    #tht-svc-trust-{{ section.id }} .tht-award-showcase__stage {
+      min-height: calc(var(--tht-awards-image-height) + 440px);
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide {
+      grid-template-columns: 1fr;
+      grid-template-rows:
+        var(--tht-awards-image-height)
+        minmax(330px, auto);
+      gap: 1.25rem;
+    }
+
+    /* Image on top, text below on narrow screens — visual hierarchy first. */
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__media {
+      order: 1;
+      padding: 1.1rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__content {
+      order: 2;
+      padding: 2.25rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__image-frame {
+      height: calc(var(--tht-awards-image-height) - 28px);
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__title {
+      max-width: 19ch;
+    }
+  }
+
+  /* --- Phone ------------------------------------------------------------ */
+  @media screen and (max-width: 599px) {
+    #tht-svc-trust-{{ section.id }} {
+      --tht-awards-image-height: 320px !important;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-svc-trust__inner {
+      width: min(calc(100% - 1.25rem), var(--tht-container, 1220px));
+      padding: 1rem 0;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-svc-trust__corner {
+      display: none;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-svc-trust__heading {
+      font-size: clamp(2.1rem, 10vw, 3rem);
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-showcase {
+      margin-top: 2rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-showcase__stage {
+      min-height: 740px;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide {
+      grid-template-rows: 320px minmax(380px, auto);
+      gap: 1rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__media {
+      padding: 0.7rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__image-frame {
+      height: 300px;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__content {
+      padding: 1.6rem 1.25rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide__title {
+      font-size: clamp(1.75rem, 9vw, 2.55rem);
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-showcase__navigation {
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-showcase__dots {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-content: flex-start;
+      overflow-x: auto;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-svc-marquee__item {
+      width: 180px;
+      padding: 0 1.2rem;
+    }
+  }
+
+  /* --- Reduced motion --------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    #tht-svc-trust-{{ section.id }} *,
+    #tht-svc-trust-{{ section.id }} *::before,
+    #tht-svc-trust-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-svc-trust-{{ section.id }} [data-tht-awards-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+
+    #tht-svc-trust-{{ section.id }} .tht-award-slide:not(.is-active) {
+      display: none;
+    }
+
+    #tht-svc-trust-{{ section.id }}
+    .tht-award-slide.is-active
+    .tht-award-slide__content
+    > *:not(.tht-award-slide__decorative-number) {
+      opacity: 1;
+      transform: none;
+    }
+
+    #tht-svc-trust-{{ section.id }}
+    .tht-award-slide.is-active
+    .tht-award-slide__image {
+      opacity: 1;
+      clip-path: inset(0);
+      transform: none;
+      filter: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = 'tht-svc-trust-{{ section.id }}';
+
+    function initialiseAwardsSection() {
+      const root = document.getElementById(sectionId);
+
+      if (!root || root.dataset.awardsInitialised === 'true') {
+        return;
+      }
+
+      root.dataset.awardsInitialised = 'true';
+
+      const reduceMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      root.querySelectorAll('[data-tht-awards-reveal]').forEach((element) => {
+        if (
+          reduceMotion ||
+          !('IntersectionObserver' in window)
+        ) {
+          element.classList.add('is-visible');
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries, activeObserver) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) {
+                return;
+              }
+
+              entry.target.classList.add('is-visible');
+              activeObserver.unobserve(entry.target);
+            });
+          },
+          {
+            threshold: 0.14
+          }
+        );
+
+        observer.observe(element);
+      });
+
+      const slider = root.querySelector('[data-tht-award-slider]');
+
+      if (!slider) {
+        return;
+      }
+
+      const slides = Array.from(
+        slider.querySelectorAll('[data-award-slide]')
+      );
+
+      const dots = Array.from(
+        slider.querySelectorAll('[data-award-dot]')
+      );
+
+      const previousButton = slider.querySelector('[data-award-previous]');
+      const nextButton = slider.querySelector('[data-award-next]');
+      const counter = slider.querySelector('[data-award-current]');
+      const progress = slider.querySelector('[data-award-progress]');
+
+      if (slides.length === 0) {
+        return;
+      }
+
+      const autoplayEnabled = slider.dataset.autoplay === 'true';
+      const pauseOnHover = slider.dataset.pauseHover === 'true';
+
+      const autoplaySpeed = Math.max(
+        1000,
+        Number.parseInt(slider.dataset.autoplaySpeed || '3000', 10)
+      );
+
+      let currentIndex = slides.findIndex((slide) =>
+        slide.classList.contains('is-active')
+      );
+
+      if (currentIndex < 0) {
+        currentIndex = 0;
+      }
+
+      let timer = null;
+      let paused = false;
+      let touchStartX = 0;
+
+      function formatNumber(value) {
+        return String(value).padStart(2, '0');
+      }
+
+      function stopAutoplay() {
+        if (timer !== null) {
+          window.clearTimeout(timer);
+          timer = null;
+        }
+
+        slider.classList.remove('is-timing');
+
+        if (progress) {
+          progress.style.animation = 'none';
+          progress.offsetHeight;
+          progress.style.animation = '';
+        }
+      }
+
+      function restartProgress() {
+        slider.classList.remove('is-timing');
+        slider.offsetHeight;
+
+        if (
+          autoplayEnabled &&
+          !reduceMotion &&
+          !paused &&
+          slides.length > 1
+        ) {
+          slider.classList.add('is-timing');
+        }
+      }
+
+      function scheduleAutoplay() {
+        stopAutoplay();
+
+        if (
+          !autoplayEnabled ||
+          reduceMotion ||
+          paused ||
+          slides.length < 2 ||
+          document.hidden
+        ) {
+          return;
+        }
+
+        restartProgress();
+
+        timer = window.setTimeout(() => {
+          showSlide(currentIndex + 1, 'next');
+          scheduleAutoplay();
+        }, autoplaySpeed);
+      }
+
+      function showSlide(requestedIndex, direction = 'next') {
+        const totalSlides = slides.length;
+
+        currentIndex =
+          (requestedIndex + totalSlides) % totalSlides;
+
+        slider.dataset.direction = direction;
+
+        slides.forEach((slide, index) => {
+          const active = index === currentIndex;
+
+          slide.classList.toggle('is-active', active);
+          slide.setAttribute(
+            'aria-hidden',
+            active ? 'false' : 'true'
+          );
+        });
+
+        dots.forEach((dot, index) => {
+          const active = index === currentIndex;
+
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute(
+            'aria-selected',
+            active ? 'true' : 'false'
+          );
+        });
+
+        if (counter) {
+          counter.textContent = formatNumber(currentIndex + 1);
+        }
+
+        restartProgress();
+      }
+
+      function showNext() {
+        showSlide(currentIndex + 1, 'next');
+        scheduleAutoplay();
+      }
+
+      function showPrevious() {
+        showSlide(currentIndex - 1, 'previous');
+        scheduleAutoplay();
+      }
+
+      previousButton?.addEventListener('click', showPrevious);
+      nextButton?.addEventListener('click', showNext);
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const selectedIndex = Number.parseInt(
+            dot.dataset.awardIndex || '0',
+            10
+          );
+
+          const direction =
+            selectedIndex < currentIndex ? 'previous' : 'next';
+
+          showSlide(selectedIndex, direction);
+          scheduleAutoplay();
+        });
+      });
+
+      slider.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          showPrevious();
+        }
+
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          showNext();
+        }
+      });
+
+      slider.addEventListener(
+        'touchstart',
+        (event) => {
+          touchStartX = event.changedTouches[0]?.clientX || 0;
+        },
+        {
+          passive: true
+        }
+      );
+
+      slider.addEventListener(
+        'touchend',
+        (event) => {
+          const touchEndX = event.changedTouches[0]?.clientX || 0;
+          const difference = touchStartX - touchEndX;
+
+          if (Math.abs(difference) < 45) {
+            return;
+          }
+
+          if (difference > 0) {
+            showNext();
+          } else {
+            showPrevious();
+          }
+        },
+        {
+          passive: true
+        }
+      );
+
+      if (pauseOnHover) {
+        slider.addEventListener('mouseenter', () => {
+          paused = true;
+          stopAutoplay();
+        });
+
+        slider.addEventListener('mouseleave', () => {
+          paused = false;
+          scheduleAutoplay();
+        });
+
+        slider.addEventListener('focusin', () => {
+          paused = true;
+          stopAutoplay();
+        });
+
+        slider.addEventListener('focusout', (event) => {
+          if (slider.contains(event.relatedTarget)) {
+            return;
+          }
+
+          paused = false;
+          scheduleAutoplay();
+        });
+      }
+
+      document.addEventListener('shopify:block:select', (event) => {
+        const selectedSlide = event.target.closest?.('[data-award-slide]');
+
+        if (!selectedSlide || !slider.contains(selectedSlide)) {
+          return;
+        }
+
+        const selectedIndex = slides.indexOf(selectedSlide);
+
+        if (selectedIndex < 0) {
+          return;
+        }
+
+        paused = true;
+        stopAutoplay();
+
+        showSlide(
+          selectedIndex,
+          selectedIndex < currentIndex ? 'previous' : 'next'
+        );
+      });
+
+      document.addEventListener('shopify:block:deselect', () => {
+        paused = false;
+        scheduleAutoplay();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAutoplay();
+        } else {
+          scheduleAutoplay();
+        }
+      });
+
+      showSlide(currentIndex, 'next');
+      scheduleAutoplay();
+    }
+
+    initialiseAwardsSection();
+
+    const listenerKey = '__thtAwardsLoadListener_{{ section.id }}';
+
+    if (!window[listenerKey]) {
+      window[listenerKey] = true;
+
+      document.addEventListener('shopify:section:load', (event) => {
+        const loadedSection =
+          event.target.id === sectionId ||
+          event.target.querySelector?.('#' + sectionId);
+
+        if (loadedSection) {
+          const root = document.getElementById(sectionId);
+
+          if (root) {
+            delete root.dataset.awardsInitialised;
+          }
+
+          initialiseAwardsSection();
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "SVC Trust / Awards",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Recognition"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A Journey Built On Trust And Proven Results"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Celebrating trusted expertise, professional recognition and meaningful milestones earned through years of dedicated guidance."
+    },
+    {
+      "type": "text",
+      "id": "award_kicker",
+      "label": "Award label",
+      "default": "Honoured Recognition"
+    },
+    {
+      "type": "header",
+      "content": "Award slideshow"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Automatically change awards",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Time shown per award",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show navigation dots",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Award image area height",
+      "min": 320,
+      "max": 620,
+      "step": 20,
+      "unit": "px",
+      "default": 500
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners",
+      "label": "Show decorative corners",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Award card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top spacing",
+      "min": 20,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom spacing",
+      "min": 20,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "header",
+      "content": "Press marquee"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_marquee",
+      "label": "Show press marquee",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "marquee_label",
+      "label": "Marquee label",
+      "default": "As featured in"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "award",
+      "name": "Award",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Award image"
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "default": "Dr. Sneha Jain receiving an award"
+        },
+        {
+          "type": "text",
+          "id": "image_badge",
+          "label": "Image badge",
+          "default": "Award Winner"
+        },
+        {
+          "type": "text",
+          "id": "year",
+          "label": "Year",
+          "default": "2023"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Award title",
+          "default": "Millennium Business Awards"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Best Tarot Reader In Delhi"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Description",
+          "default": "<p>Recognised for professional excellence, trusted guidance and meaningful contributions to spiritual wellness.</p>"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Optional link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open link in a new tab",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "press_name",
+      "name": "Press Name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Publication logo"
+        },
+        {
+          "type": "text",
+          "id": "logo_alt",
+          "label": "Logo alt text",
+          "default": "Publication logo"
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Publication name",
+          "default": "Hindustan Times"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SVC Trust / Awards",
+      "blocks": [
+        {
+          "type": "award",
+          "settings": {
+            "image_badge": "Award Winner",
+            "year": "2023",
+            "label": "Millennium Business Awards",
+            "subtitle": "Best Tarot Reader In Delhi",
+            "description": "<p>Recognised for professional excellence and trusted tarot guidance.</p>"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "image_badge": "Global Recognition",
+            "year": "2024",
+            "label": "Global Icon Award",
+            "subtitle": "Spiritual Wellness Excellence",
+            "description": "<p>Celebrating leadership and contributions to spiritual wellness.</p>"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "image_badge": "Industry Honour",
+            "year": "2024",
+            "label": "The Crystals Award",
+            "subtitle": "Crystal Healing Excellence",
+            "description": "<p>Recognised for trusted expertise in crystal healing and curation.</p>"
+          }
+        },
+        {
+          "type": "award",
+          "settings": {
+            "image_badge": "National Recognition",
+            "year": "2025",
+            "label": "National Prestige Awards",
+            "subtitle": "Professional Achievement",
+            "description": "<p>Honouring years of trusted guidance and professional excellence.</p>"
+          }
+        },
+        {
+          "type": "press_name",
+          "settings": {
+            "name": "Zee News"
+          }
+        },
+        {
+          "type": "press_name",
+          "settings": {
+            "name": "Radio City"
+          }
+        },
+        {
+          "type": "press_name",
+          "settings": {
+            "name": "Brides Today"
+          }
+        },
+        {
+          "type": "press_name",
+          "settings": {
+            "name": "Hindustan Times"
+          }
+        },
+        {
+          "type": "press_name",
+          "settings": {
+            "name": "ABP News"
+          }
+        },
+        {
+          "type": "press_name",
+          "settings": {
+            "name": "News18"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

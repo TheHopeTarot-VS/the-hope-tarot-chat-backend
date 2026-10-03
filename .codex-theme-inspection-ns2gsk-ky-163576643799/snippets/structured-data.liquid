@@ -1,0 +1,77 @@
+{%- comment -%}
+  structured-data.liquid — Schema.org JSON-LD for SEO, GEO (generative-engine)
+  and AEO (answer-engine) optimisation. Gives crawlers and AI assistants clean,
+  machine-readable facts about the brand, site search, and founder.
+
+  All values are editable in Theme settings → "Brand & Business info" and
+  "Founder (Dr. Sneha Jain)". The FAQPage schema is emitted separately by the
+  FAQ section so it stays in sync with the questions shown on the page.
+{%- endcomment -%}
+
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign logo_url = ''
+  if settings.brand_logo != blank
+    assign logo_url = settings.brand_logo | image_url: width: 512 | prepend: 'https:'
+  endif
+-%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "{{ shop.url }}/#organization",
+      "name": {{ brand | json }},
+      "url": "{{ shop.url }}",
+      {% if logo_url != blank %}"logo": {{ logo_url | json }},{% endif %}
+      {% if settings.brand_description != blank %}"description": {{ settings.brand_description | strip_html | json }},{% endif %}
+      {% if settings.founder_name != blank %}"founder": { "@type": "Person", "name": {{ settings.founder_name | json }} },{% endif %}
+      {% if settings.contact_email != blank or settings.contact_phone != blank %}
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support"
+        {% if settings.contact_email != blank %}, "email": {{ settings.contact_email | json }}{% endif %}
+        {% if settings.contact_phone != blank %}, "telephone": {{ settings.contact_phone | json }}{% endif %}
+      },
+      {% endif %}
+      "sameAs": [
+        {%- assign social_str = '' -%}
+        {%- if settings.social_instagram != blank -%}{%- assign social_str = social_str | append: settings.social_instagram | append: '~' -%}{%- endif -%}
+        {%- if settings.social_facebook != blank -%}{%- assign social_str = social_str | append: settings.social_facebook | append: '~' -%}{%- endif -%}
+        {%- if settings.social_youtube != blank -%}{%- assign social_str = social_str | append: settings.social_youtube | append: '~' -%}{%- endif -%}
+        {%- if settings.social_x != blank -%}{%- assign social_str = social_str | append: settings.social_x | append: '~' -%}{%- endif -%}
+        {%- assign social_arr = social_str | split: '~' -%}
+        {%- for url in social_arr -%}{{ url | json }}{%- unless forloop.last %},{% endunless -%}{%- endfor -%}
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "{{ shop.url }}/#website",
+      "url": "{{ shop.url }}",
+      "name": {{ brand | json }},
+      "publisher": { "@id": "{{ shop.url }}/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "{{ shop.url }}/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+    {%- if settings.founder_name != blank -%}
+    ,{
+      "@type": "Person",
+      "@id": "{{ shop.url }}/#founder",
+      "name": {{ settings.founder_name | json }},
+      {% if settings.founder_title != blank %}"jobTitle": {{ settings.founder_title | json }},{% endif %}
+      {% if settings.founder_bio != blank %}"description": {{ settings.founder_bio | strip_html | json }},{% endif %}
+      {% if settings.founder_image != blank %}"image": {{ settings.founder_image | image_url: width: 512 | prepend: 'https:' | json }},{% endif %}
+      "worksFor": { "@id": "{{ shop.url }}/#organization" }
+    }
+    {%- endif -%}
+  ]
+}
+</script>

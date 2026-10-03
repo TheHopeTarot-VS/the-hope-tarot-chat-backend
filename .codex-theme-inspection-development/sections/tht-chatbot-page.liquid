@@ -1,0 +1,546 @@
+{% comment %}
+  The Hope Tarot — full-page chatbot (reference/code.html v2 design).
+  Glassmorphism card, petal animation, charcoal/blossom palette.
+  When this section is present the floating widget stands down
+  (reconcileMounts in assets/tht-chatbot.js).
+{% endcomment %}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+{{ 'tht-chatbot.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tht-chatbot.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign endpoint     = section.settings.endpoint | default: '' | strip | remove_last: '/'
+  assign bot_name     = section.settings.bot_name     | default: 'Dr. Sneha Jain'
+  assign bot_role     = section.settings.bot_role     | default: 'AI Spiritual Guide'
+  assign greeting     = section.settings.greeting     | default: 'Welcome, seeker. The energies are calm today. What guidance do you seek from the cards?'
+  assign placeholder  = section.settings.placeholder  | default: 'Type your response...'
+  assign send_label   = section.settings.send_label   | default: 'Draw Card'
+  assign disclaimer   = section.settings.disclaimer   | default: 'AI assistant — not Dr. Sneha. For guidance only.'
+  assign consent_text = section.settings.consent_text | default: 'May we store your contact details so Dr. Sneha can reply personally?'
+-%}
+
+<!-- Falling petals -->
+<div class="tht-cp2-petals" id="tht-cp2-petals-{{ section.id }}" aria-hidden="true"></div>
+
+<section id="tht-chatbot-page-{{ section.id }}" class="tht-cp2-page">
+  <div class="tht-cp2-wrap">
+
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank -%}
+      <header class="tht-cp2-header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-eyebrow tht-cp2-eyebrow">
+            <span aria-hidden="true">✿</span>
+            <span class="tht-divider" aria-hidden="true"></span>
+            <span>{{ section.settings.eyebrow }}</span>
+          </p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h1 class="tht-cp2-heading">{{ section.settings.heading }}</h1>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    <!-- Glassmorphism chat card -->
+    <div class="tht-cp2-card">
+
+      <!-- Chat header -->
+      <div class="tht-cp2-chat-head">
+        <div class="tht-cp2-avatar-ring">
+          {%- if section.settings.avatar != blank -%}
+            <img
+              class="tht-cp2-avatar-img"
+              src="{{ section.settings.avatar | image_url: width: 96 }}"
+              alt="{{ bot_name }}"
+              width="48" height="48"
+              loading="eager"
+            >
+          {%- else -%}
+            <div class="tht-cp2-avatar-fallback" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2c.9 2.7 2.4 4.2 5.1 5.1-2.7.9-4.2 2.4-5.1 5.1-.9-2.7-2.4-4.2-5.1-5.1C9.6 6.2 11.1 4.7 12 2zm0 9.8c.7 2.1 1.8 3.2 3.9 3.9-2.1.7-3.2 1.8-3.9 3.9-.7-2.1-1.8-3.2-3.9-3.9 2.1-.7 3.2-1.8 3.9-3.9z"/></svg>
+            </div>
+          {%- endif -%}
+        </div>
+        <div>
+          <h2 class="tht-cp2-bot-name">{{ bot_name }}</h2>
+          <p class="tht-cp2-bot-role">{{ bot_role }}</p>
+        </div>
+      </div>
+
+      <!-- Chatbot engine (page mode) -->
+      {%- if endpoint != blank -%}
+        <tht-chatbot data-mode="page" class="tht-cp2-engine">
+          <script type="application/json">
+            {
+              "endpoint":        {{ endpoint | json }},
+              "pageType":        {{ request.page_type | json }},
+              "botName":         {{ bot_name | json }},
+              "botRole":         {{ bot_role | json }},
+              "avatar":          {%- if section.settings.avatar != blank -%}{{ section.settings.avatar | image_url: width: 96 | json }}{%- else -%}""{%- endif -%},
+              "greeting":        {{ greeting | json }},
+              "placeholder":     {{ placeholder | json }},
+              "sendLabel":       {{ send_label | json }},
+              "inputLabel":      "Type your message to the assistant",
+              "disclaimer":      {{ disclaimer | json }},
+              "consentText":     {{ consent_text | json }},
+              "consentAccept":   "Yes, that\u2019s fine",
+              "consentDecline":  "No thanks",
+              "consentThanks":   "Thank you. What\u2019s the best way to reach you?",
+              "consentDeclined": "No problem \u2014 nothing will be stored. Ask me anything here.",
+              "errorMessage":    "Something went wrong on our side. Please try again in a moment.",
+              "timeoutMessage":  "That took longer than expected. Please try again, or message Dr. Sneha on WhatsApp.",
+              "rateLimitMessage":"You\u2019re sending messages faster than I can read them. Give me a moment.",
+              "launcherLabel":   "Open the tarot assistant",
+              "quickReplies": [
+                {%- assign reply_blocks = section.blocks | where: 'type', 'quick_reply' -%}
+                {%- for block in reply_blocks -%}
+                  {{ block.settings.label | json }}{%- unless forloop.last -%},{%- endunless -%}
+                {%- endfor -%}
+              ]
+            }
+          </script>
+        </tht-chatbot>
+      {%- elsif request.design_mode -%}
+        <div class="tht-cp2-placeholder">
+          Chatbot not connected. Add your <strong>Backend endpoint</strong> in this section's settings.
+        </div>
+      {%- endif -%}
+
+    </div><!-- /.tht-cp2-card -->
+
+    <p class="tht-cp2-disclaimer">{{ disclaimer }}</p>
+
+  </div><!-- /.tht-cp2-wrap -->
+</section>
+
+<script>
+(function () {
+  var c = document.getElementById('tht-cp2-petals-{{ section.id }}');
+  if (!c) return;
+  for (var i = 0; i < 15; i++) {
+    var p = document.createElement('div');
+    p.className = 'tht-cp2-petal';
+    var sz = Math.random() * 10 + 5;
+    p.style.cssText = [
+      'width:'  + sz + 'px',
+      'height:' + sz + 'px',
+      'left:'   + (Math.random() * 100) + 'vw',
+      'top: -20px',
+      'animation-duration:' + (Math.random() * 10 + 10) + 's',
+      'animation-delay:'    + (Math.random() * 10)      + 's'
+    ].join(';');
+    c.appendChild(p);
+  }
+})();
+</script>
+
+{% stylesheet %}
+/* =============================================================
+   tht-chatbot-page v2  —  reference/code.html glassmorphism UI
+   All selectors prefixed tht-cp2- to avoid collisions.
+   ============================================================= */
+
+/* Page */
+.tht-cp2-page {
+  position: relative;
+  min-height: calc(100dvh - 80px);
+  background: #fff5f7;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3rem 1rem 4rem;
+  overflow-x: hidden;
+}
+
+/* Content column */
+.tht-cp2-wrap {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Petals */
+.tht-cp2-petals {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.tht-cp2-petal {
+  position: absolute;
+  background: #ffe4e8;
+  border-radius: 150% 0 150% 0;
+  animation: tht-cp2-fall linear infinite;
+  pointer-events: none;
+  opacity: 0.6;
+  box-shadow: 0 0 3px rgba(255,255,255,.5);
+}
+@keyframes tht-cp2-fall {
+  0%   { transform: translate(0, -10px) rotate(0deg); }
+  100% { transform: translate(100px, 100vh) rotate(360deg); }
+}
+
+/* Page header */
+.tht-cp2-header   { text-align: center; width: 100%; }
+.tht-cp2-eyebrow  { justify-content: center; margin: 0 0 0.75rem; }
+.tht-cp2-heading  {
+  font-family: var(--tht-font-display, 'Cormorant Garamond', serif);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #1f1a1c;
+  margin: 0;
+}
+
+/* ── Glassmorphism chat card ──────────────────────────────── */
+.tht-cp2-card {
+  width: 100%;
+  background: rgba(255,255,255,.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid #ffffff;
+  border-radius: 0.75rem;
+  box-shadow: 0 20px 40px -15px rgba(31,26,28,.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: min(768px, calc(100dvh - 12rem));
+}
+
+/* Chat header strip */
+.tht-cp2-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: rgba(255,255,255,.6);
+  border-bottom: 1px solid rgba(255,255,255,.5);
+  flex: 0 0 auto;
+}
+
+.tht-cp2-avatar-ring {
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(31,26,28,.08);
+  background: #fff5f7;
+  display: grid;
+  place-items: center;
+}
+.tht-cp2-avatar-img { width: 100%; height: 100%; object-fit: cover; }
+.tht-cp2-avatar-fallback {
+  color: #1f1a1c;
+  display: grid;
+  place-items: center;
+}
+.tht-cp2-avatar-fallback svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+
+.tht-cp2-bot-name {
+  font-family: var(--tht-font-display, 'Cormorant Garamond', serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: #1f1a1c;
+  margin: 0;
+}
+.tht-cp2-bot-role {
+  font-family: var(--tht-font-label, 'Cinzel', serif);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: rgba(31,26,28,.6);
+  margin: 0.25rem 0 0;
+}
+
+/* ── Override tht-chatbot defaults to match the glass card ── */
+.tht-cp2-engine {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Panel fills the card body */
+.tht-cp2-card .tht-chat-panel {
+  position: relative !important;
+  inset: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+  inline-size: 100% !important;
+  max-inline-size: none !important;
+  block-size: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Log area — transparent so card bg shows through */
+.tht-cp2-card .tht-chat-log {
+  background: transparent !important;
+}
+
+/* Bot bubbles — white rounded-2xl */
+.tht-cp2-card .tht-chat-msg--bot .tht-chat-bubble {
+  background: #ffffff !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+  border-radius: 1rem 1rem 1rem 0.125rem !important;
+  box-shadow: 0 1px 4px rgba(31,26,28,.06) !important;
+  color: #1a1a1a !important;
+}
+
+/* Bot avatar mark — small circle */
+.tht-cp2-card .tht-chat-msg__mark {
+  width: 2rem;
+  height: 2rem;
+  background: rgba(255,255,255,.8) !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+}
+
+/* User bubbles — blossom tint */
+.tht-cp2-card .tht-chat-msg--user .tht-chat-bubble {
+  background: rgba(255,245,247,.8) !important;
+  border: 1px solid rgba(255,255,255,.5) !important;
+  border-radius: 1rem 1rem 0.125rem 1rem !important;
+  color: #1a1a1a !important;
+}
+
+/* Input area */
+.tht-cp2-card .tht-chat-form {
+  background: rgba(255,255,255,.6) !important;
+  border-top: 1px solid rgba(255,255,255,.5) !important;
+  padding: 1rem 1.5rem !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+}
+
+/* Underline-style input */
+.tht-cp2-card .tht-chat-input {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(31,26,28,.2) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0.75rem 0.5rem !important;
+  color: #1f1a1c !important;
+  resize: none;
+}
+.tht-cp2-card .tht-chat-input::placeholder { color: rgba(31,26,28,.4) !important; }
+.tht-cp2-card .tht-chat-input:focus {
+  outline: none !important;
+  border-color: #1f1a1c !important;
+  box-shadow: none !important;
+}
+
+/* Send button — charcoal with arrow icon feel */
+.tht-cp2-card .tht-chat-send {
+  background: #1f1a1c !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  border-radius: 0.25rem !important;
+  padding-inline: 2rem !important;
+  height: 2.8rem !important;
+  letter-spacing: 0.15em !important;
+  transition: background 0.25s, box-shadow 0.25s !important;
+  box-shadow: 0 4px 12px rgba(31,26,28,.15) !important;
+}
+.tht-cp2-card .tht-chat-send:hover:not(:disabled) {
+  background: rgba(31,26,28,.85) !important;
+  border-color: transparent !important;
+}
+
+/* Footer disclaimer bar */
+.tht-cp2-card .tht-chat-foot {
+  background: rgba(255,255,255,.6) !important;
+  border-top: 0 !important;
+}
+
+/* Quick replies */
+.tht-cp2-card .tht-chat-quick {
+  background: transparent !important;
+}
+
+/* Consent gate */
+.tht-cp2-card .tht-chat-consent {
+  background: rgba(255,245,247,.8) !important;
+  border-top: 1px solid rgba(255,255,255,.5) !important;
+}
+
+/* Hide internal header (we supply our own above) */
+.tht-cp2-card .tht-chat-head { display: none !important; }
+/* Hide close button */
+.tht-cp2-card .tht-chat-head__close { display: none !important; }
+
+/* Scrollbar */
+.tht-cp2-card .tht-chat-log::-webkit-scrollbar { width: 4px; }
+.tht-cp2-card .tht-chat-log::-webkit-scrollbar-track { background: transparent; }
+.tht-cp2-card .tht-chat-log::-webkit-scrollbar-thumb {
+  background: rgba(31,26,28,.1);
+  border-radius: 10px;
+}
+
+/* Not-connected placeholder */
+.tht-cp2-placeholder {
+  padding: 2rem;
+  text-align: center;
+  font-family: var(--tht-font-body, 'Lora', serif);
+  font-size: 0.9rem;
+  color: rgba(31,26,28,.7);
+  border-top: 1px dashed rgba(31,26,28,.15);
+}
+
+/* Page-level disclaimer */
+.tht-cp2-disclaimer {
+  font-family: var(--tht-font-label, 'Cinzel', serif);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(31,26,28,.45);
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .tht-cp2-page { padding: 1rem 0 0; }
+  .tht-cp2-wrap { gap: 0.75rem; }
+  .tht-cp2-card {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    height: calc(100dvh - 6rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tht-cp2-petal { animation: none; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Chatbot page",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Connection"
+    },
+    {
+      "type": "text",
+      "id": "endpoint",
+      "label": "Backend endpoint",
+      "info": "Your deployed Vercel URL, no trailing slash — e.g. https://your-project.vercel.app"
+    },
+    {
+      "type": "header",
+      "content": "Page copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Ask Anything"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find the Clarity You Need Today"
+    },
+    {
+      "type": "header",
+      "content": "Identity"
+    },
+    {
+      "type": "text",
+      "id": "bot_name",
+      "label": "Name shown in chat header",
+      "default": "Dr. Sneha Jain"
+    },
+    {
+      "type": "text",
+      "id": "bot_role",
+      "label": "Role shown below name",
+      "default": "AI Spiritual Guide"
+    },
+    {
+      "type": "image_picker",
+      "id": "avatar",
+      "label": "Avatar / portrait image",
+      "info": "Upload Dr. Sneha's photo. Shown in both the header and next to each bot message."
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "textarea",
+      "id": "greeting",
+      "label": "Opening message",
+      "default": "Welcome, seeker. The energies are calm today. What guidance do you seek from the cards?"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Input placeholder",
+      "default": "Type your response..."
+    },
+    {
+      "type": "text",
+      "id": "send_label",
+      "label": "Send button label",
+      "default": "Draw Card"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Disclaimer text",
+      "default": "AI assistant — not Dr. Sneha. For guidance only."
+    },
+    {
+      "type": "textarea",
+      "id": "consent_text",
+      "label": "Consent request",
+      "default": "May we store your contact details so Dr. Sneha can reply personally? We'll only use them to answer you."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_reply",
+      "name": "Quick reply",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Reply text",
+          "default": "How much is a reading?"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Chatbot page",
+      "blocks": [
+        { "type": "quick_reply", "settings": { "label": "How much is a reading?" } },
+        { "type": "quick_reply", "settings": { "label": "Book a consultation" } },
+        { "type": "quick_reply", "settings": { "label": "What is face reading?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

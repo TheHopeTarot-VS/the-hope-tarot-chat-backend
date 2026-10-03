@@ -1,0 +1,103 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "reading": {
+      "type": "tht-tarot-reading",
+      "blocks": {
+        "suggested_question_EEaAwP": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will my visa be approved?"
+          }
+        },
+        "sq_1": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "Will I Get married to my partner?"
+          }
+        },
+        "sq_2": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will my ex come back into my life?"
+          }
+        },
+        "sq_3": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "When will my finances Improve?"
+          }
+        },
+        "sq_4": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will I get my desired job?"
+          }
+        },
+        "sq_5": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "will my business be profitable?"
+          }
+        },
+        "sq_6": {
+          "type": "suggested_question",
+          "settings": {
+            "question_text": "Is my partner loyal to me?"
+          }
+        }
+      },
+      "block_order": [
+        "suggested_question_EEaAwP",
+        "sq_1",
+        "sq_2",
+        "sq_3",
+        "sq_4",
+        "sq_5",
+        "sq_6"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "remove_card_frame": true,
+        "reduce_padding": true,
+        "eyebrow": "✦ 100% FREE · NO SIGN-UP · SENT TO WHATSAPP",
+        "heading": "Your First Question Is On Us",
+        "description": "A personalized tarot reading from Dr. Sneha Jain, delivered to your WhatsApp within 15–30 minutes.",
+        "intake_guide_image": "shopify://shop_images/ChatGPT_Image_Jul_15_2026_03_29_21_PM.png",
+        "intake_guide_credit": "Guided by Dr. Sneha Jain — 20+ years · 5,00,000+ readings given",
+        "automatic_draw_note": "Submit your details and three cards will be selected automatically for Dr. Sneha Jain's reading.",
+        "trust_bullet_1": "Three Rider–Waite–Smith cards selected for your question",
+        "trust_bullet_2": "Private & confidential — your details are never shared",
+        "trust_bullet_3": "No WhatsApp spam — only your confirmation and reading",
+        "phase1_heading": "Share Your Question",
+        "label_name": "Name",
+        "ph_name": "Enter Your Name",
+        "label_concern": "Concern",
+        "ph_concern": "Select your concern",
+        "label_question": "Your Question",
+        "ph_question": "What would you like clarity on?",
+        "label_dob": "Date of Birth",
+        "btn_submit": "Submit",
+        "submit_trust_microcopy": "No spam. No card required. Just your reading.",
+        "phone_step_label": "Your WhatsApp Number",
+        "phone_step_note": "Your reading is delivered here on WhatsApp — please enter it correctly.",
+        "final_cards_heading": "Your cards for Dr. Sneha Jain's reading",
+        "business_whatsapp": "917428474800",
+        "thank_you_message": "Thank you for your question, you will get your personalized answer from Dr. Sneha Jain on your whatsapp",
+        "services_button_text": "Explore Our Services",
+        "services_button_link": "shopify://pages/services"
+      }
+    }
+  },
+  "order": [
+    "reading"
+  ]
+}

@@ -1,0 +1,276 @@
+{%- comment -%}
+  Section: Crystals & More (#10)
+  Left: image card that is itself clickable and redirects to the Crystals & More
+  website. Right: text + link buttons. Optional feature bullets are blocks.
+  Image position (left/right) and all links are editable.
+{%- endcomment -%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    padding-block: {{ section.settings.padding_top }}px {{ section.settings.padding_bottom }}px;
+    {% if section.settings.background != blank %}background: {{ section.settings.background }};{% endif %}
+  }
+{%- endstyle -%}
+
+<section class="hth-crystals section" id="{{ section.settings.anchor | default: 'crystals' }}">
+  <div class="container--wide">
+    <div class="hth-crystals__grid hth-crystals__grid--{{ section.settings.image_position }}">
+
+      {%- comment -%} Clickable image card {%- endcomment -%}
+      <a class="hth-crystals__media reveal" href="{{ section.settings.store_url | default: '#' }}" target="_blank" rel="noopener"
+         aria-label="{{ section.settings.image_aria | default: 'Visit the Crystals & More store' | escape }}">
+        <div class="hth-crystals__media-inner">
+          {%- render 'responsive-image', image: section.settings.image, alt: section.settings.image_aria, sizes: '(min-width: 900px) 50vw, 100vw', class: 'hth-crystals__img' -%}
+          <span class="hth-crystals__badge glass">{% render 'icon', name: 'external', size: 16 %} {{ section.settings.image_badge | default: 'Visit Store' }}</span>
+        </div>
+      </a>
+
+      {%- comment -%} Text {%- endcomment -%}
+      <div class="hth-crystals__text reveal" style="--reveal-delay:120ms">
+        {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
+        {%- if section.settings.heading != blank -%}<h2 class="u-headline hth-crystals__title">{{ section.settings.heading }}</h2>{%- endif -%}
+        {%- if section.settings.body != blank -%}<p class="text-muted u-body-lg">{{ section.settings.body }}</p>{%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <ul class="hth-crystals__features">
+            {%- for block in section.blocks -%}
+              {%- assign feature_icon = block.settings.icon | default: 'gem' -%}
+              <li {{ block.shopify_attributes }}>
+                <span class="hth-crystals__tick">{% render 'icon', name: feature_icon, size: 18 %}</span>
+                <span>{{ block.settings.text }}</span>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <div class="hth-crystals__actions">
+          {%- if section.settings.primary_label != blank -%}
+            <a class="btn btn--primary" href="{{ section.settings.primary_link | default: section.settings.store_url }}" target="_blank" rel="noopener">{{ section.settings.primary_label }}</a>
+          {%- endif -%}
+          {%- if section.settings.secondary_label != blank -%}
+            <a class="btn btn--glass" href="{{ section.settings.secondary_link | default: '#' }}">{{ section.settings.secondary_label }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- stylesheet -%}
+.hth-crystals__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+.hth-crystals__grid--right .hth-crystals__media { order: 2; }
+.hth-crystals__media-inner { position: relative; border-radius: var(--radius-2xl); overflow: hidden; box-shadow: var(--shadow-lg); aspect-ratio: 5 / 4; }
+.hth-crystals__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+.hth-crystals__media:hover .hth-crystals__img { transform: scale(1.05); }
+.hth-crystals__badge { position: absolute; bottom: 1rem; left: 1rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: var(--radius-full); font-size: var(--text-label); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-primary); }
+.hth-crystals__title { margin: 0.75rem 0 1rem; color: var(--color-on-surface); }
+.hth-crystals__features { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 0.85rem; }
+.hth-crystals__features li { display: flex; align-items: flex-start; gap: 0.75rem; color: var(--color-on-surface); }
+.hth-crystals__tick { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(133,34,42,0.1); color: var(--color-tertiary); flex-shrink: 0; }
+.hth-crystals__actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.75rem; }
+@media (max-width: 900px) {
+  .hth-crystals__grid { grid-template-columns: 1fr; }
+  .hth-crystals__grid--right .hth-crystals__media { order: -1; }
+}
+{%- endstylesheet -%}
+
+{% schema %}
+{
+  "name": "Crystals & More",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor id",
+      "default": "crystals"
+    },
+    {
+      "type": "url",
+      "id": "store_url",
+      "label": "Crystals & More store URL",
+      "info": "The clickable image and primary button link here."
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "image_aria",
+      "label": "Image alt / aria label",
+      "default": "Crystals & More store"
+    },
+    {
+      "type": "text",
+      "id": "image_badge",
+      "label": "Image badge text",
+      "default": "Visit Store"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Sister brand"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Crystals & More"
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "Ethically sourced crystals, malas and ritual tools — hand-picked to support your practice. Tap the image to explore the full collection."
+    },
+    {
+      "type": "text",
+      "id": "primary_label",
+      "label": "Primary button label",
+      "default": "Shop Crystals & More"
+    },
+    {
+      "type": "url",
+      "id": "primary_link",
+      "label": "Primary button link (defaults to store URL)"
+    },
+    {
+      "type": "text",
+      "id": "secondary_label",
+      "label": "Secondary button label",
+      "default": "Learn About Crystals"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background colour"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 88
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature bullet",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "gem",
+              "label": "Gem"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "lotus",
+              "label": "Lotus"
+            }
+          ],
+          "default": "gem"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Ethically sourced & energy-cleansed"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Crystals & More",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "gem",
+            "text": "Ethically sourced & energy-cleansed"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "sparkle",
+            "text": "Curated for intention & ritual"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "shield",
+            "text": "Authenticity guaranteed"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

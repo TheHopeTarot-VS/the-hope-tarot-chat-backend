@@ -1,0 +1,20 @@
+{%- comment -%}
+  page-hero.liquid — compact, on-brand page header used by non-homepage templates
+  (page, blog, article, search, collection, 404, customers). Keeps every inner
+  page visually consistent with the homepage design system.
+  Params: eyebrow (optional), title (required), subtitle (optional).
+{%- endcomment -%}
+<header class="hth-page-hero">
+  <div class="container">
+    {%- if eyebrow != blank -%}<span class="eyebrow">{{ eyebrow }}</span>{%- endif -%}
+    <h1 class="u-display hth-page-hero__title">{{ title }}</h1>
+    {%- if subtitle != blank -%}<p class="hth-page-hero__sub text-muted u-body-lg">{{ subtitle }}</p>{%- endif -%}
+    <div class="celestial-divider hth-page-hero__divider" aria-hidden="true">{%- render 'icon', name: 'sparkle', size: 16 -%}</div>
+  </div>
+</header>
+<style>
+  .hth-page-hero { padding-block: clamp(40px, 7vw, 80px) clamp(24px, 4vw, 40px); text-align: center; background: var(--color-surface-low); }
+  .hth-page-hero__title { color: var(--color-on-surface); margin-top: 0.5rem; }
+  .hth-page-hero__sub { max-width: 56ch; margin: 1rem auto 0; }
+  .hth-page-hero__divider { max-width: 260px; margin: 1.75rem auto 0; }
+</style>

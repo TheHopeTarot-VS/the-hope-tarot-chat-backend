@@ -1,0 +1,129 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Past Life Karma &",
+        "heading_highlight": "Karmic Healing",
+        "heading_line2": "Reading",
+        "lede_1": "Sometimes the challenges we face may have deeper emotional or spiritual roots. This reading explores patterns, lessons, and karmic influences that may be affecting your present life.",
+        "lede_2": "Dr. Sneha will help you understand these energies and guide you with remedies that support healing, growth, and positive transformation.",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "",
+        "image_alt": "Past karma reading"
+      }
+    },
+    "tiers": {
+      "type": "tht-svc-tiers",
+      "blocks": {
+        "tier-1": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 3,000",
+            "duration": "for 20 minutes",
+            "features": "One focused question\nCards drawn on call\nClear next step to act on",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-2": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Audio Call",
+            "price": "₹ 4,500",
+            "duration": "for 30 minutes",
+            "features": "Room for follow-up questions\nDeeper spread + interpretation\nPractical guidance you can use",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": true,
+            "highlight_label": "Popular"
+          }
+        },
+        "tier-3": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Video Call",
+            "price": "₹ 8,000",
+            "duration": "for 30 minutes",
+            "features": "Multiple related questions\nRelationship, career, or life-transition focus\nWritten notes shared after",
+            "cta_label": "Book Now",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        },
+        "tier-4": {
+          "type": "tier_card",
+          "settings": {
+            "name": "Urgent Audio Call",
+            "price": "₹ 8,000",
+            "duration": "same-day booking, within 24 hours | for 30 minutes",
+            "features": "Priority slot, same-day booking\nFor time-sensitive decisions\nFull 40-minute session",
+            "cta_label": "Book Urgently",
+            "cta_link": "/cart",
+            "cta_new_tab": false,
+            "highlight": false,
+            "highlight_label": "Most Booked"
+          }
+        }
+      },
+      "block_order": [
+        "tier-1",
+        "tier-2",
+        "tier-3",
+        "tier-4"
+      ],
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "eyebrow": "Sessions & Pricing",
+        "heading": "Pick the session that fits.",
+        "subheading": "Every session ends with a clear next step. Longer sessions go deeper — same care, more ground covered.",
+        "footnote": ""
+      }
+    },
+    "support": {
+      "type": "tht-svc-support",
+      "settings": {
+        "bg_class": "tht-bg-parchment",
+        "heading": "Need help deciding?",
+        "text": "Message our team on WhatsApp to book your past karma consultation.",
+        "primary_label": "Chat on WhatsApp",
+        "primary_link": "https://wa.me/917428474800",
+        "secondary_label": "Call the team",
+        "secondary_link": "tel:+918377947737"
+      }
+    },
+    "popup": {
+      "type": "tht-svc-lead-popup",
+      "settings": {
+        "enable_popup": true,
+        "popup_delay": 2,
+        "eyebrow": "Karmic Reading",
+        "heading": "Resolve past-life blockages",
+        "subheading": "Share your details below and Dr. Sneha's team will connect with you on WhatsApp.",
+        "button_label": "Request Guidance"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "tiers",
+    "support",
+    "popup"
+  ]
+}

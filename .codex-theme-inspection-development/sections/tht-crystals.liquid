@@ -1,0 +1,1657 @@
+{%- comment -%}
+  The Hope Tarot — Crystals Section with Modular Image Slideshow
+
+  Changes from original:
+  - Eyebrow lifted above the grid, centered full-width
+  - Added primary Call-to-Action button with link below the content
+  - Concern buttons use clean text-only labels with no icons or arrows
+  - Concern buttons restyled: solid fill, bolder, prominent hover
+  - crystal_home_link wires eyebrow + heading + image to the crystal homepage
+  - Primary feature image plus timed, fading hero_image blocks
+  - Optional mobile-specific image for every slideshow image
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign feature_image_alt = section.settings.image.alt
+
+  if feature_image_alt == blank
+    assign feature_image_alt = section.settings.image_alt
+  endif
+
+  if feature_image_alt == blank
+    assign feature_image_alt = section.settings.heading
+  endif
+
+  assign concern_blocks = section.blocks | where: 'type', 'concern_link'
+  assign trust_blocks = section.blocks | where: 'type', 'trust_badge'
+  assign hero_image_blocks = section.blocks | where: 'type', 'hero_image'
+
+  assign feature_slide_count = 0
+
+  if section.settings.image != blank
+    assign feature_slide_count = feature_slide_count | plus: 1
+  endif
+
+  for image_block in hero_image_blocks
+    if image_block.settings.image != blank
+      assign feature_slide_count = feature_slide_count | plus: 1
+    endif
+  endfor
+
+  assign slideshow_interval = section.settings.slideshow_interval | default: 5 | times: 1000
+  assign fade_duration = section.settings.fade_duration | default: 800
+
+  assign visible_concern_count = 0
+  for concern_block in concern_blocks
+    assign concern_label_normalized = concern_block.settings.label | strip | downcase
+    if concern_block.settings.label != blank and concern_block.settings.link != blank and concern_label_normalized != 'health' and concern_label_normalized != 'pregnancy'
+      assign visible_concern_count = visible_concern_count | plus: 1
+    endif
+  endfor
+
+  assign show_concern_navigation = false
+  if visible_concern_count > 0
+    assign show_concern_navigation = true
+  elsif request.design_mode and concern_blocks.size > 0
+    assign show_concern_navigation = true
+  endif
+-%}
+
+<section
+  id="tht-crystals-{{ section.id }}"
+  class="tht-arcana-section tht-bg-dim tht-crystals-section"
+  data-tht-crystals
+  style="
+    --tht-crystals-accent: {{ section.settings.accent_color }};
+    --tht-crystals-gold: {{ section.settings.gold_color }};
+    --tht-crystals-eyebrow-size: {{ section.settings.eyebrow_size }}px;
+    --tht-crystals-eyebrow-mobile-size: {{ section.settings.eyebrow_mobile_size }}px;
+  "
+>
+  <div
+    class="tht-card-frame"
+    data-tht-frame="{{ section.id }}"
+  >
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    {%- comment -%} Eyebrow — full-width, centered above the grid {%- endcomment -%}
+    {%- if section.settings.eyebrow != blank -%}
+      <div
+        class="tht-crystals-eyebrow tht-reveal"
+        data-tht-reveal="{{ section.id }}"
+      >
+        {%- if section.settings.show_eyebrow_line -%}
+          <span class="tht-crystals-eyebrow__line" aria-hidden="true"></span>
+        {%- endif -%}
+
+        {%- if section.settings.crystal_home_link != blank -%}
+          <a
+            class="tht-crystals-eyebrow__badge tht-crystals-linked-element"
+            href="{{ section.settings.crystal_home_link }}"
+            aria-label="Visit the crystal shop"
+          >
+        {%- else -%}
+          <p class="tht-crystals-eyebrow__badge">
+        {%- endif -%}
+            <span class="tht-crystals-eyebrow__sparkle" aria-hidden="true">✦</span>
+            <span class="tht-crystals-eyebrow__text">{{ section.settings.eyebrow }}</span>
+            <span class="tht-crystals-eyebrow__sparkle tht-crystals-eyebrow__sparkle--right" aria-hidden="true">✦</span>
+        {%- if section.settings.crystal_home_link != blank -%}
+          </a>
+        {%- else -%}
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.show_eyebrow_line -%}
+          <span class="tht-crystals-eyebrow__line tht-crystals-eyebrow__line--right" aria-hidden="true"></span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Two-column grid: image left, content right {%- endcomment -%}
+    <div class="tht-crystals-grid">
+      <div class="tht-crystals-media">
+        {%- if section.settings.crystal_home_link != blank -%}
+          <a
+            class="tht-crystals-img tht-crystals-linked-element tht-reveal"
+            href="{{ section.settings.crystal_home_link }}"
+            aria-label="{{ section.settings.heading | escape }}"
+            data-tht-reveal="{{ section.id }}"
+          >
+        {%- else -%}
+          <div
+            class="tht-crystals-img tht-reveal"
+            data-tht-reveal="{{ section.id }}"
+          >
+        {%- endif -%}
+          <div
+            class="tht-crystals-slides"
+            data-tht-crystals-slideshow
+            data-autoplay="{{ section.settings.slideshow_autoplay }}"
+            data-interval="{{ slideshow_interval }}"
+            data-pause-hover="{{ section.settings.pause_on_hover }}"
+            style="--tht-crystals-fade-duration: {{ fade_duration }}ms;"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="{{ section.settings.heading | default: 'Crystal image gallery' | escape }}"
+          >
+            {%- assign slide_index = 0 -%}
+
+            {%- if section.settings.image != blank -%}
+              {%- liquid
+                assign primary_position = section.settings.image.presentation.focal_point | default: 'center center'
+                assign primary_mobile_position = primary_position
+
+                if section.settings.mobile_image != blank
+                  assign primary_mobile_position = section.settings.mobile_image.presentation.focal_point | default: primary_position
+                endif
+
+                assign primary_style = '--tht-crystals-image-position: ' | append: primary_position | append: '; --tht-crystals-mobile-position: ' | append: primary_mobile_position | append: ';'
+              -%}
+
+              <div
+                class="tht-crystals-slide is-active"
+                data-tht-crystals-slide
+                data-slide-index="{{ slide_index }}"
+                role="group"
+                aria-roledescription="slide"
+                aria-label="{{ slide_index | plus: 1 }} of {{ feature_slide_count }}"
+                aria-hidden="false"
+              >
+                <picture class="tht-crystals-picture">
+                  {%- if section.settings.mobile_image != blank -%}
+                    <source
+                      media="(max-width: 560px)"
+                      srcset="
+                        {{ section.settings.mobile_image | image_url: width: 320 }} 320w,
+                        {{ section.settings.mobile_image | image_url: width: 480 }} 480w,
+                        {{ section.settings.mobile_image | image_url: width: 640 }} 640w
+                      "
+                      sizes="calc(100vw - 2.2rem)"
+                    >
+                  {%- endif -%}
+
+                  {{
+                    section.settings.image
+                    | image_url: width: 1400
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '400, 600, 800, 1000, 1200, 1400',
+                      sizes: '(max-width: 1000px) 100vw, 45vw',
+                      alt: feature_image_alt,
+                      class: 'tht-crystals-feature-image',
+                      style: primary_style
+                  }}
+                </picture>
+              </div>
+
+              {%- assign slide_index = slide_index | plus: 1 -%}
+            {%- endif -%}
+
+            {%- for block in hero_image_blocks -%}
+              {%- if block.settings.image != blank -%}
+                {%- liquid
+                  assign slide_alt = block.settings.alt_text
+
+                  if slide_alt == blank
+                    assign slide_alt = block.settings.image.alt
+                  endif
+
+                  if slide_alt == blank
+                    assign slide_alt = feature_image_alt
+                  endif
+
+                  assign slide_position = block.settings.image.presentation.focal_point | default: 'center center'
+                  assign slide_mobile_position = slide_position
+
+                  if block.settings.mobile_image != blank
+                    assign slide_mobile_position = block.settings.mobile_image.presentation.focal_point | default: slide_position
+                  endif
+
+                  assign slide_style = '--tht-crystals-image-position: ' | append: slide_position | append: '; --tht-crystals-mobile-position: ' | append: slide_mobile_position | append: ';'
+                -%}
+
+                <div
+                  class="tht-crystals-slide{% if slide_index == 0 %} is-active{% endif %}"
+                  data-tht-crystals-slide
+                  data-slide-index="{{ slide_index }}"
+                  data-slide-block-id="{{ block.id }}"
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label="{{ slide_index | plus: 1 }} of {{ feature_slide_count }}"
+                  aria-hidden="{% if slide_index == 0 %}false{% else %}true{% endif %}"
+                  {{ block.shopify_attributes }}
+                >
+                  <picture class="tht-crystals-picture">
+                    {%- if block.settings.mobile_image != blank -%}
+                      <source
+                        media="(max-width: 560px)"
+                        srcset="
+                          {{ block.settings.mobile_image | image_url: width: 320 }} 320w,
+                          {{ block.settings.mobile_image | image_url: width: 480 }} 480w,
+                          {{ block.settings.mobile_image | image_url: width: 640 }} 640w
+                        "
+                        sizes="calc(100vw - 2.2rem)"
+                      >
+                    {%- endif -%}
+
+                    {{
+                      block.settings.image
+                      | image_url: width: 1400
+                      | image_tag:
+                        loading: 'lazy',
+                        widths: '400, 600, 800, 1000, 1200, 1400',
+                        sizes: '(max-width: 1000px) 100vw, 45vw',
+                        alt: slide_alt,
+                        class: 'tht-crystals-feature-image',
+                        style: slide_style
+                    }}
+                  </picture>
+                </div>
+
+                {%- assign slide_index = slide_index | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+
+            {%- if feature_slide_count == 0 -%}
+              <div class="tht-crystals-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 320 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="1" y="1" width="318" height="254" rx="6" stroke="rgba(158,66,89,.2)" stroke-width="1"/>
+                  <polygon points="160,60 200,120 160,180 120,120" stroke="rgba(158,66,89,.3)" stroke-width="1" fill="none"/>
+                  <circle cx="160" cy="120" r="20" stroke="rgba(158,66,89,.2)" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="160" y="215" text-anchor="middle" font-family="serif" font-size="9" fill="rgba(158,66,89,.35)" letter-spacing="3">CRYSTALS IMAGE</text>
+                </svg>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- if section.settings.crystal_home_link != blank -%}
+          </a>
+        {%- else -%}
+          </div>
+        {%- endif -%}
+
+        {%- if feature_slide_count > 1 and section.settings.show_slide_dots -%}
+          <div
+            class="tht-crystals-slide-dots"
+            data-tht-crystals-dots
+            role="group"
+            aria-label="Choose crystal image"
+          >
+            {%- assign dot_index = 0 -%}
+
+            {%- if section.settings.image != blank -%}
+              <button
+                type="button"
+                class="tht-crystals-slide-dot is-active"
+                data-slide-to="{{ dot_index }}"
+                aria-label="Show image {{ dot_index | plus: 1 }} of {{ feature_slide_count }}"
+                aria-current="true"
+              ></button>
+
+              {%- assign dot_index = dot_index | plus: 1 -%}
+            {%- endif -%}
+
+            {%- for block in hero_image_blocks -%}
+              {%- if block.settings.image != blank -%}
+                <button
+                  type="button"
+                  class="tht-crystals-slide-dot{% if dot_index == 0 %} is-active{% endif %}"
+                  data-slide-to="{{ dot_index }}"
+                  aria-label="Show image {{ dot_index | plus: 1 }} of {{ feature_slide_count }}"
+                  aria-current="{% if dot_index == 0 %}true{% else %}false{% endif %}"
+                ></button>
+
+                {%- assign dot_index = dot_index | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div
+        class="tht-crystals-content tht-reveal"
+        data-tht-reveal="{{ section.id }}"
+      >
+        {%- if section.settings.heading != blank -%}
+          <h2>
+            {%- if section.settings.crystal_home_link != blank -%}
+              <a class="tht-crystals-heading-link tht-crystals-linked-element" href="{{ section.settings.crystal_home_link }}">
+                {{ section.settings.heading }}
+              </a>
+            {%- else -%}
+              {{ section.settings.heading }}
+            {%- endif -%}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.description != blank -%}
+          <p class="tht-crystals-description">{{ section.settings.description }}</p>
+        {%- endif -%}
+
+        {%- if show_concern_navigation -%}
+          <nav class="tht-crystals-concern-links" aria-label="Shop crystals by concern">
+            {%- for block in concern_blocks -%}
+              {%- assign concern_label_normalized = block.settings.label | strip | downcase -%}
+              {%- if concern_label_normalized == 'health' or concern_label_normalized == 'pregnancy' -%}
+                {%- continue -%}
+              {%- elsif block.settings.label != blank and block.settings.link != blank -%}
+                <a
+                  class="tht-crystals-concern-link"
+                  href="{{ block.settings.link }}"
+                  {{ block.shopify_attributes }}
+                >
+                  <span>{{ block.settings.label }}</span>
+                </a>
+              {%- elsif request.design_mode and block.settings.label != blank -%}
+                <span
+                  class="tht-crystals-concern-link tht-crystals-concern-link--disabled"
+                  title="Add a destination link in this block"
+                  {{ block.shopify_attributes }}
+                >
+                  <span>{{ block.settings.label }}</span>
+                </span>
+              {%- endif -%}
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+
+        {%- if trust_blocks.size > 0 -%}
+          <div class="tht-crystals-trust-row">
+            {%- for block in trust_blocks -%}
+              <div class="tht-crystals-trust-item" {{ block.shopify_attributes }}>
+                <div class="tht-crystals-ci" aria-hidden="true">
+                  {%- render 'tht-icons', icon: block.settings.icon -%}
+                </div>
+                {%- if block.settings.text != blank -%}
+                  <span>{{ block.settings.text }}</span>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Primary CTA Button {%- endcomment -%}
+        {%- if section.settings.cta_text != blank and section.settings.cta_link != blank -%}
+          <div class="tht-crystals-cta">
+            <a href="{{ section.settings.cta_link }}" class="tht-crystals-btn">
+              <span>{{ section.settings.cta_text }}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        {%- endif -%}
+        
+      </div>
+    </div>
+
+    {%- assign selected_collection = section.settings.collection -%}
+
+    {%- if selected_collection != blank and selected_collection.products.size > 0 -%}
+      <div class="tht-product-grid tht-stagger" data-tht-reveal="{{ section.id }}">
+        {%- for product in selected_collection.products limit: section.settings.max_products -%}
+          <a href="{{ product.url }}" class="tht-product-card">
+            {%- if product.featured_image != blank -%}
+              {{
+                product.featured_image
+                | image_url: width: 900
+                | image_tag:
+                  loading: 'lazy',
+                  widths: '300, 450, 600, 700, 900',
+                  sizes: '(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 33vw',
+                  alt: product.featured_image.alt,
+                  class: 'tht-product-image'
+              }}
+            {%- else -%}
+              <div class="tht-product-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 280 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="140" cy="80" r="40" stroke="rgba(158,66,89,.2)" stroke-width="1" stroke-dasharray="4 4"/>
+                  <text x="140" y="155" text-anchor="middle" font-family="serif" font-size="8" fill="rgba(158,66,89,.3)" letter-spacing="2">PRODUCT</text>
+                </svg>
+              </div>
+            {%- endif -%}
+
+            <div class="tht-pc-body">
+              {%- if product.tags contains 'featured' -%}
+                <p class="tht-pc-tag">Featured</p>
+              {%- endif -%}
+              <h3>{{ product.title }}</h3>
+              {%- if product.description != blank -%}
+                <p>{{ product.description | strip_html | truncate: 80 }}</p>
+              {%- endif -%}
+              <p class="tht-pc-price">{{ product.price | money }}</p>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  /* === Section shell ==================================================== */
+  #tht-crystals-{{ section.id }} {
+    position: relative;
+    min-height: 0 !important;
+    height: auto !important;
+    padding-top: clamp(0.75rem, 1.2vw, 1rem) !important;
+    padding-bottom: clamp(0.75rem, 1.2vw, 1rem) !important;
+    overflow: hidden;
+  }
+
+  #tht-crystals-{{ section.id }} *,
+  #tht-crystals-{{ section.id }} *::before,
+  #tht-crystals-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-card-frame {
+    min-height: 0 !important;
+    height: auto !important;
+    padding-top: 3.25rem !important;
+    padding-bottom: 3.25rem !important;
+  }
+
+  /* === Eyebrow — centered, full-width, ABOVE the grid =================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.7rem, 2vw, 1.1rem);
+    margin: 0 0 2rem;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__line {
+    display: block;
+    flex: 0 0 clamp(30px, 6vw, 72px);
+    width: clamp(30px, 6vw, 72px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--tht-crystals-accent));
+    opacity: 0.55;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__line--right {
+    background: linear-gradient(90deg, var(--tht-crystals-accent), transparent);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.7rem 1.1rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--tht-crystals-accent) 28%, transparent);
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.8), color-mix(in srgb, var(--tht-crystals-accent) 7%, rgba(255,255,255,0.72)));
+    box-shadow: 0 14px 34px -25px rgba(95,34,52,.58), inset 0 1px rgba(255,255,255,.88);
+    color: var(--tht-crystals-accent);
+    isolation: isolate;
+    text-decoration: none;
+    transition: border-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} a.tht-crystals-eyebrow__badge:hover {
+    border-color: var(--tht-crystals-accent);
+    box-shadow: 0 18px 35px -24px rgba(95,34,52,.7), inset 0 1px rgba(255,255,255,.9);
+    transform: translateY(-2px);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__badge::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.76) 48%, transparent 72%);
+    content: "";
+    transform: translateX(-140%);
+    animation: tht-crystals-eyebrow-shine-{{ section.id }} 5.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--tht-font-label);
+    font-size: var(--tht-crystals-eyebrow-size);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__sparkle {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--tht-crystals-gold);
+    font-size: 0.88em;
+    line-height: 1;
+    animation: tht-crystals-sparkle-{{ section.id }} 3.2s ease-in-out infinite;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__sparkle--right {
+    animation-delay: -1.6s;
+  }
+
+  /* === Grid layout ====================================================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    margin: 0;
+    padding: 0;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-media {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* === Image card ======================================================= */
+  #tht-crystals-{{ section.id }} .tht-crystals-img {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3.2;
+    overflow: hidden;
+    margin: 0;
+    border: 1px solid rgba(158,66,89,.2);
+    border-radius: 8px;
+    box-shadow: 0 22px 45px -28px rgba(80,34,46,.42);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slides {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--tht-crystals-fade-duration, 800ms) ease-in-out,
+      visibility 0s linear var(--tht-crystals-fade-duration, 800ms);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide.is-active {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-img::after {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(145deg, transparent 55%, rgba(158,66,89,.08));
+    content: "";
+    pointer-events: none;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-feature-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    object-position: var(--tht-crystals-image-position, center center);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    transition: transform 5s ease, filter 500ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-img:hover .tht-crystals-feature-image {
+    transform: scale(1.035);
+    filter: saturate(1.04);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dots {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    z-index: 4;
+    display: flex;
+    max-width: calc(100% - 1.5rem);
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0.12rem 0.28rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    background: rgba(42, 20, 28, 0.42);
+    box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    scrollbar-width: none;
+    transform: translateX(-50%);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dots::-webkit-scrollbar {
+    display: none;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dot {
+    position: relative;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dot::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    content: "";
+    transition: width 250ms ease, background 250ms ease, transform 250ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dot:hover::before {
+    background: #ffffff;
+    transform: scale(1.15);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dot.is-active {
+    width: 40px;
+    flex-basis: 40px;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dot.is-active::before {
+    width: 22px;
+    background: #ffffff;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-slide-dot:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-content {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* === Heading & description ============================================ */
+  #tht-crystals-{{ section.id }} .tht-crystals-content h2 {
+    max-width: 680px;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.1rem, 3.6vw, 3rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-heading-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 220ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-heading-link:hover {
+    color: var(--tht-crystals-accent);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-linked-element:focus-visible,
+  #tht-crystals-{{ section.id }} .tht-crystals-concern-link:focus-visible {
+    outline: 2px solid var(--tht-crystals-accent);
+    outline-offset: 4px;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-description {
+    max-width: 660px;
+    margin: 1rem 0 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* === Concern buttons — bold, solid fill, prominent ==================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-concern-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    width: min(100%, 620px);
+    margin: 1.5rem 0 0;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-concern-link {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--tht-crystals-accent);
+    border-radius: 8px;
+    background: var(--tht-crystals-accent);
+    box-shadow:
+      0 8px 22px -10px rgba(158,66,89,.5),
+      inset 0 1px rgba(255,255,255,.15);
+    color: #ffffff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      background 280ms ease,
+      border-color 280ms ease,
+      box-shadow 280ms ease,
+      transform 280ms ease,
+      color 280ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-concern-link:hover {
+    background: var(--tht-forest-800, #4a2535);
+    border-color: var(--tht-forest-800, #4a2535);
+    box-shadow:
+      0 14px 30px -10px rgba(74,37,53,.65),
+      inset 0 1px rgba(255,255,255,.1);
+    color: var(--tht-gilt-bright, #e8cb82);
+    transform: translateY(-3px);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-concern-link--disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* === Trust badges ===================================================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-trust-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    align-items: center;
+    column-gap: clamp(1.25rem, 3vw, 2.2rem);
+    row-gap: 1.2rem;
+    margin: 1.55rem 0 0;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-trust-item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-ci {
+    display: flex;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    color: var(--tht-crystals-accent);
+    transition: color 300ms ease, transform 300ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-trust-item:hover .tht-crystals-ci {
+    color: var(--tht-crystals-gold);
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-ci svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none !important;
+    stroke: currentColor !important;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-trust-item span {
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  /* === Main CTA Button ================================================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-cta {
+    margin-top: 2.25rem;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.8rem 1.6rem;
+    border: 1px solid var(--tht-crystals-accent);
+    border-radius: 999px;
+    background: var(--tht-crystals-accent);
+    color: #ffffff;
+    font-family: var(--tht-font-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    text-transform: uppercase;
+    box-shadow: 0 8px 22px -10px rgba(158,66,89,.5);
+    transition: transform 300ms ease, box-shadow 300ms ease, background 300ms ease, color 300ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn:hover {
+    background: var(--tht-forest-800, #4a2535);
+    border-color: var(--tht-forest-800, #4a2535);
+    color: var(--tht-gilt-bright, #e8cb82);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px -10px rgba(74, 37, 53, 0.5);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn span:last-child {
+    font-size: 1.1em;
+    transition: transform 300ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-btn:hover span:last-child {
+    transform: translateX(4px);
+  }
+
+  /* === Product grid ===================================================== */
+  #tht-crystals-{{ section.id }} .tht-product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 1.6rem;
+    margin-top: 2.5rem;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-product-card {
+    display: block;
+    overflow: hidden;
+    border: 1px solid rgba(158,66,89,.15);
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 15px 35px -28px rgba(80,34,46,.35);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 400ms var(--tht-ease), border-color 400ms var(--tht-ease), box-shadow 400ms var(--tht-ease);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-product-card:hover {
+    border-color: var(--tht-crystals-accent);
+    box-shadow: 0 28px 50px -28px rgba(80,34,46,.42);
+    transform: translateY(-7px);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-product-image {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    transition: transform 700ms ease;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-product-card:hover .tht-product-image {
+    transform: scale(1.04);
+  }
+
+  #tht-crystals-{{ section.id }} .tht-pc-body {
+    padding: 1.2rem 1.3rem 1.5rem;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-pc-tag {
+    margin: 0 0 0.2rem;
+    color: var(--tht-crystals-accent);
+    font-family: var(--tht-font-label);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-product-card h3 {
+    margin: 0.4rem 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.16rem;
+    font-weight: 600;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-product-card p {
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    opacity: 0.88;
+  }
+
+  #tht-crystals-{{ section.id }} .tht-pc-price {
+    margin-top: 0.6rem !important;
+    color: var(--tht-crystals-accent) !important;
+    font-family: var(--tht-font-label) !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+  }
+
+  /* === Placeholders ===================================================== */
+  #tht-crystals-{{ section.id }} .tht-crystals-placeholder,
+  #tht-crystals-{{ section.id }} .tht-product-placeholder {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    border: 1px solid rgba(158,66,89,.12);
+    border-radius: 8px;
+    background: linear-gradient(155deg, rgba(255,245,247,.9), rgba(252,232,236,.8));
+  }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-placeholder { aspect-ratio: 4 / 3.2; }
+  #tht-crystals-{{ section.id }} .tht-product-placeholder { height: 210px; }
+
+  #tht-crystals-{{ section.id }} .tht-crystals-placeholder svg,
+  #tht-crystals-{{ section.id }} .tht-product-placeholder svg {
+    width: 70%;
+    height: auto;
+    fill: none !important;
+  }
+
+  /* === Animations ======================================================= */
+  @keyframes tht-crystals-eyebrow-shine-{{ section.id }} {
+    0%, 55% { transform: translateX(-140%); }
+    78%, 100% { transform: translateX(140%); }
+  }
+
+  @keyframes tht-crystals-sparkle-{{ section.id }} {
+    0%, 100% { opacity: 0.55; transform: rotate(0deg) scale(0.9); }
+    50% { opacity: 1; transform: rotate(45deg) scale(1.1); }
+  }
+
+  /* === Tablet (≤ 1000px) ================================================ */
+  @media screen and (max-width: 1000px) {
+    #tht-crystals-{{ section.id }} .tht-card-frame {
+      padding-top: 3rem !important;
+      padding-bottom: 3rem !important;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-media,
+    #tht-crystals-{{ section.id }} .tht-crystals-content {
+      width: min(100%, 680px);
+      margin-right: auto;
+      margin-left: auto;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-product-grid {
+      grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+  }
+
+  /* === Mobile (≤ 560px) ================================================= */
+  @media screen and (max-width: 560px) {
+    #tht-crystals-{{ section.id }} {
+      padding-top: 0.5rem !important;
+      padding-bottom: 0.5rem !important;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-card-frame {
+      padding-top: 2.25rem !important;
+      padding-right: 1.1rem !important;
+      padding-bottom: 2.25rem !important;
+      padding-left: 1.1rem !important;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow {
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__line {
+      flex-basis: clamp(18px, 7vw, 32px);
+      width: clamp(18px, 7vw, 32px);
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__badge {
+      gap: 0.48rem;
+      padding: 0.6rem 0.8rem;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__text {
+      font-size: var(--tht-crystals-eyebrow-mobile-size);
+      letter-spacing: 0.09em;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__sparkle {
+      font-size: 0.72em;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-grid {
+      gap: 1.5rem;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-feature-image {
+      object-position: var(
+        --tht-crystals-mobile-position,
+        var(--tht-crystals-image-position, center center)
+      );
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-slide-dot {
+      width: 30px;
+      height: 34px;
+      flex-basis: 30px;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-slide-dot.is-active {
+      width: 36px;
+      flex-basis: 36px;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-content {
+      text-align: center;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-content h2 {
+      font-size: clamp(1.85rem, 9vw, 2.4rem);
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-description {
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-concern-links {
+      justify-content: center;
+      gap: 0.55rem;
+      margin-top: 1.2rem;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-concern-link {
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      font-size: 0.64rem;
+      letter-spacing: 0.07em;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-trust-row {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      width: min(100%, 300px);
+      gap: 0.85rem;
+      margin: 1.3rem auto 0;
+      text-align: left;
+    }
+    
+    #tht-crystals-{{ section.id }} .tht-crystals-cta {
+      margin-top: 1.85rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-crystals-btn {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-product-grid {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+  }
+
+  @media screen and (max-width: 370px) {
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__line { display: none; }
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__badge { max-width: 100%; }
+    #tht-crystals-{{ section.id }} .tht-crystals-eyebrow__text { white-space: normal; text-align: center; }
+  }
+
+  /* === Reduced motion =================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    #tht-crystals-{{ section.id }} *,
+    #tht-crystals-{{ section.id }} *::before,
+    #tht-crystals-{{ section.id }} *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #tht-crystals-{{ section.id }} .tht-product-card:hover,
+    #tht-crystals-{{ section.id }} .tht-crystals-img:hover .tht-crystals-feature-image {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const sectionId = 'tht-crystals-{{ section.id }}';
+
+    function initialiseCrystalsSection() {
+      const root = document.getElementById(sectionId);
+      if (!root || root.dataset.crystalsInitialised === 'true') return;
+      root.dataset.crystalsInitialised = 'true';
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const slideshow = root.querySelector('[data-tht-crystals-slideshow]');
+      const slides = slideshow
+        ? Array.from(slideshow.querySelectorAll('[data-tht-crystals-slide]'))
+        : [];
+      const slideDots = Array.from(root.querySelectorAll('[data-slide-to]'));
+
+      if (slideshow && slides.length > 1) {
+        let currentSlide = Math.max(
+          0,
+          slides.findIndex((slide) => slide.classList.contains('is-active'))
+        );
+        let timer = null;
+        let isVisible = true;
+        let isPaused = false;
+        let editorPaused = false;
+
+        const connection =
+          navigator.connection ||
+          navigator.mozConnection ||
+          navigator.webkitConnection;
+
+        const autoplayEnabled =
+          slideshow.dataset.autoplay === 'true' &&
+          !reduceMotion &&
+          !(connection && connection.saveData);
+
+        const pauseOnHover =
+          slideshow.dataset.pauseHover === 'true';
+
+        const interval = Math.max(
+          3000,
+          Number.parseInt(slideshow.dataset.interval, 10) || 5000
+        );
+
+        const stopTimer = () => {
+          if (!timer) return;
+          window.clearInterval(timer);
+          timer = null;
+        };
+
+        const canRun = () => (
+          autoplayEnabled &&
+          isVisible &&
+          !isPaused &&
+          !editorPaused &&
+          !document.hidden &&
+          root.isConnected
+        );
+
+        const showSlide = (requestedIndex, restartTimer = false) => {
+          const nextIndex =
+            (requestedIndex + slides.length) % slides.length;
+
+          slides.forEach((slide, index) => {
+            const active = index === nextIndex;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+          });
+
+          slideDots.forEach((dot, index) => {
+            const active = index === nextIndex;
+            dot.classList.toggle('is-active', active);
+            dot.setAttribute('aria-current', active ? 'true' : 'false');
+          });
+
+          currentSlide = nextIndex;
+
+          if (restartTimer) startTimer();
+        };
+
+        const startTimer = () => {
+          stopTimer();
+          if (!canRun()) return;
+
+          timer = window.setInterval(() => {
+            if (!canRun()) return;
+            showSlide(currentSlide + 1);
+          }, interval);
+        };
+
+        slideDots.forEach((dot, index) => {
+          dot.addEventListener('click', () => {
+            showSlide(index, true);
+          });
+
+          dot.addEventListener('keydown', (event) => {
+            let nextDot = null;
+
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+              nextDot = (index + 1) % slideDots.length;
+            }
+
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+              nextDot = (index - 1 + slideDots.length) % slideDots.length;
+            }
+
+            if (nextDot === null) return;
+
+            event.preventDefault();
+            showSlide(nextDot, true);
+            slideDots[nextDot].focus();
+          });
+        });
+
+        const interactionArea =
+          root.querySelector('.tht-crystals-media') || slideshow;
+
+        if (pauseOnHover) {
+          interactionArea.addEventListener('pointerenter', () => {
+            isPaused = true;
+            stopTimer();
+          });
+
+          interactionArea.addEventListener('pointerleave', () => {
+            isPaused = false;
+            startTimer();
+          });
+        }
+
+        interactionArea.addEventListener('focusin', () => {
+          isPaused = true;
+          stopTimer();
+        });
+
+        interactionArea.addEventListener('focusout', () => {
+          window.setTimeout(() => {
+            isPaused = interactionArea.contains(document.activeElement);
+            startTimer();
+          }, 0);
+        });
+
+        if ('IntersectionObserver' in window) {
+          isVisible = false;
+
+          new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              isVisible = entry.isIntersecting;
+
+              if (isVisible) {
+                startTimer();
+              } else {
+                stopTimer();
+              }
+            });
+          }, { threshold: 0.2 }).observe(slideshow);
+        } else {
+          startTimer();
+        }
+
+        root.addEventListener('shopify:block:select', (event) => {
+          const selectedSlide = event.target.closest?.('[data-tht-crystals-slide]');
+          if (!selectedSlide) return;
+
+          const selectedIndex = slides.indexOf(selectedSlide);
+          if (selectedIndex < 0) return;
+
+          editorPaused = true;
+          stopTimer();
+          showSlide(selectedIndex);
+        });
+
+        root.addEventListener('shopify:block:deselect', () => {
+          editorPaused = false;
+          startTimer();
+        });
+      }
+
+      const revealElements = Array.from(root.querySelectorAll('.tht-reveal, .tht-stagger'));
+
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealElements.forEach(el => el.classList.add('tht-visible'));
+      } else {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('tht-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 });
+        revealElements.forEach(el => revealObserver.observe(el));
+      }
+
+      const frame = root.querySelector('[data-tht-frame]');
+      if (frame) {
+        if (reduceMotion || !('IntersectionObserver' in window)) {
+          frame.classList.add('tht-in-view');
+        } else {
+          new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('tht-in-view');
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.2 }).observe(frame);
+        }
+      }
+    }
+
+    initialiseCrystalsSection();
+
+    const listenerKey = '__thtCrystalsListener_{{ section.id }}';
+    if (!window[listenerKey]) {
+      window[listenerKey] = true;
+      document.addEventListener('shopify:section:load', (event) => {
+        const loadedSection = event.target.id === sectionId || event.target.querySelector?.('#' + sectionId);
+        if (!loadedSection) return;
+        const root = document.getElementById(sectionId);
+        if (root) delete root.dataset.crystalsInitialised;
+        initialiseCrystalsSection();
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "THT Crystals",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "info": "Centered above the section. Links to the crystal homepage when set below.",
+      "default": "Crystals For Positive Energy"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow desktop size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_mobile_size",
+      "label": "Eyebrow mobile size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow_line",
+      "label": "Show decorative eyebrow lines",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Handpicked crystals for your wellbeing"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Each crystal in our collection is chosen with intention, cleansed, and prepared to support your practice between sessions."
+    },
+    {
+      "type": "header",
+      "content": "Call to action"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Shop All Crystals"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Feature image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Primary feature image",
+      "info": "This remains the first slideshow image."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Primary mobile image",
+      "info": "Optional mobile crop. Falls back to the primary feature image."
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Handpicked healing crystals from The Hope Tarot"
+    },
+    {
+      "type": "header",
+      "content": "Image slideshow"
+    },
+    {
+      "type": "checkbox",
+      "id": "slideshow_autoplay",
+      "label": "Automatically change images",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "slideshow_interval",
+      "label": "Time per image",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "fade_duration",
+      "label": "Fade duration",
+      "min": 400,
+      "max": 2000,
+      "step": 100,
+      "unit": "ms",
+      "default": 800
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause when hovered",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_slide_dots",
+      "label": "Show image navigation dots",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Crystal homepage link"
+    },
+    {
+      "type": "url",
+      "id": "crystal_home_link",
+      "label": "Crystal website homepage",
+      "info": "Applied to the eyebrow badge, section heading, and feature image. Visitors click any of the three to reach the crystal site."
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#9e4259"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Sparkle colour",
+      "default": "#c9a657"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Product collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum products to show",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "blocks": [
+    {
+      "type": "concern_link",
+      "name": "Concern button",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Button label",
+          "default": "Love"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Destination page",
+          "info": "Link to the specific crystal category page for this concern."
+        }
+      ]
+    },
+    {
+      "type": "trust_badge",
+      "name": "Trust badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "star", "label": "Star" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "people", "label": "People" }
+          ],
+          "default": "sparkle"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Hand-Selected"
+        }
+      ]
+    },
+    {
+      "type": "hero_image",
+      "name": "Additional image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Use a landscape crystal image. A 5:4 crop works well."
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image",
+          "info": "Optional mobile crop. Falls back to the image above."
+        },
+        {
+          "type": "text",
+          "id": "alt_text",
+          "label": "Image alt text",
+          "info": "Describe the image briefly for accessibility."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "THT Crystals",
+      "blocks": [
+        { "type": "concern_link", "settings": { "label": "Love" } },
+        { "type": "concern_link", "settings": { "label": "Career" } },
+        { "type": "concern_link", "settings": { "label": "Personal Growth" } },
+        { "type": "trust_badge", "settings": { "icon": "sparkle", "text": "Hand-Selected" } },
+        { "type": "trust_badge", "settings": { "icon": "star", "text": "Cleansed & Charged" } },
+        { "type": "trust_badge", "settings": { "icon": "shield", "text": "Premium Quality" } },
+        { "type": "trust_badge", "settings": { "icon": "globe", "text": "Thoughtfully Sourced" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

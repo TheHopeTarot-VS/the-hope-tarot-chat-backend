@@ -1,0 +1,474 @@
+{%- comment -%}
+  The Hope Tarot — About Story Split Section
+  Modern, minimalistic split layout (Image Left, Text Right) with a section heading.
+{%- endcomment -%}
+
+{{ 'tht-base.css' | asset_url | stylesheet_tag }}
+
+<section id="tht-about-story-{{ section.id }}" class="tht-about-section tht-bg-{{ section.settings.background_style }}">
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    
+    {%- if section.settings.show_corners -%}
+      <div class="tht-corner tht-c-tl">{% render 'tht-icons', icon: 'corner' %}</div>
+      <div class="tht-corner tht-c-tr">{% render 'tht-icons', icon: 'corner' %}</div>
+      <div class="tht-corner tht-c-bl">{% render 'tht-icons', icon: 'corner' %}</div>
+      <div class="tht-corner tht-c-br">{% render 'tht-icons', icon: 'corner' %}</div>
+    {%- endif -%}
+
+    {%- comment -%} --- HEADING BLOCK --- {%- endcomment -%}
+    {%- if section.settings.heading != blank or section.settings.eyebrow != blank -%}
+      <header class="tht-about-header tht-reveal" data-tht-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="tht-about-eyebrow">
+            <span aria-hidden="true">✦</span>
+            {{ section.settings.eyebrow }}
+            <span aria-hidden="true">✦</span>
+          </p>
+        {%- endif -%}
+        
+        {%- if section.settings.heading != blank -%}
+          <h2 class="tht-about-title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- comment -%} --- 2-COLUMN LAYOUT --- {%- endcomment -%}
+    <div class="tht-about-split-grid">
+      
+      {%- comment -%} LEFT: IMAGE CARD {%- endcomment -%}
+      <article class="tht-about-card tht-about-image-card tht-reveal" data-tht-reveal style="transition-delay: 100ms;">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1200
+            | image_tag:
+              class: 'tht-about-image',
+              widths: '400, 600, 800, 1000, 1200',
+              sizes: '(max-width: 900px) 100vw, 50vw',
+              loading: 'lazy',
+              alt: section.settings.image.alt | default: section.settings.text_heading
+          }}
+        {%- else -%}
+          <div class="tht-about-placeholder">
+            {{ 'detailed-apparel-1' | placeholder_svg_tag: 'tht-placeholder-svg' }}
+          </div>
+        {%- endif -%}
+      </article>
+
+      {%- comment -%} RIGHT: TEXT CARD {%- endcomment -%}
+      <article class="tht-about-card tht-about-text-card tht-reveal" data-tht-reveal style="transition-delay: 200ms;">
+        <div class="tht-about-text-inner">
+          {%- if section.settings.icon != 'none' -%}
+            <div class="tht-about-icon" aria-hidden="true">
+              {% render 'tht-icons', icon: section.settings.icon %}
+            </div>
+          {%- endif -%}
+          
+          {%- if section.settings.text_heading != blank -%}
+            <h3 class="tht-about-card-title">{{ section.settings.text_heading }}</h3>
+          {%- endif -%}
+          
+          {%- if section.settings.text_content != blank -%}
+            <div class="tht-about-body rte">
+              {{ section.settings.text_content }}
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.btn_label != blank and section.settings.btn_link != blank -%}
+            <a href="{{ section.settings.btn_link }}" class="tht-about-btn">
+              {{ section.settings.btn_label }} <span aria-hidden="true">→</span>
+            </a>
+          {%- endif -%}
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  /* --- Section & Frame -------------------------------------------------- */
+  #tht-about-story-{{ section.id }} {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(3rem, 5vw, 5rem);
+    padding-bottom: clamp(3rem, 5vw, 5rem);
+  }
+
+  #tht-about-story-{{ section.id }} *,
+  #tht-about-story-{{ section.id }} *::before,
+  #tht-about-story-{{ section.id }} *::after {
+    box-sizing: border-box;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-card-frame {
+    position: relative;
+    width: min(100% - 2rem, 1200px);
+    margin: 0 auto;
+    padding: clamp(2rem, 4vw, 4rem) clamp(1.5rem, 3vw, 3rem);
+  }
+
+  #tht-about-story-{{ section.id }} .tht-corner {
+    position: absolute;
+    z-index: 5;
+    width: 40px;
+    height: 40px;
+    color: rgba(158, 66, 89, 0.4);
+    pointer-events: none;
+  }
+  #tht-about-story-{{ section.id }} .tht-corner svg { width: 100%; height: 100%; fill: currentColor; }
+  #tht-about-story-{{ section.id }} .tht-c-tl { top: 0; left: 0; }
+  #tht-about-story-{{ section.id }} .tht-c-tr { top: 0; right: 0; transform: scaleX(-1); }
+  #tht-about-story-{{ section.id }} .tht-c-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+  #tht-about-story-{{ section.id }} .tht-c-br { right: 0; bottom: 0; transform: scale(-1); }
+
+  /* --- Heading Block ---------------------------------------------------- */
+  #tht-about-story-{{ section.id }} .tht-about-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 3rem;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin: 0 0 0.8rem;
+    color: var(--tht-wine, #9e4259);
+    font-family: var(--tht-font-label);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-eyebrow span {
+    font-size: 0.8em;
+    color: #c9a657; /* Gold sparkle */
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-title {
+    margin: 0;
+    color: var(--tht-ink-on-light, #271b1e);
+    font-family: var(--tht-font-display);
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  /* --- Split Grid ------------------------------------------------------- */
+  #tht-about-story-{{ section.id }} .tht-about-split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: stretch;
+  }
+
+  /* --- Modern Minimalist Cards ------------------------------------------ */
+  #tht-about-story-{{ section.id }} .tht-about-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid rgba(158, 66, 89, 0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px -10px rgba(43, 24, 29, 0.08);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 25px 50px -15px rgba(43, 24, 29, 0.15);
+    border-color: rgba(158, 66, 89, 0.25);
+  }
+
+  /* --- Image Card (Left) ------------------------------------------------ */
+  #tht-about-story-{{ section.id }} .tht-about-image-card {
+    min-height: 400px;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-image-card:hover .tht-about-image {
+    transform: scale(1.04);
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fdfafb;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-placeholder-svg {
+    width: 60%;
+    height: auto;
+    opacity: 0.3;
+  }
+
+  /* --- Text Card (Right) ------------------------------------------------ */
+  #tht-about-story-{{ section.id }} .tht-about-text-card {
+    justify-content: center;
+    padding: clamp(2rem, 4vw, 4rem);
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-icon {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 1.5rem;
+    color: var(--tht-wine, #9e4259);
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-card-title {
+    margin: 0 0 1rem;
+    color: var(--tht-ink-on-light, #271b1e);
+    font-family: var(--tht-font-display);
+    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-body {
+    color: var(--tht-ink-on-light-soft, #665157);
+    font-family: var(--tht-font-body);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding-bottom: 0.25rem;
+    color: var(--tht-wine, #9e4259);
+    font-family: var(--tht-font-label);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(158, 66, 89, 0.3);
+    transition: gap 0.3s ease, border-color 0.3s ease;
+  }
+
+  #tht-about-story-{{ section.id }} .tht-about-btn:hover {
+    gap: 0.75rem;
+    border-color: var(--tht-wine, #9e4259);
+  }
+
+  /* --- Scroll Reveal Animations ----------------------------------------- */
+  #tht-about-story-{{ section.id }} .tht-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  
+  #tht-about-story-{{ section.id }} .tht-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- Responsive ------------------------------------------------------- */
+  @media screen and (max-width: 900px) {
+    #tht-about-story-{{ section.id }} .tht-about-split-grid {
+      grid-template-columns: 1fr; /* Stack vertically on smaller screens */
+    }
+    
+    #tht-about-story-{{ section.id }} .tht-about-image-card {
+      min-height: 350px;
+    }
+    
+    #tht-about-story-{{ section.id }} .tht-about-text-card {
+      padding: 2.5rem;
+    }
+  }
+
+  @media screen and (max-width: 600px) {
+    #tht-about-story-{{ section.id }} .tht-card-frame {
+      padding: 2.5rem 1rem;
+      border: none; /* Often cleaner to remove borders on mobile for breathing room */
+      box-shadow: none;
+    }
+    
+    #tht-about-story-{{ section.id }} .tht-corner {
+      display: none; /* Hide corners on small mobile for a cleaner look */
+    }
+    
+    #tht-about-story-{{ section.id }} .tht-about-text-card {
+      padding: 2rem 1.5rem;
+    }
+    
+    #tht-about-story-{{ section.id }} .tht-about-image-card {
+      min-height: 300px;
+    }
+    
+    #tht-about-story-{{ section.id }} .tht-about-body {
+      font-size: 0.95rem;
+    }
+  }
+
+  /* --- Reduced Motion --------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    #tht-about-story-{{ section.id }} .tht-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    #tht-about-story-{{ section.id }} .tht-about-card:hover {
+      transform: none !important;
+    }
+    #tht-about-story-{{ section.id }} .tht-about-image-card:hover .tht-about-image {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    const section = document.getElementById('tht-about-story-{{ section.id }}');
+    if (!section || section.dataset.initialized === 'true') return;
+    section.dataset.initialized = 'true';
+
+    const reveals = section.querySelectorAll('[data-tht-reveal]');
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      reveals.forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    reveals.forEach(el => observer.observe(el));
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About Story Split Layout",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background_style",
+      "label": "Background style",
+      "options": [
+        { "value": "parchment", "label": "Parchment" },
+        { "value": "dim", "label": "Dim" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "parchment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners",
+      "label": "Show decorative corners",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "Our Story"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Rooted in Science, Guided by Intuition"
+    },
+    {
+      "type": "header",
+      "content": "Left: Image Card"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Story Image",
+      "info": "Upload an image to display on the left side."
+    },
+    {
+      "type": "header",
+      "content": "Right: Text Card"
+    },
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Card Icon",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "sparkle", "label": "Sparkle" },
+        { "value": "star", "label": "Star" },
+        { "value": "globe", "label": "Globe" },
+        { "value": "book", "label": "Book" },
+        { "value": "science", "label": "Science (Microscope)" },
+        { "value": "shield", "label": "Shield" },
+        { "value": "clock", "label": "Clock" }
+      ],
+      "default": "science"
+    },
+    {
+      "type": "text",
+      "id": "text_heading",
+      "label": "Card Heading",
+      "default": "Scientific Roots"
+    },
+    {
+      "type": "richtext",
+      "id": "text_content",
+      "label": "Card Content",
+      "default": "<p>Starting her journey in Biotechnology, Dr. Jain brought a researcher’s meticulous scrutiny to the intuitive arts, ensuring every reading is grounded in rational methodology. Over two decades of relentless practice, she has guided over 40,000 individuals across 70 countries, transcending cultural boundaries to deliver profound clarity.</p>"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button Label (Optional)",
+      "default": "Read full story"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button Link (Optional)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Story Split Layout"
+    }
+  ]
+}
+{% endschema %}

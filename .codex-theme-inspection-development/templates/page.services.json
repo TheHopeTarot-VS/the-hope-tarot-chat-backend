@@ -1,0 +1,854 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "svc_hero": {
+      "type": "tht-svc-hero",
+      "settings": {
+        "heading_line1": "Helped Thousands",
+        "heading_highlight": "To Found Their",
+        "heading_line2": "Path",
+        "lede_1": "Trusted by thousands for authentic spiritual guidance and personalized healing experiences",
+        "lede_2": "50k Happy Clients In 70+ Countries",
+        "cta_secondary_text": "Book a Consultation",
+        "cta_secondary_link": "https://wa.me/917428474800",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_05_03_31_PM.png",
+        "image_alt": "A tarot card spread used in Dr. Sneha Jain's readings"
+      }
+    },
+    "svc_stats": {
+      "type": "tht-svc-stats",
+      "blocks": {
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "number": 50,
+            "suffix": "K+",
+            "label": "Happy Clients"
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "number": 70,
+            "suffix": "+",
+            "label": "Countries Reached"
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "number": 20,
+            "suffix": "+",
+            "label": "Years Experience"
+          }
+        },
+        "stat_4": {
+          "type": "stat",
+          "settings": {
+            "number": 35,
+            "suffix": "K+",
+            "label": "Verified Reviews"
+          }
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3",
+        "stat_4"
+      ],
+      "disabled": true,
+      "settings": {}
+    },
+    "svc_cups": {
+      "type": "tht-svc-suits",
+      "blocks": {
+        "service_card_GeVcEU": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/A_Timeless_Wedding_Moment__Love_in_Every_Detail.jfif.jpg",
+            "image_alt": "",
+            "title": "Love / Marriage / Divorce / Reconciliation Reading",
+            "description": "Gain clarity on relationships and future marital prospects.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "sc_2": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Generated_image_1.png",
+            "image_alt": "",
+            "title": "Tarot Reading",
+            "description": "Honest, caring guidance on love and relationships, read through Dr. Sneha's signature tarot style.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "cup"
+          }
+        },
+        "sc_3": {
+          "type": "service_card",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/Crystal_healing.png",
+            "image_alt": "",
+            "title": "Crystal Healing",
+            "description": "Balance your emotions and invite loving energy with a gentle crystal healing session.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "pentacle"
+          }
+        },
+        "service_card_3HVgpV": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_cos2j7cos2j7cos2_11zon.png",
+            "image_alt": "",
+            "title": "Career & Finance Reading",
+            "description": "Discover professional pathways and financial growth opportunities.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_Epa6VV": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Post_by_talonabraxas_3_images_349d1a89-4afd-4fe6-9a36-f37e90eab993.jpg",
+            "image_alt": "",
+            "title": "Evil Eye & Nazar Dosha Reading",
+            "description": "Identify and cleanse negative energy and spiritual blockages.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_zkPmee": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Question.jpg",
+            "image_alt": "",
+            "title": "Life Path Reading",
+            "description": "Map your overall journey and future life direction.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_zfeRaU": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_xtfbg9xtfbg9xtfb_11zon.png",
+            "image_alt": "",
+            "title": "Cord Cutting Reading",
+            "description": "Sever unhealthy energetic ties to past influences.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_keWGPt": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_xdp3isxdp3isxdp3_11zon.png",
+            "image_alt": "",
+            "title": "Third Party Removal Reading",
+            "description": "Eliminate external interference from your personal connections.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_RUxhWp": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/download_11.jpg",
+            "image_alt": "",
+            "title": "Yearly & Half Yearly Reading",
+            "description": "Receive a comprehensive forecast for upcoming months.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_7a3Xx8": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/download_12.jpg",
+            "image_alt": "",
+            "title": "Current Energy Reading",
+            "description": "Understand your present emotional and spiritual state.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_PCTnXn": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Les_Energies_Invisibles_Qui_Influencent_Ton_Humeur.jpg",
+            "image_alt": "",
+            "title": "Soul Purpose Reading",
+            "description": "Discover your true calling and deeper life meaning.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        },
+        "service_card_NL4CTC": {
+          "type": "service_card",
+          "settings": {
+            "image": "shopify://shop_images/Inspiring_Karma_Motivation_Quotes_for_Success.jpg",
+            "image_alt": "",
+            "title": "Past Karma Reading",
+            "description": "Uncover past life influences affecting your journey.",
+            "link": "https://wa.me/917428474800",
+            "link_text": "Book Now",
+            "open_new_tab": false,
+            "icon": "",
+            "watermark_icon": "face"
+          }
+        }
+      },
+      "block_order": [
+        "service_card_GeVcEU",
+        "sc_2",
+        "sc_3",
+        "service_card_3HVgpV",
+        "service_card_Epa6VV",
+        "service_card_zkPmee",
+        "service_card_zfeRaU",
+        "service_card_keWGPt",
+        "service_card_RUxhWp",
+        "service_card_7a3Xx8",
+        "service_card_PCTnXn",
+        "service_card_NL4CTC"
+      ],
+      "settings": {
+        "heading": "Solutions For Every Concern By Dr. Sneha Jain",
+        "dek": "",
+        "bg_class": "tht-bg-dark",
+        "show_particles": true
+      }
+    },
+    "tht_trust_section_FRpct8": {
+      "type": "tht-trust-section",
+      "blocks": {
+        "lane2_image_PWAXpb": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/Crystal_healing.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_h9XMwe": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/face_reading.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_cGA34w": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_10_2026_01_10_06_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_dKKdtW": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_10_2026_01_10_06_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_AMNXBE": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_22_2026_03_55_504_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_qjJEER": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_23_0-8_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_UHYGCT": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/In_the_Media.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_B8Tk6b": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_199_14_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_RRpJzQ": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_06_-37_45_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_qH9zGx": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_48_205_PM.png",
+            "caption": ""
+          }
+        },
+        "lane2_image_z6EMXH": {
+          "type": "lane2_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_12_39_13_PM_7e7a5149-d8e9-49c2-b3ef-b153f3455ec7.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_LPX3ik": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_nges3mnges3mnges.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_cg3hWU": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_22_2026_03_55_54_PM.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_dB3yPh": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_x71xu1x71xu1nnx7h1x.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_KYfM6x": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_23_0-8_PM.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_rjQina": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_06_-37_45_PM.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_R6CNFd": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_199_14_PM.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_3EGnJh": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_102_39_103_PM.png",
+            "caption": ""
+          }
+        },
+        "lane1_image_ipLYfQ": {
+          "type": "lane1_image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_48_2i05_PM.png",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "lane2_image_PWAXpb",
+        "lane1_image_h9XMwe",
+        "lane1_image_cGA34w",
+        "lane2_image_dKKdtW",
+        "lane2_image_AMNXBE",
+        "lane2_image_qjJEER",
+        "lane2_image_UHYGCT",
+        "lane2_image_B8Tk6b",
+        "lane2_image_RRpJzQ",
+        "lane2_image_qH9zGx",
+        "lane2_image_z6EMXH",
+        "lane1_image_LPX3ik",
+        "lane1_image_cg3hWU",
+        "lane1_image_dB3yPh",
+        "lane1_image_KYfM6x",
+        "lane1_image_rjQina",
+        "lane1_image_R6CNFd",
+        "lane1_image_3EGnJh",
+        "lane1_image_ipLYfQ"
+      ],
+      "name": "Why Trust Her",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Why People Trust Dr. Sneha Jain",
+        "subheading": "Before you book a reading with anyone, you deserve to know exactly who's on the other side of the conversation.",
+        "card_content": "<p>Dr. Sneha Jain has become India's one of the most trusted name among tarot readers. Her readings don't just predict the future—they provide the directions to build a better one.<br/>\"I don't just read cards; I read the energy patterns that have been holding you back. Let’s clear the old code and activate your highest potential.\"</p>",
+        "cta_label": "Book a Reading",
+        "cta_link": "",
+        "lanes_caption": "",
+        "lane_height": 280,
+        "lane_aspect_ratio": "3 / 4",
+        "lane_gap": 12,
+        "show_lane1": true,
+        "lane1_speed": 50,
+        "show_lane2": true,
+        "lane2_speed": 45,
+        "bg_class": "tht-bg-dim"
+      }
+    },
+    "svc_how": {
+      "type": "tht-svc-how",
+      "blocks": {
+        "step_NrUDzD": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_nuj9ubnuj9ubnuj9_11zon.png",
+            "image_alt": "",
+            "title": "Contact Our Team",
+            "description": "Get in touch with the team through WhatsApp or a phone call."
+          }
+        },
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/erate_11zon.png",
+            "image_alt": "",
+            "title": "Choose Your Service",
+            "description": "Select the reading that best matches your needs and concerns."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_wjxco3wjxco3wjxc_11zon.png",
+            "image_alt": "",
+            "title": "Schedule Your Appointment",
+            "description": "Our team will book your session based on availability."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_4ry7sv4ry7sv4ry7_11zon.png",
+            "image_alt": "",
+            "title": "Confirm Your Booking",
+            "description": "Complete the payment to confirm your appointment. We accept advance bookings only."
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "image": "shopify://shop_images/Gemini_Generated_Image_q9vxclq9vxclq9vx_11zon.png",
+            "image_alt": "",
+            "title": "Receive Your Reading",
+            "description": "Speak to Dr. Sneha Jain For Reading"
+          }
+        }
+      },
+      "block_order": [
+        "step_NrUDzD",
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "How Dr. Sneha Jain Works",
+        "subheading": "",
+        "image_ratio": "8 / 7",
+        "image_fit": "contain",
+        "image_side": "right",
+        "show_deck_edge": false,
+        "step_duration": 5,
+        "pause_on_interaction": false,
+        "cta_label": "Book a Reading",
+        "cta_link": "https://wa.me/917428474800",
+        "bg_class": "tht-bg-dark"
+      }
+    },
+    "svc_formats": {
+      "type": "tht-svc-formats",
+      "blocks": {
+        "format_card_QdPPMi": {
+          "type": "format_card",
+          "settings": {
+            "icon": "video",
+            "title": "Live Video or Phone Call",
+            "front_text": "A face-to-face reading from anywhere — popular with clients outside India.",
+            "back_text": "Speak with Dr. Sneha live over video or phone, wherever you are in the world.",
+            "cta_text": "Continue on WhatsApp",
+            "cta_link": ""
+          }
+        },
+        "fc_1": {
+          "type": "format_card",
+          "settings": {
+            "icon": "video",
+            "title": "Live Video or Phone Call",
+            "front_text": "A face-to-face reading from anywhere — popular with clients outside India.",
+            "back_text": "Speak with Dr. Sneha live over video or phone, wherever you are in the world.",
+            "cta_text": "Continue on WhatsApp",
+            "cta_link": ""
+          }
+        },
+        "fc_2": {
+          "type": "format_card",
+          "settings": {
+            "icon": "whatsapp",
+            "title": "Text Reading",
+            "front_text": "Fast, private guidance sent straight to your phone — no call required.",
+            "back_text": "Send your question over WhatsApp and receive a thoughtful, written reading you can revisit anytime.",
+            "cta_text": "Continue on WhatsApp",
+            "cta_link": ""
+          }
+        },
+        "fc_3": {
+          "type": "format_card",
+          "settings": {
+            "icon": "pin",
+            "title": "In-Person, Delhi",
+            "front_text": "Visit Dr. Sneha's studio in Shalimar Park for a reading in person.",
+            "back_text": "Meet Dr. Sneha at her Delhi studio for a deeply personal, in-studio reading experience.",
+            "cta_text": "Continue on WhatsApp",
+            "cta_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "format_card_QdPPMi",
+        "fc_1",
+        "fc_2",
+        "fc_3"
+      ],
+      "disabled": true,
+      "settings": {
+        "eyebrow": "Session Formats",
+        "heading": "However you reach out, Dr. Sneha reads in person",
+        "dek": "Choose whichever format feels most comfortable, then tap a card to see how it works.",
+        "show_particles": true
+      }
+    },
+    "svc_crystals": {
+      "type": "tht-crystals",
+      "settings": {
+        "eyebrow": "",
+        "eyebrow_size": 16,
+        "eyebrow_mobile_size": 13,
+        "show_eyebrow_line": true,
+        "heading": "Crystals & Spiritual Tools",
+        "description": "A vast collection of beautiful crystals to bring peace, love, and positive energy into your life.",
+        "cta_text": "Shop All Crystals",
+        "cta_link": "https://crystalsandmore.in/",
+        "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_44_45_PM.png",
+        "image_alt": "Handpicked healing crystals from The Hope Tarot",
+        "slideshow_autoplay": true,
+        "slideshow_interval": 5,
+        "fade_duration": 800,
+        "pause_on_hover": true,
+        "show_slide_dots": true,
+        "crystal_home_link": "https://crystalsandmore.in/",
+        "accent_color": "#9e4259",
+        "gold_color": "#c9a657",
+        "collection": "",
+        "max_products": 3
+      }
+    },
+    "svc_free_banner": {
+      "type": "tht-svc-free-banner",
+      "settings": {
+        "heading": "One Free Tarot Question.",
+        "body": "In the last five years alone, Dr. Sneha has answered more than 5,00,000 questions at no cost, because everyone deserves right guidance. Message her directly and ask what's really on your mind.",
+        "cta_text": "Ask Your One Free Question",
+        "cta_link": "shopify://pages/chat",
+        "show_particles": true
+      }
+    },
+    "svc_trust": {
+      "type": "tht-svc-trust",
+      "blocks": {
+        "award_Vywxae": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_4_2026_12_23_0-8_PM_f09a365c-3063-4b2f-b307-341e12ada9ea.png",
+            "image_alt": "Dr. Sneha Jain receiving an award",
+            "image_badge": "Award Winner",
+            "year": "2025",
+            "label": "Best Spiritual Guide and Life Coach",
+            "subtitle": "Best Tarot Reader In Delhi",
+            "description": "<p>Dr. Sneha Jain was honored as the Best Spiritual Guide & Life Coach in New Delhi at  National Prestige Awards 2025.<br/>The award was presented by the esteemed guest, Ms. Esha Deol, recognizing her excellence in holistic healing and her unwavering commitment to spiritual wellness.</p>",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "award_nFqNGN": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_20_2026_06_-37_45_PM_7732550f-660b-4ea7-90bb-16bc35cc335b.png",
+            "image_alt": "Dr. Sneha Jain receiving an award",
+            "image_badge": "",
+            "year": "2024",
+            "label": "Best Crystal Healer in North India",
+            "subtitle": "Best Tarot Reader In Delhi",
+            "description": "<p>Dr. Sneha Jain was honored as the Best Crystal Healer in North India at the International Business Award 2024. The award was presented by the esteemed guest, Mrs. Sonali Bendre.</p>",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "award_j8kqBr": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_14_2026_06_48_2i05_PM_e53f55e6-3243-4c41-a10c-3a1df27e7278.png",
+            "image_alt": "Dr. Sneha Jain receiving an award",
+            "image_badge": "",
+            "year": "2024",
+            "label": "Global Icon Award 2024",
+            "subtitle": "Best Tarot Coach In Delhi",
+            "description": "<p>Dr.  Sneha Jain was honored as the Best Tarot Coach Reader at the Global Icon Awards 2024. The award was presented by the esteemed guest, Mrs. Shilpa Shetty.</p>",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "award_KpLLgy": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/Crystal_awards_in_2024.png",
+            "image_alt": "Dr. Sneha Jain receiving an award",
+            "image_badge": "",
+            "year": "2024",
+            "label": "The Crystal Awards",
+            "subtitle": "Best Tarot Reader In Delhi",
+            "description": "<p>Recognised for professional excellence, trusted guidance and meaningful contributions to spiritual wellness.</p>",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        },
+        "award_7HxHkJ": {
+          "type": "award",
+          "settings": {
+            "image": "shopify://shop_images/Best_Tarot_Reading_in_Delhi_2023.png",
+            "image_alt": "Dr. Sneha Jain receiving an award",
+            "image_badge": "",
+            "year": "2023",
+            "label": "Millennium Business Awards",
+            "subtitle": "Best Tarot Card Reader In Delhi NCR",
+            "description": "<p>Recognised for professional excellence, trusted guidance and meaningful contributions to spiritual wellness.</p>",
+            "link_text": "",
+            "link": "",
+            "open_new_tab": true
+          }
+        }
+      },
+      "block_order": [
+        "award_Vywxae",
+        "award_nFqNGN",
+        "award_j8kqBr",
+        "award_KpLLgy",
+        "award_7HxHkJ"
+      ],
+      "settings": {
+        "eyebrow": "Recognition",
+        "heading": "A Journey Built On Trust And Proven Results",
+        "intro": "",
+        "award_kicker": "Honoured Recognition",
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "pause_on_hover": true,
+        "show_dots": true,
+        "image_height": 500,
+        "show_corners": true,
+        "accent_color": "#9e4259",
+        "card_background": "#ffffff",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "show_marquee": true,
+        "marquee_label": "As featured in"
+      }
+    },
+    "svc_testimonials": {
+      "type": "tht-svc-testimonials",
+      "blocks": {
+        "rt_1": {
+          "type": "rating",
+          "settings": {
+            "number": "4.9",
+            "stars": "★★★★★",
+            "source": "Google Rating",
+            "sub": "725+ Reviews"
+          }
+        },
+        "rt_2": {
+          "type": "rating",
+          "settings": {
+            "number": "4.7",
+            "stars": "★★★★★",
+            "source": "JustDial Rating",
+            "sub": "536+ verified reviews"
+          }
+        },
+        "rt_3": {
+          "type": "rating",
+          "settings": {
+            "number": "50K+",
+            "stars": "✿",
+            "source": "Happy Clients",
+            "sub": ""
+          }
+        },
+        "tc_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "\"She has been a life saviour for me.\"",
+            "attribution": "Divya C. — JustDial Review"
+          }
+        },
+        "tc_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "\"She's guiding us to fulfil our desires and create a beautiful life.\"",
+            "attribution": "Amulya — JustDial Review"
+          }
+        },
+        "tc_3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "\"I was amazed to see the predictions she did for my life.\"",
+            "attribution": "Verified Client — JustDial Review"
+          }
+        }
+      },
+      "block_order": [
+        "rt_1",
+        "rt_2",
+        "rt_3",
+        "tc_1",
+        "tc_2",
+        "tc_3"
+      ],
+      "settings": {
+        "eyebrow": "Words From Clients",
+        "heading": "Trusted across 70+ countries",
+        "testimonial_heading": "What Our Clients Say",
+        "slider_speed": 3,
+        "show_particles": true
+      }
+    },
+    "svc_faq": {
+      "type": "tht-svc-faq",
+      "blocks": {
+        "fq_1": {
+          "type": "faq_item",
+          "settings": {
+            "question": "What's included in the free question?",
+            "answer": "Your first tarot question is completely free — a short, focused answer to help you experience Dr. Sneha's reading style."
+          }
+        },
+        "fq_2": {
+          "type": "faq_item",
+          "settings": {
+            "question": "How do I choose the right service?",
+            "answer": "If you're not sure, start with a Tarot & Oracle Reading. Dr. Sneha will analyze your situation, give you answers with the remedies ."
+          }
+        },
+        "fq_4": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can I get a reading if I live outside India?",
+            "answer": "Yes. Our clients from 70+ countries have connect with Dr. Sneha over audio and video call — location has never been a barrier to a reading."
+          }
+        },
+        "fq_5": {
+          "type": "faq_item",
+          "settings": {
+            "question": "Can Dr. Sneha help with career or visa questions?",
+            "answer": "Yes. Career guidance and Visa & Foreign-Settlement readings are among her most requested sessions, covering job changes, business decisions, and international relocation."
+          }
+        }
+      },
+      "block_order": [
+        "fq_1",
+        "fq_2",
+        "fq_4",
+        "fq_5"
+      ],
+      "settings": {
+        "eyebrow": "FAQ",
+        "heading": "Frequently Asked Questions"
+      }
+    },
+    "svc_cta": {
+      "type": "tht-svc-cta",
+      "settings": {
+        "eyebrow": "Ready When You Are",
+        "heading": "Your question is waiting for an answer",
+        "dek": "Start with one free tarot question, or book a full consultation for the guidance you actually need.",
+        "cta_primary_text": "Ask on WhatsApp",
+        "cta_primary_link": "https://wa.me/917428474800",
+        "cta_secondary_text": "Call +91 83779 47737",
+        "cta_secondary_link": "",
+        "show_particles": true
+      }
+    }
+  },
+  "order": [
+    "svc_hero",
+    "svc_stats",
+    "svc_cups",
+    "tht_trust_section_FRpct8",
+    "svc_how",
+    "svc_formats",
+    "svc_crystals",
+    "svc_free_banner",
+    "svc_trust",
+    "svc_testimonials",
+    "svc_faq",
+    "svc_cta"
+  ]
+}

@@ -1,0 +1,806 @@
+{%- comment -%}
+  The Hope Tarot — Our Services
+  Reusable services showcase. Every instance in the Theme Editor is fully
+  independent: heading, subheading, background, particles, and each service
+  card (image, badge icon, watermark, title, description, optional link) are
+  per-instance settings. The same section file can power multiple pages.
+{%- endcomment -%}
+
+<section
+  id="tht-svc-suits-{{ section.id }}"
+  class="tht-arcana-section {{ section.settings.bg_class }}"
+>
+  {%- if section.settings.show_particles -%}
+    <div aria-hidden="true" class="tht-stars" data-tht-stars="{{ section.id }}"></div>
+    <div aria-hidden="true" class="tht-svc-ember-glow"></div>
+    <div aria-hidden="true" class="tht-svc-particles" data-tht-particles="{{ section.id }}"></div>
+  {%- endif -%}
+
+  <div class="tht-card-frame" data-tht-frame="{{ section.id }}">
+    <div class="tht-corner tht-c-tl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-tr">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-bl">{%- render 'tht-icons', icon: 'corner' -%}</div>
+    <div class="tht-corner tht-c-br">{%- render 'tht-icons', icon: 'corner' -%}</div>
+
+    <div class="tht-section-head tht-svc-services-head tht-reveal" data-tht-reveal="{{ section.id }}">
+      {%- if section.settings.heading != blank -%}
+        <h2>{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.dek != blank -%}
+        <p class="tht-svc-services-sub">{{ section.settings.dek }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="tht-svc-service-grid tht-reveal" data-tht-reveal="{{ section.id }}">
+      {%- assign card_index = 0 -%}
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'service_card' -%}
+          {%- liquid
+            assign card_index = card_index | plus: 1
+
+            assign card_alt = block.settings.image.alt
+            if card_alt == blank
+              assign card_alt = block.settings.image_alt
+            endif
+            if card_alt == blank
+              assign card_alt = block.settings.title
+            endif
+            if card_alt == blank
+              assign card_alt = 'Service offered by The Hope Tarot'
+            endif
+
+            assign image_loading = 'lazy'
+            if card_index == 1
+              assign image_loading = 'eager'
+            endif
+          -%}
+
+          <article
+            class="tht-svc-service-card"
+            style="--tht-index: {{ card_index }};"
+            {{ block.shopify_attributes }}
+          >
+            <div class="tht-svc-service-card__media">
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1080
+                  | image_tag:
+                    class: 'tht-svc-service-card__image',
+                    widths: '360, 540, 720, 900, 1080',
+                    sizes: '(min-width: 1000px) 33vw, (min-width: 640px) 50vw, 44vw',
+                    loading: image_loading,
+                    alt: card_alt
+                }}
+              {%- else -%}
+                <div class="tht-svc-service-card__placeholder" aria-hidden="true">
+                  {%- if block.settings.icon != blank -%}
+                    {%- render 'tht-icons', icon: block.settings.icon -%}
+                  {%- else -%}
+                    {%- render 'tht-icons', icon: 'star' -%}
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+              <div class="tht-svc-service-card__image-shade" aria-hidden="true"></div>
+
+              {%- if block.settings.icon != blank -%}
+                <span class="tht-svc-service-card__badge" aria-hidden="true">
+                  {%- render 'tht-icons', icon: block.settings.icon -%}
+                </span>
+              {%- endif -%}
+            </div>
+
+            <div class="tht-svc-service-card__body">
+              {%- if block.settings.watermark_icon != blank -%}
+                <div class="tht-svc-service-card__watermark" aria-hidden="true">
+                  {%- render 'tht-icons', icon: block.settings.watermark_icon -%}
+                </div>
+              {%- endif -%}
+
+              {%- if block.settings.title != blank -%}
+                <h3 class="tht-svc-service-card__title">{{ block.settings.title }}</h3>
+              {%- endif -%}
+
+              {%- if block.settings.description != blank -%}
+                <p class="tht-svc-service-card__description">{{ block.settings.description }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.link != blank and block.settings.link_text != blank -%}
+                <a
+                  class="tht-svc-service-card__link"
+                  href="{{ block.settings.link }}"
+                  {% if block.settings.open_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                >
+                  <span>{{ block.settings.link_text }}</span>
+                  <span class="tht-svc-service-card__link-arrow" aria-hidden="true">→</span>
+                </a>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* --- Section shell ---------------------------------------------------- */
+  #tht-svc-suits-{{ section.id }} {
+    overflow: hidden;
+    padding-top: clamp(2.75rem, 4vw, 4rem);
+    padding-bottom: clamp(2.75rem, 4vw, 4rem);
+  }
+
+  /* The shared theme frame is intentionally spacious. This section uses a
+     tighter frame so repeated service groups do not create large blank bands. */
+  #tht-svc-suits-{{ section.id }} .tht-card-frame {
+    padding-top: clamp(0.75rem, 1.5vw, 1.25rem);
+    padding-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  /* --- Centered header -------------------------------------------------- */
+  #tht-svc-suits-{{ section.id }} .tht-svc-services-head {
+    text-align: center;
+    max-width: 46rem;
+    margin: 0 auto;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-services-head > h2 {
+    margin-inline: auto;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-services-sub {
+    max-width: 40rem;
+    margin: 0.7rem auto 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* --- Grid ------------------------------------------------------------- */
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  /* --- Card ------------------------------------------------------------- */
+  /* Reveal fades cards in staggered by --tht-index. Hover applies its own
+     transform + shadow. Only opacity carries the reveal delay; transform is
+     un-delayed so hover / unhover feels snappy once cards have appeared. */
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid rgba(43, 24, 29, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px -8px rgba(43, 24, 29, 0.1);
+    opacity: 0;
+    transition:
+      opacity 0.7s var(--tht-ease) calc(var(--tht-index, 1) * 90ms),
+      transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.4s var(--tht-ease),
+      border-color 0.4s var(--tht-ease);
+    will-change: transform;
+  }
+
+  #tht-svc-suits-{{ section.id }}
+  .tht-svc-service-grid.tht-visible
+  .tht-svc-service-card {
+    opacity: 1;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px -20px rgba(43, 24, 29, 0.18);
+    border-color: rgba(158, 66, 89, 0.35);
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card:focus-within {
+    border-color: rgba(158, 66, 89, 0.55);
+    box-shadow: 0 30px 60px -20px rgba(43, 24, 29, 0.18);
+  }
+
+  /* --- Card media (image half) ----------------------------------------- */
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background:
+      linear-gradient(
+        145deg,
+        rgba(255, 245, 247, 0.9),
+        rgba(252, 232, 236, 0.6)
+      );
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition:
+      transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+      filter 0.5s ease;
+    filter: saturate(0.92);
+  }
+
+  #tht-svc-suits-{{ section.id }}
+  .tht-svc-service-card:hover
+  .tht-svc-service-card__image {
+    transform: scale(1.06);
+    filter: saturate(1);
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: rgba(158, 66, 89, 0.32);
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__placeholder svg {
+    width: 38%;
+    height: 38%;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__image-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        transparent 55%,
+        rgba(43, 24, 29, 0.12) 100%
+      );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* --- Icon badge (overlay on top-left of image) ----------------------- */
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__badge {
+    position: absolute;
+    top: 0.9rem;
+    left: 0.9rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgba(158, 66, 89, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--tht-wine);
+    box-shadow: 0 4px 12px -4px rgba(43, 24, 29, 0.15);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__badge svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* --- Card body (text half) ------------------------------------------- */
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1 1 auto;
+    padding: 1.7rem 1.5rem 1.75rem;
+    overflow: hidden;
+    background: #ffffff;
+    border-top: 1px solid rgba(158, 66, 89, 0.06);
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__watermark {
+    position: absolute;
+    right: -8px;
+    bottom: -14px;
+    z-index: 0;
+    width: 80px;
+    height: 80px;
+    opacity: 0.05;
+    color: var(--tht-wine);
+    pointer-events: none;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__watermark svg {
+    width: 100%;
+    height: 100%;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--tht-ink-on-light);
+    font-family: var(--tht-font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__description {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: var(--tht-ink-on-light-soft);
+    font-family: var(--tht-font-body);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* --- CTA Button ------------------------------------------------------ */
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: auto; /* Pushes button to the bottom evenly */
+    padding: 0.8rem 1.5rem;
+    background: var(--tht-wine);
+    color: #fff;
+    font-family: var(--tht-font-label);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px -8px rgba(158, 66, 89, 0.45);
+    transition:
+      background 0.3s ease,
+      transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+      box-shadow 0.3s ease;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:hover {
+    background: var(--tht-forest-800);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 26px -10px rgba(43, 24, 29, 0.4);
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:focus-visible {
+    outline: 2px solid var(--tht-wine);
+    outline-offset: 4px;
+    border-radius: 999px;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link-arrow {
+    transition: transform 0.3s ease;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link:hover .tht-svc-service-card__link-arrow {
+    transform: translateX(3px);
+  }
+
+  /* --- Ember glow (behaviour unchanged, kept scoped per instance) ------ */
+  #tht-svc-suits-{{ section.id }} .tht-svc-ember-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-ember-glow::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 60%;
+    padding-top: 60%;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle,
+        rgba(150, 60, 83, 0.05),
+        transparent 70%
+      );
+    animation: tht-ember-drift-{{ section.id }} 14s ease-in-out infinite;
+  }
+
+  #tht-svc-suits-{{ section.id }} .tht-svc-ember-glow::after {
+    content: '';
+    position: absolute;
+    right: -8%;
+    bottom: -12%;
+    width: 50%;
+    padding-top: 50%;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle,
+        rgba(150, 60, 83, 0.03),
+        transparent 70%
+      );
+    animation: tht-ember-drift-{{ section.id }} 18s ease-in-out infinite reverse;
+  }
+
+  @keyframes tht-ember-drift-{{ section.id }} {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    50% {
+      transform: translate(4%, 3%) scale(1.15);
+    }
+  }
+
+  /* --- Particles container --------------------------------------------- */
+  #tht-svc-suits-{{ section.id }} .tht-svc-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* --- Tablet (< 1000px): 2 columns ------------------------------------ */
+  @media (max-width: 999px) {
+    #tht-svc-suits-{{ section.id }} {
+      padding-top: 2.5rem;
+      padding-bottom: 2.5rem;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15rem;
+      margin-top: 1.75rem;
+    }
+  }
+
+  /* --- Phone (< 640px): 2 columns, tighter ------------------------------
+     NOTE: two independent layers of horizontal padding stack on mobile —
+     the outer <section> (.tht-arcana-section base class carries
+     --tht-edge, ~20px/side) AND .tht-card-frame inside it (base class
+     carries its own clamp(1.5rem,4vw,3rem) ~24px/side). Both are
+     explicitly overridden below so the 2-column cards get real width
+     instead of losing ~44px/side to inherited theme padding.
+     ------------------------------------------------------------------- */
+  @media (max-width: 640px) {
+    #tht-svc-suits-{{ section.id }} {
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
+      padding-left: 0.375rem;
+      padding-right: 0.375rem;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-card-frame {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-corner {
+      opacity: 0.65;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-services-head {
+      max-width: 32rem;
+      padding-inline: 0.35rem;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-services-head > h2 {
+      font-size: clamp(1.75rem, 8vw, 2.15rem);
+      line-height: 1.12;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-services-sub {
+      margin-top: 0.55rem;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    /* Two real columns — every card visible, no horizontal scroll. */
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    /* A squarer ratio suits a ~150px-wide column better than the old
+       full-width banner shape did. */
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__media {
+      aspect-ratio: 4 / 3;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__body {
+      gap: 0.4rem;
+      padding: 0.9rem 0.85rem 0.95rem;
+    }
+
+    /* Title: bigger + bolder, sized for the narrower 2-col card.
+       Description is intentionally left untouched below. */
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__title {
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__badge {
+      top: 0.55rem;
+      left: 0.55rem;
+      width: 1.9rem;
+      height: 1.9rem;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__badge svg {
+      width: 0.85rem;
+      height: 0.85rem;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__watermark {
+      width: 48px;
+      height: 48px;
+      bottom: -10px;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link {
+      margin-top: auto;
+      width: 100%;
+      padding: 0.65rem 1rem;
+    }
+  }
+
+  /* --- Reduced motion -------------------------------------------------- */
+  @media (prefers-reduced-motion: reduce) {
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card,
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__image,
+    #tht-svc-suits-{{ section.id }} .tht-svc-service-card__link {
+      transition: none !important;
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    #tht-svc-suits-{{ section.id }} .tht-svc-ember-glow::before,
+    #tht-svc-suits-{{ section.id }} .tht-svc-ember-glow::after {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tht-svc-suits-{{ section.id }}');
+    if (!root) return;
+
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    root.querySelectorAll('.tht-reveal').forEach(function (el) {
+      if (rm || !('IntersectionObserver' in window)) {
+        el.classList.add('tht-visible');
+        return;
+      }
+      new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('tht-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 }).observe(el);
+    });
+
+    var frame = root.querySelector('[data-tht-frame]');
+    if (frame && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) entry.target.classList.add('tht-in-view');
+        });
+      }, { threshold: 0.2 }).observe(frame);
+    }
+
+    var stars = root.querySelector('[data-tht-stars]');
+    if (stars && !rm) {
+      for (var i = 0; i < 30; i++) {
+        var s = document.createElement('span');
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDelay = Math.random() * 8 + 's';
+        stars.appendChild(s);
+      }
+    }
+
+    var particles = root.querySelector('[data-tht-particles]');
+    if (particles && !rm) {
+      for (var j = 0; j < 4; j++) {
+        var p = document.createElement('div');
+        p.className = 'tht-particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = Math.random() * 3 + 6 + 's';
+        p.style.animationDelay = Math.random() * 5 + 's';
+        particles.appendChild(p);
+      }
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Our Services",
+  "tag": "div",
+  "class": "tht-section-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our Services"
+    },
+    {
+      "type": "textarea",
+      "id": "dek",
+      "label": "Subheading",
+      "info": "Shown centred below the heading. Keep it short and relatable.",
+      "default": "Guidance for the questions life keeps asking — read for you, one at a time."
+    },
+    {
+      "type": "select",
+      "id": "bg_class",
+      "label": "Background",
+      "options": [
+        { "value": "tht-bg-parchment", "label": "Parchment" },
+        { "value": "tht-bg-dim", "label": "Dim" },
+        { "value": "tht-bg-dark", "label": "Dark" }
+      ],
+      "default": "tht-bg-parchment"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_particles",
+      "label": "Show decorative particles",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "service_card",
+      "name": "Service Card",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Service image",
+          "info": "Shown at the top of the card. Landscape (4:3) works best."
+        },
+        {
+          "type": "text",
+          "id": "image_alt",
+          "label": "Image alt text",
+          "info": "Falls back to the image's stored alt text, then to the title."
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Face Reading"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "info": "Keep it short — one or two sentences.",
+          "default": "See what your face already reveals about your gifts, blocks, and best paths forward."
+        },
+        {
+          "type": "header",
+          "content": "Optional link"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link text",
+          "default": "Book Now"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_new_tab",
+          "label": "Open link in a new tab",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Decorative icons"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Badge icon key",
+          "info": "Small icon shown as a badge on the top-left of the image. Leave blank to hide.",
+          "default": "face"
+        },
+        {
+          "type": "text",
+          "id": "watermark_icon",
+          "label": "Watermark icon key",
+          "info": "Faint decorative watermark in the text area. Leave blank to hide.",
+          "default": "face"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Our Services",
+      "blocks": [
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "face",
+            "watermark_icon": "face",
+            "title": "Face Reading",
+            "description": "See what your face already reveals about your gifts, blocks, and best paths forward.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "cup",
+            "watermark_icon": "cup",
+            "title": "Tarot & Oracle Reading",
+            "description": "One-on-one readings for the questions on your mind — love, family, or a decision you're carrying.",
+            "link_text": "Book Now"
+          }
+        },
+        {
+          "type": "service_card",
+          "settings": {
+            "icon": "star",
+            "watermark_icon": "star",
+            "title": "Crystal Healing",
+            "description": "Restore your energy with a session tailored to what you're carrying right now.",
+            "link_text": "Book Now"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
