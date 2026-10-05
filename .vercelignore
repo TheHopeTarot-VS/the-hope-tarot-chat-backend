@@ -3,6 +3,9 @@
 .env.local
 .env.development.local
 .env.production.local
+# .env.example in this repo holds real values; never upload it.
+.env.example
+.claude/
 
 # Never upload customer data or working material. Vercel serves every
 # uploaded non-function file publicly, so anything listed here would be
