@@ -3,3 +3,21 @@
 .env.local
 .env.development.local
 .env.production.local
+
+# Never upload customer data or working material. Vercel serves every
+# uploaded non-function file publicly, so anything listed here would be
+# downloadable from api.thehopetarot.in. Only api/, lib/ and the root
+# modules they import are needed at runtime.
+db-exports/
+reference/
+*.csv
+.codex-theme-inspection-*/
+shopify-theme/
+tests/
+scripts/
+supabase/
+*.md
+test-*.mjs
+tht-chatbot*
+footer-group.json
+page.chat.json
