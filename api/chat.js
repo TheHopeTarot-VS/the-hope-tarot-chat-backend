@@ -445,6 +445,7 @@ async function doBackgroundWork(sessionId, ctx) {
             cards,
             readingText: reading,
             starRating: stars.stars,
+            concern,
           });
           const retryableConfigError = [
             'aisensy_not_configured',

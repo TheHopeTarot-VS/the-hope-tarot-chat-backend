@@ -118,6 +118,8 @@ mock.module('../lib/supabase.js', {
 });
 mock.module('../lib/aisensy.js', {
   exports: {
+    // Imported by lib/reviewImages.js; review images stay off in these tests.
+    sendWhatsAppTemplate: async () => ({ ok: false, error: 'not_used_in_test' }),
     sendThankYouTemplate: async (args) => {
       if (args.beforeSend && !(await args.beforeSend())) {
         return { ok: false, error: 'send_cancelled_by_guard' };
