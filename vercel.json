@@ -21,8 +21,19 @@
     "api/whatsapp-incoming.js": {
       "memory": 512,
       "maxDuration": 30
+    },
+    "api/razorpay-webhook.js": {
+      "memory": 512,
+      "maxDuration": 60
+    },
+    "api/pay.js": {
+      "memory": 256,
+      "maxDuration": 15
     }
   },
+  "rewrites": [
+    { "source": "/pay/:token", "destination": "/api/pay?token=:token" }
+  ],
   "crons": [
     {
       "path": "/api/dispatch-readings",

@@ -40,7 +40,7 @@ import { classifyStars } from '../lib/starClassify.js';
 // sends it when the visitor's own WhatsApp message arrives, so it lands AFTER
 // their message instead of before it. sendConfirmationTemplate/sendThankYouTemplate
 // are intentionally not imported here.
-import { sendReadingTemplate, sendWhatsAppTemplate } from '../lib/aisensy.js';
+import { alreadyAskedEnabled, sendAlreadyAskedTemplate, sendReadingTemplate } from '../lib/aisensy.js';
 import { runAfterResponse } from '../lib/background.js';
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
 import { releaseTime } from '../lib/quietHours.js';
@@ -129,15 +129,9 @@ export default async function handler(req, res) {
         );
         // Send the static "you already asked" template off the response path.
         // The event is logged against the ORIGINAL lead (this session has no row).
-        runAfterResponse(async () => {
-          const waResult = await sendWhatsAppTemplate({
-            phone,
-            name,
-            campaign: process.env.AISENSY_CAMPAIGN_NAME_ALREADY_ASKED || 'already_asked_question',
-            params: [],
-            tags: [],
-            attributes: {},
-          });
+        // Skipped only when ALREADY_ASKED_PAUSED=true (see lib/aisensy.js).
+        if (alreadyAskedEnabled()) runAfterResponse(async () => {
+          const waResult = await sendAlreadyAskedTemplate({ phone, name });
           await insertEvent(
             priorLead.session_id,
             waResult.ok ? 'already_asked_notice_sent' : 'already_asked_notice_failed',

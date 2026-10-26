@@ -22,6 +22,7 @@
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
 import { sendDueReminders } from '../lib/reminders.js';
 import { sendDueReadingSuggestions } from '../lib/readingSuggestion.js';
+import { runPaidFollowupTick } from '../lib/paidFollowup.js';
 
 export default async function handler(req, res) {
   const startedAt = Date.now();
@@ -54,6 +55,15 @@ export default async function handler(req, res) {
   await sendDueReadingSuggestions({ limit: 20, reason: 'cron', deadline: startedAt + 50_000 }).catch((e) => {
     console.error(`[suggestion:cron] failed: ${e?.message || e}`);
   });
+
+  // Paid follow-up questions: runs LAST so it can never delay the readings,
+  // reminders or suggestions above, and only with whatever time is left.
+  // No-op unless Razorpay keys are configured; never fails this response.
+  if (Date.now() < startedAt + 54_000) {
+    await runPaidFollowupTick({ deadline: startedAt + 56_000 }).catch((e) => {
+      console.error(`[paid:cron] failed: ${e?.message || e}`);
+    });
+  }
 
   if (!result.ok && result.error === 'supabase_not_configured') {
     return res.status(503).json({ error: 'supabase_not_configured' });
