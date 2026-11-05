@@ -36,7 +36,7 @@ Timing settings for the follow-up:
 | `READING_SUGGESTION_MAX_DELAY_MINUTES` | 120 | latest send (set both equal for a fixed delay; different values spread sends) |
 | `READING_SUGGESTION_MAX_AGE_HOURS` | 6 | skip if the reading is older than this (after an outage) |
 
-Other settings: `MONTHLY_HOROSCOPE_YOUTUBE_URL` (reading `{{5}}`), quiet hours `QUIET_START_IST_HOUR` (22) / `QUIET_END_IST_HOUR` (7).
+Other settings: `MONTHLY_HOROSCOPE_YOUTUBE_URL` (reading `{{5}}`), quiet hours are **OFF since 2026-10-26** (`QUIET_HOURS_ENABLED=false`, everything sends 24 hours a day); to turn them back on, delete that variable and redeploy (window `QUIET_START_IST_HOUR` 22 / `QUIET_END_IST_HOUR` 7).
 
 ---
 
@@ -102,7 +102,7 @@ Set the variable back to the old template name and redeploy.
 5. **Review images go only to the matching concern** (love / career / pregnancy; others get none). Image lists live in `lib/reviewImages.js`.
 6. **Each person gets the follow-up once.** Tracked by `leads.reading_suggestion_at`; people who got v1 will not get v2.
 7. **Variable counts are coded per template.** Reading: v7/v8/v10/v11 send 5 variables, every other name sends 4 (`FIVE_VAR_READING_CAMPAIGNS` in `lib/aisensy.js`). Thank-you: only `thank_you_reply_v1` sends the queue number, every other name sends none (`QUEUE_THANK_YOU_CAMPAIGNS`). A new template with a different shape needs that list updated.
-8. **Quiet hours** 22:00–07:00 IST hold back the follow-up until morning.
+8. **Quiet hours are off** (`QUIET_HOURS_ENABLED=false`): thank-you, readings and follow-ups go out at any hour. cam-remarketing has its own separate night rule.
 9. **Database cleanup**: the weekly job `weekly-db-cleanup` deletes only log rows; never delete `leads`, `chat_messages`, `wa_direct_sessions`.
 10. **Marketing-category templates** (the reading is now one) cost more and can be limited by Meta per person (error 131026/131049). That is not a code bug.
 

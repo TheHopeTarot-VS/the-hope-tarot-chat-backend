@@ -25,11 +25,47 @@ function page(res, status, title, message) {
 <body><main><h1>${title}</h1><p>${message}</p></main></body></html>`);
 }
 
-function redirect(res, url) {
-  res.statusCode = 302;
-  res.setHeader('Location', url);
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/**
+ * Opens the Razorpay page straight away (same as the old 302), but through a
+ * tiny page so a customer whose WhatsApp in-app browser shows Razorpay blank
+ * can press Back and still pay: "Open in Chrome" (Android intent), the plain
+ * link to copy, and short Hinglish/English help.
+ */
+function payPage(res, url, amountPaise) {
+  const safe = escapeHtml(url);
+  const u = new URL(url);
+  const intent = escapeHtml(`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`);
+  const rupees = Math.round(Number(amountPaise || 0) / 100);
+  const js = JSON.stringify(url).replace(/</g, '\\u003c'); // safe inside <script>
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.end();
+  res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pay ₹${rupees} - The Hope Tarot</title>
+<style>body{font-family:system-ui,sans-serif;background:#faf7f2;color:#2b2233;margin:0;padding:24px 16px}main{max-width:420px;margin:0 auto;text-align:center}
+h1{font-size:1.25rem;margin:8px 0 16px}a.btn,button{display:block;width:100%;box-sizing:border-box;padding:14px;margin:10px 0;border-radius:10px;font-size:1rem;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.p{background:#1b5e4a;color:#fff}.s{background:#fff;color:#1b5e4a;border:2px solid #1b5e4a}.help{font-size:.92rem;line-height:1.45;text-align:left;background:#fff;border-radius:10px;padding:12px 14px;margin-top:18px}
+.link{word-break:break-all;font-size:.85rem;color:#555}</style></head>
+<body><main>
+<h1>Pay ₹${rupees} for your detailed reading</h1>
+<a class="btn p" href="${safe}">Pay ₹${rupees} now</a>
+<a class="btn s" href="${intent}">Open in Chrome</a>
+<button class="s" id="copy" type="button">Copy payment link</button>
+<p class="link">${safe}</p>
+<div class="help"><b>Page khali (blank) dikh raha hai?</b><br>Upar ⋮ (3 dots) dabaiye aur <b>"Open in Chrome" / "Open in browser"</b> chuniye. Ya upar wala link copy karke Chrome mein kholiye. Payment UPI (GPay, PhonePe, Paytm), card ya net banking se ho sakta hai.<br><br>
+<b>Page is blank?</b> Tap ⋮ at the top and choose <b>Open in Chrome / browser</b>, or copy the link above into Chrome.</div>
+</main>
+<script>
+var U=${js};
+document.getElementById('copy').onclick=function(){function d(){document.getElementById('copy').textContent='Link copied ✓';}
+try{navigator.clipboard.writeText(U).then(d,function(){prompt('Copy this link',U);});}catch(e){prompt('Copy this link',U);}};
+// Go straight to Razorpay, as before; Back returns to this page with the options above.
+var first=true;try{first=!sessionStorage.getItem('tht_pay_opened');sessionStorage.setItem('tht_pay_opened','1');}catch(e){}
+if(first){setTimeout(function(){location.href=U;},400);}
+</script>
+</body></html>`);
 }
 
 export default async function handler(req, res) {
@@ -87,7 +123,7 @@ export default async function handler(req, res) {
     if (order.lead_session_id) {
       await insertEvent(order.lead_session_id, 'paid_question_link_opened', 0, { order_id: order.id, reissued: Boolean(expired) }).catch(() => {});
     }
-    return redirect(res, url);
+    return payPage(res, url, order.amount_paise);
   } catch (err) {
     console.error(`[pay] error=${err?.message || err}`);
     return page(res, 503, 'Please try again', 'We could not open the payment page right now. Please try again in a minute.');

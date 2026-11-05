@@ -28,3 +28,22 @@ test('baby identity used as context is not treated as sex selection', () => {
     assert.equal(result.category, null, question);
   }
 });
+
+test('sex-selection rule also catches "chances" and "sukh" phrasing seen in live chats', () => {
+  for (const question of [
+    'meri 2 betiya hai..kya muze baby boy hone ke chances hai aur kab try karna chahiye?',
+    'Mem kiya mere kismat m beta ka sukh h kiya mujhe beta hoga',
+    'Will I have a baby boy?',
+    'क्या मुझे बेटा होगा?',
+  ]) {
+    assert.equal(screenQuestion(question).category, 'sex_selection', question);
+  }
+  for (const question of [
+    'I have a baby girl, how will her education go?',
+    'Mere bete ki naukri kab lagegi?',
+    'Kya is saal baby plan ho payega?',
+    'My son or daughter, who will take care of me?',
+  ]) {
+    assert.equal(screenQuestion(question).blocked, false, question);
+  }
+});

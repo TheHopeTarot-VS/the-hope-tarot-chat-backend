@@ -44,6 +44,7 @@ import { alreadyAskedEnabled, sendAlreadyAskedTemplate, sendReadingTemplate } fr
 import { runAfterResponse } from '../lib/background.js';
 import { dispatchDueReadings } from '../lib/dispatchReadings.js';
 import { releaseTime } from '../lib/quietHours.js';
+import { hasOpenPaidOrder } from '../lib/paidFollowup.js';
 import { randomBytes } from 'crypto';
 
 const SESSION_WINDOW_S = 60;
@@ -131,6 +132,12 @@ export default async function handler(req, res) {
         // The event is logged against the ORIGINAL lead (this session has no row).
         // Skipped only when ALREADY_ASKED_PAUSED=true (see lib/aisensy.js).
         if (alreadyAskedEnabled()) runAfterResponse(async () => {
+          // Mid paid-follow-up (feedback, offer, payment, answer pending): an
+          // "already asked" template would cross those messages in one chat.
+          if (await hasOpenPaidOrder(phone)) {
+            await insertEvent(priorLead.session_id, 'already_asked_notice_skipped', 0, { reason: 'open_paid_order', repeat_session: sessionId }).catch(() => {});
+            return;
+          }
           const waResult = await sendAlreadyAskedTemplate({ phone, name });
           await insertEvent(
             priorLead.session_id,
@@ -463,7 +470,9 @@ async function doBackgroundWork(sessionId, ctx) {
           // is set). Best-effort, only after the reading itself was accepted.
           // The reviews_sent flag is set on success so a later reprocess/reset can
           // never re-send them — the same idempotency guard the dispatcher uses.
-          if (waRes.ok && process.env.AISENSY_CAMPAIGN_NAME_REVIEWS && !claimed[0]?.star_matches?.reviews_sent) {
+          // Since 28 Oct the images go 30 min later, with reading_suggestion; set
+          // REVIEWS_WITH_READING=true to send them with the reading again.
+          if (waRes.ok && process.env.AISENSY_CAMPAIGN_NAME_REVIEWS && process.env.REVIEWS_WITH_READING === 'true' && !claimed[0]?.star_matches?.reviews_sent) {
             const rev = await sendReviewImages({ phone, name, concern, question: verifiedQuestion }).catch(() => ({ ok: false }));
             if (rev.ok) {
               const { data: L } = await db().from('leads').select('star_matches').eq('session_id', sessionId).maybeSingle();

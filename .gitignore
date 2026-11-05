@@ -6,3 +6,7 @@
 node_modules
 shopify-theme/.shopify
 test-pipeline.mjs
+
+# private customer data exports and scratch scripts (never commit)
+db-exports/
+_tmp*.mjs

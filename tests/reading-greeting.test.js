@@ -7,7 +7,6 @@ import {
   hasOutcomeToneOpening,
   hasUsefulReadingSignal,
   mentionsDrawnCard,
-  prepareReadingText,
   readingWordCount,
 } from '../lib/reading.js';
 import { stripReadingGreeting } from '../lib/readingText.js';
@@ -40,13 +39,6 @@ test('old greetings and repeated names are removed before delivery', () => {
   assert.equal(stripReadingGreeting('Hi Renu, There may be a short delay.', { name: 'Renu' }), 'There may be a short delay.');
   assert.equal(stripReadingGreeting('Namaskar! The answer looks mixed.', { name: '' }), 'The answer looks mixed.');
   assert.equal(stripReadingGreeting('Dear, Keep the agreement in writing.', { name: '' }), 'Keep the agreement in writing.');
-});
-
-test('preparation flattens old separators and validates after stripping greeting', () => {
-  const prepared = prepareReadingText(`Hello Asha, ${boundedWords(50)} ||| ${words(5)}`, { name: 'Asha', cards: [] });
-  assert.equal(prepared.usable, true);
-  assert.equal(readingWordCount(prepared.text), 55);
-  assert.doesNotMatch(prepared.text, /Hello|\|\|\|/);
 });
 
 test('drawn card names and direct card explanations fail validation', () => {

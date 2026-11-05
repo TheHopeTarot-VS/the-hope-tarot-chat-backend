@@ -224,3 +224,32 @@ test('the current four-variable reading campaign remains compatible as a v8 fall
     else process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL = previousHoroscope;
   }
 });
+
+test('reading_ready_v13 sends the monthly horoscope link from Vercel as {{5}}', { concurrency: false }, async () => {
+  const previousKey = process.env.AISENSY_CAMPAIGN_API_KEY;
+  const previousCampaign = process.env.AISENSY_CAMPAIGN_NAME_READING_READY;
+  const previousHoroscope = process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL;
+  process.env.AISENSY_CAMPAIGN_API_KEY = 'mock-api-key';
+  process.env.AISENSY_CAMPAIGN_NAME_READING_READY = 'reading_ready_v13';
+  process.env.MONTHLY_HOROSCOPE_YOUTUBE_URL = 'https://youtu.be/Cs_SuZoZazA';
+  let body;
+  const fetchMock = mock.method(globalThis, 'fetch', async (_url, options) => {
+    body = JSON.parse(options.body);
+    return new Response(JSON.stringify({ success: true, submitted_message_id: 'mock-v13' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  });
+  try {
+    const result = await sendReadingTemplate({
+      phone: '919876543210', name: 'Test User', question: 'What comes next?',
+      cards: ['The Fool', 'The Star', 'The World'], readingText: 'A valid concise reading is supplied for the outbound template.',
+    });
+    assert.equal(result.ok, true);
+    assert.equal(body.campaignName, 'reading_ready_v13');
+    assert.equal(body.templateParams.length, 5);
+    assert.equal(body.templateParams[4], 'https://youtu.be/Cs_SuZoZazA');
+  } finally {
+    fetchMock.mock.restore();
+    for (const [k, v] of [['AISENSY_CAMPAIGN_API_KEY', previousKey], ['AISENSY_CAMPAIGN_NAME_READING_READY', previousCampaign], ['MONTHLY_HOROSCOPE_YOUTUBE_URL', previousHoroscope]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});

@@ -25,6 +25,7 @@ class Q {
   neq(k, v) { this.filters.push((r) => String(field(r, k)) !== String(v)); return this; }
   in(k, vs) { this.filters.push((r) => vs.map(String).includes(String(field(r, k)))); return this; }
   like(k, p) { const s = p.replace(/%/g, ''); this.filters.push((r) => String(field(r, k) || '').endsWith(s)); return this; }
+  not(k, op, v) { this.filters.push((r) => (op === 'is' && v === null ? field(r, k) != null : true)); return this; }
   is(k, v) { this.filters.push((r) => (v === null ? field(r, k) == null : field(r, k) === v)); return this; }
   lt(k, v) { this.filters.push((r) => field(r, k) != null && field(r, k) < v); return this; }
   gt(k, v) { this.filters.push((r) => field(r, k) != null && field(r, k) > v); return this; }
@@ -96,20 +97,41 @@ mock.module('../lib/supabase.js', {
   },
 });
 
-const ANSWER = [
-  'Your earlier reading showed marriage moving in a good direction over the next 6 to 8 months, and that still holds. This reading adds more detail about the person: someone calm, caring and family minded, who takes relationships seriously and keeps their word.',
-  'You will feel respected and at ease with them from the first few meetings, and your family is likely to support the match without much effort. A serious proposal can come through relatives or friends you already know.',
-  'For now, stay open when someone suggests meeting a new person, and share clearly what you want in a partner. Your patience is helping you, and this time the right match will feel easy and natural for you.',
-].join('\n\n');
+const ANSWER = 'SIX_PART_ANSWER';
+// The drawn cards are random, so the good answer is built from the prompt's cards.
+function sixPartAnswer(messages) {
+  const text = JSON.stringify(messages);
+  const m = text.match(/Cards in order: 1\) (.+?) {2}2\) (.+?) {2}3\) (.+?)\\n/);
+  if (!text.includes('write ONLY in very simple everyday English')) {
+    return [
+      'Aapka sawaal main samajh sakti hoon. 💕 Sahi insaan ka intezaar aapke mann par bhari raha hai.',
+      `*${m[1]} (Past):* Yeh card dikhata hai ki pehle shaadi ki baat aage nahi badhi. Isi wajah se aap unsure hain.`,
+      `*${m[2]} (Present):* Yeh card ek shaant aur caring insaan dikhata hai. Aapki family is rishte ke saath lag rahi hai.`,
+      `*${m[3]} (Future):* Yeh card aage achhi progress dikhata hai. Agle 6 se 8 mahine mein rishta aane ka chance hai.`,
+      '✨ *Overall Reading:* Aapki shaadi ek shaant, family minded insaan se hone ka chance achha hai. Exact date confirm nahi ki ja sakti.',
+      '💖 Main dil se wish karti hoon ki aapko sukoon bhara ghar mile.',
+    ].join('\n\n');
+  }
+  return [
+    'I understand how much this question means to you. 💕 Waiting for the right person for so long has clearly been hard on your heart.',
+    `*${m[1]} (Past):* This card shows that earlier hopes about marriage did not move forward. That delay left you unsure about what comes next.`,
+    `*${m[2]} (Present):* This card shows a calm and caring person coming closer to your life. Your family is likely to support this match.`,
+    `*${m[3]} (Future):* This card shows steady progress ahead. A serious proposal can come through relatives or friends in the next 6 to 8 months.`,
+    '✨ *Overall Reading:* Marriage to a calm, family minded person looks likely for you in the next 6 to 8 months. The exact date cannot be confirmed.',
+    '💖 I truly wish you a peaceful and loving home.',
+  ].join('\n\n');
+}
 let llmReply = ANSWER;
 // Stand-in for Haiku: classifies by simple rules so the flow can be tested.
 function fakeHaiku(messages) {
+  globalThis.__lastClassifierPrompt = String(messages[0].content);
   const lines = String(messages[0].content).split('\n');
   const msg = (lines[lines.length - 1].match(/^MESSAGE: "([\s\S]*)"$/) || [])[1] || '';
   const earlier = (lines[lines.length - 2].match(/^EARLIER MESSAGES: "([\s\S]*)"$/) || [])[1] || '';
   const t = msg.toLowerCase();
   let verdict = 'other';
-  if (/charge|price|kitne|cost/.test(t)) verdict = 'meta';
+  if (/pregnant but|not my question|reading was wrong/.test(t)) verdict = 'complaint';
+  else if (/charge|price|kitne|cost/.test(t)) verdict = 'meta';
   else if (/^no\b|nahi\b|not now/.test(t)) verdict = 'decline';
   else if (/satisf|thank/.test(t)) verdict = 'feedback';
   else if (/\?|kya|kab|kis|will|when|hogi|hoga|whn/.test(t)) verdict = 'question';
@@ -117,7 +139,7 @@ function fakeHaiku(messages) {
   return JSON.stringify({ verdict, question });
 }
 const askLLMMock = async (messages, _t, opts = {}) =>
-  (opts.jsonSchema && opts.jsonSchema.properties && opts.jsonSchema.properties.verdict ? fakeHaiku(messages) : llmReply);
+  (opts.jsonSchema && opts.jsonSchema.properties && opts.jsonSchema.properties.verdict ? fakeHaiku(messages) : (llmReply === ANSWER ? sixPartAnswer(messages) : llmReply));
 mock.module('../lib/claude.js', {
   exports: { askLLM: askLLMMock, askClaude: askLLMMock, activeProvider: () => 'test' },
 });
@@ -246,7 +268,7 @@ test('organic second question -> payment link -> verified payment -> answer deli
 
   // Paid answer is written right away but held until its delivery time.
   const deliverIn = (Date.parse(order().due_at) - Date.now()) / 60000;
-  assert.ok(deliverIn >= 44 && deliverIn <= 106, `delivery 45-105 min after payment, got ${deliverIn}`);
+  assert.ok(deliverIn >= 14 && deliverIn <= 31, `delivery 15-30 min after payment, got ${deliverIn}`);
   assert.equal(await pf.deliverPaidOrder(applied.deliverOrderId), 'prepared');
   assert.equal(order().status, 'paid');
   assert.ok(order().reading, 'answer stored');
@@ -259,7 +281,7 @@ test('organic second question -> payment link -> verified payment -> answer deli
   assert.equal(order().status, 'delivered');
   const readingMsg = http.aisensy.find((m) => m.campaignName === 'followup_reading_v1');
   assert.equal(readingMsg.templateParams.length, 4, 'followup_reading_v1: name, question, cards, answer');
-  assert.match(readingMsg.templateParams[3], /^Your earlier reading/);
+  assert.match(readingMsg.templateParams[3], /Overall Reading/);
   assert.ok(!/\n/.test(readingMsg.templateParams.join('')), 'template variables are single-line');
   assert.equal(messages.filter((m) => m.role === 'assistant').length, 1, 'answer kept as context for the next follow-up');
   assert.equal(await pf.deliverPaidOrder(applied.deliverOrderId), 'skipped', 'never delivered twice');
@@ -309,17 +331,57 @@ test('"paid" message triggers an immediate Razorpay status check', { concurrency
   assert.equal(order().payment_id, 'pay_rec');
 });
 
-test('repeated generation failure refunds the payment', { concurrency: false }, async () => {
+test('Gayathri case: generation failures never refund; after 6 tries a human takes over', { concurrency: false }, async () => {
   reset();
   await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
-  backdate();
-  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(order().attempts, 1, 'link creation counted one attempt');
   await pf.markOrderPaid({ orderId: order().id, plinkId: order().plink_id, amountPaid: 9900, paymentId: 'pay_9', source: 'test' });
+  assert.equal(order().attempts, 0, 'answer attempts start from zero after payment');
   llmReply = 'Too short.';
-  for (let i = 0; i < 3; i++) await pf.deliverPaidOrder(order().id, { attempts: 1 });
-  assert.equal(order().status, 'refunded');
-  assert.ok(http.razorpay.some((c) => c.url.includes('/payments/pay_9/refund')));
-  assert.ok(http.aisensy.some((m) => m.campaignName === 'test_refund'));
+  for (let i = 0; i < 5; i++) await pf.deliverPaidOrder(order().id, { attempts: 1 });
+  assert.equal(order().status, 'paid', 'still retrying after 5 failures');
+  await pf.deliverPaidOrder(order().id, { attempts: 1 });
+  assert.equal(order().status, 'failed');
+  assert.match(order().last_error, /needs_human/);
+  assert.ok(!http.razorpay.some((c) => c.url.includes('/refund')), 'no automatic refund');
+  assert.ok(events.some((e) => e.name === 'paid_question_needs_human' && e.meta.reason === 'paid_answer_generation_failed'));
+
+  // The customer writes again: no new Rs 99 offer, a human is flagged instead.
+  const r = await pf.routePaidFollowup({ phone: PHONE, text: 'He recently broke with me, will he come back?' });
+  assert.equal(r.action, 'paid_after_answer_human');
+  assert.equal(db.tables.paid_questions.length, 1, 'no second order');
+});
+
+test('auto refund only when PAID_FOLLOWUP_AUTO_REFUND=true', { concurrency: false }, async () => {
+  reset();
+  process.env.PAID_FOLLOWUP_AUTO_REFUND = 'true';
+  try {
+    await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+    await pf.markOrderPaid({ orderId: order().id, plinkId: order().plink_id, amountPaid: 9900, paymentId: 'pay_9', source: 'test' });
+    llmReply = 'Too short.';
+    for (let i = 0; i < 6; i++) await pf.deliverPaidOrder(order().id, { attempts: 1 });
+    assert.equal(order().status, 'refunded');
+    assert.ok(http.razorpay.some((c) => c.url.includes('/payments/pay_9/refund')));
+    assert.ok(http.aisensy.some((m) => m.campaignName === 'test_refund'));
+  } finally {
+    delete process.env.PAID_FOLLOWUP_AUTO_REFUND;
+  }
+});
+
+test('a late paid answer is flagged once, never refunded, and still delivered', { concurrency: false }, async () => {
+  reset();
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+  await pf.markOrderPaid({ orderId: order().id, plinkId: order().plink_id, amountPaid: 9900, paymentId: 'pay_9', source: 'test' });
+  order().paid_at = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+  order().due_at = new Date(Date.now() - 1000).toISOString();
+  llmReply = 'Too short.';
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(events.filter((e) => e.name === 'paid_question_needs_human' && e.meta.reason === 'paid_answer_late').length, 1);
+  assert.ok(!http.razorpay.some((c) => c.url.includes('/refund')));
+  llmReply = ANSWER;
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(order().status, 'delivered');
 });
 
 test('opt-out while waiting cancels the order and its link', { concurrency: false }, async () => {
@@ -391,6 +453,66 @@ test('feedback: only the read receipt of the reading itself queues it, once', { 
   assert.equal(order().status, 'feedback_due');
   assert.equal(order().language, 'hng');
   assert.ok(Date.parse(order().due_at) > Date.now(), 'sent after a short delay, not instantly');
+});
+
+const hoursAgo = (h) => new Date(Date.now() - h * 3600 * 1000).toISOString();
+function unreadLead({ sentHoursAgo = 3, delivered = true } = {}) {
+  const lead = db.tables.leads[0];
+  lead.reading_status = 'sent';
+  lead.reading_send_at = hoursAgo(sentHoursAgo);
+  lead.created_at = hoursAgo(sentHoursAgo + 0.1);
+  if (delivered) db.tables.chat_events.push({ session_id: 'lead-1', event_name: 'whatsapp_status_delivered', meta: { msg_id: 'msg_reading_1' }, created_at: hoursAgo(sentHoursAgo) });
+  return lead;
+}
+
+test('feedback: a delivered reading never reported as read gets feedback after 5 min, once', { concurrency: false }, async () => {
+  reset({ entries: FEEDBACK_ENTRIES });
+  unreadLead({ sentHoursAgo: 3 });
+  const t = await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(t.unread, 1);
+  assert.equal(order().status, 'feedback_due');
+  dueNow();
+  const t2 = await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(t2.unread, 0, 'never twice');
+  assert.equal(t2.feedback, 1, 'sent on the next tick');
+  assert.equal(order().status, 'feedback_sent');
+  assert.ok(http.aisensy.some((m) => m.campaignName === 'feedback_massage_hng_v1'));
+  assert.equal((await pf.onReadingRead({ lead: db.tables.leads[0], messageIds: ['msg_reading_1'] })).queued, false, 'a late read receipt adds nothing');
+  assert.equal(db.tables.paid_questions.length, 1);
+});
+
+test('feedback: unread sweep skips too-recent, too-old and undelivered readings', { concurrency: false }, async () => {
+  for (const [opts, why] of [[{ sentHoursAgo: 0.05 }, 'under 5 min'], [{ sentHoursAgo: 7 }, 'over 6 h'], [{ sentHoursAgo: 3, delivered: false }, 'not delivered']]) {
+    reset({ entries: FEEDBACK_ENTRIES });
+    unreadLead(opts);
+    assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).unread, 0, why);
+    assert.equal(db.tables.paid_questions.length, 0, why);
+  }
+});
+
+test('feedback: unread sweep is off without the feedback entry', { concurrency: false }, async () => {
+  reset();
+  unreadLead({ sentHoursAgo: 3 });
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(db.tables.paid_questions.length, 0);
+});
+
+test('feedback: goes 5 minutes after the reading is sent, even when it is read at once', { concurrency: false }, async () => {
+  reset({ entries: FEEDBACK_ENTRIES });
+  const lead = db.tables.leads[0];
+  lead.reading_send_at = new Date(Date.now() - 1 * 60 * 1000).toISOString();
+  await pf.onReadingRead({ lead, messageIds: ['msg_reading_1'] });
+  const mins = (Date.parse(order().due_at) - Date.now()) / 60000;
+  assert.ok(mins > 3.9 && mins <= 4.1, `due ~4 min from now, got ${mins}`);
+});
+
+test('feedback: a reading read after the 5 minutes gets feedback at once', { concurrency: false }, async () => {
+  reset({ entries: FEEDBACK_ENTRIES });
+  const lead = db.tables.leads[0];
+  lead.reading_send_at = new Date(Date.now() - 20 * 60 * 1000).toISOString();
+  await pf.onReadingRead({ lead, messageIds: ['msg_reading_1'] });
+  const mins = (Date.parse(order().due_at) - Date.now()) / 60000;
+  assert.ok(mins >= -0.1 && mins <= 0.1, `due now, got ${mins}`);
 });
 
 test('feedback (Hinglish): read -> feedback -> full -> yes reply -> Haan -> ask -> question -> payment', { concurrency: false }, async () => {
@@ -519,6 +641,86 @@ test('payment reminder goes 30 minutes after the payment message, once', { concu
   assert.deepEqual(rem.templateParams, ['Priya']);
   assert.equal(rem.buttons[0].parameters[0].text, order().token);
   assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).reminded, 0, 'only once');
+});
+
+test('reminders: 10+ human-owned orders never block other customers (27 Oct stall)', { concurrency: false }, async () => {
+  reset();
+  const old = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+  const later = new Date(Date.now() + 20 * 3600 * 1000).toISOString();
+  for (let i = 0; i < 12; i++) {
+    db.tables.paid_questions.push({
+      id: `flagged-${i}`, token: `t${i}`, phone: `9190000000${String(i).padStart(2, '0')}`, phone_tail: `90000000${String(i).padStart(2, '0')}`,
+      lead_session_id: null, entry: 'post_reading_feedback', status: 'awaiting_payment', language: 'hng',
+      due_at: old, reminder_sent_at: null, plink_expires_at: later, updated_at: old, created_at: old,
+      msg_ids: { payment: 'x', human_flag: 'complaint_about_reading' }, attempts: 0,
+    });
+  }
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+  backdate();
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  const mine = db.tables.paid_questions.find((r) => r.phone === PHONE);
+  mine.due_at = new Date(Date.now() - 1000).toISOString();
+  assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).reminded, 1);
+  assert.equal(db.tables.paid_questions.filter((r) => r.reminder_sent_at).length, 1, 'flagged orders get no reminder');
+});
+
+test('reminders: a reminder more than 3 h late is dropped, not sent out of the blue', { concurrency: false }, async () => {
+  reset();
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+  backdate();
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  order().due_at = new Date(Date.now() - 4 * 3600 * 1000).toISOString();
+  assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).reminded, 0);
+});
+
+function awaitingWithFirstReminder({ hoursAgo = 7, name = 'Priya Sharma' } = {}) {
+  db.tables.leads[0].full_name = name;
+  const at = new Date(Date.now() - hoursAgo * 3600 * 1000).toISOString();
+  db.tables.paid_questions.push({
+    id: uuid(), token: 'tok123', phone: PHONE, phone_tail: '9876543210', lead_session_id: 'lead-1', entry: 'post_reading_feedback',
+    status: 'awaiting_payment', language: 'hng', question: 'How will be my first job?\nAnd when?', plink_id: 'plink_1',
+    plink_expires_at: new Date(Date.now() + 48 * 3600 * 1000).toISOString(), reminder_sent_at: at, due_at: at,
+    msg_ids: { payment: 'p', reminder: 'r' }, attempts: 1, created_at: at, updated_at: at,
+  });
+  db.tables.wa_webhook_events = [{ phone_tail: '9876543210', topic: 'message.created', created_at: at }];
+}
+
+test('second reminder: 6 h after the last message, same pay token, question on one line, once', { concurrency: false }, async () => {
+  reset();
+  process.env.AISENSY_CAMPAIGN_NAME_FOLLOWUP_REMINDER2 = 'paid_question_2nd_reminder_v1';
+  try {
+    awaitingWithFirstReminder();
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    const sent = http.aisensy.filter((m) => m.campaignName === 'paid_question_2nd_reminder_v1');
+    assert.equal(sent.length, 1);
+    assert.deepEqual(sent[0].templateParams, ['Priya', 'How will be my first job? And when?']);
+    assert.equal(sent[0].buttons[0].parameters[0].text, 'tok123', 'same link as before');
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    assert.equal(http.aisensy.filter((m) => m.campaignName === 'paid_question_2nd_reminder_v1').length, 1, 'only once');
+  } finally {
+    delete process.env.AISENSY_CAMPAIGN_NAME_FOLLOWUP_REMINDER2;
+  }
+});
+
+test('second reminder: waits while the chat had a message in the last 6 h, skips stale orders, uses "dear"', { concurrency: false }, async () => {
+  reset();
+  process.env.AISENSY_CAMPAIGN_NAME_FOLLOWUP_REMINDER2 = 'paid_question_2nd_reminder_v1';
+  try {
+    awaitingWithFirstReminder({ name: '' });
+    db.tables.wa_webhook_events.push({ phone_tail: '9876543210', topic: 'message.created', created_at: new Date(Date.now() - 2 * 3600 * 1000).toISOString() });
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    assert.equal(http.aisensy.length, 0, 'chat not quiet for 6 h');
+    db.tables.wa_webhook_events.pop();
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    assert.equal(http.aisensy[0].templateParams[0], 'dear');
+
+    reset();
+    awaitingWithFirstReminder({ hoursAgo: 30 });
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    assert.equal(http.aisensy.length, 0, 'first reminder older than 24 h: left alone');
+  } finally {
+    delete process.env.AISENSY_CAMPAIGN_NAME_FOLLOWUP_REMINDER2;
+  }
 });
 
 test('2-hour links: expiry follows PAID_FOLLOWUP_LINK_HOURS', { concurrency: false }, async () => {
@@ -698,4 +900,201 @@ test('fix 4: a price question gets PRICE_INFO once, then a human', { concurrency
   } finally {
     delete process.env.AISENSY_CAMPAIGN_NAME_FOLLOWUP_PRICE_INFO;
   }
+});
+
+// ── No-tap nudge (feedback ignored) ─────────────────────────────────────────
+const NO_TAP_ENV = {
+  AISENSY_CAMPAIGN_NAME_FOLLOWUP_NO_TAP_HNG: 'feedback_no_tap_1st_hng_v1',
+  AISENSY_CAMPAIGN_NAME_FOLLOWUP_NO_TAP_ENG: 'feedback_no_tap_1st_eng_v1',
+  AISENSY_CAMPAIGN_NAME_FOLLOWUP_NO_TAP_PAYMENT_HNG: 'feedback_no_tap_payment_link_hng_v1',
+  AISENSY_CAMPAIGN_NAME_FOLLOWUP_NO_TAP_PAYMENT_ENG: 'feedback_no_tap_payment_link_eng_v1',
+};
+async function feedbackSentMinutesAgo(minutes) {
+  reset({ entries: FEEDBACK_ENTRIES });
+  await pf.onReadingRead({ lead: db.tables.leads[0], messageIds: ['msg_reading_1'] });
+  dueNow();
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(order().status, 'feedback_sent');
+  order().updated_at = new Date(Date.now() - minutes * 60 * 1000).toISOString();
+}
+const sentTo = (name) => http.aisensy.filter((m) => m.campaignName === name);
+async function withNoTap(fn) {
+  Object.assign(process.env, NO_TAP_ENV);
+  try { await fn(); } finally { for (const k of Object.keys(NO_TAP_ENV)) delete process.env[k]; }
+}
+
+test('no-tap: ignored feedback gets the nudge once after 30 min, then the no-tap payment template', { concurrency: false }, async () => {
+  await withNoTap(async () => {
+    await feedbackSentMinutesAgo(10);
+    assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).nudged, 0, 'not before 30 minutes');
+
+    order().updated_at = new Date(Date.now() - 31 * 60 * 1000).toISOString();
+    assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).nudged, 1);
+    assert.equal(sentTo('feedback_no_tap_1st_hng_v1').length, 1);
+    assert.equal(sentTo('feedback_no_tap_1st_hng_v1')[0].templateParams.length, 0, 'nudge has no variables');
+    assert.equal(order().status, 'feedback_sent', 'late taps still work');
+    assert.equal(order().msg_ids.no_tap_status, 'sent');
+
+    order().updated_at = new Date(Date.now() - 40 * 60 * 1000).toISOString();
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    assert.equal(sentTo('feedback_no_tap_1st_hng_v1').length, 1, 'never twice');
+
+    const r = await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+    assert.equal(r.action, 'paid_link_sent');
+    const pay = sentTo('feedback_no_tap_payment_link_hng_v1');
+    assert.equal(pay.length, 1, 'no-tap payment template used');
+    assert.equal(pay[0].buttons[0].parameters[0].text, order().token);
+    assert.equal(sentTo('followup_payment_hng_v1').length, 0, 'not the normal payment template');
+  });
+});
+
+test('no-tap: anyone who typed anything after the feedback never gets the nudge', { concurrency: false }, async () => {
+  await withNoTap(async () => {
+    await feedbackSentMinutesAgo(10);
+    await pf.routePaidFollowup({ phone: PHONE, text: 'ok' });
+    // routePaidFollowup logs the classification through insertEvent; mirror it into the table the check reads.
+    for (const e of events.filter((x) => x.name === 'paid_question_classified')) {
+      db.tables.chat_events.push({ session_id: e.sessionId, event_name: e.name, meta: e.meta });
+    }
+    order().updated_at = new Date(Date.now() - 31 * 60 * 1000).toISOString();
+    assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).nudged, 0);
+    assert.equal(sentTo('feedback_no_tap_1st_hng_v1').length, 0);
+    assert.equal(order().msg_ids.no_tap_status, 'skipped:replied');
+  });
+});
+
+test('no-tap: a tapped rating means no nudge and the normal payment template', { concurrency: false }, async () => {
+  await withNoTap(async () => {
+    await feedbackSentMinutesAgo(10);
+    await pf.routePaidFollowup({ phone: PHONE, text: 'Haan, poori tarah satisfied' });
+    assert.equal(order().status, 'offered');
+    order().updated_at = new Date(Date.now() - 31 * 60 * 1000).toISOString();
+    assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).nudged, 0);
+    await pf.routePaidFollowup({ phone: PHONE, text: 'Haan' });
+    await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+    assert.equal(sentTo('followup_payment_hng_v1').length, 1);
+    assert.equal(sentTo('feedback_no_tap_payment_link_hng_v1').length, 0);
+  });
+});
+
+test('no-tap: old feedback (over 3 h) and an unconfigured campaign send nothing', { concurrency: false }, async () => {
+  await withNoTap(async () => {
+    await feedbackSentMinutesAgo(4 * 60);
+    assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).nudged, 0);
+  });
+  await feedbackSentMinutesAgo(45);
+  assert.equal((await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 })).nudged, 0, 'off without the campaign env');
+  assert.equal(order().msg_ids.no_tap_status, undefined);
+});
+
+test('no-tap: a rejected no-tap payment template falls back to the normal payment template', { concurrency: false }, async () => {
+  await withNoTap(async () => {
+    await feedbackSentMinutesAgo(31);
+    await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+    assert.equal(order().msg_ids.no_tap_status, 'sent');
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => {
+      const body = init.body ? JSON.parse(init.body) : {};
+      if (body.campaignName === 'feedback_no_tap_payment_link_hng_v1') {
+        return { ok: false, status: 400, json: async () => ({ errorMessage: 'Template params does not match the campaign' }), text: async () => 'Template params does not match the campaign' };
+      }
+      return realFetch(url, init);
+    };
+    try {
+      const r = await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+      assert.equal(r.action, 'paid_link_sent');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    assert.equal(sentTo('followup_payment_hng_v1').length, 1, 'customer still gets a payment link');
+    assert.ok(order().msg_ids.payment, 'payment message recorded');
+    assert.ok(order().msg_ids.no_tap_payment_failed);
+    assert.ok(events.some((e) => e.name === 'paid_question_no_tap_payment_failed'));
+  });
+});
+
+// ── Collision guards ────────────────────────────────────────────────────────
+test('collision: while an agent is chatting, the paid flow sends nothing and stays out', { concurrency: false }, async () => {
+  reset({ entries: 'organic_repeat,campaign_hot' });
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Haan, aur poochna hai' });
+  assert.equal(order().status, 'awaiting_question');
+  db.tables.chat_events.push({ session_id: 'lead-1', event_name: 'aisensy_message_created', meta: { sender: 'AGENT' }, created_at: new Date().toISOString() });
+  const sentBefore = http.aisensy.length;
+  const r = await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kab hogi?' });
+  assert.deepEqual(r, { handled: true, action: 'paid_agent_active' });
+  assert.equal(order().status, 'awaiting_question');
+  assert.equal(http.razorpay.length, 0, 'no payment link');
+  assert.equal(http.aisensy.length, sentBefore, 'no message');
+});
+
+test('collision: a non-question just before the feedback is sent never reaches already_asked', { concurrency: false }, async () => {
+  reset({ entries: FEEDBACK_ENTRIES });
+  await pf.onReadingRead({ lead: db.tables.leads[0], messageIds: ['msg_reading_1'] });
+  assert.equal(order().status, 'feedback_due');
+  for (const text of ['ok', 'What is the charge for it?']) {
+    const r = await pf.routePaidFollowup({ phone: PHONE, text });
+    assert.equal(r.handled, true, `"${text}" stays in the paid flow`);
+  }
+});
+
+test('collision: the payment retry never resends a payment message that was just sent', { concurrency: false }, async () => {
+  reset();
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+  assert.equal(order().status, 'awaiting_payment');
+  delete order().msg_ids.payment; // as if the inline send were still in flight
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(http.aisensy.filter((m) => m.campaignName === 'followup_payment_hng_v1').length, 1, 'no duplicate within 60 s');
+  order().updated_at = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(http.aisensy.filter((m) => m.campaignName === 'followup_payment_hng_v1').length, 2, 'a genuinely failed send is still retried');
+});
+
+test('collision: hasOpenPaidOrder reports an open order (used to hold already_asked)', { concurrency: false }, async () => {
+  reset();
+  assert.equal(await pf.hasOpenPaidOrder(PHONE), false);
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+  assert.equal(await pf.hasOpenPaidOrder(PHONE), true);
+});
+
+// ── Asked-state classification and complaints ───────────────────────────────
+test('after "Yes", the classifier is told the person was asked for their question', { concurrency: false }, async () => {
+  reset({ entries: 'organic_repeat,campaign_hot' });
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Haan, aur poochna hai' });
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kab hogi?' });
+  assert.match(globalThis.__lastClassifierPrompt, /just been asked to type their question/);
+
+  reset({ entries: FEEDBACK_ENTRIES });
+  await pf.onReadingRead({ lead: db.tables.leads[0], messageIds: ['msg_reading_1'] });
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kab hogi?' });
+  assert.doesNotMatch(globalThis.__lastClassifierPrompt, /just been asked to type their question/, 'not before they were asked');
+});
+
+test('a complaint about the reading goes to a human, never a payment link', { concurrency: false }, async () => {
+  reset({ entries: 'organic_repeat,campaign_hot' });
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Haan, aur poochna hai' });
+  const r = await pf.routePaidFollowup({ phone: PHONE, text: 'At present I am pregnant but you are saying it will be in two to three years' });
+  assert.equal(r.action, 'paid_complaint_human');
+  assert.equal(http.razorpay.length, 0);
+  await pf.routePaidFollowup({ phone: PHONE, text: 'At present I am pregnant but you said years' });
+  assert.equal(events.filter((e) => e.name === 'paid_question_needs_human' && e.meta.reason === 'complaint_about_reading').length, 1, 'flagged once');
+});
+
+test('two unusable messages after "Yes" flag a human once instead of silence', { concurrency: false }, async () => {
+  reset({ entries: 'organic_repeat,campaign_hot' });
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Haan, aur poochna hai' });
+  for (const t of ['hmm', 'ok ji', 'acha']) await pf.routePaidFollowup({ phone: PHONE, text: t });
+  assert.equal(events.filter((e) => e.name === 'paid_question_needs_human' && e.meta.reason === 'no_question_after_ask').length, 1);
+  assert.equal(http.razorpay.length, 0);
+});
+
+test('once a human is flagged, the payment reminder is not sent into that chat', { concurrency: false }, async () => {
+  reset();
+  await pf.routePaidFollowup({ phone: PHONE, text: 'Meri shaadi kis tarah ke insaan se hogi?' });
+  assert.equal(order().status, 'awaiting_payment');
+  await pf.routePaidFollowup({ phone: PHONE, text: 'The reading was wrong, I am already married' });
+  assert.equal(order().msg_ids.human_flag, 'complaint_about_reading');
+  assert.ok(order().msg_ids.payment, 'other msg ids kept');
+  order().due_at = new Date(Date.now() - 1000).toISOString();
+  await pf.runPaidFollowupTick({ deadline: Date.now() + 30_000 });
+  assert.equal(http.aisensy.filter((m) => /reminder/.test(m.campaignName)).length, 0);
 });
