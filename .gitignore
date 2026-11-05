@@ -10,3 +10,6 @@ test-pipeline.mjs
 # private customer data exports and scratch scripts (never commit)
 db-exports/
 _tmp*.mjs
+
+# Vercel env import file (real secrets)
+.env.vercel-import
