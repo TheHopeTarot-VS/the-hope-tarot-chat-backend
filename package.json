@@ -5,7 +5,7 @@
   "description": "Claude-powered lead-capture chatbot backend for The Hope Tarot (Shopify storefront).",
   "type": "module",
   "engines": {
-    "node": ">=24.x"
+    "node": ">=20.x"
   },
   "scripts": {
     "dev": "node node_modules/vercel/dist/index.js dev",
