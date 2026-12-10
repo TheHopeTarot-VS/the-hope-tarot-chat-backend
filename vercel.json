@@ -2,7 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
   "functions": {
-    },
     "api/chat.js": {
       "memory": 512,
       "maxDuration": 60
