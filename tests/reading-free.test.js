@@ -14,31 +14,30 @@ import {
 const CARDS = ['Page of Cups', 'The Moon', 'Two of Cups'];
 const QUESTION = 'Main ek ladke ko 2 saal se pasand karti hoon, kya woh bhi mujhe pasand karta hai?';
 
-// A real passing reading from the live model (trimmed to 118 words).
+// A one-card reading in the 3-paragraph shape (theme, card, overall).
 const GOOD = [
-  'Aapke cards mein ek emotional aur sensitive journey nazar aa rahi hai. 💕',
-  'Page of Cups dikhata hai ki aapke dil mein is ladke ke liye sachchi feelings bani hui hain. Yeh do saal ka lagaav aapke liye kaafi mayne rakhta hai.',
-  'The Moon batata hai ki abhi uske mann mein kya hai, yeh saaf nahi dikhta. Ho sakta hai woh bhi kuch feelings rakhta ho, lekin usne ab tak khul kar nahi bataya.',
-  'Two of Cups ek achhe connection aur mutual attraction ki possibility dikhata hai.',
-  '✨ Overall, cards ke hisaab se yeh mumkin hai ki woh bhi aapko pasand karta ho, lekin yeh pakka nahi kehte. Aage ka rasta aap dono ki sachchi baatcheet par hi depend karega. 💖',
+  'Aapke card mein ek emotional aur sensitive journey nazar aa rahi hai. 💕',
+  'Page of Cups dikhata hai ki aapke dil mein is ladke ke liye sachchi feelings bani hui hain. Yeh do saal ka lagaav aapke liye kaafi mayne rakhta hai. Is card mein mutual attraction aur ek achhe connection ki possibility dikhata hai, lekin uske mann ki baat abhi saaf nahi hai.',
+  '✨ Overall, yeh mumkin hai ki woh bhi aapko pasand karta ho, lekin yeh pakka nahi kehte. Aage ka rasta aap dono ki sachchi baatcheet par hi depend karega. 💖',
 ].join('\n\n');
 
-test('a five-paragraph, 100-130 word reading in everyday Hinglish passes', () => {
-  assert.equal(freeReadingWordCount(GOOD), 118);
+test('a three-paragraph, 55-95 word one-card reading in everyday Hinglish passes', () => {
+  const words = freeReadingWordCount(GOOD);
+  assert.ok(words >= 55 && words <= 95, `words=${words}`);
   assert.deepEqual(checkFreeReadingQuality(GOOD, CARDS, { question: QUESTION }).problems, []);
 });
 
-test('length outside 100-130 words fails', () => {
-  const long = GOOD.replace('depend karega.', 'depend karega, aur aap dono ko sach mein ek doosre ki baat dhyaan se sunni chahiye, kyunki khul kar baat karne se hi dil ki baat saamne aati hai.');
+test('length outside 55-95 words fails', () => {
+  const long = GOOD.replace('depend karega.', 'depend karega, aur aap dono ko sach mein ek doosre ki baat dhyaan se sunni chahiye, kyunki khul kar baat karne se hi dil ki baat saamne aati hai, aur isi se rishte ki disha saaf hoti hai.');
   assert.ok(checkFreeReadingQuality(long, CARDS, { question: QUESTION }).problems.some((p) => p.startsWith('too_long_')));
   const short = GOOD.split('\n\n').map((p) => p.split('. ')[0]).join('\n\n');
   assert.ok(checkFreeReadingQuality(short, CARDS, { question: QUESTION }).problems.some((p) => p.startsWith('too_short_')));
 });
 
-test('card paragraphs must follow the drawn order', () => {
+test('the card paragraph must start with the one drawn card (only the first card is used)', () => {
   const swapped = GOOD.replace('Page of Cups dikhata', 'Two of Cups dikhata');
   assert.ok(checkFreeReadingQuality(swapped, CARDS, { question: QUESTION }).problems.includes('paragraph_2_must_start_with_Page of Cups'));
-  assert.ok(checkFreeReadingQuality(GOOD.replace(/\n\n/g, ' '), CARDS, { question: QUESTION }).problems.includes('paragraphs_1_not_5'));
+  assert.ok(checkFreeReadingQuality(GOOD.replace(/\n\n/g, ' '), CARDS, { question: QUESTION }).problems.includes('paragraphs_1_not_3'));
 });
 
 test('heavy Hindi words, rude forms and certainty fail', () => {
@@ -72,12 +71,13 @@ test('an old one-paragraph stored reading is not usable (it gets regenerated)', 
   assert.equal(prepareReadingText(old, { cards: CARDS, question: 'Will I get the job?' }).usable, false);
 });
 
-test('prompt carries the five-paragraph contract, the cards in order and the style example', () => {
+test('prompt carries the three-paragraph contract, the ONE card and the style example', () => {
   const prompt = buildReadingPrompt({ question: QUESTION, concern: 'love', cards: CARDS });
-  assert.match(prompt, /exactly 5 paragraphs/);
-  assert.match(prompt, /hard limits 100 to 130/);
-  assert.match(prompt, /Cards in order: 1\) Page of Cups {2}2\) The Moon {2}3\) Two of Cups/);
-  assert.match(prompt, /The Tower dikhata hai/);
+  assert.match(prompt, /exactly 3 paragraphs/);
+  assert.match(prompt, /hard limits 55 to 95/);
+  assert.match(prompt, /The ONE card drawn: Page of Cups/);
+  assert.doesNotMatch(prompt, /The Moon|Two of Cups/);
+  assert.match(prompt, /Judgement ek hopeful card hai/);
   assert.match(prompt, /in Hinglish\.$/);
 });
 
