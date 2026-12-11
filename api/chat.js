@@ -90,9 +90,13 @@ export default async function handler(req, res) {
 
   const {
     sessionId, message, history, consent, visitCount, context,
-    phone, email, name, dob, pob, tob, question, concern, cards, cardSummary,
+    phone, email, name, dob, pob, tob, question, concern,
     queueNumber: clientQueueNumber,
   } = parsed.value;
+  // The free reading uses ONE card (owner decision 2026-12-11), whatever the
+  // storefront sent: keep the first card only.
+  const cards = Array.isArray(parsed.value.cards) ? parsed.value.cards.filter(Boolean).slice(0, 1) : [];
+  const cardSummary = cards[0] || null;
 
   // Fail closed before phone de-duplication, database writes, Claude or any
   // WhatsApp template. Punctuation alone must never turn greetings such as
