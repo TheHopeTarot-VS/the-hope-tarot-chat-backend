@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["bom1"],
+  "regions": [
+    "bom1"
+  ],
   "functions": {
     "api/chat.js": {
       "memory": 512,
@@ -33,10 +35,30 @@
     "api/team-leads-sync.js": {
       "memory": 256,
       "maxDuration": 30
+    },
+    "api/report.js": {
+      "memory": 1024,
+      "maxDuration": 60,
+      "includeFiles": "fonts/**"
+    },
+    "api/report-webhook.js": {
+      "memory": 256,
+      "maxDuration": 15
     }
   },
   "rewrites": [
-    { "source": "/pay/:token", "destination": "/api/pay?token=:token" }
+    {
+      "source": "/pay/:token",
+      "destination": "/api/pay?token=:token"
+    },
+    {
+      "source": "/api/report-order",
+      "destination": "/api/report?route=order"
+    },
+    {
+      "source": "/api/payment",
+      "destination": "/api/report?route=payment"
+    }
   ],
   "crons": [
     {
@@ -48,9 +70,18 @@
     {
       "source": "/api/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "no-referrer" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
       ]
     }
   ]
